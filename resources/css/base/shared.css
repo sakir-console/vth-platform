@@ -1,0 +1,46 @@
+/*
+ * Migrated from D:\VTH-Frontend\assets\css\header.css, sections2.css (approved design).
+ * Keep values identical to the reference; see docs/design-migration.md.
+ */
+
+.icon-btn {
+  display: grid; place-items: center;
+  width: 40px; height: 40px; border-radius: 50%;
+  border: 1.5px solid var(--line); color: var(--text-2);
+  transition: border-color var(--t-fast), color var(--t-fast), background-color var(--t-fast), transform var(--t-fast);
+}
+.icon-btn:hover { border-color: var(--brand); color: var(--brand); background: var(--brand-soft); }
+.icon-btn svg { width: 19px; height: 19px; }
+
+/* Theme toggle swaps the two glyphs */
+.theme-toggle .moon { display: none; }
+[data-theme="dark"] .theme-toggle .sun { display: none; }
+[data-theme="dark"] .theme-toggle .moon { display: block; }
+@keyframes fade-up { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+.store-card {
+  display: flex; align-items: center; gap: .7rem;
+  padding: .65rem .9rem; border-radius: var(--r-md);
+  background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.14);
+  transition: background-color var(--t-base), border-color var(--t-base), transform var(--t-base);
+}
+.store-card:hover { background: rgba(255,255,255,.14); border-color: rgba(255,255,255,.32); transform: translateY(-3px); }
+.store-card svg { width: 24px; height: 24px; flex: none; }
+.store-card div { display: grid; line-height: 1.2; }
+.store-card small { font-size: .62rem; color: var(--text-inverse-2); letter-spacing: .04em; }
+.store-card b { font-size: .92rem; }
+
+/* ------------------------------------------------------ Phase 1B additions -- */
+/* Icon sprite container (an inline style on the static page). */
+.icon-sprite { position: absolute; }
+
+/* <picture> wrappers must not change the layout of the <img> the design styles. */
+.vth-picture { display: contents; }
+
+/* Language switch: the icon-button shell with a short text label. */
+.lang-switch { font-size: .8rem; font-weight: 700; line-height: 1; letter-spacing: .02em; }
+
+/* Links whose destination is not available yet. */
+[data-coming-soon] { cursor: not-allowed; }
+/* <picture> is display: contents, so its <source> children would otherwise
+   become flex/grid items and pick up the container's gap. */
+.vth-picture > source { display: none; }

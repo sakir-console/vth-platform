@@ -1,24 +1,9 @@
 /*
- * Phase 1A base only.
- *
- * The approved VTH design tokens, Hind Siliguri and all visual styles arrive
- * in Phase 1B. Nothing here reproduces the approved homepage design.
+ * Global styles: self-hosted font, approved design tokens, base primitives
+ * and styles shared by every layout. Page and section styles are imported by
+ * their components so each route loads only what it needs.
  */
-
-*,
-*::before,
-*::after {
-    box-sizing: border-box;
-}
-
-body {
-    margin: 0;
-    font-family: 'Noto Sans Bengali', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-    line-height: 1.6;
-}
-
-main {
-    max-width: 42rem;
-    margin-inline: auto;
-    padding: 2rem 1rem;
-}
+@import './base/fonts.css';
+@import './base/tokens.css';
+@import './base/base.css';
+@import './base/shared.css';
