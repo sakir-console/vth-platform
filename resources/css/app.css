@@ -1,9 +1,24 @@
-@import 'tailwindcss';
+/*
+ * Phase 1A base only.
+ *
+ * The approved VTH design tokens, Hind Siliguri and all visual styles arrive
+ * in Phase 1B. Nothing here reproduces the approved homepage design.
+ */
 
-@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
-@source '../../storage/framework/views/*.php';
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
 
-@theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
+body {
+    margin: 0;
+    font-family: 'Noto Sans Bengali', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    line-height: 1.6;
+}
+
+main {
+    max-width: 42rem;
+    margin-inline: auto;
+    padding: 2rem 1rem;
 }
