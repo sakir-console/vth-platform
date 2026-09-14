@@ -1,0 +1,46 @@
+{
+    "app": {
+        "name": "VTH",
+        "fullName": "Virtual Tutorial Home",
+        "logoAlt": "VTH — Virtual Tutorial Home",
+        "homeLink": "VTH — Virtual Tutorial Home, home page"
+    },
+    "a11y": {
+        "skipToContent": "Skip to main content",
+        "comingSoon": "Coming soon"
+    },
+    "theme": {
+        "toggle": "Change theme"
+    },
+    "language": {
+        "switchToEnglish": {
+            "short": "EN",
+            "label": "Switch to English"
+        },
+        "switchToBangla": {
+            "short": "বাং",
+            "label": "বাংলায় দেখুন"
+        }
+    },
+    "stores": {
+        "googlePlay": { "prefix": "GET IT ON", "name": "Google Play" },
+        "appStore": { "prefix": "DOWNLOAD ON THE", "prefixShort": "DOWNLOAD ON", "name": "App Store" },
+        "windows": { "prefix": "DOWNLOAD FOR", "name": "Windows" },
+        "macos": { "prefix": "DOWNLOAD FOR", "name": "macOS" }
+    },
+    "social": {
+        "facebook": "Facebook",
+        "youtube": "YouTube",
+        "linkedin": "LinkedIn",
+        "x": "X"
+    },
+    "notFound": {
+        "title": "Page not found",
+        "description": "The address you are looking for does not exist or has been moved.",
+        "home": "Back to the home page"
+    },
+    "errors": {
+        "network": "Could not reach the server. Please check your internet connection and try again.",
+        "unexpected": "Something unexpected went wrong. Please try again shortly."
+    }
+}

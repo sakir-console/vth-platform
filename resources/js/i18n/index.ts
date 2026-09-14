@@ -1,10 +1,16 @@
 import { createI18n } from 'vue-i18n';
 
-import bn from './locales/bn.json';
-import en from './locales/en.json';
+import bnAuth from './locales/bn/auth.json';
+import bnCommon from './locales/bn/common.json';
+import bnHome from './locales/bn/home.json';
+import bnMeta from './locales/bn/meta.json';
+import enAuth from './locales/en/auth.json';
+import enCommon from './locales/en/common.json';
+import enHome from './locales/en/home.json';
+import enMeta from './locales/en/meta.json';
 
 /**
- * Bangla is the source language: every key must exist in bn.json.
+ * Bangla is the source language: every key must exist in the bn files.
  * Other locales may temporarily miss keys; those fall back to Bangla.
  */
 export const SUPPORTED_LOCALES = ['bn', 'en'] as const;
@@ -12,6 +18,15 @@ export const SUPPORTED_LOCALES = ['bn', 'en'] as const;
 export type AppLocale = (typeof SUPPORTED_LOCALES)[number];
 
 export const DEFAULT_LOCALE: AppLocale = 'bn';
+
+/** Tags used for Intl number formatting and Open Graph metadata. */
+export const LOCALE_TAGS: Record<AppLocale, { intl: string; openGraph: string }> = {
+    bn: { intl: 'bn-BD', openGraph: 'bn_BD' },
+    en: { intl: 'en-BD', openGraph: 'en_GB' },
+};
+
+const bn = { ...bnCommon, ...bnHome, ...bnAuth, ...bnMeta };
+const en = { ...enCommon, ...enHome, ...enAuth, ...enMeta };
 
 export type MessageSchema = typeof bn;
 

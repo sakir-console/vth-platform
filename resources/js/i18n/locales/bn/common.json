@@ -1,0 +1,46 @@
+{
+    "app": {
+        "name": "ভিটিএইচ",
+        "fullName": "ভার্চুয়াল টিউটোরিয়াল হোম",
+        "logoAlt": "ভিটিএইচ — ভার্চুয়াল টিউটোরিয়াল হোম",
+        "homeLink": "ভিটিএইচ — ভার্চুয়াল টিউটোরিয়াল হোম, হোম পেজ"
+    },
+    "a11y": {
+        "skipToContent": "মূল কনটেন্টে যান",
+        "comingSoon": "শীঘ্রই আসছে"
+    },
+    "theme": {
+        "toggle": "থিম পরিবর্তন করুন"
+    },
+    "language": {
+        "switchToEnglish": {
+            "short": "EN",
+            "label": "Switch to English"
+        },
+        "switchToBangla": {
+            "short": "বাং",
+            "label": "বাংলায় দেখুন"
+        }
+    },
+    "stores": {
+        "googlePlay": { "prefix": "GET IT ON", "name": "Google Play" },
+        "appStore": { "prefix": "DOWNLOAD ON THE", "prefixShort": "DOWNLOAD ON", "name": "App Store" },
+        "windows": { "prefix": "DOWNLOAD FOR", "name": "Windows" },
+        "macos": { "prefix": "DOWNLOAD FOR", "name": "macOS" }
+    },
+    "social": {
+        "facebook": "Facebook",
+        "youtube": "YouTube",
+        "linkedin": "LinkedIn",
+        "x": "X"
+    },
+    "notFound": {
+        "title": "পাতাটি পাওয়া যায়নি",
+        "description": "আপনি যে ঠিকানাটি খুঁজছেন সেটি নেই অথবা সরিয়ে নেওয়া হয়েছে।",
+        "home": "প্রথম পাতায় ফিরুন"
+    },
+    "errors": {
+        "network": "সার্ভারের সঙ্গে সংযোগ করা যায়নি। ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।",
+        "unexpected": "অপ্রত্যাশিত একটি সমস্যা হয়েছে। কিছুক্ষণ পর আবার চেষ্টা করুন।"
+    }
+}

@@ -1,0 +1,563 @@
+{
+    "home": {
+        "header": {
+            "navLabel": "Main menu",
+            "what": {
+                "label": "About VTH",
+                "how": { "title": "How it teaches", "description": "Explains, asks, explains again" },
+                "reality": { "title": "In real life", "description": "At home, in the yard and in class" },
+                "stories": { "title": "Who it has helped", "description": "In the words of parents and teachers" }
+            },
+            "textbooks": {
+                "label": "Textbooks",
+                "bangla": { "title": "Bangla", "description": "Letters, conjuncts and reading" },
+                "math": { "title": "Maths", "description": "From times tables to fractions" },
+                "english": { "title": "English", "description": "Words and sentence building" },
+                "science": { "title": "Science", "description": "The world around us" },
+                "world": { "title": "Global Studies", "description": "Country, society and history" },
+                "bySubject": {
+                    "title": "Lessons by subject",
+                    "chip": "Class 3",
+                    "description": "Chapter by chapter, page by page"
+                }
+            },
+            "cost": {
+                "label": "Pricing",
+                "free": { "title": "Free lessons", "description": "Start without paying" },
+                "family": { "title": "Family pack", "description": "One pack for all siblings" },
+                "school": { "title": "School pack", "description": "For teachers and schools" }
+            },
+            "why": "Why it's different",
+            "contact": "Contact",
+            "search": "Search",
+            "login": "Log in",
+            "freeTrial": "Free trial",
+            "menu": "Menu"
+        },
+        "search": {
+            "dialogLabel": "Search",
+            "inputLabel": "Search by class, subject or page number",
+            "placeholder": "Type a class, subject or page number…",
+            "escapeKey": "ESC",
+            "popular": "Popular searches",
+            "tags": {
+                "conjuncts": "Conjunct letters",
+                "tables": "Times tables",
+                "fractions": "Fractions",
+                "multiplyDivide": "Multiplication & division",
+                "wordBuilding": "Word building",
+                "plantsAnimals": "Plants & animals"
+            }
+        },
+        "drawer": {
+            "label": "Mobile menu",
+            "close": "Close menu",
+            "howItWorks": "How it works",
+            "download": "Download the app",
+            "support": "Support: 096xx-xxxxxx · Every day, 9 am – 10 pm"
+        },
+        "hero": {
+            "imageAlt": "A schoolgirl in front of her school showing a Bangla lesson on the VTH app on her phone",
+            "kicker": {
+                "textbooks": "NCTB textbooks",
+                "notUnderstood": "“I didn't understand”",
+                "repeat": "As often as needed"
+            },
+            "titleLine1": "A virtual tutor at hand,",
+            "titleLine2": "so children learn at home",
+            "lede": "In villages a private tutor costs {cost} a month — more than many families can afford. VTH works from the pages of the child's own NCTB textbook: it explains, asks questions and spots mistakes — and when the child says “I didn't understand”, it explains again, more simply.",
+            "ledeCost": "Tk 500–1,500",
+            "seeHow": "See how it works",
+            "download": "Download the app",
+            "chips": {
+                "class3": "Class 3",
+                "bangla": "Bangla",
+                "math": "Maths",
+                "english": "English",
+                "science": "Science"
+            }
+        },
+        "stats": {
+            "subjects": { "value": "{count} subjects", "label": "Every Class 3 NCTB textbook" },
+            "ways": { "value": "{count} ways", "label": "To explain the same lesson again" },
+            "practice": { "value": "{count} minutes", "label": "Of practice aimed at weak spots" },
+            "routine": { "value": "{count} minutes", "label": "A short daily routine" }
+        },
+        "ticker": {
+            "label": "Class 3 lessons",
+            "pause": "Pause the scrolling list",
+            "all": "See all subjects",
+            "items": {
+                "conjuncts": { "chip": "Bangla", "text": "Amar Bangla Boi · Chapter 2 · Conjunct letters" },
+                "addSubtract": { "text": "Elementary Mathematics · Chapter 2 · Addition and subtraction" },
+                "multiply": {
+                    "chip": "Maths",
+                    "text": "Elementary Mathematics · Chapter 4 · Multiplication and times tables"
+                },
+                "sentences": { "text": "English For Today · Unit 5 · Making Sentences" },
+                "plantsAnimals": { "chip": "Science", "text": "Elementary Science · Chapter 3 · Plants and animals" },
+                "divide": { "text": "Elementary Mathematics · Chapter 5 · Division" },
+                "society": {
+                    "chip": "Global Studies",
+                    "text": "Bangladesh and Global Studies · Chapter 4 · Our society"
+                },
+                "religion": { "chip": "Religion", "text": "Religion and Moral Education · Chapter 2" }
+            }
+        },
+        "how": {
+            "eyebrow": "📖 How it teaches",
+            "title": "It teaches {highlight}",
+            "titleHighlight": "the way a tutor does",
+            "lede": "Not a video followed by a quiz — it explains, asks, spots mistakes and explains again.",
+            "steps": {
+                "explain": {
+                    "title": "First, it explains",
+                    "text": "The child gives the subject and page number — VTH explains exactly that lesson."
+                },
+                "ask": {
+                    "title": "Then, it asks",
+                    "text": "“Got it? Then show me” — two or three short questions check understanding."
+                },
+                "again": {
+                    "title": "Didn't get it? Once more",
+                    "text": "This time a different way — simpler words, drawings, real-life examples, small steps."
+                },
+                "back": {
+                    "title": "Still stuck? It goes back",
+                    "text": "The problem may not be in this lesson. It fixes the weak foundation first, then moves ahead."
+                }
+            }
+        },
+        "subjects": {
+            "eyebrow": "📚 Textbook subjects",
+            "title": "{highlight} in the NCTB books",
+            "titleHighlight": "Every subject",
+            "lede": "No new syllabus, no new books — just the book already in the child's hands.",
+            "cards": {
+                "bangla": { "name": "Bangla", "book": "Amar Bangla Boi", "focus": "Letters, conjuncts and reading" },
+                "math": {
+                    "name": "Maths",
+                    "book": "Elementary Mathematics",
+                    "focus": "From times tables to fractions"
+                },
+                "english": { "name": "English", "book": "English For Today", "focus": "Words and sentence building" },
+                "science": { "name": "Science", "book": "Elementary Science", "focus": "The world around us" },
+                "world": {
+                    "name": "Global Studies",
+                    "book": "Bangladesh and Global Studies",
+                    "focus": "Country, society and history"
+                },
+                "religion": {
+                    "name": "Religion",
+                    "book": "Religion and Moral Education",
+                    "focus": "A separate book for every faith"
+                }
+            }
+        },
+        "features": {
+            "eyebrow": "✨ What makes VTH different",
+            "title": "Not just showing videos — {highlight}",
+            "titleHighlight": "really explaining",
+            "lede": "“We find out where you're stuck, then explain it as simply as you need.”",
+            "carouselLabel": "Feature list",
+            "previous": "Previous feature",
+            "next": "Next feature",
+            "dot": "Feature {number}",
+            "cta": "See everything in the app",
+            "cards": {
+                "notUnderstood": {
+                    "pill": "✨ Key feature",
+                    "title": "The “I didn't understand” button",
+                    "label": "As many times as needed",
+                    "text": "No child is forced to rush through a lesson. Press the button when something isn't clear and the same topic is explained again — in simpler words, with drawings, real-life examples and small steps."
+                },
+                "rootCause": {
+                    "pill": "Finding the root",
+                    "title": "Where the weakness starts",
+                    "text": "Stuck on division? The real problem may be multiplication, or the times tables before that. Short questions find the weak spot, and learning restarts right there."
+                },
+                "textbook": {
+                    "pill": "Textbook companion",
+                    "title": "Page by page",
+                    "text": "No separate syllabus. Class 3 · Maths · Chapter 4 · Page 28 · Problem 3 — open the book and the tutor is right beside you."
+                },
+                "mistakes": {
+                    "pill": "Mistake tracking",
+                    "title": "It remembers the kind of mistake",
+                    "text": "Not just the score — it remembers which mistakes keep coming back, like mixing up numerators and denominators, or using the wrong verb tense in English."
+                },
+                "practice": {
+                    "pill": "Refresher",
+                    "title": "5 minutes of targeted practice",
+                    "text": "A short exercise for the mistake that keeps returning — and a three-minute refresher the next day."
+                },
+                "siblings": {
+                    "pill": "Shared phone",
+                    "title": "Separate profiles for siblings",
+                    "text": "One phone at home. Each child gets their own profile, their own progress and their own record of weak spots."
+                },
+                "offline": {
+                    "pill": "Offline",
+                    "title": "Works without a network",
+                    "text": "Voice and pictures instead of heavy videos. Download once and study all week without the internet."
+                }
+            }
+        },
+        "demo": {
+            "eyebrow": "Learning from mistakes",
+            "title": "No scolding for mistakes — {line2}",
+            "titleLine2": "“let's see why it went wrong”",
+            "text": "The child answers, and VTH sees where they are getting stuck. Every mistake comes with a simple reason — and when the same mistake keeps returning, VTH recognises that the problem lies not in this lesson but in an earlier foundation.",
+            "facts": {
+                "routine": "minute routine",
+                "books": "subjects of NCTB books",
+                "cost": "taka to get started"
+            },
+            "download": "Download the app",
+            "howItWorks": "How it works",
+            "exam": {
+                "label": "Sample question",
+                "count": "Question {current} / {total}",
+                "footer": "Sample lesson · playing automatically",
+                "why": "Why?",
+                "optionKeys": { "a": "A", "b": "B", "c": "C", "d": "D" }
+            },
+            "questions": {
+                "multiply": {
+                    "subject": "Class 3 · Elementary Mathematics",
+                    "question": "7 × 6 = ?",
+                    "options": { "a": "36", "b": "42", "c": "48", "d": "49" },
+                    "why": "Just add 7 six times: 7+7+7+7+7+7 = 42. If you don't remember the times table, place seven mangoes in each of six boxes and count them."
+                },
+                "conjunct": {
+                    "subject": "Class 3 · Amar Bangla Boi",
+                    "question": "Which conjunct letter is in the word ‘বন্ধু’?",
+                    "options": { "a": "ন্ধ", "b": "ব্ধ", "c": "ন্দ", "d": "দ্ধ" },
+                    "why": "Break ‘বন্ধু’ apart and you get ব + ন্‌ + ধ + উ. Here ন্‌ and ধ join to form ন্ধ."
+                },
+                "plants": {
+                    "subject": "Class 3 · Elementary Science",
+                    "question": "What do plants use to make their food?",
+                    "options": { "a": "Moonlight", "b": "Sunlight", "c": "Wind", "d": "The colour of the soil" },
+                    "why": "Leaves use sunlight, water and air to make their own food. That's why plants lean towards the sun."
+                },
+                "divide": {
+                    "subject": "Class 3 · Elementary Mathematics",
+                    "question": "18 ÷ 3 = ?",
+                    "options": { "a": "5", "b": "6", "c": "7", "d": "9" },
+                    "why": "Share 18 mangoes equally into three groups and each group gets 6. If this goes wrong, practise the 3 times table first."
+                }
+            }
+        },
+        "packages": {
+            "eyebrow": "Premium packages",
+            "title": "All packages {highlight}",
+            "titleHighlight": "at a glance",
+            "lede": "Choose the package that suits your needs and the time you need it for.",
+            "price": "৳{amount}",
+            "previousPrice": "Previous price",
+            "currentPrice": "Current price",
+            "notIncluded": "not included",
+            "details": "Details",
+            "pricingQuestion": "Questions about pricing?",
+            "plans": {
+                "free": {
+                    "chip": "Always free",
+                    "title": "Free lessons",
+                    "description": "Start without paying. A few lessons every day — no card or bKash needed.",
+                    "term": "Duration: forever",
+                    "features": {
+                        "daily": "3 lessons every day",
+                        "subjects": "Three subjects unlocked",
+                        "offline": "Offline downloads"
+                    },
+                    "cta": "Get started"
+                },
+                "monthly": {
+                    "chip": "Monthly",
+                    "title": "Monthly lessons",
+                    "description": "A whole month for one child — less than a single day of tuition.",
+                    "term": "Duration: 30 days",
+                    "features": {
+                        "all": "All lessons, all subjects",
+                        "offline": "Offline downloads",
+                        "voice": "Voice updates for guardians"
+                    },
+                    "cta": "Get it"
+                },
+                "family": {
+                    "ribbon": "Most popular",
+                    "chip": "For siblings",
+                    "title": "Family pack",
+                    "description": "One pack for all the siblings at home — separate profiles on one phone.",
+                    "term": "Duration: 1 year · up to 4 children",
+                    "features": {
+                        "profiles": "4 separate profiles",
+                        "subjects": "All Class 3 subjects",
+                        "offline": "Offline downloads"
+                    },
+                    "cta": "Get it"
+                },
+                "annual": {
+                    "chip": "Best value",
+                    "title": "Yearly lessons",
+                    "description": "A whole year for one child. Paid at once, it works out to less than Tk 25 a month.",
+                    "term": "Duration: 1 year",
+                    "features": {
+                        "all": "All lessons, all subjects",
+                        "offline": "Offline downloads",
+                        "voice": "Voice updates for guardians"
+                    },
+                    "cta": "Get it"
+                },
+                "school": {
+                    "chip": "Schools",
+                    "title": "Teacher & school pack",
+                    "description": "One teacher, one phone — check the whole class's work with printed answer sheets.",
+                    "price": "On request",
+                    "term": "For government and NGO schools",
+                    "features": {
+                        "profiles": "Profiles for the whole class",
+                        "sheets": "Printed answer sheets",
+                        "progress": "Progress by subject"
+                    },
+                    "cta": "Contact us"
+                }
+            }
+        },
+        "impact": {
+            "eyebrow": "In real life",
+            "title": "Where VTH {highlight}",
+            "titleHighlight": "makes a difference",
+            "lede": "At home, in the yard, in the classroom — wherever there is no one to explain.",
+            "cta": "Start in your home too",
+            "cards": {
+                "afterSchool": {
+                    "imageAlt": "A group of students carrying books, walking home from a village primary school",
+                    "title": "Class is over, the questions remain",
+                    "text": "When they don't understand, there is no one to ask",
+                    "tag": "This is where the problem starts"
+                },
+                "sharedPhone": {
+                    "imageAlt": "Siblings sitting on the floor at home reading a textbook around one mobile phone, with their mother beside them",
+                    "title": "One phone, several siblings",
+                    "text": "Each child has their own profile and their own class lessons",
+                    "tag": "At home · evening"
+                },
+                "studyGroup": {
+                    "imageAlt": "Students sitting on a mat outdoors, studying together with NCTB textbooks and a mobile phone",
+                    "title": "A tutor beside the open book",
+                    "text": "Explained chapter by chapter and page by page — even offline",
+                    "tag": "In the yard · midday"
+                },
+                "teacher": {
+                    "imageAlt": "A teacher in a classroom checking students' answer sheets on a mobile phone",
+                    "title": "More time for teachers",
+                    "text": "Check the whole class with printed answer sheets and one phone",
+                    "tag": "At school · between classes"
+                }
+            }
+        },
+        "guidelines": {
+            "eyebrow": "Class 3",
+            "title": "{highlight} for every subject",
+            "titleHighlight": "Special care",
+            "lede": "Lessons are built around the exact places where Class 3 children get stuck most in each subject.",
+            "tablistLabel": "Choose a subject",
+            "cta": "See lessons for this subject",
+            "subjects": {
+                "bangla": {
+                    "tab": "Bangla",
+                    "book": "Amar Bangla Boi",
+                    "title": "Conjunct letters trip children up the most",
+                    "text": "Reading speeds up in Class 3, but if a child can't recognise conjunct letters, reading stops altogether. VTH breaks words apart to show which two letters have joined.",
+                    "points": {
+                        "conjuncts": "Recognising and writing conjuncts",
+                        "spelling": "Spelling and word building",
+                        "comprehension": "Reading with understanding",
+                        "rhymes": "Rhymes and stories"
+                    }
+                },
+                "math": {
+                    "tab": "Maths",
+                    "book": "Elementary Mathematics",
+                    "title": "Weak times tables make multiplication and division hard",
+                    "text": "Multiplication and division begin in this class. When a child is stuck on division, VTH first checks their multiplication — and before that, their times tables.",
+                    "points": {
+                        "tables": "Times tables and multiplication",
+                        "division": "Division and remainders",
+                        "revision": "Addition and subtraction refresher",
+                        "geometry": "First steps in geometry"
+                    }
+                },
+                "english": {
+                    "tab": "English",
+                    "book": "English For Today",
+                    "title": "From recognising words to building sentences",
+                    "text": "Many children who know their letters still stall when building sentences. Small steps take them from words to sentences.",
+                    "points": {
+                        "spelling": "Words & Spelling",
+                        "sentences": "Making Sentences",
+                        "listening": "Learning pronunciation by listening",
+                        "answers": "Answering short questions"
+                    }
+                },
+                "science": {
+                    "tab": "Science",
+                    "book": "Elementary Science",
+                    "title": "Understanding the world, not memorising",
+                    "text": "Lessons on plants, animals and the environment use familiar examples from home — so nothing has to be learned by rote.",
+                    "points": {
+                        "living": "Plants and animals",
+                        "environment": "Our environment",
+                        "health": "Health and hygiene",
+                        "safety": "Staying safe"
+                    }
+                },
+                "world": {
+                    "tab": "Global Studies",
+                    "book": "Bangladesh and Global Studies",
+                    "title": "From family to country",
+                    "text": "Instead of memorising names and dates, the links between family, society and country are told like a story.",
+                    "points": {
+                        "family": "Family and society",
+                        "country": "Our country",
+                        "places": "Villages and towns",
+                        "liberation": "Stories of the Liberation War"
+                    }
+                }
+            }
+        },
+        "stories": {
+            "title": "Homes where {highlight}",
+            "titleHighlight": "it has helped",
+            "lede": "Not stories of great success — small changes. Understanding one sum, being able to say “I didn't understand”, raising a hand in class again.",
+            "cta": "Start in your home",
+            "items": {
+                "rehana": {
+                    "badge": "Guardian",
+                    "quote": "We couldn't afford a tutor, but now my daughter opens her book on her own.",
+                    "meta": "Rehana Begum · Homemaker, Netrokona"
+                },
+                "sajid": {
+                    "badge": "Student",
+                    "quote": "It doesn't get cross when I press ‘I didn't understand’ — it explains again.",
+                    "meta": "Sajid · Class 3, Kurigram"
+                },
+                "jahangir": {
+                    "badge": "Teacher",
+                    "quote": "Now I can spot in class who is stuck, and where.",
+                    "meta": "Md. Jahangir Alam · Assistant teacher"
+                },
+                "malek": {
+                    "badge": "Guardian",
+                    "quote": "I can't read, but I understand the weekly voice message.",
+                    "meta": "Abdul Malek · Farmer, Shariatpur"
+                }
+            }
+        },
+        "faq": {
+            "eyebrow": "Frequently asked questions",
+            "title": "Your {highlight},{lineBreak}our answers",
+            "titleHighlight": "questions",
+            "lede": "What parents and teachers ask most. If there is anything else you want to know, call us directly.",
+            "call": "Call us",
+            "hours": "Every day, 9 am – 10 pm",
+            "cta": "Download the app and see for yourself",
+            "items": {
+                "difference": {
+                    "question": "How is VTH different from YouTube or coaching?",
+                    "answer": "YouTube says “watch this video”; coaching says “join our class”. VTH says, “I'll find out where you are stuck, then explain it as simply as you need.” The goal isn't to finish the lesson — it's to understand it."
+                },
+                "notUnderstood": {
+                    "question": "What exactly happens when you press “I didn't understand”?",
+                    "answer": "The same explanation isn't simply replayed. The topic is rearranged and explained again — in simpler words, with drawings, with real-life examples and broken into small steps. As many times as needed."
+                },
+                "weakBasics": {
+                    "question": "My child struggles even with last year's lessons — will this still work?",
+                    "answer": "Yes, and that is exactly what VTH is for. If a Class 3 child is stuck on division, a few short questions check whether the real problem is multiplication, or the times tables before it. The foundation is fixed first, and only then does the child return to the actual lesson."
+                },
+                "newBooks": {
+                    "question": "Do I need to buy new books or a new syllabus?",
+                    "answer": "No. VTH doesn't create its own syllabus — the Class 3 NCTB books are at its centre. Enter the subject, chapter and page number, and the explanation starts from that very problem or lesson."
+                },
+                "replaceTutor": {
+                    "question": "Will VTH replace teachers or private tutors?",
+                    "answer": "No. It is not a substitute for class teachers, textbooks or tutors. For families who cannot pay Tk 500–1,500 a month for tuition, VTH fills the gap so a child's unanswered questions don't hold them back."
+                },
+                "weakInternet": {
+                    "question": "Our internet is weak and we have only one phone — will it work?",
+                    "answer": "Yes. Lessons are made of voice and pictures rather than heavy video, so they use little data; download them once and study all week without the internet. One phone can hold separate profiles for siblings, each with its own record of weak spots."
+                },
+                "guardianProgress": {
+                    "question": "I can't read — how will I follow my child's progress?",
+                    "answer": "There are no complicated reports or charts to look at. Once a week a short voice message in Bangla explains, in simple words, what has been learned and where help is still needed."
+                },
+                "cost": {
+                    "question": "How much does it cost?",
+                    "answer": "Getting started costs nothing — free lessons are always available. Full access is Tk 49 a month or Tk 299 a year. The one-year family pack for siblings costs Tk 499."
+                }
+            }
+        },
+        "download": {
+            "eyebrow": "Works on older phones",
+            "title": "Tonight, start on {line2}",
+            "titleLine2": "the lesson that didn't make sense",
+            "text": "Free to download, free to start. No card or bKash needed.",
+            "rating": "Small download · Runs on older Android phones · Works offline",
+            "phone": {
+                "today": { "title": "Today's lesson", "text": "Class 3 · Maths, page 28" },
+                "listen": { "title": "Listen and understand", "text": "A simple 2-minute explanation in Bangla" },
+                "foundation": { "title": "Earlier foundation", "text": "Weak times tables · those come first" },
+                "offline": { "title": "Saved for offline", "text": "This week's lessons are ready" },
+                "profiles": { "title": "Profiles", "text": "Sajid · Rumi · Mim" }
+            }
+        },
+        "footer": {
+            "about": "VTH gives simple Bangla explanations built on the child's own NCTB textbook. Where a private tutor is out of reach, VTH takes on the job of explaining the lessons a child didn't understand.",
+            "columns": {
+                "vth": {
+                    "title": "VTH",
+                    "how": "How it works",
+                    "reality": "Village realities",
+                    "cost": "What it costs",
+                    "sample": "Sample lesson",
+                    "stories": "In real life"
+                },
+                "features": {
+                    "title": "Features",
+                    "notUnderstood": "“I didn't understand”",
+                    "rootCause": "Finding weak spots",
+                    "textbook": "Textbook companion",
+                    "mistakes": "Mistake tracking",
+                    "practice": "5-minute refresher"
+                },
+                "subjects": {
+                    "title": "Subjects",
+                    "bangla": "Bangla",
+                    "math": "Maths",
+                    "english": "English",
+                    "science": "Science",
+                    "world": "Bangladesh and Global Studies"
+                },
+                "support": {
+                    "title": "Support",
+                    "faq": "Frequently asked questions",
+                    "schools": "Teachers and schools",
+                    "privacy": "Privacy policy",
+                    "terms": "Terms",
+                    "contact": "Contact"
+                }
+            },
+            "newsletter": {
+                "title": "Hear when new lessons are added",
+                "text": "One message a month, only useful news.",
+                "emailLabel": "Email",
+                "placeholder": "Your email address",
+                "comingSoon": "Coming soon"
+            },
+            "copyright": "© {year} Virtual Tutorial Home (VTH). All rights reserved."
+        },
+        "backToTop": "Back to top"
+    }
+}
