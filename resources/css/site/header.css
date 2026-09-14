@@ -1,0 +1,124 @@
+/*
+ * Migrated from D:\VTH-Frontend\assets\css\header.css (approved design).
+ * Keep values identical to the reference; see docs/design-migration.md.
+ */
+
+.header {
+  position: fixed; inset: 0 0 auto 0; z-index: var(--z-header);
+  height: var(--header-h);
+  background: color-mix(in srgb, var(--bg-alt) 78%, transparent);
+  backdrop-filter: saturate(180%) blur(14px);
+  -webkit-backdrop-filter: saturate(180%) blur(14px);
+  border-bottom: 1px solid transparent;
+  transition: background-color var(--t-base), border-color var(--t-base),
+              box-shadow var(--t-base), height var(--t-base);
+}
+.header.is-stuck {
+  height: 64px;
+  background: color-mix(in srgb, var(--bg-alt) 92%, transparent);
+  border-bottom-color: var(--line);
+  box-shadow: var(--shadow-sm);
+}
+
+.header__inner {
+  height: 100%;
+  display: flex; align-items: center; gap: var(--sp-6);
+}
+
+/* ----------------------------------------------------------------- Logo -- */
+.logo { display: flex; align-items: center; gap: .6rem; flex: none; }
+
+/* The VTH mark already contains the wordmark and tagline, so it is used as one
+   image. Intrinsic width/height are on the tag to reserve space before load. */
+.logo__img {
+  height: 48px; width: auto; flex: none;
+  transition: transform var(--t-base), height var(--t-base);
+}
+.logo:hover .logo__img { transform: scale(1.04); }
+.header.is-stuck .logo__img { height: 40px; }
+.logo__img--sm { height: 40px; }
+/* Dark footer: the mark's deep purple half needs lifting off the near-black */
+.logo__img--footer { height: 54px; filter: brightness(1.14) saturate(1.06); }
+
+/* ------------------------------------------------------------------ Nav -- */
+.nav { display: flex; align-items: center; gap: .15rem; margin-inline: auto; }
+
+.nav__item { position: relative; }
+
+.nav__link {
+  display: inline-flex; align-items: center; gap: .3rem;
+  padding: .55rem .7rem; border-radius: var(--r-md);
+  font-weight: 600; font-size: .93rem; color: var(--text-2);
+  transition: color var(--t-fast), background-color var(--t-fast);
+}
+.nav__link:hover, .nav__item.is-open > .nav__link { color: var(--brand); background: var(--brand-soft); }
+.nav__link .caret { width: 14px; height: 14px; transition: transform var(--t-base); }
+.nav__item.is-open .caret { transform: rotate(180deg); }
+
+/* Mega dropdown panel */
+.mega {
+  position: absolute; top: calc(100% + 10px); left: 50%;
+  transform: translateX(-50%) translateY(-8px);
+  min-width: 300px; padding: .55rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-lg);
+  opacity: 0; visibility: hidden; pointer-events: none;
+  transition: opacity var(--t-base), transform var(--t-base), visibility var(--t-base);
+}
+.nav__item.is-open .mega { opacity: 1; visibility: visible; pointer-events: auto; transform: translateX(-50%) translateY(0); }
+.mega--wide { min-width: 520px; display: grid; grid-template-columns: 1fr 1fr; gap: .25rem; }
+
+.mega__link {
+  display: flex; align-items: flex-start; gap: .7rem;
+  padding: .6rem .7rem; border-radius: var(--r-md);
+  transition: background-color var(--t-fast);
+}
+.mega__link:hover { background: var(--bg-muted); }
+.mega__link .icon-tile { width: 36px; height: 36px; border-radius: 10px; }
+.mega__link .icon-tile svg { width: 18px; height: 18px; }
+.mega__t { font-weight: 700; font-size: .9rem; line-height: 1.3; display: flex; align-items: center; gap: .4rem; }
+.mega__d { font-size: var(--fs-xs); color: var(--text-muted); line-height: 1.45; }
+
+/* --------------------------------------------------------- Header tools -- */
+.header__tools { display: flex; align-items: center; gap: .5rem; flex: none; }
+
+.header__login {
+  display: inline-flex; align-items: center; gap: .4rem;
+  font-weight: 600; font-size: .93rem; color: var(--text-2);
+  padding: .5rem .6rem; border-radius: var(--r-md);
+  transition: color var(--t-fast);
+}
+.header__login:hover { color: var(--brand); }
+.header__login svg { width: 17px; height: 17px; }
+
+/* Hamburger */
+.burger { display: none; width: 42px; height: 42px; place-items: center; border-radius: var(--r-md); }
+.burger span {
+  display: block; width: 20px; height: 2px; border-radius: 2px;
+  background: var(--text); position: relative;
+  transition: transform var(--t-base), opacity var(--t-fast);
+}
+.burger span::before, .burger span::after {
+  content: ""; position: absolute; left: 0; width: 20px; height: 2px;
+  border-radius: 2px; background: var(--text);
+  transition: transform var(--t-base), top var(--t-base);
+}
+.burger span::before { top: -6px; }
+.burger span::after  { top: 6px; }
+body.drawer-open .burger span { background: transparent; }
+body.drawer-open .burger span::before { top: 0; transform: rotate(45deg); }
+body.drawer-open .burger span::after  { top: 0; transform: rotate(-45deg); }
+
+/* -------------------------------------------------------- Responsive nav -- */
+@media (max-width: 1100px) {
+  .nav { display: none; }
+  .header__login { display: none; }
+  .burger { display: grid; }
+  .header__tools { margin-inline-start: auto; }
+  .header__inner { gap: var(--sp-3); }
+}
+@media (max-width: 560px) {
+  .header__tools .btn { display: none; }
+}

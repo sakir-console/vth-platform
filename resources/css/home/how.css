@@ -1,0 +1,67 @@
+/*
+ * Migrated from D:\VTH-Frontend\assets\css\sections.css (approved design).
+ * Keep values identical to the reference; see docs/design-migration.md.
+ */
+
+/* ----------------------------------------------------------- 01. Steps -- */
+.steps {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--sp-5);
+  position: relative;
+  padding-top: 30px;            /* room for the badges and connectors to sit in */
+}
+
+.step {
+  --step-c: var(--brand);
+  position: relative; z-index: 1;
+  background: var(--surface); border: 1px solid var(--line);
+  border-radius: 24px;
+  padding: var(--sp-12) var(--sp-6) var(--sp-8);
+  text-align: center;
+  box-shadow: var(--shadow-sm);
+  transition: transform var(--t-base), box-shadow var(--t-base), border-color var(--t-base);
+}
+.step--2 { --step-c: var(--accent); }
+.step--3 { --step-c: var(--violet); }
+.step--4 { --step-c: var(--success); }
+
+.step:hover {
+  transform: translateY(-6px);
+  box-shadow: var(--shadow-lg);
+  border-color: color-mix(in srgb, var(--step-c) 34%, var(--line));
+}
+.step:hover .icon-tile { transform: scale(1.07); }
+
+/* Numbered circle straddling the top edge of each card */
+.step__num {
+  position: absolute; top: -24px; left: 50%; transform: translateX(-50%);
+  display: grid; place-items: center;
+  width: 48px; height: 48px; border-radius: 50%;
+  background: var(--step-c); color: #fff;
+  font-size: .95rem; font-weight: 700; letter-spacing: -.01em;
+  border: 4px solid var(--bg);
+  box-shadow: 0 8px 18px -6px color-mix(in srgb, var(--step-c) 65%, transparent);
+}
+
+.step .icon-tile { margin: 0 auto var(--sp-5); }
+.step h4 { margin-bottom: .6rem; font-size: 1.18rem; }
+.step p { font-size: .94rem; color: var(--text-muted); line-height: 1.7; }
+
+/* Curved dashed connectors, centred on each gap between the cards */
+.step-arrow {
+  position: absolute; top: 10px;
+  width: 160px; height: 46px;
+  transform: translateX(-50%);
+  z-index: 0; pointer-events: none;
+}
+.step-arrow--1 { left: 25%; color: color-mix(in srgb, var(--brand) 62%, transparent); }
+.step-arrow--2 { left: 50%; color: color-mix(in srgb, var(--accent) 68%, transparent); }
+.step-arrow--3 { left: 75%; color: color-mix(in srgb, var(--violet) 62%, transparent); }
+
+/* -------------------------------------------------- Section responsive -- */
+@media (max-width: 1024px) {
+  .steps { grid-template-columns: repeat(2, 1fr); row-gap: var(--sp-10); }
+  .step-arrow { display: none; }
+}
+@media (max-width: 640px) {
+  .steps { grid-template-columns: 1fr; gap: var(--sp-10); }
+}

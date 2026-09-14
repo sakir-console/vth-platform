@@ -1,0 +1,39 @@
+/*
+ * Migrated from D:\VTH-Frontend\assets\css\header.css (approved design).
+ * Keep values identical to the reference; see docs/design-migration.md.
+ */
+
+/* --------------------------------------------------------- Search panel -- */
+.search-panel {
+  position: fixed; inset: 0; z-index: var(--z-modal);
+  display: grid; place-items: start center;
+  padding-top: 14vh;
+  background: color-mix(in srgb, var(--ink-bg) 62%, transparent);
+  backdrop-filter: blur(6px);
+  opacity: 0; visibility: hidden; transition: opacity var(--t-base), visibility var(--t-base);
+}
+.search-panel.is-open { opacity: 1; visibility: visible; }
+.search-panel__box {
+  width: min(640px, 92vw);
+  background: var(--surface); border: 1px solid var(--line);
+  border-radius: var(--r-xl); box-shadow: var(--shadow-xl);
+  padding: var(--sp-5); transform: translateY(-14px);
+  transition: transform var(--t-slow);
+}
+.search-panel.is-open .search-panel__box { transform: none; }
+.search-field {
+  display: flex; align-items: center; gap: .7rem;
+  border: 1.5px solid var(--line-strong); border-radius: var(--r-lg);
+  padding: .8rem 1rem; transition: border-color var(--t-fast);
+}
+.search-field:focus-within { border-color: var(--brand); box-shadow: 0 0 0 4px var(--ring); }
+.search-field input { flex: 1; border: 0; outline: 0; background: none; font-size: 1rem; }
+.search-field svg { width: 20px; height: 20px; color: var(--text-muted); flex: none; }
+.search-hint { margin-top: var(--sp-4); font-size: var(--fs-xs); color: var(--text-muted); }
+.search-tags { display: flex; flex-wrap: wrap; gap: .45rem; margin-top: .6rem; }
+.search-tags button {
+  font-size: var(--fs-xs); font-weight: 600; padding: .3rem .7rem;
+  border-radius: var(--r-full); background: var(--bg-muted); color: var(--text-2);
+  transition: background-color var(--t-fast), color var(--t-fast);
+}
+.search-tags button:hover { background: var(--brand); color: #fff; }

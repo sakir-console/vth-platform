@@ -1,0 +1,44 @@
+/*
+ * Migrated from D:\VTH-Frontend\assets\css\sections2.css (approved design).
+ * Keep values identical to the reference; see docs/design-migration.md.
+ */
+
+/* ------------------------------------------------- 07. Guideline tabs -- */
+.tabs { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; margin-bottom: var(--sp-8); }
+.tab {
+  padding: .5rem 1.15rem; border-radius: var(--r-full);
+  font-weight: 700; font-size: .92rem; color: var(--text-2);
+  border: 1.5px solid var(--line-strong); background: var(--surface);
+  transition: all var(--t-fast);
+}
+.tab:hover { border-color: var(--brand); color: var(--brand); }
+.tab.is-active { background: var(--grad-brand); border-color: transparent; color: #fff; box-shadow: var(--shadow-brand); }
+
+.guide {
+  display: none;
+  grid-template-columns: 1.15fr 1fr; gap: clamp(1.5rem, 4vw, 3rem);
+  align-items: center;
+  background: var(--surface); border: 1px solid var(--line);
+  border-radius: var(--r-2xl); padding: clamp(1.5rem, 3.5vw, 2.75rem);
+  box-shadow: var(--shadow-md);
+}
+.guide.is-active { display: grid; animation: fade-up .45s var(--ease); }
+
+.guide h3 { margin: var(--sp-3) 0 var(--sp-3); }
+.guide p { color: var(--text-muted); font-size: .98rem; margin-bottom: var(--sp-6); }
+.guide__points { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-3); }
+.guide__point {
+  display: flex; align-items: center; gap: .6rem;
+  padding: .7rem .85rem; border-radius: var(--r-md);
+  background: var(--bg-muted); font-size: var(--fs-sm); font-weight: 600;
+  transition: background-color var(--t-fast), transform var(--t-fast);
+}
+.guide__point:hover { background: var(--brand-soft); transform: translateX(3px); }
+.guide__point .icon-tile { width: 30px; height: 30px; border-radius: 8px; }
+.guide__point .icon-tile svg { width: 15px; height: 15px; }
+@media (max-width: 1024px) {
+  .guide { grid-template-columns: 1fr; }
+}
+@media (max-width: 760px) {
+  .guide__points { grid-template-columns: 1fr; }
+}

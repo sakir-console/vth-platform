@@ -1,0 +1,52 @@
+/*
+ * Migrated from D:\VTH-Frontend\assets\css\sections2.css (approved design).
+ * Keep values identical to the reference; see docs/design-migration.md.
+ */
+
+/* ------------------------------------------------------------ 09. FAQ -- */
+.faq__grid { display: grid; grid-template-columns: .78fr 1.22fr; gap: clamp(2rem, 5vw, 4rem); align-items: start; }
+.faq__aside h2 { margin-bottom: var(--sp-4); }
+.faq__aside h2 span { color: var(--accent); }
+.faq__aside p { color: var(--text-muted); margin-bottom: var(--sp-6); }
+.faq__call {
+  display: flex; align-items: center; gap: var(--sp-3);
+  padding: var(--sp-4); border-radius: var(--r-lg);
+  background: var(--surface); border: 1px solid var(--line);
+}
+.faq__call div { display: grid; }
+.faq__call b { font-size: .95rem; }
+.faq__call span { font-size: var(--fs-xs); color: var(--text-muted); }
+
+.acc { display: grid; gap: .7rem; }
+.acc__item {
+  background: var(--surface); border: 1px solid var(--line);
+  border-radius: var(--r-lg); overflow: hidden;
+  transition: border-color var(--t-base), box-shadow var(--t-base);
+}
+.acc__item.is-open { border-color: color-mix(in srgb, var(--brand) 40%, var(--line)); box-shadow: var(--shadow-md); }
+.acc__btn {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--sp-4);
+  width: 100%; text-align: left; padding: var(--sp-4) var(--sp-5);
+  font-weight: 700; font-size: .98rem; line-height: 1.55;
+  transition: color var(--t-fast);
+}
+.acc__btn:hover { color: var(--brand); }
+.acc__item.is-open .acc__btn { color: var(--brand); }
+.acc__icon {
+  flex: none; display: grid; place-items: center;
+  width: 26px; height: 26px; border-radius: 50%;
+  background: var(--bg-muted); color: var(--text-2);
+  transition: transform var(--t-base), background-color var(--t-base), color var(--t-base);
+}
+.acc__icon svg { width: 13px; height: 13px; }
+.acc__item.is-open .acc__icon { transform: rotate(45deg); background: var(--brand); color: #fff; }
+.acc__panel { display: grid; grid-template-rows: 0fr; transition: grid-template-rows var(--t-slow); }
+.acc__item.is-open .acc__panel { grid-template-rows: 1fr; }
+.acc__inner { overflow: hidden; }
+.acc__inner p {
+  padding: 0 var(--sp-5) var(--sp-5);
+  font-size: var(--fs-sm); color: var(--text-muted); line-height: 1.75;
+}
+@media (max-width: 1024px) {
+  .faq__grid { grid-template-columns: 1fr; }
+}

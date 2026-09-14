@@ -1,0 +1,128 @@
+/*
+ * Migrated from D:\VTH-Frontend\assets\css\sections.css (approved design).
+ * Keep values identical to the reference; see docs/design-migration.md.
+ */
+
+/* -------------------------------------------------------- 03. Features -- */
+.fcar { position: relative; }
+
+.fcar__track {
+  --per-view: 3;
+  display: grid; grid-auto-flow: column;
+  grid-auto-columns: calc((100% - (var(--per-view) - 1) * var(--sp-4)) / var(--per-view));
+  gap: var(--sp-4);
+  overflow-x: auto; overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory; scroll-behavior: smooth;
+  padding-block: 8px;
+  scrollbar-width: none;               /* the dots are the affordance here */
+}
+.fcar__track::-webkit-scrollbar { display: none; }
+
+.fcard {
+  scroll-snap-align: start;
+  position: relative; overflow: hidden;
+  display: flex; flex-direction: column;
+  min-height: 340px;
+  background: var(--surface); border: 1px solid var(--line);
+  border-radius: 20px; padding: var(--sp-6);
+  box-shadow: var(--shadow-sm);
+  transition: transform var(--t-base), box-shadow var(--t-base), border-color var(--t-base);
+}
+.fcard:hover {
+  transform: translateY(-6px); box-shadow: var(--shadow-lg);
+  border-color: color-mix(in srgb, var(--brand) 30%, var(--line));
+}
+.fcard:hover .fcard__icon { transform: scale(1.07) rotate(-5deg); }
+
+.fcard__top {
+  display: flex; align-items: flex-start; justify-content: space-between;
+  gap: var(--sp-3); margin-bottom: var(--sp-6);
+}
+.fcard__icon {
+  display: grid; place-items: center;
+  width: 58px; height: 58px; border-radius: 16px;
+  background: var(--brand-soft); color: var(--brand); flex: none;
+  transition: transform var(--t-base);
+}
+.fcard__icon svg { width: 26px; height: 26px; }
+.fcard__icon--light { background: #fff; color: var(--brand); box-shadow: 0 10px 22px -10px rgba(0,0,0,.7); }
+
+.fcard h4 { font-size: 1.22rem; margin-bottom: .35rem; }
+.fcard p { font-size: .95rem; color: var(--text-muted); line-height: 1.75; }
+.fcard__label {
+  display: block; font-size: .85rem; font-weight: 700;
+  color: var(--gold); margin-bottom: var(--sp-4);
+}
+
+/* Featured card goes dark */
+.fcard--dark {
+  background: linear-gradient(158deg, #241b52 0%, #140f33 46%, #0b0820 100%);
+  border-color: rgba(255,255,255,.12); color: #fff;
+}
+.fcard--dark::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(62% 52% at 84% 8%, rgba(120,100,255,.34) 0%, transparent 70%);
+}
+.fcard--dark > * { position: relative; }
+.fcard--dark p { color: var(--text-inverse-2); }
+.fcard--dark:hover { border-color: rgba(255,255,255,.28); }
+
+/* Status pills, top-right of each card */
+.fpill {
+  display: inline-flex; align-items: center; gap: .3rem;
+  padding: .28rem .68rem; border-radius: var(--r-full);
+  font-size: .74rem; font-weight: 700; white-space: nowrap; flex: none;
+}
+.fpill--gold   { background: var(--grad-gold); color: #4a2f00; box-shadow: 0 8px 16px -8px rgba(240,165,0,.9); }
+.fpill--orange { background: var(--accent-soft); color: var(--accent-600); }
+.fpill--red    { background: var(--danger-soft); color: var(--danger); }
+.fpill--green  { background: var(--success-soft); color: var(--success); }
+.fpill--violet { background: var(--violet-soft); color: var(--violet); }
+.fpill--blue   { background: var(--brand-soft); color: var(--brand); }
+
+/* Circular prev/next controls straddling the rail edges */
+.fcar__nav {
+  position: absolute; top: 50%; z-index: 3;
+  width: 46px; height: 46px; border-radius: 50%;
+  display: grid; place-items: center;
+  background: var(--surface); color: var(--text);
+  border: 1px solid var(--line); box-shadow: var(--shadow-lg);
+  transition: opacity var(--t-base), visibility var(--t-base),
+              transform var(--t-fast), background-color var(--t-fast), color var(--t-fast);
+}
+.fcar__nav:hover { background: var(--brand); color: #fff; border-color: var(--brand); transform: translateY(-50%) scale(1.08); }
+.fcar__nav svg { width: 19px; height: 19px; }
+.fcar__nav--prev { left: -22px;  transform: translateY(-50%) rotate(180deg); }
+.fcar__nav--next { right: -22px; transform: translateY(-50%); }
+.fcar__nav--prev:hover { transform: translateY(-50%) rotate(180deg) scale(1.08); }
+.fcar__nav.is-off { opacity: 0; visibility: hidden; }
+
+/* Dot pagination — the active one stretches into a bar */
+.fcar__dots {
+  display: flex; align-items: center; justify-content: center; gap: .45rem;
+  margin-top: var(--sp-8);
+}
+.fcar__dots button {
+  width: 8px; height: 8px; border-radius: var(--r-full);
+  background: var(--line-strong);
+  transition: width var(--t-base), background-color var(--t-base);
+}
+.fcar__dots button:hover { background: var(--text-muted); }
+.fcar__dots button.is-active { width: 26px; background: var(--accent); }
+
+/* -------------------------------------------------- Section responsive -- */
+@media (max-width: 1024px) {
+  .fcar__track { --per-view: 2; }
+}
+@media (max-width: 900px) {
+  /* Arrows sit outside the rail; below this they would collide with the gutter */
+  .fcar__nav { display: none; }
+}
+@media (max-width: 640px) {
+  .fcar__track {
+    --per-view: 1;
+    margin-inline: calc(var(--gutter) * -1);
+    padding-inline: var(--gutter);
+  }
+  .fcard { min-height: 0; }
+}

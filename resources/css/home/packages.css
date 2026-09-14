@@ -1,0 +1,59 @@
+/*
+ * Migrated from D:\VTH-Frontend\assets\css\sections2.css (approved design).
+ * Keep values identical to the reference; see docs/design-migration.md.
+ */
+
+/* -------------------------------------------------------- 05. Packages -- */
+.packs {
+  display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--sp-4);
+  align-items: stretch;
+}
+.pack {
+  position: relative; display: flex; flex-direction: column;
+  background: var(--surface); border: 1px solid var(--line);
+  border-radius: var(--r-xl); padding: var(--sp-5);
+  transition: transform var(--t-base), box-shadow var(--t-base), border-color var(--t-base);
+}
+.pack:hover { transform: translateY(-6px); box-shadow: var(--shadow-lg); }
+.pack--featured {
+  border-color: var(--danger);
+  box-shadow: 0 20px 44px -18px color-mix(in srgb, var(--danger) 55%, transparent);
+}
+.pack__ribbon {
+  position: absolute; top: -11px; left: 50%; transform: translateX(-50%);
+  padding: .2rem .8rem; border-radius: var(--r-full);
+  background: var(--grad-sunset); color: #fff;
+  font-size: var(--fs-xs); font-weight: 800; white-space: nowrap;
+  box-shadow: var(--shadow-accent);
+}
+.pack__top { display: flex; align-items: center; justify-content: space-between; gap: .5rem; margin-bottom: var(--sp-3); }
+.pack h4 { font-size: 1rem; line-height: 1.45; min-height: 2.9em; }
+.pack__desc { font-size: var(--fs-xs); color: var(--text-muted); line-height: 1.6; min-height: 4.8em; }
+
+.pack__price { margin: var(--sp-4) 0 var(--sp-2); display: flex; align-items: baseline; gap: .5rem; flex-wrap: wrap; }
+.pack__was { font-size: var(--fs-sm); color: var(--text-muted); text-decoration: line-through; }
+.pack__now { font-size: 1.75rem; font-weight: 800; letter-spacing: -.02em; color: var(--text); }
+.pack__now--free { color: var(--success); }
+.pack__term { font-size: var(--fs-xs); color: var(--text-muted); }
+
+.pack__list { display: grid; gap: .5rem; margin: var(--sp-4) 0 var(--sp-5); flex: 1; }
+.pack__list li { display: flex; align-items: flex-start; gap: .5rem; font-size: var(--fs-sm); color: var(--text-2); }
+.pack__list svg { width: 15px; height: 15px; flex: none; margin-top: .35em; color: var(--success); }
+.pack__list li.off { color: var(--text-muted); }
+.pack__list li.off svg { color: var(--text-muted); opacity: .6; }
+.pack__more { margin-top: .7rem; display: flex; justify-content: center; }
+
+/* -------------------------------------------------- Section responsive -- */
+@media (max-width: 1180px) {
+  .packs { grid-template-columns: repeat(3, 1fr); }
+}
+@media (max-width: 760px) {
+  .packs {
+    grid-template-columns: none;
+    grid-auto-flow: column; grid-auto-columns: minmax(268px, 84%);
+    overflow-x: auto; scroll-snap-type: x mandatory;
+    padding-block: 14px; margin-inline: calc(var(--gutter) * -1);
+    padding-inline: var(--gutter);
+  }
+  .pack { scroll-snap-align: center; }
+}

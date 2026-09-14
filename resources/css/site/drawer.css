@@ -1,0 +1,54 @@
+/*
+ * Migrated from D:\VTH-Frontend\assets\css\header.css (approved design).
+ * Keep values identical to the reference; see docs/design-migration.md.
+ */
+
+/* -------------------------------------------------------- Mobile drawer -- */
+.drawer-scrim {
+  position: fixed; inset: 0; z-index: calc(var(--z-drawer) - 1);
+  background: rgba(8,8,16,.5); backdrop-filter: blur(3px);
+  opacity: 0; visibility: hidden; transition: opacity var(--t-base), visibility var(--t-base);
+}
+body.drawer-open .drawer-scrim { opacity: 1; visibility: visible; }
+
+.drawer {
+  position: fixed; top: 0; right: 0; bottom: 0; z-index: var(--z-drawer);
+  width: min(360px, 88vw);
+  background: var(--bg-alt);
+  border-left: 1px solid var(--line);
+  transform: translateX(100%);
+  transition: transform var(--t-slow);
+  display: flex; flex-direction: column;
+  overflow-y: auto; overscroll-behavior: contain;
+}
+body.drawer-open .drawer { transform: none; }
+
+.drawer__head {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: var(--sp-4) var(--sp-5);
+  border-bottom: 1px solid var(--line);
+  position: sticky; top: 0; background: var(--bg-alt); z-index: 2;
+}
+.drawer__body { padding: var(--sp-4) var(--sp-5) var(--sp-8); flex: 1; }
+
+.acc-nav { border-bottom: 1px solid var(--line); }
+.acc-nav__btn {
+  display: flex; align-items: center; justify-content: space-between; gap: .5rem;
+  width: 100%; padding: .95rem 0; font-weight: 700; font-size: 1rem; text-align: left;
+}
+.acc-nav__btn svg { width: 16px; height: 16px; color: var(--text-muted); transition: transform var(--t-base); }
+.acc-nav.is-open .acc-nav__btn { color: var(--brand); }
+.acc-nav.is-open .acc-nav__btn svg { transform: rotate(180deg); color: var(--brand); }
+.acc-nav__panel { display: grid; grid-template-rows: 0fr; transition: grid-template-rows var(--t-slow); }
+.acc-nav.is-open .acc-nav__panel { grid-template-rows: 1fr; }
+.acc-nav__inner { overflow: hidden; }
+.acc-nav__inner a {
+  display: block; padding: .55rem 0 .55rem .9rem; font-size: .92rem;
+  color: var(--text-muted); border-left: 2px solid var(--line);
+  transition: color var(--t-fast), border-color var(--t-fast);
+}
+.acc-nav__inner a:hover { color: var(--brand); border-left-color: var(--brand); }
+.acc-nav__inner { padding-bottom: .5rem; }
+
+.drawer__cta { display: grid; gap: .6rem; margin-top: var(--sp-6); }
+.drawer__meta { margin-top: var(--sp-6); font-size: var(--fs-xs); color: var(--text-muted); }

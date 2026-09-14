@@ -1,0 +1,75 @@
+/*
+ * Migrated from D:\VTH-Frontend\assets\css\hero.css (approved design).
+ * Keep values identical to the reference; see docs/design-migration.md.
+ */
+
+/* -------------------------------------------------- Live circular ticker -- */
+.ticker {
+  background: var(--ink-bg-2);
+  border-block: 1px solid rgba(255,255,255,.09);
+  color: var(--text-inverse);
+  display: flex; align-items: center; gap: var(--sp-3);
+  padding: .55rem var(--sp-5);
+  overflow: hidden;
+}
+/* Floating rounded pill rather than a full-bleed block */
+.ticker__label {
+  display: inline-flex; align-items: center; gap: .45rem;
+  padding: .6rem 1.3rem; flex: none;
+  border-radius: var(--r-full);
+  background: linear-gradient(90deg, #f5701a 0%, #d6216c 100%); color: #fff;
+  font-size: .96rem; font-weight: 800; white-space: nowrap;
+  box-shadow: 0 8px 20px -8px color-mix(in srgb, var(--accent) 85%, transparent);
+  z-index: 2;
+}
+.ticker__label .dot-live { background: #fff; box-shadow: 0 0 0 0 rgba(255,255,255,.8); }
+.ticker__label svg { width: 14px; height: 14px; }
+
+/* Pause / resume the marquee */
+.ticker__pause {
+  flex: none; display: grid; place-items: center;
+  width: 34px; height: 34px; border-radius: 50%;
+  background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.16);
+  color: #fff;
+  transition: background-color var(--t-fast), border-color var(--t-fast), transform var(--t-fast);
+}
+.ticker__pause:hover { background: rgba(255,255,255,.18); border-color: rgba(255,255,255,.34); transform: scale(1.07); }
+.ticker__pause svg { width: 15px; height: 15px; }
+.ticker__pause .ic-play { display: none; }
+.ticker.is-paused .ticker__pause .ic-pause { display: none; }
+.ticker.is-paused .ticker__pause .ic-play { display: block; }
+.ticker__viewport { overflow: hidden; flex: 1; display: flex; align-items: center; }
+.ticker__track {
+  display: flex; align-items: center; gap: 0;
+  animation: ticker-scroll 46s linear infinite;
+  will-change: transform;
+}
+.ticker:hover .ticker__track,
+.ticker.is-paused .ticker__track { animation-play-state: paused; }
+.ticker__item {
+  display: inline-flex; align-items: center; gap: .5rem;
+  padding: .35rem 1.4rem; font-size: var(--fs-sm); color: var(--text-inverse-2);
+  white-space: nowrap; transition: color var(--t-fast);
+}
+.ticker__item:hover { color: #fff; }
+.ticker__item::after {
+  content: ""; width: 4px; height: 4px; border-radius: 50%;
+  background: rgba(255,255,255,.25); margin-left: 1.1rem;
+}
+.ticker__item .chip { background: rgba(255,255,255,.1); color: var(--gold); }
+@keyframes ticker-scroll {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-50%); }
+}
+.ticker__all {
+  flex: none; display: flex; align-items: center; gap: .35rem;
+  font-size: var(--fs-sm); font-weight: 700; color: var(--gold);
+  white-space: nowrap; z-index: 2;
+  transition: gap var(--t-fast);
+}
+.ticker__all:hover { gap: .6rem; }
+.ticker__all svg { width: 14px; height: 14px; }
+@media (max-width: 640px) {
+  .ticker__all { display: none; }
+  .ticker__label { padding-inline: .8rem; font-size: var(--fs-xs); }
+}

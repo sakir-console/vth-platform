@@ -1,0 +1,107 @@
+/*
+ * Migrated from D:\VTH-Frontend\assets\css\sections.css (approved design).
+ * Keep values identical to the reference; see docs/design-migration.md.
+ */
+
+/* -------------------------------------------------- 04. Free demo exam -- */
+.demo { position: relative; overflow: hidden; }
+.demo::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background:
+    radial-gradient(48% 60% at 14% 22%, rgba(76,66,255,.42) 0%, transparent 70%),
+    radial-gradient(46% 54% at 88% 76%, rgba(124,58,237,.3) 0%, transparent 70%);
+}
+.demo__grid {
+  position: relative;
+  display: grid; grid-template-columns: 1fr 1.05fr; gap: clamp(2rem, 5vw, 4rem);
+  align-items: center;
+}
+.demo__copy h2 { margin-bottom: var(--sp-4); }
+.demo__copy h2 .line2 { display: block; background: var(--grad-gold);
+  -webkit-background-clip: text; background-clip: text; color: transparent; }
+.demo__copy p { color: var(--text-inverse-2); }
+
+.demo__facts { display: flex; gap: var(--sp-6); margin: var(--sp-6) 0 var(--sp-8); }
+.demo__fact { display: grid; }
+.demo__fact b { font-size: 1.7rem; font-weight: 800; color: var(--gold); line-height: 1.1; }
+.demo__fact span { font-size: var(--fs-xs); color: var(--text-inverse-2); }
+.demo__actions { display: flex; flex-wrap: wrap; gap: var(--sp-3); align-items: center; }
+
+/* Exam mock UI card */
+.exam {
+  background: linear-gradient(160deg, #14142c 0%, #0a0a18 100%);
+  border: 1px solid rgba(255,255,255,.13);
+  border-radius: var(--r-2xl);
+  box-shadow: 0 40px 80px -30px rgba(0,0,0,.9);
+  overflow: hidden;
+}
+.exam__bar {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3);
+  padding: var(--sp-4) var(--sp-5);
+  border-bottom: 1px solid rgba(255,255,255,.1);
+  background: rgba(255,255,255,.03);
+}
+.exam__timer {
+  display: inline-flex; align-items: center; gap: .4rem;
+  font-weight: 800; font-variant-numeric: tabular-nums;
+  padding: .3rem .7rem; border-radius: var(--r-full);
+  background: rgba(255,53,71,.14); color: #ff8a95; font-size: var(--fs-sm);
+}
+.exam__timer svg { width: 14px; height: 14px; }
+.exam__count { font-size: var(--fs-sm); color: var(--text-inverse-2); font-weight: 600; }
+.exam__progress { height: 3px; background: rgba(255,255,255,.1); }
+.exam__progress i { display: block; height: 100%; width: 5%; background: var(--grad-sunset);
+  transition: width .5s var(--ease); }
+
+.exam__body { padding: var(--sp-5); }
+.exam__subject { font-size: var(--fs-xs); font-weight: 700; color: var(--gold); margin-bottom: .5rem; }
+.exam__q { font-size: 1.12rem; font-weight: 700; color: #fff; margin-bottom: var(--sp-5); line-height: 1.6; }
+.exam__opts { display: grid; gap: .6rem; }
+.opt {
+  display: flex; align-items: center; gap: .75rem; width: 100%; text-align: left;
+  padding: .7rem .9rem; border-radius: var(--r-md);
+  background: rgba(255,255,255,.045); border: 1.5px solid rgba(255,255,255,.1);
+  color: var(--text-inverse-2); font-size: .95rem;
+  transition: background-color var(--t-fast), border-color var(--t-fast), color var(--t-fast), transform var(--t-fast);
+}
+.opt:hover { background: rgba(255,255,255,.09); border-color: rgba(255,255,255,.28); color: #fff; transform: translateX(3px); }
+.opt__key {
+  display: grid; place-items: center; width: 26px; height: 26px; flex: none;
+  border-radius: 8px; background: rgba(255,255,255,.09); font-size: .8rem; font-weight: 800; color: #fff;
+}
+.opt.is-correct { background: rgba(18,161,80,.16); border-color: rgba(18,161,80,.6); color: #7ff0b0; }
+.opt.is-correct .opt__key { background: var(--success); color: #fff; }
+.opt.is-wrong { background: rgba(255,53,71,.14); border-color: rgba(255,53,71,.55); color: #ff9aa4; }
+.opt.is-wrong .opt__key { background: var(--danger); color: #fff; }
+
+/* Plain-Bangla explanation revealed under the options */
+.exam__why {
+  margin-top: var(--sp-4);
+  padding: .85rem 1rem;
+  border-radius: var(--r-md);
+  background: rgba(255, 196, 0, .1);
+  border: 1px solid rgba(255, 196, 0, .28);
+  border-left: 3px solid var(--gold);
+  color: #ffe9a8; font-size: .9rem; line-height: 1.7;
+  animation: fade-up .35s var(--ease);
+}
+/* The "why" label is real, translatable text (was CSS content on the static page). */
+.exam__why-label { font-weight: 800; color: var(--gold); }
+
+.exam__foot {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3);
+  padding: var(--sp-4) var(--sp-5); border-top: 1px solid rgba(255,255,255,.1);
+  font-size: var(--fs-xs); color: var(--text-inverse-2);
+}
+.exam__dots { display: flex; gap: .3rem; }
+.exam__dots i { width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,.2); transition: background-color var(--t-fast); }
+.exam__dots i.on { background: var(--gold); }
+
+/* -------------------------------------------------- Section responsive -- */
+@media (max-width: 1024px) {
+  .demo__grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 640px) {
+  .demo__facts { gap: var(--sp-5); }
+  .demo__actions .btn { width: 100%; }
+}

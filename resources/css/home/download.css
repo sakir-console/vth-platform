@@ -1,0 +1,71 @@
+/*
+ * Migrated from D:\VTH-Frontend\assets\css\sections2.css (approved design).
+ * Keep values identical to the reference; see docs/design-migration.md.
+ */
+
+/* ------------------------------------------------- 10. Download CTA -- */
+.dlwrap {
+  position: relative; overflow: hidden;
+  background: var(--ink-bg); color: #fff;
+  border-radius: var(--r-2xl);
+  padding: clamp(2rem, 4.5vw, 3.5rem);
+  display: grid; grid-template-columns: 1.1fr .9fr; gap: clamp(2rem, 4vw, 3rem);
+  align-items: center;
+  box-shadow: var(--shadow-xl);
+}
+.dlwrap::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background:
+    radial-gradient(50% 60% at 8% 12%, rgba(76,66,255,.5) 0%, transparent 70%),
+    radial-gradient(46% 56% at 92% 84%, rgba(255,106,0,.3) 0%, transparent 70%);
+}
+.dlwrap > * { position: relative; }
+.dlwrap h2 { margin-bottom: var(--sp-3); }
+.dlwrap h2 .line2 { display: block; background: var(--grad-gold);
+  -webkit-background-clip: text; background-clip: text; color: transparent; }
+.dlwrap p { color: var(--text-inverse-2); margin-bottom: var(--sp-6); }
+
+.store-grid { display: grid; grid-template-columns: 1fr 1fr; gap: .7rem; max-width: 460px; }
+
+.dl-rating { display: flex; align-items: center; gap: .5rem; margin-top: var(--sp-5); font-size: var(--fs-sm); color: var(--text-inverse-2); }
+
+/* Phone mock */
+.phone {
+  width: min(270px, 78vw); margin-inline: auto;
+  border-radius: 34px; padding: 10px;
+  background: linear-gradient(160deg, #2a2a44, #101020);
+  border: 1px solid rgba(255,255,255,.16);
+  box-shadow: 0 44px 80px -30px rgba(0,0,0,.95);
+  animation: phone-bob 6s var(--ease) infinite alternate;
+}
+@keyframes phone-bob { from { transform: translateY(-8px); } to { transform: translateY(8px); } }
+.phone__screen {
+  border-radius: 26px; background: var(--ink-bg-2); overflow: hidden;
+  border: 1px solid rgba(255,255,255,.08);
+}
+.phone__notch { height: 20px; display: grid; place-items: center; }
+.phone__notch i { width: 66px; height: 5px; border-radius: 99px; background: rgba(255,255,255,.22); }
+.phone__body { padding: 0 .8rem 1rem; display: grid; gap: .55rem; }
+.phone__row {
+  display: flex; align-items: center; gap: .6rem;
+  padding: .6rem .7rem; border-radius: 12px;
+  background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.08);
+}
+.phone__row .icon-tile { width: 28px; height: 28px; border-radius: 8px; background: rgba(255,255,255,.1); color: var(--gold); }
+.phone__row .icon-tile svg { width: 14px; height: 14px; }
+.phone__row div { display: grid; line-height: 1.3; min-width: 0; }
+.phone__row b { font-size: .78rem; color: #fff; }
+.phone__row small { font-size: .64rem; color: var(--text-inverse-2); }
+.phone__row.accent { background: rgba(255,106,0,.16); border-color: rgba(255,106,0,.35); }
+.phone__row.accent .icon-tile { background: rgba(255,106,0,.3); color: #ffb27a; }
+@media (max-width: 1024px) {
+  .dlwrap { grid-template-columns: 1fr; text-align: center; }
+  .dlwrap .store-grid { margin-inline: auto; }
+  .dl-rating { justify-content: center; }
+}
+@media (max-width: 640px) {
+  .store-grid { grid-template-columns: 1fr; }
+}
+
+/* Rating line icon (an inline style on the static page). */
+.dl-rating__icon { width: 16px; height: 16px; color: var(--gold); }

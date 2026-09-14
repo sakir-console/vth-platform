@@ -1,0 +1,85 @@
+/*
+ * Migrated from D:\VTH-Frontend\assets\css\sections.css (approved design).
+ * Keep values identical to the reference; see docs/design-migration.md.
+ */
+
+/* ------------------------------------------------------ 02. Categories -- */
+/* Faint graph-paper wash behind the row */
+#categories { position: relative; overflow: hidden; }
+#categories::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background-image:
+    linear-gradient(var(--line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--line) 1px, transparent 1px);
+  background-size: 74px 74px;
+  opacity: .5;
+  mask-image: radial-gradient(72% 68% at 50% 52%, #000 0%, transparent 76%);
+  -webkit-mask-image: radial-gradient(72% 68% at 50% 52%, #000 0%, transparent 76%);
+}
+#categories > .container { position: relative; }
+
+.cats { display: grid; grid-template-columns: repeat(6, 1fr); gap: var(--sp-4); }
+
+.cat {
+  --cat-a: #6366f1; --cat-b: #4338ca;
+  display: flex; flex-direction: column; align-items: center; text-align: center;
+  padding: var(--sp-6) var(--sp-4) var(--sp-5);
+  background: var(--surface); border: 1px solid var(--line);
+  border-radius: 20px;
+  box-shadow: var(--shadow-sm);
+  transition: transform var(--t-base), box-shadow var(--t-base), border-color var(--t-base);
+}
+.cat--indigo { --cat-a: #6d6bf5; --cat-b: #3b32d1; }
+.cat--orange { --cat-a: #ff9a3d; --cat-b: #ef5f00; }
+.cat--green  { --cat-a: #34b57e; --cat-b: #0d7a4e; }
+.cat--gold   { --cat-a: #ffd23d; --cat-b: #f0a500; }
+.cat--red    { --cat-a: #f4574f; --cat-b: #c81e2a; }
+.cat--purple { --cat-a: #b57cf3; --cat-b: #7c3aed; }
+
+.cat:hover {
+  transform: translateY(-7px);
+  box-shadow: var(--shadow-lg);
+  border-color: color-mix(in srgb, var(--cat-a) 42%, var(--line));
+}
+.cat:hover .cat__icon { transform: scale(1.07) rotate(-4deg); }
+
+/* Saturated gradient tile with a white glyph */
+.cat__icon {
+  display: grid; place-items: center;
+  width: 76px; height: 76px; border-radius: 22px;
+  margin-bottom: var(--sp-4);
+  background: linear-gradient(150deg, var(--cat-a) 0%, var(--cat-b) 100%);
+  color: #fff;
+  box-shadow: 0 12px 24px -10px color-mix(in srgb, var(--cat-b) 78%, transparent);
+  transition: transform var(--t-base);
+}
+.cat__icon svg { width: 34px; height: 34px; }
+
+.cat__name { font-weight: 700; font-size: 1.06rem; color: var(--text); line-height: 1.3; }
+.cat__sub {
+  font-size: var(--fs-sm); color: var(--text-muted);
+  margin-top: .25rem; margin-bottom: var(--sp-4);   /* min gap above the pill */
+  line-height: 1.5;
+}
+
+/* Red gradient pill, pushed to the bottom so it aligns across all six cards */
+.cat__badge {
+  display: inline-flex; align-items: center; gap: .3rem;
+  margin-top: auto;                 /* bottom-aligns the pill across all six */
+  padding: .3rem .7rem; border-radius: var(--r-full);
+  background: linear-gradient(135deg, #ff5f5f 0%, #e11d34 100%);
+  color: #fff; font-size: .69rem; font-weight: 700; line-height: 1.35;
+  box-shadow: 0 8px 16px -7px rgba(225, 29, 52, .85);
+}
+.cat__badge svg { width: 10px; height: 10px; flex: none; }
+
+/* -------------------------------------------------- Section responsive -- */
+@media (max-width: 1024px) {
+  .cats { grid-template-columns: repeat(3, 1fr); }
+}
+@media (max-width: 640px) {
+  .cats { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 380px) {
+  .cats { grid-template-columns: 1fr; }
+}

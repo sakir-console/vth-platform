@@ -1,0 +1,53 @@
+/*
+ * Migrated from D:\VTH-Frontend\assets\css\sections2.css (approved design).
+ * Keep values identical to the reference; see docs/design-migration.md.
+ */
+
+/* -------------------------------------------------------- 06. Mentors -- */
+.mentors { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--sp-5); }
+.mentor {
+  background: var(--surface); border: 1px solid var(--line);
+  border-radius: var(--r-xl); padding: var(--sp-5); text-align: center;
+  transition: transform var(--t-base), box-shadow var(--t-base), border-color var(--t-base);
+}
+.mentor:hover { transform: translateY(-6px); box-shadow: var(--shadow-lg);
+  border-color: color-mix(in srgb, var(--brand) 30%, var(--line)); }
+.mentor__photo {
+  width: 100%; aspect-ratio: 4 / 3.4; border-radius: var(--r-lg);
+  margin-bottom: var(--sp-4); overflow: hidden; position: relative;
+  background: var(--grad-brand);
+  display: grid; place-items: center;
+}
+.mentor__photo span {
+  font-size: 2.4rem; font-weight: 800; color: rgba(255,255,255,.92); letter-spacing: -.02em;
+}
+/* Real illustration fills the tile; the gradient stays as the loading backdrop */
+.mentor__photo img {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  object-fit: cover; object-position: center 42%;
+  transition: transform var(--t-slow);
+}
+.mentor:hover .mentor__photo img { transform: scale(1.06); }
+.mentor__photo::after {
+  content: ""; position: absolute; inset: 0;
+  background: radial-gradient(70% 70% at 50% 0%, rgba(255,255,255,.14), transparent 70%);
+}
+.mentor:nth-child(2) .mentor__photo { background: var(--grad-sunset); }
+.mentor:nth-child(3) .mentor__photo { background: var(--grad-violet); }
+.mentor:nth-child(4) .mentor__photo { background: var(--grad-sky); }
+.mentor__name { font-weight: 700; font-size: 1.05rem; }
+.mentor__role { font-size: var(--fs-xs); color: var(--text-muted); line-height: 1.5; margin-top: .25rem; }
+.mentor__tag {
+  display: inline-block; margin-top: var(--sp-3);
+  font-size: var(--fs-xs); font-weight: 700;
+  padding: .2rem .65rem; border-radius: var(--r-full);
+  background: var(--brand-soft); color: var(--brand);
+}
+@media (max-width: 1024px) {
+  .mentors { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 640px) {
+  .mentors { grid-template-columns: 1fr 1fr; gap: var(--sp-4); }
+  .mentor { padding: var(--sp-4); }
+}

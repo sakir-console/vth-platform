@@ -1,0 +1,67 @@
+/*
+ * Migrated from D:\VTH-Frontend\assets\css\sections2.css (approved design).
+ * Keep values identical to the reference; see docs/design-migration.md.
+ */
+
+/* ---------------------------------------------------------- 11. Footer -- */
+.footer { background: var(--ink-bg); color: var(--text-inverse-2); padding-top: var(--sp-16); }
+.footer__grid {
+  display: grid; grid-template-columns: 1.5fr repeat(4, 1fr); gap: var(--sp-8);
+  padding-bottom: var(--sp-12);
+}
+.footer__about { font-size: var(--fs-sm); line-height: 1.75; margin: var(--sp-4) 0 var(--sp-5); max-width: 40ch; }
+.footer__stores { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; max-width: 300px; }
+.footer__stores .store-card { padding: .5rem .7rem; }
+.footer__stores .store-card svg { width: 19px; height: 19px; }
+.footer__stores .store-card b { font-size: .8rem; }
+
+.footer__col h5 { font-size: .95rem; font-weight: 700; color: #fff; margin-bottom: var(--sp-4); }
+.footer__col li { margin-bottom: .6rem; }
+.footer__col a { font-size: var(--fs-sm); transition: color var(--t-fast), padding-left var(--t-fast); }
+.footer__col a:hover { color: var(--gold); padding-left: 4px; }
+
+.footer__news {
+  border-top: 1px solid rgba(255,255,255,.1);
+  padding-block: var(--sp-6);
+  display: flex; align-items: center; justify-content: space-between; gap: var(--sp-6); flex-wrap: wrap;
+}
+.footer__news p { font-size: var(--fs-sm); }
+.footer__news b { color: #fff; display: block; font-size: 1rem; }
+.news-form { display: flex; gap: .5rem; flex: 1; max-width: 440px; min-width: 260px; }
+.news-form input {
+  flex: 1; padding: .7rem 1rem; border-radius: var(--r-full);
+  background: rgba(255,255,255,.07); border: 1.5px solid rgba(255,255,255,.16);
+  color: #fff; outline: 0; font-size: var(--fs-sm);
+  transition: border-color var(--t-fast);
+}
+.news-form input::placeholder { color: var(--text-inverse-2); }
+.news-form input:focus { border-color: var(--gold); }
+
+.footer__bottom {
+  border-top: 1px solid rgba(255,255,255,.1);
+  padding-block: var(--sp-5);
+  display: flex; align-items: center; justify-content: space-between; gap: var(--sp-4); flex-wrap: wrap;
+  font-size: var(--fs-xs);
+}
+.socials { display: flex; gap: .5rem; }
+.socials a {
+  display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%;
+  background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.12);
+  transition: background-color var(--t-fast), transform var(--t-fast), color var(--t-fast);
+}
+.socials a:hover { background: var(--brand); color: #fff; transform: translateY(-3px); }
+.socials svg { width: 16px; height: 16px; }
+@media (max-width: 1024px) {
+  .footer__grid { grid-template-columns: 1fr 1fr 1fr; }
+  .footer__brand { grid-column: 1 / -1; }
+}
+@media (max-width: 640px) {
+  .footer__grid { grid-template-columns: 1fr 1fr; gap: var(--sp-6); }
+  .footer__news { flex-direction: column; align-items: stretch; }
+  .news-form { max-width: none; }
+}
+
+/* Newsletter sign-up is not available yet: the form stays visible but disabled. */
+.news-form input:disabled,
+.news-form .btn:disabled { cursor: not-allowed; }
+.news-form .btn:disabled:hover { transform: none; }
