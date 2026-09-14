@@ -48,7 +48,7 @@ Short records of decisions that shape the platform. Newest phase last.
 | Item | Phase to resolve |
 | --- | --- |
 | Laravel 13 registers signed `storage/{path}` GET and PUT routes for the local disk (`serve` option). Review or disable before institute document uploads (O-9) | 1D |
-| JSON responses escape Unicode (`ব…`); consider unescaped UTF-8 output to shrink Bangla payloads for low-bandwidth users | 1C |
+| JSON responses escape every non-ASCII character as a six-character `\uXXXX` sequence, roughly doubling Bangla payload size; consider unescaped UTF-8 output for low-bandwidth users | 1C |
 | Bangla backend wording (API messages, validation, auth, passwords) drafted in 1A needs owner review | 1B review |
 | Validation placeholders such as `:max` render Latin digits | 1C |
 | `@vue/test-utils` 2.4.6 → `js-beautify` → deprecated `glob@10.5.0` (dev-only, 0 advisories); not auto-upgraded | Next dependency review |
