@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\SetRequestLocale;
 use App\Support\Api\ApiExceptionRenderer;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -17,6 +18,10 @@ return Application::configure(basePath: dirname(__DIR__))
         // First-party SPA requests from stateful domains get session + CSRF
         // protection on /api; token clients (Flutter) are unaffected.
         $middleware->statefulApi();
+
+        // Global so routing failures (404/405) are localized as well; the
+        // middleware itself only acts on /api requests.
+        $middleware->append(SetRequestLocale::class);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

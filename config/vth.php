@@ -15,7 +15,7 @@ return [
     */
 
     'locales' => [
-        'bn' => ['name' => 'বাংলা', 'native' => 'বাংলা', 'dir' => 'ltr'],
+        'bn' => ['name' => 'Bangla', 'native' => 'বাংলা', 'dir' => 'ltr'],
         'en' => ['name' => 'English', 'native' => 'English', 'dir' => 'ltr'],
     ],
 
