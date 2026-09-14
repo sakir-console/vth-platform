@@ -1,0 +1,212 @@
+{
+    "hero-student-app": {
+        "original": {
+            "file": "hero-student-app.jpg",
+            "width": 1376,
+            "height": 768,
+            "bytes": 560087
+        },
+        "fallback": "jpg",
+        "variants": [
+            {
+                "width": 640,
+                "height": 357,
+                "webp": "hero-student-app-640.webp",
+                "webpBytes": 27904,
+                "fallbackFile": "hero-student-app-640.jpg",
+                "fallbackBytes": 44737
+            },
+            {
+                "width": 960,
+                "height": 536,
+                "webp": "hero-student-app-960.webp",
+                "webpBytes": 45630,
+                "fallbackFile": "hero-student-app-960.jpg",
+                "fallbackBytes": 79115
+            },
+            {
+                "width": 1376,
+                "height": 768,
+                "webp": "hero-student-app-1376.webp",
+                "webpBytes": 78318,
+                "fallbackFile": "hero-student-app-1376.jpg",
+                "fallbackBytes": 142160
+            }
+        ]
+    },
+    "siblings-shared-phone": {
+        "original": {
+            "file": "siblings-shared-phone.jpg",
+            "width": 1376,
+            "height": 768,
+            "bytes": 623820
+        },
+        "fallback": "jpg",
+        "variants": [
+            {
+                "width": 480,
+                "height": 268,
+                "webp": "siblings-shared-phone-480.webp",
+                "webpBytes": 18590,
+                "fallbackFile": "siblings-shared-phone-480.jpg",
+                "fallbackBytes": 25514
+            },
+            {
+                "width": 800,
+                "height": 447,
+                "webp": "siblings-shared-phone-800.webp",
+                "webpBytes": 40586,
+                "fallbackFile": "siblings-shared-phone-800.jpg",
+                "fallbackBytes": 59681
+            },
+            {
+                "width": 1200,
+                "height": 670,
+                "webp": "siblings-shared-phone-1200.webp",
+                "webpBytes": 70958,
+                "fallbackFile": "siblings-shared-phone-1200.jpg",
+                "fallbackBytes": 113246
+            }
+        ]
+    },
+    "students-school": {
+        "original": {
+            "file": "students-school.jpg",
+            "width": 1218,
+            "height": 864,
+            "bytes": 561957
+        },
+        "fallback": "jpg",
+        "variants": [
+            {
+                "width": 480,
+                "height": 340,
+                "webp": "students-school-480.webp",
+                "webpBytes": 20032,
+                "fallbackFile": "students-school-480.jpg",
+                "fallbackBytes": 31900
+            },
+            {
+                "width": 800,
+                "height": 567,
+                "webp": "students-school-800.webp",
+                "webpBytes": 35472,
+                "fallbackFile": "students-school-800.jpg",
+                "fallbackBytes": 64035
+            },
+            {
+                "width": 1200,
+                "height": 851,
+                "webp": "students-school-1200.webp",
+                "webpBytes": 53654,
+                "fallbackFile": "students-school-1200.jpg",
+                "fallbackBytes": 108361
+            }
+        ]
+    },
+    "study-group-textbook": {
+        "original": {
+            "file": "study-group-textbook.jpg",
+            "width": 1376,
+            "height": 768,
+            "bytes": 654703
+        },
+        "fallback": "jpg",
+        "variants": [
+            {
+                "width": 480,
+                "height": 268,
+                "webp": "study-group-textbook-480.webp",
+                "webpBytes": 19958,
+                "fallbackFile": "study-group-textbook-480.jpg",
+                "fallbackBytes": 27663
+            },
+            {
+                "width": 800,
+                "height": 447,
+                "webp": "study-group-textbook-800.webp",
+                "webpBytes": 40528,
+                "fallbackFile": "study-group-textbook-800.jpg",
+                "fallbackBytes": 61141
+            },
+            {
+                "width": 1200,
+                "height": 670,
+                "webp": "study-group-textbook-1200.webp",
+                "webpBytes": 66318,
+                "fallbackFile": "study-group-textbook-1200.jpg",
+                "fallbackBytes": 111105
+            }
+        ]
+    },
+    "teacher-classroom": {
+        "original": {
+            "file": "teacher-classroom.jpg",
+            "width": 1376,
+            "height": 768,
+            "bytes": 695461
+        },
+        "fallback": "jpg",
+        "variants": [
+            {
+                "width": 480,
+                "height": 268,
+                "webp": "teacher-classroom-480.webp",
+                "webpBytes": 22938,
+                "fallbackFile": "teacher-classroom-480.jpg",
+                "fallbackBytes": 30492
+            },
+            {
+                "width": 800,
+                "height": 447,
+                "webp": "teacher-classroom-800.webp",
+                "webpBytes": 49818,
+                "fallbackFile": "teacher-classroom-800.jpg",
+                "fallbackBytes": 72132
+            },
+            {
+                "width": 1200,
+                "height": 670,
+                "webp": "teacher-classroom-1200.webp",
+                "webpBytes": 85562,
+                "fallbackFile": "teacher-classroom-1200.jpg",
+                "fallbackBytes": 135432
+            }
+        ]
+    },
+    "vth-logo": {
+        "original": {
+            "file": "vth-logo.png",
+            "width": 1774,
+            "height": 887,
+            "bytes": 1709086
+        },
+        "fallback": "png",
+        "variants": [
+            {
+                "width": 120,
+                "height": 60,
+                "webp": "vth-logo-120.webp",
+                "webpBytes": 2484,
+                "fallbackFile": "vth-logo-120.png",
+                "fallbackBytes": 17317
+            },
+            {
+                "width": 240,
+                "height": 120,
+                "webp": "vth-logo-240.webp",
+                "webpBytes": 10104,
+                "fallbackFile": "vth-logo-240.png",
+                "fallbackBytes": 70271
+            },
+            {
+                "width": 480,
+                "height": 240,
+                "webp": "vth-logo-480.webp",
+                "webpBytes": 37112,
+                "fallbackFile": "vth-logo-480.png",
+                "fallbackBytes": 196772
+            }
+        ]
+    }
+}
