@@ -1,0 +1,32 @@
+<?php
+
+namespace App\Support\Api;
+
+/**
+ * Stable, language-independent error codes returned by every API error
+ * response. Clients (web and Flutter) branch on these values; the
+ * accompanying message is localized and may change freely.
+ *
+ * Never rename or repurpose an existing value within an API version.
+ */
+enum ApiErrorCode: string
+{
+    case ValidationFailed = 'validation.failed';
+    case Unauthenticated = 'auth.unauthenticated';
+    case Forbidden = 'auth.forbidden';
+    case CsrfTokenMismatch = 'auth.csrf_token_mismatch';
+    case NotFound = 'resource.not_found';
+    case MethodNotAllowed = 'http.method_not_allowed';
+    case RateLimited = 'http.rate_limited';
+    case HttpError = 'http.error';
+    case ServiceUnavailable = 'server.unavailable';
+    case ServerError = 'server.error';
+
+    /**
+     * Translation key holding the localized message for this code.
+     */
+    public function messageKey(): string
+    {
+        return 'api.errors.'.str_replace('.', '_', $this->value);
+    }
+}
