@@ -9,11 +9,13 @@ export default defineConfig({
     resolve: {
         alias: {
             '@': fileURLToPath(new URL('./resources/js', import.meta.url)),
+            '@css': fileURLToPath(new URL('./resources/css', import.meta.url)),
         },
     },
     test: {
         environment: 'jsdom',
         include: ['resources/js/**/*.spec.ts'],
+        setupFiles: ['resources/js/test-utils/setup.ts'],
         restoreMocks: true,
         unstubGlobals: true,
     },
