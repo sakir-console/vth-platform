@@ -9,8 +9,9 @@ track concept-level mastery.
 This repository contains the Laravel 13 REST API and the Vue 3 (TypeScript)
 web application. A future Flutter app will use the same `/api/v1` API.
 
-**Status:** Phase 1A — Foundation. No authentication, domain features or
-database tables exist yet.
+**Status:** Phase 1B — the approved homepage and login design are migrated to
+Vue. No authentication, domain features or database tables exist yet; the
+login page validates a phone number but does not sign anyone in.
 
 ## Requirements
 
@@ -59,6 +60,20 @@ composer audit
 npm audit
 ```
 
+Browser tests (design parity against `D:\VTH-Frontend`, interactions, routes
+and accessibility) use Playwright with a project-local Chromium:
+
+```sh
+npm run test:e2e:install
+```
+
+```sh
+npm run build && npm run test:e2e
+```
+
+Run a single project with `npm run test:e2e -- --project=e2e` (interactions,
+routes, accessibility) or `--project=parity` (captures the reference first).
+
 ## Documentation
 
 - [Architecture](docs/architecture.md)
@@ -66,8 +81,11 @@ npm audit
 - [Localization](docs/localization.md)
 - [Database safety](docs/database-safety.md)
 - [Decision log](docs/decisions.md)
+- [Design migration](docs/design-migration.md)
+- [English copy review](docs/english-copy-review.md)
 
 ## Design reference
 
 The approved static design lives in `D:\VTH-Frontend` and is treated as a
-read-only visual reference. It is migrated into Vue components in Phase 1B.
+read-only visual reference. Phase 1B migrated it into Vue components; the
+Playwright `parity` project compares the two screenshot by screenshot.

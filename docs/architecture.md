@@ -4,7 +4,9 @@ VTH (Virtual Tutorial Home) is a curriculum-aligned digital tutor for primary
 students in Bangladesh, starting with NCTB Class 3. This document describes the
 technical shape of the platform and is updated at the end of every phase.
 
-**Current phase:** 1A — Foundation (complete, awaiting review).
+**Current phase:** 1B — Existing design migration (complete, awaiting review).
+Phase 1A (foundation) is accepted. See `docs/design-migration.md` for the
+homepage and login migration.
 
 ## System overview
 
@@ -35,26 +37,37 @@ Flutter app (future) ──Bearer tokens─────┘      /api/v1 (REST, J
 | Types | typescript, vue-tsc | 5.9.3, 3.3.11 |
 | Frontend tests | vitest, @vue/test-utils, jsdom | 4.1.11, 2.4.6, 29.1.1 |
 | Formatting | prettier | 3.9.6 |
+| Browser tests | @playwright/test, playwright-core, Chromium headless shell | 1.62.1, 1.62.1, 151.0.7922.34 |
+| Accessibility tests | @axe-core/playwright, axe-core | 4.13.0, 4.13.0 |
+| Font | Hind Siliguri 400/500/600/700 (self-hosted WOFF2, SIL OFL 1.1) | Google Fonts v14 files |
 
 ## Repository layout
 
 ```
 app/
   Http/Controllers/Api/V1/   platform-level API controllers (MetaController)
-  Http/Middleware/           SetRequestLocale
+  Http/Controllers/Web/      SpaPageController (shell pages, real 404)
+  Http/Middleware/           SetRequestLocale, EnsureVisualFixturesEnabled
   Support/Api/               ApiErrorCode, ApiExceptionRenderer
   Support/Database/          DestructiveDatabaseGuard
+  Support/Web/               SpaShell (route metadata), VisualFixtures
   Modules/                   domain modules — created only when their phase starts
 bootstrap/app.php            routing, middleware, exception rendering
 config/vth.php               supported locales, API version
-lang/{bn,en}/                backend messages (Bangla default and fallback)
-resources/views/app.blade.php  SPA shell
+lang/{bn,en}/                backend messages and server page metadata
+resources/views/app.blade.php  SPA shell (metadata, pre-paint theme script)
+resources/css/               base/ (tokens, fonts, base, shared), site/, home/, auth/
+resources/fonts/             self-hosted Hind Siliguri + licence and provenance
+resources/images/            originals/ (never served) and derived/ (served)
 resources/js/                Vue application (TypeScript)
-  api/ i18n/ pages/ router/ stores/
+  api/ components/{ui,site,home,auth,forms} composables/ content/ directives/
+  fixtures/ i18n/ layouts/ pages/ router/ stores/ utils/ test-utils/
 routes/api.php → routes/api/v1.php
-routes/web.php               SPA catch-all
+routes/web.php               public pages, legacy redirects, fixtures, 404 fallback
+scripts/                     playwright.mjs (project-local browsers), images/build-derivatives.php
 tests/{Unit,Feature,Arch}    Pest
-docs/                        architecture and conventions
+tests/e2e/                   Playwright: parity/, interactions/, routes/, a11y/, support/
+docs/                        architecture, conventions, design migration
 ```
 
 ## Modular monolith
@@ -88,9 +101,11 @@ Rules:
 
 ## Request flow
 
-**Browser page load** — `GET /anything` → `routes/web.php` catch-all →
-`resources/views/app.blade.php` (Bangla `lang`, Vite assets) → Vue boots, the
-router resolves the page, pages call the API through `resources/js/api`.
+**Browser page load** — `GET /` or `/login` → `SpaPageController` →
+`resources/views/app.blade.php` with route metadata (Bangla `lang`, title,
+description, Open Graph, pre-paint theme script, Vite assets; no session) →
+Vue boots, the router resolves the page. Unknown public paths receive the same
+shell with HTTP 404 and not-found metadata.
 
 **API request** — `GET /api/v1/...` → global `SetRequestLocale` (Accept-Language)
 → `api` middleware group (Sanctum stateful handling for first-party browser
@@ -99,10 +114,19 @@ requests) → controller → JSON. Any exception becomes the error envelope via
 
 ## Frontend architecture
 
-- **Router** (`resources/js/router`): lazy-loaded pages; `meta.titleKey` drives
-  the localized document title. Role-aware guards arrive in Phase 1C/1E.
-- **Pinia** (`resources/js/stores`): `locale` store in Phase 1A. Auth and
-  context stores arrive in Phase 1C.
+- **Router** (`resources/js/router`): lazy-loaded pages (`/`, `/login`, the
+  local/testing login fixture route, not found); `meta.metaKey` drives the
+  localized title, description and Open Graph tags (`useDocumentMeta`). Hash
+  links scroll with the design's header offset. Role-aware guards arrive in
+  Phase 1C/1E.
+- **Layouts**: `PublicLayout` (header, search, drawer, footer, back-to-top) and
+  `AuthLayout` (brand panel and sign-in card). Dashboards will get their own.
+- **Pinia** (`resources/js/stores`): `locale` and `theme` (`vth-theme`, same
+  key and pre-paint behaviour as the approved design). Auth and context stores
+  arrive in Phase 1C.
+- **Design system**: approved CSS split per component (see
+  `design-migration.md`), shared UI components in `components/ui`, structural
+  homepage data in `content/home.ts`, scroll reveal as `v-reveal`.
 - **i18n** (`resources/js/i18n`): Bangla source messages, English secondary,
   Bangla fallback. No visible text is hard-coded in components.
 - **API client** (`resources/js/api/client.ts`): the only HTTP entry point.
@@ -136,6 +160,12 @@ returns a response that does not reveal whether a record exists
 | Frontend unit and component | Vitest | `npm test` |
 | Frontend formatting | Prettier | `npm run format:check` |
 | Production build | Vite | `npm run build` |
+| Browser: design parity, interactions, routes, accessibility | Playwright + axe | `npm run build && npm run test:e2e` |
+
+Browser tests need the Chromium headless shell once: `npm run test:e2e:install`
+(installed inside `node_modules`, never globally). They start a read-only
+server for `D:\VTH-Frontend` (override with `VTH_REFERENCE_DIR`) and
+`php artisan serve` with `APP_ENV=testing`.
 
 Database-backed tests are opt-in per file and restricted to `vth_platform_test`
 (see `database-safety.md`). Phase 1A tests never open a database connection.

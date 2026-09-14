@@ -43,6 +43,28 @@ Short records of decisions that shape the platform. Newest phase last.
 - No fake "VTH Direct" institute; independent learners are out of the initial scope.
 - No AI agents, LLM orchestration or AI dependencies; learning logic is rule-based.
 
+## Phase 1B — Existing design migration
+
+| ID | Decision | Reason |
+| --- | --- | --- |
+| D-015 | @playwright/test 1.62.1 with Chromium headless shell only, installed inside `node_modules` via `scripts/playwright.mjs` | 1.63.0 was 10 days old; no global browser installs |
+| D-016 | playwright-core pinned to 1.62.1 at the top level | Dedupes the peer copy @axe-core/playwright would otherwise pull (1.63.0) |
+| D-017 | @axe-core/playwright 4.13.0 | Owner decision D (accessibility testing) |
+| D-018 | Hind Siliguri self-hosted from the exact Google Fonts v14 WOFF2 files the approved design loads | Identical rendering; SIL OFL 1.1 permits redistribution; no runtime dependency on Google |
+| D-019 | Approved CSS split programmatically into per-component, non-scoped BEM files | Keeps rule text identical; scoped styles would change specificity |
+| D-020 | Login classes renamed `.step*` → `.auth-step*`; shared `.icon-btn` with `--surface` variant | Route CSS persists after SPA navigation, so generic classes must not collide |
+| D-021 | Language switch in the header tools and login top bar, excluded from parity screenshots only | Language selection is required; the approved design had no control |
+| D-022 | Unavailable destinations rendered by `ComingSoonLink` (no `href`, `aria-disabled`, focusable) | Never navigates to `#` or jumps to the top; accessible disabled state |
+| D-023 | Login visual fixtures: route registered only for local/testing, middleware 404 elsewhere, client route only with the server marker | Owner decision C; tested in a production-booted application |
+| D-024 | Shell pages start no session; unknown public paths return a real 404 | No cookies on page loads; correct status for crawlers |
+| D-025 | Images: GD-built WebP + fallback derivatives, originals kept unserved | Owner rule: optimise without altering originals |
+| D-026 | Colour contrast is gated as "no new failures versus the approved design" | Several approved tokens are below 4.5:1; changing them is a design decision for the owner |
+| D-027 | Commit boundaries grouped by dependency (assets, i18n, UI, home, auth + routes, tests, docs); accessibility fixes live inside the component commits | The fixes are part of each component's markup, not a separable change |
+| D-028 | Parity harness pauses the page clock, waits for finite animations before each capture and injects the exclusion stylesheet | Flowing fake time, settling reveal transforms and an unreliable screenshot `style` option produced differences that were not in the design |
+| D-029 | Parity projects launch Chromium with `--disable-lcd-text`; tolerance unchanged | LCD vs grayscale text anti-aliasing followed document origin and CSS packaging (same reference DOM differed by origin), not markup or styles |
+| D-030 | Focus into panels revealed by a `visibility` transition retries each frame (`focusWhenReady`) | A single focus call right after opening is silently ignored while the panel is still hidden |
+| D-031 | Impact-section photographs are masked in parity screenshots; their boxes are still compared | Lossy WebP derivatives (owner-required optimisation) cannot match browser-downscaled original JPEGs pixel for pixel; 99.8% of that section's difference was inside the photos |
+
 ## Open items recorded at the end of Phase 1A
 
 | Item | Phase to resolve |

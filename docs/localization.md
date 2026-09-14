@@ -23,12 +23,16 @@ language means adding it in both places plus its translation files.
 
 ## Web client (Vue)
 
-- `vue-i18n` in Composition mode. `bn.json` is the complete source of keys;
-  other locales may temporarily miss keys, which fall back to Bangla
-  (O-1 decision). Tests forbid English keys that do not exist in Bangla.
-- Keys are stable, dotted and grouped by feature: `app.*`, `language.*`,
-  `foundation.*`, `notFound.*`, `errors.*`. Never hard-code visible text,
-  `aria-label`s or titles in components.
+- `vue-i18n` in Composition mode. Messages are split by namespace:
+  `locales/{bn,en}/common.json` (app, a11y, theme, language, stores, social,
+  notFound, errors), `home.json`, `auth.json`, `meta.json`.
+- Bangla is the complete source of keys; other locales may temporarily miss
+  keys, which fall back to Bangla (O-1). Tests forbid English keys that do not
+  exist in Bangla and require identical placeholders in both languages.
+- Keys are stable, dotted and semantic (`home.faq.items.weakInternet.answer`,
+  `auth.otp.digitLabels.3`). Never hard-code visible text, `aria-label`s,
+  titles or alt text in components; rich text uses `<i18n-t>` slots rather
+  than HTML in messages.
 - The display language is stored in `localStorage` under `vth-locale` (a
   non-sensitive preference) until accounts store it server-side (Phase 1C).
 - `applyLocale()` updates both vue-i18n and `<html lang>` so assistive
@@ -36,14 +40,24 @@ language means adding it in both places plus its translation files.
 - The API client sends the current locale as `Accept-Language`, so server
   messages match the interface language.
 
-## Phase 1B additions (planned)
+## Phase 1B (implemented)
 
-- Homepage and login copy move into `home.*` and `auth.*` keys, with Bangla
-  taken verbatim from the approved static design.
-- English drafts are written from the approved Bangla copy and reviewed; until
-  reviewed, missing English keys fall back to Bangla. No placeholder text.
-- Numbers and prices are formatted per locale with `Intl.NumberFormat`
-  (Bengali digits in `bn`).
+- All homepage and login copy lives in `home.*` and `auth.*`. The Bangla text
+  was verified verbatim against the approved HTML and scripts (498 strings;
+  only new-by-design strings differ, such as the not-found page, the language
+  switch, "coming soon" labels and the pending sign-in notice).
+- English is a complete draft written from the approved Bangla for the owner's
+  review; any key later removed from English falls back to Bangla.
+- Numbers use `useLocaleFormat` (`Intl.NumberFormat` with `bn-BD` / `en-BD`):
+  prices (৳১,১৮৮ / ৳1,188), stat counters, question counters, the footer year.
+  Clock-style strings (19:45) localize their digits.
+- Bengali digit input (phone number, OTP) is normalised to Latin digits before
+  validation and displayed in the interface language's digits.
+- The language switch (header and login top bar) updates `<html lang>`, the
+  document title, description and Open Graph tags; the choice persists in
+  `vth-locale`.
+- Server-rendered metadata (`lang/{locale}/web.php` → `meta`) must equal the
+  client metadata (`locales/{locale}/meta.json`); `MetadataParityTest` enforces it.
 
 ## Content translations (Phase 3 direction)
 

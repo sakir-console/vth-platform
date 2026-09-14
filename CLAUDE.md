@@ -34,6 +34,9 @@ Read `docs/architecture.md` before making changes.
 - No hard-coded visible text in Vue components; use `resources/js/i18n`.
   Bangla is the default and fallback.
 - Modules live in `app/Modules/<Module>` and are created only when their phase starts.
+- The design reference stays read-only (rule 1). Parity
+  screenshots are compared with `maxDiffPixelRatio 0.001` and must not be loosened.
+- `/__visual/*` fixture routes exist only in `local`/`testing` and must stay 404 in production.
 
 ## Commands
 
@@ -44,6 +47,7 @@ npm run typecheck             # vue-tsc
 npm test                      # Vitest
 npm run format:check          # Prettier
 npm run build                 # Vite production build
+npm run test:e2e              # Playwright: parity, interactions, routes, axe (needs a build)
 ```
 
 Run the relevant checks after every meaningful change, inspect staged files
