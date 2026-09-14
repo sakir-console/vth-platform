@@ -8,10 +8,14 @@
         "typecheck": "vue-tsc --noEmit -p tsconfig.json && vue-tsc --noEmit -p tsconfig.node.json",
         "test": "vitest run",
         "test:watch": "vitest",
-        "format": "prettier --write resources/js vite.config.ts vitest.config.ts tsconfig.json tsconfig.node.json .prettierrc.json",
-        "format:check": "prettier --check resources/js vite.config.ts vitest.config.ts tsconfig.json tsconfig.node.json .prettierrc.json"
+        "format": "prettier --write resources/js tests/e2e scripts vite.config.ts vitest.config.ts playwright.config.ts tsconfig.json tsconfig.node.json .prettierrc.json",
+        "format:check": "prettier --check resources/js tests/e2e scripts vite.config.ts vitest.config.ts playwright.config.ts tsconfig.json tsconfig.node.json .prettierrc.json",
+        "test:e2e": "node scripts/playwright.mjs test",
+        "test:e2e:install": "node scripts/playwright.mjs install --only-shell chromium"
     },
     "devDependencies": {
+        "@axe-core/playwright": "4.13.0",
+        "@playwright/test": "1.62.1",
         "@types/node": "24.13.4",
         "@vitejs/plugin-vue": "6.0.9",
         "@vue/test-utils": "2.4.6",
@@ -19,6 +23,7 @@
         "concurrently": "^10.0.3",
         "jsdom": "29.1.1",
         "laravel-vite-plugin": "^3.1",
+        "playwright-core": "1.62.1",
         "prettier": "3.9.6",
         "typescript": "5.9.3",
         "vite": "^8.0.0",

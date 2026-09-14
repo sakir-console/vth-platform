@@ -20,6 +20,10 @@
 /public/fonts-manifest.dev.json
 /public/hot
 /public/storage
+/storage/playwright
+/playwright-report
+/test-results
+/blob-report
 /storage/*.key
 /storage/pail
 /vendor
