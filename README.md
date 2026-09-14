@@ -1,58 +1,73 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# VTH Platform
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+VTH (Virtual Tutorial Home) is a curriculum-aligned digital learning platform
+for primary-level students in Bangladesh, starting with NCTB Class 3. It aims
+to behave like a structured digital private tutor: explain, check
+understanding, find the concept behind a mistake, remediate, reassess and
+track concept-level mastery.
 
-## About Laravel
+This repository contains the Laravel 13 REST API and the Vue 3 (TypeScript)
+web application. A future Flutter app will use the same `/api/v1` API.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+**Status:** Phase 1A — Foundation. No authentication, domain features or
+database tables exist yet.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Requirements
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+- PHP 8.3 with `pdo_mysql`, `mbstring`, `intl`, `openssl`, `fileinfo`
+- Composer 2
+- Node.js 24 (≥ 22.12) and npm
+- MySQL 8.4 (not needed until Phase 1C)
 
-## Learning Laravel
+## Setup
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
-
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
-
-```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+```sh
+composer install
+npm ci
+cp .env.example .env
+php artisan key:generate
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+Database credentials are entered into `.env` by the project owner. Do not run
+migrations until they are approved (see `docs/database-safety.md`).
 
-## Contributing
+## Running locally
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+Run the Laravel server and the Vite dev server in two terminals:
 
-## Code of Conduct
+```sh
+php artisan serve --host=localhost --port=8000
+```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+```sh
+npm run dev
+```
 
-## Security Vulnerabilities
+Then open <http://localhost:8000>. (`composer dev` relies on
+`@laravel/multiplex`, which is not available on Windows.)
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+## Checks
 
-## License
+```sh
+php artisan test
+vendor/bin/pint --test
+npm run typecheck
+npm test
+npm run format:check
+npm run build
+composer audit
+npm audit
+```
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+## Documentation
+
+- [Architecture](docs/architecture.md)
+- [API conventions](docs/api-conventions.md)
+- [Localization](docs/localization.md)
+- [Database safety](docs/database-safety.md)
+- [Decision log](docs/decisions.md)
+
+## Design reference
+
+The approved static design lives in `D:\VTH-Frontend` and is treated as a
+read-only visual reference. It is migrated into Vue components in Phase 1B.

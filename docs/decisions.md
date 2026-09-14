@@ -1,0 +1,56 @@
+# Decision Log
+
+Short records of decisions that shape the platform. Newest phase last.
+
+## Phase 1A — Foundation
+
+| ID | Decision | Reason |
+| --- | --- | --- |
+| D-001 | Modular monolith in one Laravel application; modules created only when their phase starts | Clear domain boundaries without microservice overhead; no placeholder folders |
+| D-002 | Laravel 13.10.1 skeleton created with `--no-scripts` | The skeleton's post-create scripts create a SQLite file and run migrations |
+| D-003 | MySQL only; config fallbacks changed from `sqlite` to `mysql` | Migrations are the schema source of truth; no silent SQLite |
+| D-004 | Pest 4.7.8 on PHP 8.3 (phpunit pinned to 12.5.33 by Pest) | Pest 5 requires PHP 8.4 |
+| D-005 | Vite 8 and laravel-vite-plugin 3 as shipped by the Laravel 13 skeleton | laravel-vite-plugin 3 requires Vite 8; staying on the framework-supported default |
+| D-006 | Vue Router 4.6.4, Pinia 3.0.4, Vitest 4.1.11, TypeScript 5.9.3 | Mature lines preferred over newest majors |
+| D-007 | Typed `fetch` client instead of Axios | One less dependency; handles XSRF, locale, abort and error envelope |
+| D-008 | No Tailwind; the approved VTH CSS design system is migrated in Phase 1B | Tailwind's reset would alter the approved design |
+| D-009 | Temporary `file`/`sync` session, cache and queue drivers | No approved migrations yet; switch with the first migration in 1C |
+| D-010 | `SetRequestLocale` registered globally, acting on `/api` only | Localizes 404/405 routing failures; web shell stays Bangla-first |
+| D-011 | Stable dotted error codes (`ApiErrorCode`), localized messages | Clients branch on codes; messages can change per language |
+| D-012 | CORS denies cross-origin browser access unless configured | SPA is same-origin; native apps do not need CORS |
+| D-013 | Destructive database guard with three enforcement layers | Protect `vth_platform`; only `testing` + `*_test` may be refreshed |
+| D-014 | Skeleton `CLAUDE.md`/`AGENTS.md` bootstrap text replaced | It instructed agents to install PHP 8.5 via a remote script and an agent package, contrary to project rules |
+
+## Owner answers carried into later phases
+
+| ID | Topic | Decision |
+| --- | --- | --- |
+| O-1 | English content | Drafted from approved Bangla in 1B; missing English falls back to Bangla; no placeholder text |
+| O-2 | Visual regression | Playwright in 1B (no browser binaries downloaded in 1A) |
+| O-3 | Newsletter | Fake success removed in 1B; form visible but disabled — "শীঘ্রই চালু হচ্ছে" / "Coming soon"; no backend in Phase 1 |
+| O-4 | Fonts | Self-host Hind Siliguri WOFF2 in 1B if the licence permits; keep weights and fallbacks |
+| O-5 | Staff login | Separate `/staff/login` in AuthLayout; small "Staff sign-in" link added to guardian login in 1C |
+| O-6 | Test database | `vth_platform_test`, created by the owner before database-backed tests |
+| O-7 | Institute lifecycle | draft → pending_verification (contact verified, fields complete, EIIN format valid) → pending_global_approval → approved / rejected / more_information_required |
+| O-8 | Instructor permissions | Deny by default; Institute Admin assigns explicitly; Phase 2 adds assignment scoping |
+| O-9 | Institute documents | PDF/JPG/JPEG/PNG, ≤ 5 MB each, ≤ 5 per application, private storage, randomized names, authorized access only, no public URLs |
+
+## Standing decisions from the brief
+
+- Custom permission system (no Spatie Permission): enabled institute feature ∩
+  role baseline ∩ membership grant.
+- ULIDs for domain tables.
+- No fake "VTH Direct" institute; independent learners are out of the initial scope.
+- No AI agents, LLM orchestration or AI dependencies; learning logic is rule-based.
+
+## Open items recorded at the end of Phase 1A
+
+| Item | Phase to resolve |
+| --- | --- |
+| Laravel 13 registers signed `storage/{path}` GET and PUT routes for the local disk (`serve` option). Review or disable before institute document uploads (O-9) | 1D |
+| JSON responses escape Unicode (`ব…`); consider unescaped UTF-8 output to shrink Bangla payloads for low-bandwidth users | 1C |
+| Bangla backend wording (API messages, validation, auth, passwords) drafted in 1A needs owner review | 1B review |
+| Validation placeholders such as `:max` render Latin digits | 1C |
+| `@vue/test-utils` 2.4.6 → `js-beautify` → deprecated `glob@10.5.0` (dev-only, 0 advisories); not auto-upgraded | Next dependency review |
+| PHP 8.3 is in security-only support; plan PHP 8.4 before production | Before production |
+| Browser verification in 1A ran `php artisan serve` as a background process and served the production build, because the desktop preview runner used the design reference project's launch configuration | 1B tooling |

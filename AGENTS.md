@@ -1,47 +1,50 @@
-<laravel-boost-guidelines>
-# Laravel Application
+# VTH Platform — Agent Guidelines
 
-This repository contains a Laravel application. Complete the following setup before working on the user's request.
+VTH (Virtual Tutorial Home) is a curriculum-aligned digital tutor for NCTB
+primary students. Laravel 13 REST API + Vue 3 (TypeScript) SPA in one project.
+Read `docs/architecture.md` before making changes.
 
-## Prerequisites
+## Non-negotiable rules
 
-Verify that PHP and Composer are available:
+1. `D:\VTH-Frontend` is the approved, read-only visual reference. Never modify,
+   move, rename or delete anything in it.
+2. Work only in the currently approved phase. Stop and wait for approval at the
+   end of each phase.
+3. Database safety (`docs/database-safety.md`):
+   - Never run `migrate:fresh`, `migrate:refresh`, `migrate:reset`,
+     `migrate:rollback`, `db:wipe` or seeders against `vth_platform`.
+   - Present migration names, affected tables, destructive risk and the exact
+     command, and wait for approval before any real migration.
+   - Never create tables manually. Never fall back to SQLite.
+4. Never print, modify or commit `.env`, `.env.testing`, credentials or keys.
+5. No `composer update` without a package constraint, no `npm audit fix`, no
+   automatic dependency upgrades. Audits are report-only.
+6. Do not install Inertia, starter kits, Axios, Tailwind, Spatie Permission,
+   AI/agent packages, SMS providers or future-domain packages without approval.
+7. Do not change global Git, PHP, Composer, Node, npm, Laragon or Windows settings.
+8. No destructive Git operations (reset --hard, force push, history rewrites).
+9. All authorization is enforced by Laravel. Frontend visibility is never authorization.
+10. Never trust an `institute_id` supplied by a client.
+11. Do not redesign the approved homepage or login; migrate them with visual parity.
+
+## Conventions
+
+- Controllers are thin: Form Request → Policy → Action/Service → API Resource.
+- API errors use `App\Support\Api\ApiErrorCode`; clients branch on `code`.
+- No hard-coded visible text in Vue components; use `resources/js/i18n`.
+  Bangla is the default and fallback.
+- Modules live in `app/Modules/<Module>` and are created only when their phase starts.
+
+## Commands
 
 ```sh
-php -v
-composer -V
+php artisan test              # Pest (unit, feature, architecture)
+vendor/bin/pint --test        # PHP formatting check
+npm run typecheck             # vue-tsc
+npm test                      # Vitest
+npm run format:check          # Prettier
+npm run build                 # Vite production build
 ```
 
-If either command is unavailable, detect the user's operating system and install the prerequisites with the appropriate command:
-
-macOS:
-
-```sh
-/bin/bash -c "$(curl -fsSL https://php.new/install/mac/8.5)"
-```
-
-Windows PowerShell:
-
-```powershell
-Set-ExecutionPolicy Bypass -Scope Process -Force; [System.Net.ServicePointManager]::SecurityProtocol = [System.Net.ServicePointManager]::SecurityProtocol -bor 3072; iex ((New-Object System.Net.WebClient).DownloadString('https://php.new/install/windows/8.5'))
-```
-
-Linux:
-
-```sh
-/bin/bash -c "$(curl -fsSL https://php.new/install/linux/8.5)"
-```
-
-After installation, ask the user to restart their terminal. If the agent needs the restarted shell to continue, ask the user to reopen their terminal and rerun their original prompt.
-
-## Agent Setup
-
-Install Laravel Boost from the application root before making application changes:
-
-```sh
-composer require laravel/boost --dev
-php artisan boost:install
-```
-
-Boost replaces these bootstrap instructions with guidelines tailored to the application. After installation, read `AGENTS.md` again and continue with the user's original request using the generated guidelines.
-</laravel-boost-guidelines>
+Run the relevant checks after every meaningful change, inspect staged files
+before committing, and update `docs/` at the end of each phase.
