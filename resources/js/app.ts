@@ -1,9 +1,10 @@
 import { createPinia } from 'pinia';
 import { createApp, watch } from 'vue';
+import { createWebHistory } from 'vue-router';
 
 import App from './App.vue';
 import { applyLocale, createAppI18n } from './i18n';
-import { createAppRouter } from './router';
+import { createAppRouter, visualFixturesEnabled } from './router';
 import { useLocaleStore } from './stores/locale';
 
 const app = createApp(App);
@@ -21,6 +22,6 @@ watch(
 );
 
 app.use(i18n);
-app.use(createAppRouter());
+app.use(createAppRouter(createWebHistory(), { visualFixtures: visualFixturesEnabled() }));
 
 app.mount('#app');

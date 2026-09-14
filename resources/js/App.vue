@@ -1,18 +1,13 @@
 <script setup lang="ts">
-import { watchEffect } from 'vue';
-import { useI18n } from 'vue-i18n';
-import { RouterView, useRoute } from 'vue-router';
+import { RouterView } from 'vue-router';
 
-const route = useRoute();
-const { t } = useI18n();
+import IconSprite from '@/components/ui/IconSprite.vue';
+import { useDocumentMeta } from '@/composables/useDocumentMeta';
 
-watchEffect(() => {
-    const appName = t('app.name');
-
-    document.title = route.meta.titleKey ? `${t(route.meta.titleKey)} — ${appName}` : appName;
-});
+useDocumentMeta();
 </script>
 
 <template>
+    <IconSprite />
     <RouterView />
 </template>
