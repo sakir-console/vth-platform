@@ -4,12 +4,12 @@ VTH (Virtual Tutorial Home) is a curriculum-aligned digital tutor for primary
 students in Bangladesh, starting with NCTB Class 3. This document describes the
 technical shape of the platform and is updated at the end of every phase.
 
-**Current phase:** 1D-B — instructor applications, Institute Admin approval
-and instructor accounts, and the instructor panel (implemented; migration of
-`vth_platform` awaits a separate owner checkpoint). Phases 1A (foundation), 1B
-(design migration, see `docs/design-migration.md`), 1C (password
-authentication) and 1D-A (Global Admin, institute registration and approval)
-are accepted.
+**Current phase:** 1D-C — student and guardian onboarding, institute approval,
+guardian–student links, and the guardian and student panels (implemented;
+migration of `vth_platform` awaits a separate owner checkpoint). Phases 1A
+(foundation), 1B (design migration, see `docs/design-migration.md`), 1C
+(password authentication), 1D-A (Global Admin, institute registration and
+approval) and 1D-B (instructors) are accepted.
 
 ## System overview
 
@@ -44,7 +44,7 @@ Flutter app (future) ──Bearer tokens─────┘      /api/v1 (REST, J
 | Accessibility tests | @axe-core/playwright, axe-core | 4.13.0, 4.13.0 |
 | Font | Hind Siliguri 400/500/600/700 (self-hosted WOFF2, SIL OFL 1.1) | Google Fonts v14 files |
 
-No dependency was added in Phases 1D-A and 1D-B.
+No dependency was added in Phases 1D-A, 1D-B and 1D-C.
 
 ## Repository layout
 
@@ -62,20 +62,23 @@ app/
   Modules/IdentityAccess/    1C: users, identities, sessions, tokens, /me
                              1D-A: Access/ (catalog enums, PlatformAccess, AccountAccess),
                              roles, permissions, platform role assignments, bootstrap command
+                             1D-C: account role assignments (Guardian), student usernames
   Modules/Institute/         1D-A: applications, documents, institutes, memberships,
                              1D-B: institute directory, instructor applications and accounts,
                              instructor workspace, AssignInstituteRole, InstituteAuthority
+                             1D-C: student applications, guardian–student links, student and
+                             guardian accounts, guardian and student workspaces
     Access/ Actions/ Console/ Documents/ Enums/ Http/{Controllers,Middleware,Requests,Resources}/
     Models/ Policies/ Rules/ Support/ routes/api_v1.php, InstituteServiceProvider
 bootstrap/app.php            routing, middleware, exception rendering
-config/vth.php               locales, API version, auth, platform, institute and instructor limits
-lang/{bn,en}/                backend messages (api, auth, institutes, instructors, validation, web)
+config/vth.php               locales, API version, auth, platform, institute, instructor and guardian limits
+lang/{bn,en}/                backend messages (api, auth, institutes, instructors, guardians, validation, web)
 resources/views/app.blade.php  SPA shell (metadata, pre-paint theme script)
 resources/css/               base/, site/, home/, auth/, panel/
 resources/js/                Vue application (TypeScript)
   api/ components/{ui,site,home,auth,panel} composables/ content/ directives/
   i18n/ layouts/{Public,Auth,Panel}Layout
-  pages/{auth,account,institutes,applications,admin,institute,instructors,instructor}
+  pages/{auth,account,institutes,applications,admin,institute,instructors,instructor,guardians,guardian,student}
   router/ stores/ utils/ test-utils/
 routes/api.php → routes/api/v1.php
 routes/console.php           scheduled maintenance
@@ -89,8 +92,8 @@ docs/                        architecture, conventions, decisions, handoff
 
 | Module | Phase | Responsibility |
 | --- | --- | --- |
-| IdentityAccess | 1C, 1D-A | users, identities, sessions and tokens, permission catalog, platform roles, account access description |
-| Institute | 1D-A, 1D-B | institute applications and documents, institutes, memberships and their roles, institute directory, instructor applications, instructor accounts and workspace |
+| IdentityAccess | 1C, 1D-A, 1D-C | users, identities, sessions and tokens, permission catalog, platform and account roles, student usernames, account access description |
+| Institute | 1D-A, 1D-B, 1D-C | institute applications and documents, institutes, memberships and their roles, institute directory, instructor applications, instructor accounts and workspace, student applications, guardian–student links, student and guardian accounts and workspaces |
 | Academic | 2 | sessions, academic levels, sections, subjects, assignments, enrolments |
 | Curriculum | 3 | curricula, versions, chapters, topics, learning concepts |
 | Content | 3 | content, versions, blocks, media, scopes, review and publishing |
@@ -116,7 +119,8 @@ Rules:
 **Browser page load** — a known path (`/`, sign-in and account pages,
 `/institutes/register`, `/applications/...`, `/admin/...`,
 `/institute/{ULID}/...`, `/instructors/register`, `/instructor/applications/...`,
-`/instructor/{ULID}`) → `SpaPageController` → Blade shell with route
+`/instructor/{ULID}`, `/guardians/register`, `/guardian/...`, `/student/{ULID}`)
+→ `SpaPageController` → Blade shell with route
 metadata (no session) → Vue boots, the router resolves the page. Panel paths
 with malformed record IDs and unknown paths receive the shell with HTTP 404.
 
@@ -132,19 +136,21 @@ Exceptions become the error envelope (`api-conventions.md`).
   `/me`) drive the navigation guards. Record parameters must be ULIDs. Guards
   are navigation only; the API authorises every request.
 - **Layouts**: `PublicLayout`, `AuthLayout` (sign-in and account pages) and
-  `PanelLayout` (registration, applicant pages, Global Admin, Institute Admin
-  and instructor panels). Workspace links come from `/api/v1/me` contexts: one
-  link per institute and role.
+  `PanelLayout` (registration, applicant pages, Global Admin, Institute Admin,
+  instructor, guardian and student panels). Workspace links come from
+  `/api/v1/me` contexts: one link per institute and role, plus the guardian
+  panel when the account holds the Guardian role or has guardian items waiting.
 - **Panel components** (`components/panel`): accessible form fields, status
   badges with text, alerts, tables, pagination, focus-trapped confirmation
   dialog, document list and uploader, history timeline, institute fields form,
-  institute directory picker (radio group), instructor application form and the
-  one-time temporary password dialog.
-- **Pinia**: `locale`, `theme`, `auth` (account, contexts, platform/institute
-  context and institute permission helpers). Temporary passwords are never
-  stored in Pinia or browser storage.
+  institute directory picker (radio group), instructor application form,
+  guardian account fields and the one-time temporary password dialog (shown
+  once per password, one after another when a student and guardian are created).
+- **Pinia**: `locale`, `theme`, `auth` (account, contexts, platform, guardian
+  and institute context and institute permission helpers). Temporary and
+  first passwords are never stored in Pinia or browser storage.
 - **i18n**: namespaces `common`, `home`, `auth`, `meta`, `panel`,
-  `applications`, `admin`, `institute`, `instructors`; Bangla source, English secondary,
+  `applications`, `admin`, `institute`, `instructors`, `guardians`; Bangla source, English secondary,
   Bangla fallback. Division and district keys are shared with the API
   (`resources/js/content/bd-locations.json`).
 - **API client**: the only HTTP entry point (JSON or multipart), same-origin
@@ -157,8 +163,8 @@ V1 has **no OTP or SMS**. Every account signs in with a password:
 
 | Account | Identifier | Page |
 | --- | --- | --- |
-| Guardian | Bangladesh mobile number | `/login` |
-| Student | Platform-wide username | `/login` |
+| Guardian | Bangladesh mobile number | `/login` (register at `/guardians/register`) |
+| Student | Platform-wide, server-generated username | `/login` |
 | Instructor, Institute Admin, applicant | Mobile number or email | `/staff/login` |
 | Global Admin | Email | `/staff/login` |
 
@@ -176,7 +182,7 @@ V1 has **no OTP or SMS**. Every account signs in with a password:
 - Password rules: 8+ characters, at most 72 UTF-8 bytes, common-password list,
   no reuse of the account's identifiers. No self-service reset in V1.
 
-## Access control (Phases 1D-A and 1D-B)
+## Access control (Phases 1D-A, 1D-B and 1D-C)
 
 Separate states, never inferred from each other:
 
@@ -185,11 +191,13 @@ Separate states, never inferred from each other:
 | Account authentication status | `users.status` |
 | Application status | `institute_applications.status` |
 | Instructor application status | `instructor_applications.status` |
+| Student application status | `student_applications.status` |
+| Guardian link status and link verification | `guardian_student_links.status`, `.verified_at` |
 | Institute status | `institutes.status` |
 | Membership status | `institute_memberships.status` |
 | Identity verification | `user_identities.verified_at` (null in V1; approval never sets it) |
 
-- **Catalog**: `roles` (scope `platform` or `institute`), `permissions`,
+- **Catalog**: `roles` (scope `platform`, `institute` or `account`), `permissions`,
   `role_permissions`. Code enums (`RoleKey`, `PermissionKey`) mirror the
   catalog; a data migration inserts it and a test keeps both equal.
 - **Global Admin** is a platform role (`platform_role_assignments`, revocation
@@ -204,6 +212,15 @@ Separate states, never inferred from each other:
   Institute Admins hold `institute.instructor_applications.view|request_information|decide`,
   `institute.instructor_accounts.create` and, separately,
   `institute.instructor_credentials.reissue`.
+- **Student** is an institute role with only `institute.student_workspace.view`.
+  **Guardian** is an account role (`account_role_assignments`, written only by
+  `AssignAccountRole`) with `guardian.workspace.view` and
+  `guardian.children.view`; it grants no institute or platform access and no
+  child by itself (see "Student and guardian onboarding"). Institute Admins
+  hold `institute.student_applications.view|request_information|decide`,
+  `institute.student_accounts.create`, `institute.guardian_links.view|decide`,
+  `institute.guardian_accounts.create` and, separately,
+  `institute.student_credentials.reissue`.
 - **Permissions**: one Laravel gate per platform permission; institute
   permissions come from the membership's roles (`InstituteAccess`). There is
   **no `Gate::before` bypass**: a Global Admin has no access inside an
@@ -212,7 +229,7 @@ Separate states, never inferred from each other:
 - **Token abilities** are checked together with permissions. Tokens always get
   the standard account abilities; clients may request
   `institute-applications:read|write`, `instructor-applications:read|write`,
-  `institute:read|write` and `platform:read|write` (platform abilities only
+  `guardian:read|write`, `institute:read|write` and `platform:read|write` (platform abilities only
   for accounts holding a platform role when the token is issued). Abilities are
   only a ceiling: every request also needs the current membership and
   permission, and institute writers re-check both under a shared lock inside
@@ -229,8 +246,10 @@ Separate states, never inferred from each other:
   token clients behave identically. A client-supplied `institute_id` is never read.
 - `/api/v1/me` adds `roles`, `memberships` (with `usable`), `contexts`
   (institute contexts carry the membership's `roles`), `default_context`,
-  `permissions` (per scope), `applicant` and `instructor_applicant`
-  (`AccountAccess` collects them from tagged contributors).
+  `permissions` (per scope), `applicant`, `instructor_applicant` and
+  `guardian` (counts only; `AccountAccess` collects them from tagged
+  contributors). The Guardian role adds an `account`-scope role, a
+  `guardian` context and `account` permissions.
 
 ## Institute registration and approval (Phase 1D-A)
 
@@ -279,9 +298,10 @@ membership per user and institute) make repeated or concurrent approval fail
 without partial records. The applicant's account status and identity
 verification are never changed.
 
-**Concurrency.** Lock order for every writer: users → institute_applications
-→ institute_application_documents → institutes → instructor_applications →
-institute_memberships.
+**Concurrency.** Lock order for every writer: users (ascending id) →
+institute_applications → institute_application_documents → institutes →
+instructor_applications → student_applications → institute_memberships →
+guardian_student_links → account_role_assignments.
 `ConcurrentTransaction` retries deadlocks and lock-wait timeouts up to three
 times, then answers 409 `resource.conflict`.
 
@@ -354,6 +374,106 @@ returns the institute, the person's own profile (masked identifiers), the
 membership and the approval with visible history. No teaching statistics or
 academic data.
 
+## Student and guardian onboarding (Phase 1D-C)
+
+V1 students are enrolled by a guardian or created by their institute; direct
+child self-registration and independent learners are deferred. Only the
+child's display name and the guardian's relationship are collected; class,
+roll and assignments belong to Phase 2.
+
+**Guardian identity.** Guardian is an account role
+(`account_role_assignments`: one active assignment per user and role,
+revocation keeps history). It never grants a child: every child request
+(`GET /guardian/children/{student}`, `ResolveGuardianChild`) needs the
+signed-in guardian's own verified link (else 404), the permission (else 403)
+and a usable student membership (else 403 `guardian_link.inactive`), on every
+request. An account gains the role when it registers as a guardian (phone
+required), applies for a child, requests a link, accepts an invitation or is
+created as a guardian; other roles are kept. The guardian panel works with no
+child, so pending guardians follow their applications, requests and
+invitations. A student account cannot act as a guardian
+(`guardian.account_ineligible`).
+
+**Enrolment applications** (`student_applications` + status history): child
+name (with `student_name_key`, NFKC lower-case with collapsed spaces),
+relationship, optional message and declaration; the instructor lifecycle
+(pending_institute_approval ↔ more_information_required → approved, rejected,
+withdrawn), at most 5 open per guardian. Each form sends a `submission_key`
+(UUID): a repeat returns the same application (200, `Idempotent-Replayed:
+true`; unique `(applicant_user_id, submission_key)`). Names are never unique:
+reviewers see same-name applications and students as warnings.
+
+**Atomic approval** (`ApproveStudentApplication`; locks the guardian, the
+institute and the application; re-checks status, version, self-review and the
+reviewer's permission): creates the student account **without a password**
+(active, unverified, cannot sign in), a server-generated username (`s` + 7
+characters from an unambiguous alphabet; unique index; 5 attempts, then 409),
+an active membership (source `student_application`) with the Student role and
+a verified, primary guardian link (origin `student_application`, linked by the
+guardian, verified by the reviewer). The guardian's account never changes.
+
+**First password** (`SetStudentFirstPassword`): only the applying guardian,
+confirming their own current password, while their link is verified, the
+membership usable, the application approved and the child's password still
+null and never changed — checked on the locked child row, else 409
+`student_account.password_unavailable`. It never replaces a password.
+Recovery of a forgotten chosen password is deferred; sign-in guidance says so.
+
+**Guardian links** (`guardian_student_links`; rows are never deleted): origin
+`guardian_request`, `student_application` or `institute_admin`; status
+`pending_verification`, `pending_guardian_acceptance`, `verified`, `rejected`,
+`declined`, `withdrawn` or `revoked`; `is_primary`, `linked_by_user_id`,
+`verified_by_user_id`, `verified_at` (link verification, separate from
+identity verification), `guardian_accepted_at`, decision and revocation
+columns, visible reason and internal note. Stored generated columns with
+unique indexes allow one live link per guardian and child, one unresolved
+request per guardian, institute and username, and one verified primary per
+child; CHECK constraints restrict status, origin and relationship and require
+a child or a requested username.
+
+- **Requests**: institute, student username and relationship; the answer is
+  identical whether or not the username exists (202). The username is resolved
+  only when an Institute Admin verifies it (an active Student member of that
+  institute) or rejects it with a visible reason. 5 open requests per guardian.
+- **Verification** allows at most 4 verified guardians per child; the child's
+  user row is locked, serialising every link change for that child. The first
+  verified guardian is primary; when a primary is revoked the earliest
+  remaining verified guardian is promoted; an Institute Admin may make another
+  verified guardian primary.
+- **Revocation** by the guardian (the response carries
+  `remaining_verified_guardians`; the panel warns the last guardian) or by an
+  Institute Admin with a reason; the child's account and membership are never
+  changed.
+- **Invitations**: an existing account added by an Institute Admin gets a
+  `pending_guardian_acceptance` link showing only the institute and
+  relationship. Accepting re-checks the institute, the child's membership,
+  both accounts and the guardian limit; declined invitations stay as history.
+
+**Institute-managed accounts** (`CreateStudentAccount`, `AddStudentGuardian`;
+admin's current password; one transaction): a student with a generated
+username and a 16-character temporary password (72 hours, forced change),
+optionally with a guardian. Guardian identifiers matching no account create a
+guardian account (temporary password, Guardian role, verified link); all
+identifiers belonging to one existing account create an invitation and change
+nothing on that account; any other combination (new and existing, or two
+accounts) is refused with 422 on `guardian.phone` and creates nothing; the
+admin's own account is refused. Passwords are returned once (`no-store`).
+
+**Student reissue** (`ReissueStudentTemporaryPassword`, separate permission,
+current password): only an active student that never changed its (temporary,
+not null) password, whose only membership is this institute's admin-created
+membership with the Student role alone, and that has no applications, platform
+or account role assignments or guardian links as a guardian. Multi-role
+accounts never qualify.
+
+**Panels.** Guardian: `/guardian` (children from verified links, invitations,
+applications, link requests), enrolment detail with the first-password form,
+link request and child page (credentials state, institute, link, remove link).
+Student: `/student/{institute}` (institute, own profile and username,
+membership, verified guardians by name and relationship). Institute Admin:
+student applications and review, guardian links, add a student, add a guardian
+from the members list. No academic data is shown or simulated.
+
 ## Documents (Phase 1D-A)
 
 - PDF, JPG/JPEG, PNG; at most 5 MB each; 5 active files per application
@@ -399,7 +519,12 @@ cleanup, institute creation, membership creation, role assignment and setup
 completion. Phase 1D-B adds instructor application submission, resubmission,
 information requests, approval, rejection and withdrawal, accounts created by
 an Institute Admin, refused account creation, record creation and temporary
-password reissue.
+password reissue. Phase 1D-C adds account role assignment, guardian
+registration, student application events, student account creation, first
+password set, guardian link requests, invitations, acceptance, decline,
+withdrawal, verification, rejection, revocation and primary changes, and
+student temporary password reissue (identifiers only; never names, notes,
+reasons or passwords).
 
 ## Global Admin bootstrap (Phase 1D-A)
 
@@ -446,7 +571,7 @@ This is configured by the server operator, not by project tooling:
 | Production build | Vite | `npm run build` |
 | Browser: design parity, interactions, routes, accessibility | Playwright + axe | `npm run build && npm run test:e2e` |
 | Browser: full-stack password sign-in (test database) | Playwright | `npm run test:e2e -- --project=auth` |
-| Browser: institute and instructor onboarding and panels (test database) | Playwright + axe | `npm run test:e2e -- --project=panels` |
+| Browser: institute, instructor, guardian and student onboarding and panels (test database) | Playwright + axe | `npm run test:e2e -- --project=panels` |
 
 Browser tests need the Chromium headless shell once: `npm run test:e2e:install`.
 They start a read-only server for `D:\VTH-Frontend` and `php artisan serve`

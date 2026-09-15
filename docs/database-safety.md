@@ -128,6 +128,28 @@ Read-only verification after the run:
 Fix-forward recovery is unchanged: never roll back on `vth_platform`; the
 catalog migration only inserts missing rows and can run again safely.
 
+## Phase 1D-C migrations
+
+Five new, additive migrations (4 tables + 1 catalog-data migration). They
+alter no existing table and backfill nothing; existing Institute Admin roles
+gain eight permissions through new `role_permissions` rows. They run on
+`vth_platform_test` through the test suites. **They have not run on
+`vth_platform`**; that needs the owner's approval of the migration list,
+tables, SQL preview (`migrate --pretend`), risks and command, and a backup.
+
+| Order | Migration | Creates |
+| --- | --- | --- |
+| 1 | `2026_09_18_100001_create_account_role_assignments_table` | `account_role_assignments` (stored generated `active_role_id`, unique per user and active role) |
+| 2 | `2026_09_18_100002_create_student_applications_table` | `student_applications` (unique submission key per applicant; unique `student_user_id`; status and relationship CHECKs) |
+| 3 | `2026_09_18_100003_create_student_application_status_histories_table` | `student_application_status_histories` |
+| 4 | `2026_09_18_100004_create_guardian_student_links_table` | `guardian_student_links` (stored generated `open_student_user_id`, `open_request_key`, `primary_student_user_id` with unique indexes; unique `source_student_application_id`; status, origin, relationship and target CHECKs) |
+| 5 | `2026_09_18_100005_insert_student_guardian_access_catalog` | rows: 2 roles (`student` institute, `guardian` account), 11 permissions, 11 links (idempotent) |
+
+All foreign keys are `restrict`. After the run the catalog has 5 roles, 26
+permissions and 26 links. MySQL DDL commits implicitly and one table is
+created per migration, so a failure affects at most one table; recovery is
+fix-forward as above.
+
 ### First-migration preflight (used in Phase 1C)
 
 1. Code committed and working tree clean.
@@ -181,7 +203,8 @@ and an empty `DB_URL`. Database traits are never applied globally in
 Database-backed Pest files (`tests/Feature/IdentityAccess`,
 `tests/Feature/Institute`) opt in to `RefreshDatabase`, which the guard
 permits only there. Lock-contention tests
-(`tests/Feature/Institute/InstructorConcurrencyTest.php`) use
+(`tests/Feature/Institute/InstructorConcurrencyTest.php`,
+`tests/Feature/Institute/GuardianConcurrencyTest.php`) use
 `Tests\Support\CommittedTestData` instead: data is committed so a second
 connection can hold row locks, and every data table (not `migrations` or the
 access catalog) is emptied before and after each test.

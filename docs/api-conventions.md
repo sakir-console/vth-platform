@@ -52,6 +52,9 @@ machine-readable fields such as `version`, `status` or `max_open_applications`.
 | 403 | `institute.membership_inactive` | Own membership or its institute is not active |
 | 403 | `institute_application.self_review_forbidden` | A reviewer acting on their own application |
 | 403 | `instructor_application.self_review_forbidden` | An Institute Admin acting on their own instructor application |
+| 403 | `student_application.self_review_forbidden` | An Institute Admin acting on their own student application |
+| 403 | `guardian_link.self_review_forbidden` | An Institute Admin deciding their own guardian link, or adding themselves as a guardian |
+| 403 | `guardian_link.inactive` | The guardian's link is no longer verified, or the child's membership is not usable |
 | 404 | `resource.not_found` | Unknown route, missing record, or access denied without revealing existence |
 | 405 | `http.method_not_allowed` | Method not supported for this path |
 | 409 | `auth.already_authenticated` | Registration while signed in |
@@ -60,6 +63,10 @@ machine-readable fields such as `version`, `status` or `max_open_applications`.
 | 409 | `institute_application.upload_in_progress` | A document upload has not finished |
 | 409 | `instructor_application.invalid_transition` | Not allowed in the current status (`status` field) |
 | 409 | `instructor_account.temporary_password_unavailable` | The account's temporary password may not be replaced |
+| 409 | `student_application.invalid_transition` | Not allowed in the current status (`status` field) |
+| 409 | `guardian_link.invalid_transition` | Not allowed in the link's current status (`status` field) |
+| 409 | `student_account.password_unavailable` | The child's password is already set; this endpoint never replaces it |
+| 409 | `student_account.temporary_password_unavailable` | The student's temporary password may not be replaced |
 | 419 | `auth.csrf_token_mismatch` | Expired session / missing XSRF token (SPA) |
 | 422 | `validation.failed` | Input failed validation; see `errors` |
 | 422 | `institute_application.limit_reached` | Three open applications already |
@@ -74,6 +81,15 @@ machine-readable fields such as `version`, `status` or `max_open_applications`.
 | 422 | `instructor_application.membership_unavailable` | The membership of this institute is suspended or revoked |
 | 422 | `instructor_application.applicant_ineligible` | Applicant account not active at approval (`account_status`) |
 | 422 | `instructor_application.institute_unavailable` | The institute is not active or its setup is not complete |
+| 422 | `student_application.institute_unavailable` | The institute is not active or its setup is not complete (student and guardian workflows) |
+| 422 | `student_application.limit_reached` | Five open student applications already (`max_open_student_applications`) |
+| 422 | `student_application.applicant_ineligible` | The guardian's account is not active at approval |
+| 422 | `guardian.account_ineligible` | A student account cannot act as a guardian |
+| 422 | `guardian_link.duplicate_request` | An unresolved request for this institute and username already exists |
+| 422 | `guardian_link.limit_reached` | Five open link requests already |
+| 422 | `guardian_link.guardian_limit_reached` | The child already has four verified guardians (`max_verified_guardians`) |
+| 422 | `guardian_link.student_unavailable` | No active Student member of this institute matches, or the child's membership is not usable |
+| 422 | `guardian_link.already_linked` | The guardian already has a live link to this child |
 | 429 | `http.rate_limited` | Too many requests |
 | 503 | `document.storage_failed` | The file could not be stored |
 | 503 | `server.unavailable` | Maintenance or temporary outage |
@@ -99,6 +115,7 @@ stored locale takes precedence. Responses carry `Content-Language`.
   `account:read`, `account:update`, `account:password`, `tokens:manage`.
   Requestable: `institute-applications:read`, `institute-applications:write`,
   `instructor-applications:read`, `instructor-applications:write`,
+  `guardian:read`, `guardian:write`,
   `institute:read`, `institute:write`, `platform:read`, `platform:write`
   (platform abilities are granted only when the account holds a platform role
   at that moment). The response lists the abilities actually granted.
@@ -199,6 +216,54 @@ Request bodies that contain access, ownership or status fields (`role`,
 | Method | Path | Ability | Permission |
 | --- | --- | --- | --- |
 | GET | `/institutes/{institute}/instructor-workspace` | `institute:read` | `institute.instructor_workspace.view` (institute, own profile with masked identifiers, membership, approval) |
+
+## Endpoints (Phase 1D-C)
+
+Access, ownership and status fields in request bodies are refused with 422 as
+in Phase 1D-B. `GET /me` adds `guardian` (`student_applications`,
+`open_student_applications`, `max_open_student_applications`, `can_apply`,
+`open_link_requests`, `pending_invitations`, `verified_children` — counts
+only); the Guardian role appears as a role with scope `account`, a
+`{ "type": "guardian", "key": "guardian" }` context and `account` permissions.
+
+### Guardian (own records only; a child only through a verified link)
+
+| Method | Path | Ability | Notes |
+| --- | --- | --- | --- |
+| POST | `/guardian-accounts/registrations` | — (guest, 5/hour per IP) | `display_name`, `phone`, `email?`, `password`, `password_confirmation`, `locale?`; 201 with `session_started` |
+| GET | `/guardian/overview` | `guardian:read` | Any signed-in account: `is_guardian`, `children` (verified links only), `invitations` (institute and relationship only), `link_requests`, `applications`, `limits` |
+| GET | `/guardian/children/{student}` | `guardian:read` | `guardian.children.view` + own verified link (else 404) + usable membership (else 403 `guardian_link.inactive`): student, credentials state, institute, membership, link, `is_last_verified_guardian` |
+| GET | `/guardian-links` | `guardian:read` | Own links, paginated |
+| GET | `/student-applications` | `guardian:read` | Own applications, paginated |
+| GET | `/student-applications/{application}` | `guardian:read` | Visible history, `feedback`, `allowed_actions`, `student` (only while the own link is verified) |
+| POST | `/student-applications` | `guardian:write` | `requested_institute_id`, `student_display_name`, `relationship`, `applicant_message?`, `declaration_accepted`, `submission_key` (UUID) (10/hour); 201, or 200 with `Idempotent-Replayed: true` for a repeated key |
+| POST | `/student-applications/{application}/resubmit` | `guardian:write` | `version`, `response_note` (10–2000), `student_display_name?`, `relationship?`, `declaration_accepted` |
+| POST | `/student-applications/{application}/withdraw` | `guardian:write` | `version`, `reason?` |
+| POST | `/student-applications/{application}/student-password` | `guardian:write` | Applying guardian only (10/hour); `current_password`, `password`, `password_confirmation`; sets the child's first password once |
+| POST | `/guardian-links` | `guardian:write` | `requested_institute_id`, `student_username`, `relationship`, `declaration_accepted` (10/hour); 202, same shape whether or not the username exists |
+| POST | `/guardian-links/{link}/withdraw\|accept\|decline\|revoke` | `guardian:write` | `version`; revoke adds `remaining_verified_guardians` |
+
+### Institute Admin (institute in the path, own active membership)
+
+| Method | Path | Ability | Permission |
+| --- | --- | --- | --- |
+| GET | `/institutes/{institute}/student-applications?status&q&page&per_page` | `institute:read` | `institute.student_applications.view` (`status` = `open` by default; masked contacts) |
+| GET | `/institutes/{institute}/student-applications/{application}` | `institute:read` | view (full contacts, internal notes, `possible_duplicates`, `student`, `allowed_actions`) |
+| POST | `/institutes/{institute}/student-applications/{application}/request-information` | `institute:write` | `…request_information`; `version`, `message` (10–2000), `internal_note?` |
+| POST | `/institutes/{institute}/student-applications/{application}/approve` | `institute:write` | `…decide`; `version`, `applicant_note?`, `internal_note?` |
+| POST | `/institutes/{institute}/student-applications/{application}/reject` | `institute:write` | `…decide`; `version`, `reason` (10–2000), `internal_note?` |
+| GET | `/institutes/{institute}/guardian-links?status&q&page&per_page` | `institute:read` | `institute.guardian_links.view` (`status` = `pending` by default) |
+| POST | `/institutes/{institute}/guardian-links/{link}/verify\|make-primary` | `institute:write` | `institute.guardian_links.decide`; `version` |
+| POST | `/institutes/{institute}/guardian-links/{link}/reject\|revoke` | `institute:write` | `institute.guardian_links.decide`; `version`, `reason` (10–500), `internal_note?` |
+| POST | `/institutes/{institute}/students` | `institute:write` | `institute.student_accounts.create` (+ `guardian_accounts.create` with a guardian) (30/hour); `current_password`, `display_name`, `locale?`, `guardian?` {`display_name`, `phone?`/`email?`, `relationship`}; 201 with `membership`, `username`, `credentials`, `guardian` {`state`: `created`\|`invited`, `link`, `credentials`}, `Cache-Control: no-store` |
+| POST | `/institutes/{institute}/memberships/{membership}/guardians` | `institute:write` | `institute.guardian_accounts.create` (30/hour); `current_password`, `locale?`, `guardian`; 201 with `state`, `link`, `credentials`, `no-store` |
+| POST | `/institutes/{institute}/memberships/{membership}/temporary-password` | `institute:write` | Student targets need `institute.student_credentials.reissue` and the strict student conditions |
+
+### Student
+
+| Method | Path | Ability | Permission |
+| --- | --- | --- | --- |
+| GET | `/institutes/{institute}/student-workspace` | `institute:read` | `institute.student_workspace.view` (institute, own profile and username, membership, verified guardians by name and relationship) |
 
 ## CORS
 

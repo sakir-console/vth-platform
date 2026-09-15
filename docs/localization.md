@@ -26,9 +26,11 @@ language means adding it in both places plus its translation files.
 - `vue-i18n` in Composition mode. Messages are split by namespace:
   `locales/{bn,en}/common.json` (app, a11y, theme, language, stores, social,
   notFound, errors), `home.json`, `auth.json`, `meta.json`, `panel.json`,
-  `applications.json`, `admin.json`, `institute.json` and (Phase 1D-B)
-  `instructors.json`. Backend instructor messages live in
-  `lang/{bn,en}/instructors.php`.
+  `applications.json`, `admin.json`, `institute.json`, (Phase 1D-B)
+  `instructors.json` and (Phase 1D-C) `guardians.json`. Backend instructor
+  and guardian messages live in `lang/{bn,en}/instructors.php` and
+  `lang/{bn,en}/guardians.php`. The student panel addresses the child
+  informally (তুমি); guardian and admin pages use আপনি.
 - Bangla is the complete source of keys; other locales may temporarily miss
   keys, which fall back to Bangla (O-1). Tests forbid English keys that do not
   exist in Bangla and require identical placeholders in both languages.

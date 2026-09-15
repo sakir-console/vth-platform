@@ -12,48 +12,50 @@ this file does not repeat them. It contains no secrets.
 ## Status
 
 - Accepted: Phase 1A (foundation), 1B (design migration), 1C (password
-  authentication) and 1D-A (Global Admin, institute registration, review,
-  approval, Global Admin and Institute Admin panels).
-- **Phase 1D-B Gate 2 implemented** (instructor self-registration and
-  applications, Institute Admin review and approval, admin-created instructor
-  accounts with one-time temporary passwords and guarded reissue, instructor
-  panel, multi-institute and multi-role `/me`). The three Phase 1D-B
-  migrations ran on `vth_platform` after owner approval and backup (verified).
-  **Not yet accepted: waiting for the owner's manual testing.** Do not start
-  Phase 1D-C.
-- Git: branch `main`. Phase 1D-B commits: `d3dfe74` (API), `5665e1e` (pages),
-  `dbdbfa6` (tests), `fab4a5d` (docs), `20850a2` (handoff), then the commit
-  recording the migration. Working tree clean after that commit.
+  authentication), 1D-A (Global Admin, institute registration and approval,
+  both admin panels) and 1D-B (instructor onboarding and panel).
+- **Phase 1D-C Gate 2 implemented** (guardian registration and guardian-led
+  enrolment, Institute Admin approval creating a passwordless student with a
+  verified primary guardian link, one-time first password by the applying
+  guardian, guardian link requests, invitations and decisions, institute-managed
+  student and guardian accounts, strict student temporary-password reissue,
+  guardian and student panels). **The five Phase 1D-C migrations have not run
+  on `vth_platform`**: waiting for the owner's migration checkpoint, then
+  manual testing and acceptance. Do not start the next phase.
+- Git: branch `main`. Phase 1D-C commits: `0f46f32` (API), `d4b5d25` (tests),
+  then the pages, browser tests and docs commits.
 - Git history must not be rewritten, squashed or amended.
 
 ## Governing decisions (preserve)
 
 - V1 is password-only: no OTP, no SMS, no fake verification (D-032).
   `user_identities.verified_at` stays null; approvals never verify contacts or
-  change account status.
+  change account status. Guardian link `verified_at` is link verification only.
 - Keep the existing authentication (Phase 1C) and the access model: no role
-  column, custom roles/permissions, no `Gate::before` bypass, path-based
-  institute context re-authorised per request (and re-checked inside institute
-  writers), token abilities only a ceiling and never widened, client
-  `institute_id` never trusted.
-- Phase 1D-B owner decisions (D-063…D-076): Instructor role is deny-by-default
-  (workspace view only); directory lists active, set-up institutes (name or
-  exact EIIN, no EIIN in results); contacts full only in the reviewer detail;
-  72-hour temporary passwords; reissue is a separate permission with strict
-  ownership conditions and the admin's own password; self-approval forbidden
-  (sole-admin case deferred); designation and optional message, no documents;
-  "Apply as an instructor" link on `/staff/login`.
+  column, custom roles/permissions (scopes `platform`, `institute`,
+  `account`), no `Gate::before` bypass, path-based institute context
+  re-authorised per request (and re-checked inside institute writers), token
+  abilities only a ceiling and never widened, client `institute_id` never trusted.
+- Phase 1D-B owner decisions (D-063…D-076) remain in force.
+- Phase 1D-C owner decisions (D-077…D-092): guardian-led or institute-managed
+  student registration only; Guardian is an account role that never grants a
+  child without an active verified link; child name and relationship only;
+  server-generated usernames; applying guardian sets the first password once
+  (never replaces); recovery of chosen passwords deferred; 4 verified
+  guardians per child, 5 open applications per guardian; "Register as a
+  guardian" under the Guardian option on `/login`; guardians may revoke their
+  own link with a last-guardian warning.
 - Keep the approved design and visual parity; Bangla default, English secondary.
 
 ## Documentation
 
 - [`architecture.md`](architecture.md) — authentication, access control,
-  institute registration and approval, instructor onboarding, documents,
-  audit, bootstrap, schedule
+  institute registration, instructor and student/guardian onboarding,
+  documents, audit, bootstrap, schedule
 - [`api-conventions.md`](api-conventions.md) — endpoints, abilities, error codes
-- [`decisions.md`](decisions.md) — owner answers and decisions (D-001…D-076, open items)
+- [`decisions.md`](decisions.md) — owner answers and decisions (D-001…D-092, open items)
 - [`database-safety.md`](database-safety.md) — rules, migration protocol,
-  Phase 1D-B migrations, fix-forward recovery, `CommittedTestData`
+  Phase 1D-B and 1D-C migrations, fix-forward recovery, `CommittedTestData`
 - [`localization.md`](localization.md), [`design-migration.md`](design-migration.md),
   [`english-copy-review.md`](english-copy-review.md)
 - Master product specification: not in the repository; the owner's phase
@@ -61,38 +63,43 @@ this file does not repeat them. It contains no secrets.
 
 ## Database state
 
-- `vth_platform`: all 19 migrations ran — Phase 1C (batch 1), Phase 1D-A
-  (batch 2) and Phase 1D-B (batch 3: `instructor_applications`,
-  `instructor_application_status_histories`, instructor access catalog), run
-  after owner approval and backup and verified read-only (schema, catalog,
-  existing data unchanged by content hash; see `database-safety.md`).
-  Fix-forward only.
-- The owner has real Global Admin and Institute Admin data from manual
-  testing. **Do not assume the database is empty**; row counts are unknown.
-  Never record or print credentials.
-- `vth_platform_test`: all 19 migrations; test data only (Pest and Playwright).
+- `vth_platform`: 19 migrations ran (Phase 1C batch 1, 1D-A batch 2, 1D-B
+  batch 3). **Pending (not run): the five Phase 1D-C migrations**
+  (`2026_09_18_100001` … `100005`: `account_role_assignments`,
+  `student_applications`, `student_application_status_histories`,
+  `guardian_student_links`, student/guardian access catalog). Read-only
+  `migrate:status` and `migrate --pretend` were reviewed; the run needs owner
+  approval and a backup. Fix-forward only.
+- The owner has real Global Admin, Institute Admin and instructor data from
+  manual testing. **Do not assume the database is empty**; row counts are
+  unknown. Never record or print credentials.
+- `vth_platform_test`: all 24 migrations; test data only (Pest and Playwright).
 - Never against `vth_platform`: `migrate:fresh`, `migrate:refresh`,
   `migrate:reset`, `migrate:rollback`, `db:wipe`, seeders, test-account
   commands. If a migration fails part-way, stop and propose a fix-forward repair.
 
-## Latest automated results (end of Phase 1D-B Gate 2)
+## Latest automated results (end of Phase 1D-C Gate 2)
 
-Pest 568 passed (includes real lock-contention tests) · Vitest 129 passed ·
-type-check, Pint, Prettier, build clean · audits 0/0 · Playwright `panels` 11
-(5 new instructor flows with axe), `auth` 8 + setup, `e2e` 56 passed ·
-homepage four-state smoke 4 passed. Full parity matrix not run (no homepage
-change).
+Pest 669 passed (includes real lock-contention tests for invitations, first
+passwords, primary guardians and duplicate requests) · Vitest 140 passed ·
+type-check, Pint, Prettier, build clean · audits 0/0 · Playwright `panels`
+17 + setup passed (7 new guardian/student flows with axe) · `e2e` 55 passed,
+1 failed in the full run (`a11y › staff sign-in (light)`), which passed when
+rerun alone (light and dark) — treat as intermittent and watch it · homepage
+four-state smoke 4 passed. Full parity matrix not run (no homepage change).
 
 ## Open items
 
-- Owner manual testing and acceptance of Phase 1D-B.
-- Sole Institute Admin who also teaches cannot be approved (deferred).
-- Membership suspension/reinstatement and Instructor role removal (later phase).
+- Owner migration checkpoint for Phase 1D-C, then manual testing and acceptance.
+- Account recovery for forgotten chosen passwords (separate slice).
+- Sole Institute Admin who also teaches or applies as guardian at their own
+  institute cannot be approved (self-review forbidden; deferred).
+- Membership suspension/reinstatement, role removal (later phase).
 - Malware scanning of uploads before production (`scan_status = not_scanned`).
 - Retention periods for submitted documents, audit records and IP addresses.
 - Verify division/district list against BBS geocodes before production.
-- Owner review of Bangla wording (registration, review, panels, instructor
-  pages, API/auth).
+- Owner review of Bangla wording (registration, review, panels, instructor,
+  guardian and student pages, API/auth).
 - Operator must configure the scheduler (`php artisan schedule:run` every minute).
 - Production PHP upload limits at least 6M / 8M.
 - Some approved homepage marketing tokens are below 4.5:1 contrast (unchanged).
@@ -100,12 +107,13 @@ change).
 
 ## Next
 
-1. Owner manually tests self-registration, review, approval, admin-created
-   accounts, reissue, the instructor panel and closed access, then decides on
-   Phase 1D-B acceptance.
-2. Do not start Phase 1D-C until the owner approves it. Student and Guardian
-   onboarding, feature entitlements, delegation and Phase 2 assignments stay
-   out of scope until then.
+1. Owner reviews the Phase 1D-C migration checkpoint (migrations, tables,
+   catalog changes, SQL preview, risks, `php artisan migrate`) and approves
+   after a backup.
+2. After the migration, the owner manually tests guardian registration and
+   enrolment, approval, first password, student sign-in and panel, link
+   requests and invitations, institute-created students and guardians,
+   reissue and closed access, then decides on acceptance.
 
 ## Working rules
 
