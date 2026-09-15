@@ -17,10 +17,11 @@ function tableNames(): array
         ->all();
 }
 
-it('creates only the approved Phase 1C and 1D-A tables', function () {
+it('creates only the approved Phase 1C, 1D-A and 1D-B tables', function () {
     expect(tableNames())->toBe([
         'audit_logs', 'institute_application_documents', 'institute_application_status_histories', 'institute_applications',
-        'institute_membership_roles', 'institute_memberships', 'institutes', 'login_histories', 'migrations', 'permissions',
+        'institute_membership_roles', 'institute_memberships', 'institutes', 'instructor_application_status_histories',
+        'instructor_applications', 'login_histories', 'migrations', 'permissions',
         'personal_access_tokens', 'platform_role_assignments', 'role_permissions', 'roles', 'sessions', 'user_identities', 'users',
     ]);
 });

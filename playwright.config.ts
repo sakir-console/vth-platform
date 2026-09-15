@@ -113,6 +113,7 @@ export default defineConfig({
                 SANCTUM_STATEFUL_DOMAINS: '127.0.0.1:8010,localhost:8010',
                 // Repeated local runs register from the same address; uploads stay out of the application storage.
                 VTH_INSTITUTE_REGISTRATIONS_PER_HOUR: '1000',
+                VTH_INSTRUCTOR_REGISTRATIONS_PER_HOUR: '1000',
                 VTH_INSTITUTE_DOCUMENTS_ROOT: resolve('storage/playwright/institute-documents'),
             },
             timeout: 60_000,

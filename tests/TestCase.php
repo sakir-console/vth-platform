@@ -9,6 +9,7 @@ use Illuminate\Foundation\Testing\DatabaseTruncation;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
+use Tests\Support\CommittedTestData;
 
 abstract class TestCase extends BaseTestCase
 {
@@ -23,6 +24,7 @@ abstract class TestCase extends BaseTestCase
         DatabaseMigrations::class,
         DatabaseTruncation::class,
         DatabaseTransactions::class,
+        CommittedTestData::class,
     ];
 
     /**

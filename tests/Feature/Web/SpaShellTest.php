@@ -54,6 +54,14 @@ it('serves institute registration and the panels as noindex shell pages', functi
     'institute overview' => ['/institute/01jabcdefghjkmnpqrstvwxyz0', 'institutePanel'],
     'institute members' => ['/institute/01jabcdefghjkmnpqrstvwxyz0/members', 'institutePanel'],
     'institute application' => ['/institute/01jabcdefghjkmnpqrstvwxyz0/application', 'institutePanel'],
+    'instructor review queue' => ['/institute/01jabcdefghjkmnpqrstvwxyz0/instructor-applications', 'institutePanel'],
+    'instructor review' => ['/institute/01jabcdefghjkmnpqrstvwxyz0/instructor-applications/01jabcdefghjkmnpqrstvwxyz1', 'institutePanel'],
+    'add instructor' => ['/institute/01jabcdefghjkmnpqrstvwxyz0/instructors/new', 'institutePanel'],
+    'instructor registration' => ['/instructors/register', 'instructorRegistration'],
+    'instructor applications' => ['/instructor/applications', 'instructorApplications'],
+    'new instructor application' => ['/instructor/applications/new', 'instructorApplications'],
+    'instructor application' => ['/instructor/applications/01jabcdefghjkmnpqrstvwxyz0', 'instructorApplications'],
+    'instructor panel' => ['/instructor/01jabcdefghjkmnpqrstvwxyz0', 'instructorPanel'],
 ]);
 
 it('answers 404 for panel addresses with malformed record identifiers', function (string $uri) {

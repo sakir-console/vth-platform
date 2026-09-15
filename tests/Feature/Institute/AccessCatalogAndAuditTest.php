@@ -2,6 +2,7 @@
 
 require_once __DIR__.'/../../Helpers/Institute.php';
 
+use App\Modules\IdentityAccess\Access\PermissionKey;
 use App\Modules\IdentityAccess\Access\RoleKey;
 use App\Modules\IdentityAccess\Models\PlatformRoleAssignment;
 use App\Modules\IdentityAccess\Models\Role;
@@ -19,7 +20,7 @@ uses(RefreshDatabase::class);
 it('keeps the database catalog equal to the code catalog', function () {
     $roles = Role::query()->with('permissions')->orderBy('key')->get();
 
-    expect($roles->pluck('key')->all())->toBe(['global_admin', 'institute_admin']);
+    expect($roles->pluck('key')->all())->toBe(['global_admin', 'institute_admin', 'instructor']);
 
     foreach (RoleKey::cases() as $role) {
         $stored = $roles->firstWhere('key', $role->value);
@@ -33,16 +34,19 @@ it('keeps the database catalog equal to the code catalog', function () {
         }
     }
 
-    expect(DB::table('permissions')->count())->toBe(9);
+    expect(DB::table('permissions')->count())->toBe(15)
+        ->and(RoleKey::Instructor->baseline())->toBe([PermissionKey::InstituteInstructorWorkspaceView]);
 });
 
-it('is idempotent when the catalog migration runs again', function () {
-    $migration = require database_path('migrations/2026_09_16_100006_insert_v1_access_catalog.php');
-    $migration->up();
+it('is idempotent when the catalog migrations run again', function () {
+    foreach (['2026_09_16_100006_insert_v1_access_catalog.php', '2026_09_17_100003_insert_instructor_access_catalog.php'] as $file) {
+        $migration = require database_path('migrations/'.$file);
+        $migration->up();
+    }
 
-    expect(DB::table('roles')->count())->toBe(2)
-        ->and(DB::table('permissions')->count())->toBe(9)
-        ->and(DB::table('role_permissions')->count())->toBe(9);
+    expect(DB::table('roles')->count())->toBe(3)
+        ->and(DB::table('permissions')->count())->toBe(15)
+        ->and(DB::table('role_permissions')->count())->toBe(15);
 });
 
 it('allows one active platform role assignment per user and role, keeping revoked history', function () {
