@@ -55,6 +55,17 @@ export const useAuthStore = defineStore('auth', () => {
         );
     }
 
+    /** Permission keys the server reports for a usable institute context. Navigation hints only. */
+    function hasInstitutePermission(instituteId: string, permission: string): boolean {
+        const entry = (user.value?.permissions ?? []).find(
+            (permissions) =>
+                permissions.scope === 'institute' &&
+                (permissions.institute_id ?? '').toLowerCase() === instituteId.toLowerCase(),
+        );
+
+        return hasInstituteContext(instituteId) && (entry?.keys ?? []).includes(permission);
+    }
+
     function setUser(me: Me | null): void {
         user.value = me;
         status.value = me === null ? 'guest' : 'authenticated';
@@ -149,6 +160,7 @@ export const useAuthStore = defineStore('auth', () => {
         hasPlatformContext,
         instituteContexts,
         hasInstituteContext,
+        hasInstitutePermission,
         bootstrap,
         login,
         logout,

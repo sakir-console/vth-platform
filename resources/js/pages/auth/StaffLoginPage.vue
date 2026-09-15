@@ -25,6 +25,10 @@ const { t } = useI18n();
                 {{ t('auth.staff.registerPrompt') }}
                 <RouterLink :to="{ name: 'institute-registration' }">{{ t('auth.staff.registerLink') }}</RouterLink>
             </p>
+            <p class="auth-step__note auth-step__note--center">
+                {{ t('auth.staff.instructorPrompt') }}
+                <RouterLink :to="{ name: 'instructor-registration' }">{{ t('auth.staff.instructorLink') }}</RouterLink>
+            </p>
         </div>
     </AuthLayout>
 </template>

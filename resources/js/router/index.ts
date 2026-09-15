@@ -17,6 +17,8 @@ declare module 'vue-router' {
         allowWhilePasswordChangeRequired?: boolean;
         /** Context the page belongs to, taken from GET /api/v1/me. Navigation only. */
         context?: 'platform' | 'institute';
+        /** Institute permission the page needs, from GET /api/v1/me. Navigation only. */
+        permission?: string;
     }
 }
 
@@ -127,13 +129,95 @@ export function createRoutes(): RouteRecordRaw[] {
             path: `/institute/:instituteId(${ULID})/members`,
             name: 'institute-members',
             component: () => import('@/pages/institute/InstituteMembersPage.vue'),
-            meta: { metaKey: 'institutePanel', requiresAuth: true, context: 'institute' },
+            meta: {
+                metaKey: 'institutePanel',
+                requiresAuth: true,
+                context: 'institute',
+                permission: 'institute.memberships.view',
+            },
         },
         {
             path: `/institute/:instituteId(${ULID})/application`,
             name: 'institute-application',
             component: () => import('@/pages/institute/InstituteApplicationPage.vue'),
-            meta: { metaKey: 'institutePanel', requiresAuth: true, context: 'institute' },
+            meta: {
+                metaKey: 'institutePanel',
+                requiresAuth: true,
+                context: 'institute',
+                permission: 'institute.application_history.view',
+            },
+        },
+        {
+            path: `/institute/:instituteId(${ULID})/instructor-applications`,
+            name: 'institute-instructor-applications',
+            component: () => import('@/pages/institute/InstituteInstructorApplicationsPage.vue'),
+            meta: {
+                metaKey: 'institutePanel',
+                requiresAuth: true,
+                context: 'institute',
+                permission: 'institute.instructor_applications.view',
+            },
+        },
+        {
+            path: `/institute/:instituteId(${ULID})/instructor-applications/:applicationId(${ULID})`,
+            name: 'institute-instructor-application',
+            component: () => import('@/pages/institute/InstituteInstructorApplicationPage.vue'),
+            meta: {
+                metaKey: 'institutePanel',
+                requiresAuth: true,
+                context: 'institute',
+                permission: 'institute.instructor_applications.view',
+            },
+        },
+        {
+            path: `/institute/:instituteId(${ULID})/instructors/new`,
+            name: 'institute-instructor-new',
+            component: () => import('@/pages/institute/InstituteInstructorNewPage.vue'),
+            meta: {
+                metaKey: 'institutePanel',
+                requiresAuth: true,
+                context: 'institute',
+                permission: 'institute.instructor_accounts.create',
+            },
+        },
+        {
+            path: '/instructors/register',
+            name: 'instructor-registration',
+            component: () => import('@/pages/instructors/InstructorRegistrationPage.vue'),
+            meta: {
+                metaKey: 'instructorRegistration',
+                guestOnly: true,
+                authenticatedRedirect: 'instructor-application-new',
+            },
+        },
+        {
+            path: '/instructor/applications',
+            name: 'instructor-applications',
+            component: () => import('@/pages/instructors/InstructorApplicationListPage.vue'),
+            meta: { metaKey: 'instructorApplications', requiresAuth: true },
+        },
+        {
+            path: '/instructor/applications/new',
+            name: 'instructor-application-new',
+            component: () => import('@/pages/instructors/InstructorApplicationNewPage.vue'),
+            meta: { metaKey: 'instructorApplications', requiresAuth: true },
+        },
+        {
+            path: `/instructor/applications/:applicationId(${ULID})`,
+            name: 'instructor-application',
+            component: () => import('@/pages/instructors/InstructorApplicationDetailPage.vue'),
+            meta: { metaKey: 'instructorApplications', requiresAuth: true },
+        },
+        {
+            path: `/instructor/:instituteId(${ULID})`,
+            name: 'instructor-workspace',
+            component: () => import('@/pages/instructor/InstructorWorkspacePage.vue'),
+            meta: {
+                metaKey: 'instructorPanel',
+                requiresAuth: true,
+                context: 'institute',
+                permission: 'institute.instructor_workspace.view',
+            },
         },
         {
             path: '/:pathMatch(.*)*',

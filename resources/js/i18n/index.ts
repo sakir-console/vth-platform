@@ -6,6 +6,7 @@ import bnAuth from './locales/bn/auth.json';
 import bnCommon from './locales/bn/common.json';
 import bnHome from './locales/bn/home.json';
 import bnInstitute from './locales/bn/institute.json';
+import bnInstructors from './locales/bn/instructors.json';
 import bnMeta from './locales/bn/meta.json';
 import bnPanel from './locales/bn/panel.json';
 import enAdmin from './locales/en/admin.json';
@@ -14,6 +15,7 @@ import enAuth from './locales/en/auth.json';
 import enCommon from './locales/en/common.json';
 import enHome from './locales/en/home.json';
 import enInstitute from './locales/en/institute.json';
+import enInstructors from './locales/en/instructors.json';
 import enMeta from './locales/en/meta.json';
 import enPanel from './locales/en/panel.json';
 
@@ -33,8 +35,28 @@ export const LOCALE_TAGS: Record<AppLocale, { intl: string; openGraph: string }>
     en: { intl: 'en-BD', openGraph: 'en_GB' },
 };
 
-const bn = { ...bnCommon, ...bnHome, ...bnAuth, ...bnMeta, ...bnPanel, ...bnApplications, ...bnAdmin, ...bnInstitute };
-const en = { ...enCommon, ...enHome, ...enAuth, ...enMeta, ...enPanel, ...enApplications, ...enAdmin, ...enInstitute };
+const bn = {
+    ...bnCommon,
+    ...bnHome,
+    ...bnAuth,
+    ...bnMeta,
+    ...bnPanel,
+    ...bnApplications,
+    ...bnAdmin,
+    ...bnInstitute,
+    ...bnInstructors,
+};
+const en = {
+    ...enCommon,
+    ...enHome,
+    ...enAuth,
+    ...enMeta,
+    ...enPanel,
+    ...enApplications,
+    ...enAdmin,
+    ...enInstitute,
+    ...enInstructors,
+};
 
 export type MessageSchema = typeof bn;
 

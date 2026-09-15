@@ -3,7 +3,10 @@
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 
-const props = defineProps<{ kind: 'application' | 'institute' | 'membership' | 'account'; status: string }>();
+const props = defineProps<{
+    kind: 'application' | 'instructorApplication' | 'institute' | 'membership' | 'account';
+    status: string;
+}>();
 
 const TONES: Record<string, 'success' | 'danger' | 'warning' | 'info' | 'neutral'> = {
     approved: 'success',
@@ -13,6 +16,7 @@ const TONES: Record<string, 'success' | 'danger' | 'warning' | 'info' | 'neutral
     revoked: 'danger',
     more_information_required: 'warning',
     pending_global_approval: 'info',
+    pending_institute_approval: 'info',
     pending: 'info',
 };
 

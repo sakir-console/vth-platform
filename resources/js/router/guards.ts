@@ -29,7 +29,11 @@ function hasContext(auth: ReturnType<typeof useAuthStore>, to: RouteLocationNorm
     }
 
     if (to.meta.context === 'institute') {
-        return auth.hasInstituteContext(String(to.params.instituteId ?? ''));
+        const instituteId = String(to.params.instituteId ?? '');
+
+        return to.meta.permission
+            ? auth.hasInstitutePermission(instituteId, to.meta.permission)
+            : auth.hasInstituteContext(instituteId);
     }
 
     return true;

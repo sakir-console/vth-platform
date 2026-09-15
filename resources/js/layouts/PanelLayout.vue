@@ -45,10 +45,29 @@ const workspaces = computed<PanelNavItem[]>(() => {
         ...(auth.hasPlatformContext
             ? [{ to: { name: 'admin-applications' }, label: t('panel.workspaces.platform') }]
             : []),
-        ...auth.instituteContexts.map((context) => ({
-            to: { name: 'institute-overview', params: { instituteId: context.institute_id } },
-            label: localizedName(locale.value, context.institute_name, context.institute_name_en),
-        })),
+        // One link per institute and role, so a person who both administers and teaches sees both panels.
+        ...auth.instituteContexts.flatMap((context) => {
+            const name = localizedName(locale.value, context.institute_name, context.institute_name_en);
+            const params = { instituteId: context.institute_id };
+            const roles = context.roles ?? ['institute_admin'];
+
+            return [
+                ...(roles.includes('institute_admin')
+                    ? [{ to: { name: 'institute-overview', params }, label: name }]
+                    : []),
+                ...(roles.includes('instructor')
+                    ? [
+                          {
+                              to: { name: 'instructor-workspace', params },
+                              label: t('panel.workspaces.instructor', { name }),
+                          },
+                      ]
+                    : []),
+            ];
+        }),
+        ...((auth.user.instructor_applicant?.applications ?? 0) > 0
+            ? [{ to: { name: 'instructor-applications' }, label: t('panel.workspaces.instructorApplications') }]
+            : []),
     ];
 });
 

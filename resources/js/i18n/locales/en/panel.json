@@ -6,7 +6,9 @@
         "sectionNavLabel": "Pages in this section",
         "workspaces": {
             "applications": "My applications",
-            "platform": "Global Admin"
+            "platform": "Global Admin",
+            "instructor": "{name} — instructor",
+            "instructorApplications": "My instructor applications"
         },
         "account": {
             "account": "My account",
@@ -56,6 +58,13 @@
                 "rejected": "Rejected",
                 "withdrawn": "Withdrawn"
             },
+            "instructorApplication": {
+                "pending_institute_approval": "Waiting for the institute",
+                "more_information_required": "More information needed",
+                "approved": "Approved",
+                "rejected": "Rejected",
+                "withdrawn": "Withdrawn"
+            },
             "institute": {
                 "active": "Active",
                 "suspended": "Suspended",
@@ -75,10 +84,12 @@
         },
         "roles": {
             "global_admin": "Global Admin",
-            "institute_admin": "Institute Admin"
+            "institute_admin": "Institute Admin",
+            "instructor": "Instructor"
         },
         "actorRoles": {
             "applicant": "Applicant",
+            "institute_admin": "Institute Admin",
             "global_admin": "VTH reviewer"
         },
         "instituteTypes": {

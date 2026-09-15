@@ -36,6 +36,18 @@
             "title": "Institute panel — VTH",
             "description": "See your institute's details, members and setup."
         },
+        "instructorRegistration": {
+            "title": "Apply as an instructor — VTH",
+            "description": "Apply to teach at an institute registered on VTH."
+        },
+        "instructorApplications": {
+            "title": "My instructor applications — VTH",
+            "description": "See your instructor applications and their status."
+        },
+        "instructorPanel": {
+            "title": "Instructor panel — VTH",
+            "description": "See your institute, profile, membership and approval status."
+        },
         "notFound": {
             "title": "Page not found — VTH",
             "description": "The page you are looking for does not exist or has been moved."

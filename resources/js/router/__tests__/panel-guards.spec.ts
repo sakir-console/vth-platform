@@ -29,6 +29,13 @@ const instituteContext = {
     membership_id: '01JABCDEFGHJKMNPQRSTVWXYZ3',
     institute_name: 'রূপনগর',
     institute_name_en: null,
+    roles: ['institute_admin'],
+};
+
+const instituteAdminPermissions = {
+    scope: 'institute' as const,
+    institute_id: INSTITUTE_ID,
+    keys: ['institute.memberships.view', 'institute.profile.view', 'institute.instructor_applications.view'],
 };
 
 describe('panel route guards (navigation only)', () => {
@@ -66,7 +73,7 @@ describe('panel route guards (navigation only)', () => {
     });
 
     it('opens only institutes that are contexts of the account', async () => {
-        const { router } = setup(makeMe({ contexts: [instituteContext] }));
+        const { router } = setup(makeMe({ contexts: [instituteContext], permissions: [instituteAdminPermissions] }));
 
         await router.push(`/institute/${INSTITUTE_ID.toLowerCase()}/members`);
         expect(router.currentRoute.value.name).toBe('institute-members');
@@ -91,6 +98,42 @@ describe('panel route guards (navigation only)', () => {
         await router.push('/admin/applications');
 
         expect(router.currentRoute.value.name).toBe('account-password');
+    });
+
+    it('opens institute pages only with the permission each needs', async () => {
+        const { router } = setup(
+            makeMe({
+                contexts: [{ ...instituteContext, roles: ['instructor'] }],
+                permissions: [
+                    { scope: 'institute', institute_id: INSTITUTE_ID, keys: ['institute.instructor_workspace.view'] },
+                ],
+            }),
+        );
+
+        await router.push(`/instructor/${INSTITUTE_ID}`);
+        expect(router.currentRoute.value.name).toBe('instructor-workspace');
+
+        await router.push(`/institute/${INSTITUTE_ID}/instructor-applications`);
+        expect(router.currentRoute.value.name).toBe('account');
+
+        await router.push(`/institute/${INSTITUTE_ID}/instructors/new`);
+        expect(router.currentRoute.value.name).toBe('account');
+    });
+
+    it('keeps accounts without an institute out of the instructor panel', async () => {
+        const { router } = setup(makeMe());
+
+        await router.push(`/instructor/${INSTITUTE_ID}`);
+
+        expect(router.currentRoute.value.name).toBe('account');
+    });
+
+    it('sends signed-in visitors from instructor registration to a new instructor application', async () => {
+        const { router } = setup(makeMe());
+
+        await router.push('/instructors/register');
+
+        expect(router.currentRoute.value.name).toBe('instructor-application-new');
     });
 
     it('treats malformed record identifiers as not found', async () => {

@@ -102,7 +102,7 @@ export interface ApplicationHistoryEntry {
     id: string;
     from_status: ApplicationStatus | null;
     to_status: ApplicationStatus;
-    actor_role: 'applicant' | 'global_admin';
+    actor_role: 'applicant' | 'global_admin' | 'institute_admin';
     note: string | null;
     created_at: string;
     internal_note?: string | null;
@@ -201,6 +201,8 @@ export interface InstituteMember {
     roles: string[];
     activated_at: string | null;
     user: { id: string; display_name: string | null };
+    /** Display hint for Institute Admins; the server re-checks every condition. */
+    temporary_password_reissuable?: boolean;
 }
 
 export interface InstituteAdminView extends InstituteProfile {

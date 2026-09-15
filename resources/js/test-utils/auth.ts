@@ -18,6 +18,7 @@ export function makeMe(overrides: Omit<Partial<Me>, 'account'> & { account?: Par
         default_context: null,
         permissions: [],
         applicant: { applications: 0, open_applications: 0, max_open_applications: 3, can_create_application: true },
+        instructor_applicant: { applications: 0, open_applications: 0, max_open_applications: 3, can_apply: true },
         authentication: { method: 'session', token_abilities: null },
         ...rest,
         account: {

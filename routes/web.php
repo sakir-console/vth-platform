@@ -48,6 +48,16 @@ Route::withoutMiddleware($stateless)->group(function () {
     $section('/institute/{institute}/members', 'institutePanel', 'institute.members');
     $section('/institute/{institute}/application', 'institutePanel', 'institute.application');
 
+    // Instructor applications, Institute Admin instructor pages and the instructor panel (Phase 1D-B).
+    $section('/institute/{institute}/instructor-applications', 'institutePanel', 'institute.instructor-applications.index');
+    $section('/institute/{institute}/instructor-applications/{application}', 'institutePanel', 'institute.instructor-applications.show');
+    $section('/institute/{institute}/instructors/new', 'institutePanel', 'institute.instructors.new');
+    $section('/instructors/register', 'instructorRegistration', 'instructors.register');
+    $section('/instructor/applications', 'instructorApplications', 'instructor.applications.index');
+    $section('/instructor/applications/new', 'instructorApplications', 'instructor.applications.new');
+    $section('/instructor/applications/{application}', 'instructorApplications', 'instructor.applications.show');
+    $section('/instructor/{institute}', 'instructorPanel', 'instructor.workspace');
+
     // Addresses of the original static design.
     Route::permanentRedirect('/index.html', '/');
     Route::permanentRedirect('/login.html', '/login');

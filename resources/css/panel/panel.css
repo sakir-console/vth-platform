@@ -123,6 +123,11 @@ textarea.p-field__control { min-height: 6rem; resize: vertical; }
 .p-choice legend { width: 100%; margin-bottom: .35rem; padding: 0; font-size: var(--fs-sm); font-weight: 700; color: var(--text-2); }
 .p-choice label, .p-check { display: inline-flex; align-items: flex-start; gap: .55rem; font-size: var(--fs-sm); line-height: 1.6; }
 .p-choice input, .p-check input { flex: none; width: 1.1rem; height: 1.1rem; margin-top: .2rem; accent-color: var(--brand); }
+.p-choice--stacked { flex-direction: column; flex-wrap: nowrap; }
+.p-directory { display: grid; gap: var(--sp-3); }
+.p-directory__search { display: flex; gap: var(--sp-3); }
+.p-directory__search .p-field__control { flex: 1 1 auto; min-width: 0; }
+.p-secret__value { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 1.25rem; font-weight: 700; letter-spacing: .08em; user-select: all; }
 .p-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3); }
 .p-note { font-size: var(--fs-sm); color: var(--text-muted); }
 .panel .btn:disabled { opacity: .6; transform: none; cursor: not-allowed; }

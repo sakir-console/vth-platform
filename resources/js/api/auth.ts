@@ -40,6 +40,8 @@ export type MeContext =
           membership_id: string;
           institute_name: string;
           institute_name_en: string | null;
+          /** Roles held through this membership; they choose which panels to offer. */
+          roles?: string[];
       };
 
 export interface MePermissions {
@@ -53,6 +55,13 @@ export interface MeApplicant {
     open_applications: number;
     max_open_applications: number;
     can_create_application: boolean;
+}
+
+export interface MeInstructorApplicant {
+    applications: number;
+    open_applications: number;
+    max_open_applications: number;
+    can_apply: boolean;
 }
 
 /**
@@ -78,6 +87,7 @@ export interface Me {
     default_context: string | null;
     permissions: MePermissions[];
     applicant?: MeApplicant;
+    instructor_applicant?: MeInstructorApplicant;
     authentication: { method: 'session' | 'token'; token_abilities: string[] | null };
 }
 

@@ -30,22 +30,49 @@ const noticeMessage = computed(() => (auth.notice === 'passwordChanged' ? t('aut
 
 const links = computed<{ to: RouteLocationRaw; label: string }[]>(() => {
     const applicant = auth.user?.applicant;
+    const instructorApplicant = auth.user?.instructor_applicant;
 
     return [
         ...(auth.hasPlatformContext
             ? [{ to: { name: 'admin-applications' }, label: t('auth.account.links.platform') }]
             : []),
-        ...auth.instituteContexts.map((context) => ({
-            to: { name: 'institute-overview', params: { instituteId: context.institute_id } },
-            label: t('auth.account.links.institute', {
-                name: localizedName(locale.value, context.institute_name, context.institute_name_en),
-            }),
-        })),
+        ...auth.instituteContexts.flatMap((context) => {
+            const name = localizedName(locale.value, context.institute_name, context.institute_name_en);
+            const params = { instituteId: context.institute_id };
+            const roles = context.roles ?? ['institute_admin'];
+
+            return [
+                ...(roles.includes('institute_admin')
+                    ? [
+                          {
+                              to: { name: 'institute-overview', params },
+                              label: t('auth.account.links.institute', { name }),
+                          },
+                      ]
+                    : []),
+                ...(roles.includes('instructor')
+                    ? [
+                          {
+                              to: { name: 'instructor-workspace', params },
+                              label: t('auth.account.links.instructor', { name }),
+                          },
+                      ]
+                    : []),
+            ];
+        }),
         ...((applicant?.applications ?? 0) > 0
             ? [{ to: { name: 'applications' }, label: t('auth.account.links.applications') }]
             : []),
+        ...((instructorApplicant?.applications ?? 0) > 0
+            ? [{ to: { name: 'instructor-applications' }, label: t('auth.account.links.instructorApplications') }]
+            : []),
         ...(auth.needsAccountSetup && (applicant?.applications ?? 0) === 0 && applicant?.can_create_application
             ? [{ to: { name: 'application-new' }, label: t('auth.account.links.registerInstitute') }]
+            : []),
+        ...(auth.needsAccountSetup &&
+        (instructorApplicant?.applications ?? 0) === 0 &&
+        instructorApplicant?.can_apply !== false
+            ? [{ to: { name: 'instructor-application-new' }, label: t('auth.account.links.applyInstructor') }]
             : []),
     ];
 });

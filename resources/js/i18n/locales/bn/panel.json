@@ -6,7 +6,9 @@
         "sectionNavLabel": "এই অংশের পাতা",
         "workspaces": {
             "applications": "আমার আবেদন",
-            "platform": "গ্লোবাল অ্যাডমিন"
+            "platform": "গ্লোবাল অ্যাডমিন",
+            "instructor": "{name} — শিক্ষক",
+            "instructorApplications": "আমার শিক্ষক-আবেদন"
         },
         "account": {
             "account": "আমার অ্যাকাউন্ট",
@@ -56,6 +58,13 @@
                 "rejected": "প্রত্যাখ্যাত",
                 "withdrawn": "প্রত্যাহার করা হয়েছে"
             },
+            "instructorApplication": {
+                "pending_institute_approval": "প্রতিষ্ঠানের অনুমোদনের অপেক্ষায়",
+                "more_information_required": "আরও তথ্য প্রয়োজন",
+                "approved": "অনুমোদিত",
+                "rejected": "প্রত্যাখ্যাত",
+                "withdrawn": "প্রত্যাহার করা হয়েছে"
+            },
             "institute": {
                 "active": "চালু",
                 "suspended": "সাময়িকভাবে বন্ধ",
@@ -75,10 +84,12 @@
         },
         "roles": {
             "global_admin": "গ্লোবাল অ্যাডমিন",
-            "institute_admin": "প্রতিষ্ঠানের অ্যাডমিন"
+            "institute_admin": "প্রতিষ্ঠানের অ্যাডমিন",
+            "instructor": "শিক্ষক"
         },
         "actorRoles": {
             "applicant": "আবেদনকারী",
+            "institute_admin": "প্রতিষ্ঠানের অ্যাডমিন",
             "global_admin": "ভিটিএইচ পর্যালোচক"
         },
         "instituteTypes": {

@@ -14,6 +14,9 @@ export type MetaKey =
     | 'applications'
     | 'adminPanel'
     | 'institutePanel'
+    | 'instructorRegistration'
+    | 'instructorApplications'
+    | 'instructorPanel'
     | 'notFound';
 
 function setMeta(attribute: 'name' | 'property', key: string, content: string): void {
