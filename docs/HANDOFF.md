@@ -19,11 +19,13 @@ this file does not repeat them. It contains no secrets.
   verified primary guardian link, one-time first password by the applying
   guardian, guardian link requests, invitations and decisions, institute-managed
   student and guardian accounts, strict student temporary-password reissue,
-  guardian and student panels). **The five Phase 1D-C migrations have not run
-  on `vth_platform`**: waiting for the owner's migration checkpoint, then
-  manual testing and acceptance. Do not start the next phase.
+  guardian and student panels). The five Phase 1D-C migrations ran on
+  `vth_platform` after owner approval and backup (batch 4, verified).
+  **Not yet accepted: waiting for the owner's manual testing.** Do not start
+  the next phase.
 - Git: branch `main`. Phase 1D-C commits: `0f46f32` (API), `d4b5d25` (tests),
-  then the pages, browser tests and docs commits.
+  `4a6b1df` (error-code fix), `9c53327` (pages), `f284ce4` (page and browser
+  tests), `68f1244` and `47831b4` (docs), then the commit recording the migration.
 - Git history must not be rewritten, squashed or amended.
 
 ## Governing decisions (preserve)
@@ -63,13 +65,13 @@ this file does not repeat them. It contains no secrets.
 
 ## Database state
 
-- `vth_platform`: 19 migrations ran (Phase 1C batch 1, 1D-A batch 2, 1D-B
-  batch 3). **Pending (not run): the five Phase 1D-C migrations**
-  (`2026_09_18_100001` … `100005`: `account_role_assignments`,
+- `vth_platform`: all 24 migrations ran — Phase 1C (batch 1), 1D-A (batch 2),
+  1D-B (batch 3) and 1D-C (batch 4: `account_role_assignments`,
   `student_applications`, `student_application_status_histories`,
-  `guardian_student_links`, student/guardian access catalog). Read-only
-  `migrate:status` and `migrate --pretend` were reviewed; the run needs owner
-  approval and a backup. Fix-forward only.
+  `guardian_student_links`, student/guardian access catalog), run after owner
+  approval and backup and verified read-only (schema, CHECKs, generated
+  unique indexes, catalog 5/26/26 with correct scopes, existing data unchanged
+  by content hash; see `database-safety.md`). Fix-forward only.
 - The owner has real Global Admin, Institute Admin and instructor data from
   manual testing. **Do not assume the database is empty**; row counts are
   unknown. Never record or print credentials.
@@ -99,7 +101,9 @@ matrix not run (no homepage change).
 
 ## Open items
 
-- Owner migration checkpoint for Phase 1D-C, then manual testing and acceptance.
+- Owner manual testing and acceptance of Phase 1D-C.
+- Unexplained intermittent failure of `a11y › staff sign-in (light)` in one
+  full `e2e` run (see results above); keep the trace if it recurs.
 - Account recovery for forgotten chosen passwords (separate slice).
 - Sole Institute Admin who also teaches or applies as guardian at their own
   institute cannot be approved (self-review forbidden; deferred).
@@ -116,13 +120,11 @@ matrix not run (no homepage change).
 
 ## Next
 
-1. Owner reviews the Phase 1D-C migration checkpoint (migrations, tables,
-   catalog changes, SQL preview, risks, `php artisan migrate`) and approves
-   after a backup.
-2. After the migration, the owner manually tests guardian registration and
-   enrolment, approval, first password, student sign-in and panel, link
-   requests and invitations, institute-created students and guardians,
-   reissue and closed access, then decides on acceptance.
+1. The owner manually tests guardian registration and enrolment, approval,
+   first password, student sign-in and panel, link requests and invitations,
+   institute-created students and guardians, reissue and access revocation,
+   then decides on Phase 1D-C acceptance.
+2. Do not start the next phase until the owner approves it.
 
 ## Working rules
 

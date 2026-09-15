@@ -154,7 +154,7 @@ Short records of decisions that shape the platform. Newest phase last.
 | Run the Phase 1D-A migrations on `vth_platform` | Done 2026-09-16 (owner checkpoint) |
 | Run the Global Admin bootstrap on the real database | Done by the owner |
 | Run the Phase 1D-B migrations on `vth_platform` | Done after owner approval and backup (batch 3, verified) |
-| Run the Phase 1D-C migrations on `vth_platform` | Owner checkpoint (pending) |
+| Run the Phase 1D-C migrations on `vth_platform` | Done after owner approval and backup (batch 4, verified) |
 | Account recovery for forgotten chosen passwords | Separate slice (owner decision) |
 | Sole Institute Admin who also teaches cannot be approved (self-approval forbidden) | Deferred (owner decision) |
 | Membership suspension and reinstatement, removing the Instructor role, feature delegation | Deferred (later phase) |

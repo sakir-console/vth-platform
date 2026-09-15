@@ -133,9 +133,46 @@ catalog migration only inserts missing rows and can run again safely.
 Five new, additive migrations (4 tables + 1 catalog-data migration). They
 alter no existing table and backfill nothing; existing Institute Admin roles
 gain eight permissions through new `role_permissions` rows. They run on
-`vth_platform_test` through the test suites. **They have not run on
-`vth_platform`**; that needs the owner's approval of the migration list,
-tables, SQL preview (`migrate --pretend`), risks and command, and a backup.
+`vth_platform_test` through the test suites. **After the owner approved the
+migration list, tables, SQL preview (`migrate --pretend`), risks and command
+and took a backup, `php artisan migrate` ran them on `vth_platform` as batch 4
+without errors.** Preflight: resolved database `vth_platform`, clean working
+tree at `47831b4`, `migrate:status` with 19 run and exactly these 5 pending.
+
+Read-only verification after the run:
+
+- `migrate:status`: all 24 migrations ran (batch 4 for these five).
+- `account_role_assignments` (0 rows): stored generated `active_role_id`
+  (`case when revoked_at is null then role_id end`); unique
+  `account_role_assignments_active_unique` (user_id, active_role_id);
+  restrict foreign keys to `users` (user, granted by, revoked by) and `roles`.
+- `student_applications` (0 rows): unique `student_applications_submission_unique`
+  (applicant_user_id, submission_key) and `student_user_id`; queue,
+  applicant and name indexes; CHECKs `student_applications_status_check`,
+  `student_applications_relationship_check`; restrict foreign keys to `users`
+  (applicant, decided by, student), `institutes`, `institute_memberships`.
+- `student_application_status_histories` (0 rows):
+  `student_histories_application_index`; restrict foreign keys to
+  `student_applications` and `users`.
+- `guardian_student_links` (0 rows): stored generated `open_student_user_id`
+  (pending_verification, pending_guardian_acceptance, verified),
+  `open_request_key` (pending guardian requests: institute/username) and
+  `primary_student_user_id` (verified and primary), each behind its unique
+  index with `guardian_user_id` where approved; unique
+  `source_student_application_id`; queue, student and guardian indexes; four
+  CHECKs (status, origin, relationship, target); restrict foreign keys to
+  `users` (guardian, student, linked, verified, decided, revoked by),
+  `institutes` and `student_applications`.
+- Catalog: 5 roles, 26 permissions, 26 links. Scopes: `global_admin`
+  platform (5 permissions), `institute_admin` institute (17), `instructor`
+  institute (1), `student` institute (1: `institute.student_workspace.view`),
+  `guardian` account (2: `guardian.children.view`, `guardian.workspace.view`).
+  Permissions by scope: platform 5, institute 19, account 2.
+- Existing data unchanged: users, identities, memberships, membership roles,
+  platform assignments, institutes, institute applications, documents and
+  histories, instructor applications and histories had identical counts and
+  content hashes before and after the migration; only the catalog tables
+  gained the new rows.
 
 | Order | Migration | Creates |
 | --- | --- | --- |
