@@ -8,6 +8,7 @@ use App\Modules\Institute\Enums\StudentApplicationStatus;
 use App\Modules\Institute\Models\StudentApplication;
 use App\Modules\Institute\Support\InstructorApplicationGuard;
 use App\Modules\Institute\Support\StudentGuardianGuard;
+use App\Support\Api\ApiErrorCode;
 use App\Support\Database\ConcurrentTransaction;
 
 /**
@@ -29,7 +30,7 @@ final class ResubmitStudentApplication
         $instituteId = StudentApplication::query()->whereKey($applicationId)->where('applicant_user_id', $guardian->id)->firstOrFail(['institute_id'])->institute_id;
 
         return $this->transaction->run(function () use ($guardian, $applicationId, $instituteId, $version, $responseNote, $values): StudentApplication {
-            InstructorApplicationGuard::lockEligibleInstitute($instituteId);
+            InstructorApplicationGuard::lockEligibleInstitute($instituteId, ApiErrorCode::StudentApplicationInstituteUnavailable);
             $application = StudentGuardianGuard::lockApplicationForApplicant($applicationId, $guardian);
             StudentGuardianGuard::requireApplicationStatus($application, $application->status === StudentApplicationStatus::MoreInformationRequired);
             StudentGuardianGuard::requireApplicationVersion($application, $version);

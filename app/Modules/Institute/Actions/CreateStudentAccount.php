@@ -17,6 +17,7 @@ use App\Modules\Institute\Enums\MembershipStatus;
 use App\Modules\Institute\Models\GuardianStudentLink;
 use App\Modules\Institute\Models\InstituteMembership;
 use App\Modules\Institute\Support\InstructorApplicationGuard;
+use App\Support\Api\ApiErrorCode;
 use App\Support\Audit\AuditRecorder;
 use App\Support\Database\ConcurrentTransaction;
 use Illuminate\Database\UniqueConstraintViolationException;
@@ -57,7 +58,7 @@ final class CreateStudentAccount
 
         try {
             $result = $this->transaction->run(function () use ($admin, $instituteId, $displayName, $locale, $guardian, $password, $expiresAt): array {
-                InstructorApplicationGuard::lockEligibleInstitute($instituteId);
+                InstructorApplicationGuard::lockEligibleInstitute($instituteId, ApiErrorCode::StudentApplicationInstituteUnavailable);
                 $this->authority->recheck($admin, $instituteId, PermissionKey::InstituteStudentAccountsCreate);
 
                 $student = new User;

@@ -58,7 +58,7 @@ final class ApproveStudentApplication
         try {
             return $this->transaction->run(function () use ($reviewer, $instituteId, $guardianId, $applicationId, $version, $applicantNote, $internalNote): StudentApplication {
                 $guardian = StudentGuardianGuard::lockUsers($guardianId)->firstOrFail();
-                InstructorApplicationGuard::lockEligibleInstitute($instituteId);
+                InstructorApplicationGuard::lockEligibleInstitute($instituteId, ApiErrorCode::StudentApplicationInstituteUnavailable);
                 $application = StudentGuardianGuard::lockApplicationForInstitute($applicationId, $instituteId);
                 $this->authority->recheck($reviewer, $instituteId, PermissionKey::InstituteStudentApplicationsDecide);
 

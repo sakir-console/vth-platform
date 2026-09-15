@@ -160,7 +160,7 @@ final class DecideGuardianLink
         try {
             return $this->transaction->run(function () use ($reviewer, $instituteId, $linkId, $version, $userIds, $change): GuardianStudentLink {
                 $users = StudentGuardianGuard::lockUsers(...$userIds);
-                InstructorApplicationGuard::lockEligibleInstitute($instituteId);
+                InstructorApplicationGuard::lockEligibleInstitute($instituteId, ApiErrorCode::StudentApplicationInstituteUnavailable);
                 $link = StudentGuardianGuard::lockLinkForInstitute($linkId, $instituteId);
                 $this->authority->recheck($reviewer, $instituteId, PermissionKey::InstituteGuardianLinksDecide);
 

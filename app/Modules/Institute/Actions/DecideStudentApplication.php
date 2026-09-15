@@ -61,7 +61,7 @@ final class DecideStudentApplication
         $instituteId = $context->institute->id;
 
         return $this->transaction->run(function () use ($reviewer, $instituteId, $applicationId, $version, $permission, $change): StudentApplication {
-            InstructorApplicationGuard::lockEligibleInstitute($instituteId);
+            InstructorApplicationGuard::lockEligibleInstitute($instituteId, ApiErrorCode::StudentApplicationInstituteUnavailable);
             $application = StudentGuardianGuard::lockApplicationForInstitute($applicationId, $instituteId);
             $this->authority->recheck($reviewer, $instituteId, $permission);
 

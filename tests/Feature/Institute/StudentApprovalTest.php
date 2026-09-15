@@ -102,7 +102,7 @@ it('re-checks the institute and the reviewer inside the transaction', function (
         $code = $refused->errorCode();
     }
 
-    expect($code)->toBe(ApiErrorCode::InstructorApplicationInstituteUnavailable)
+    expect($code)->toBe(ApiErrorCode::StudentApplicationInstituteUnavailable)
         ->and($application->refresh()->status)->toBe(StudentApplicationStatus::PendingInstituteApproval)
         ->and(GuardianStudentLink::query()->count())->toBe(0);
 });

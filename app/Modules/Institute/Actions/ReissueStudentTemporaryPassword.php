@@ -56,7 +56,7 @@ final class ReissueStudentTemporaryPassword
 
         $this->transaction->run(function () use ($admin, $instituteId, $targetId, $membershipId, $password, $expiresAt): void {
             $target = StudentGuardianGuard::lockUsers($targetId)->firstOrFail();
-            InstructorApplicationGuard::lockEligibleInstitute($instituteId);
+            InstructorApplicationGuard::lockEligibleInstitute($instituteId, ApiErrorCode::StudentApplicationInstituteUnavailable);
             $this->authority->recheck($admin, $instituteId, PermissionKey::InstituteStudentCredentialsReissue);
             $memberships = InstituteMembership::query()->where('user_id', $target->id)->lockForUpdate()->get()->load('roles');
 

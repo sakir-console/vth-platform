@@ -53,7 +53,7 @@ final class AddStudentGuardian
         try {
             return $this->transaction->run(function () use ($admin, $instituteId, $studentId, $displayName, $identifiers, $relationship, $locale): array {
                 $student = StudentGuardianGuard::lockUsers($studentId)->firstOrFail();
-                InstructorApplicationGuard::lockEligibleInstitute($instituteId);
+                InstructorApplicationGuard::lockEligibleInstitute($instituteId, ApiErrorCode::StudentApplicationInstituteUnavailable);
 
                 if (StudentGuardianGuard::usableStudentMembership($student, $instituteId) === null) {
                     throw new RefusedRequest(ApiErrorCode::GuardianLinkStudentUnavailable, 422);

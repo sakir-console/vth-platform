@@ -35,12 +35,12 @@ final class InstructorApplicationGuard
         return Institute::query()->whereKey($instituteId)->lockForUpdate()->first();
     }
 
-    public static function lockEligibleInstitute(string $instituteId): Institute
+    public static function lockEligibleInstitute(string $instituteId, ApiErrorCode $unavailable = ApiErrorCode::InstructorApplicationInstituteUnavailable): Institute
     {
         $institute = self::lockInstitute($instituteId);
 
         if ($institute === null || ! self::isEligible($institute)) {
-            throw new RefusedRequest(ApiErrorCode::InstructorApplicationInstituteUnavailable, 422);
+            throw new RefusedRequest($unavailable, 422);
         }
 
         return $institute;
