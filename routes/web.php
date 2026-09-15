@@ -31,7 +31,7 @@ Route::withoutMiddleware($stateless)->group(function () {
     // Institute registration and the panels (Phase 1D-A). Record IDs must be ULIDs; anything else is a real 404.
     $section = fn (string $uri, string $page, string $name) => Route::get($uri, [SpaPageController::class, 'section'])
         ->defaults('page', $page)
-        ->whereUlid(['application', 'institute'])
+        ->whereUlid(['application', 'institute', 'membership', 'student'])
         ->name($name);
 
     $section('/institutes/register', 'instituteRegistration', 'institutes.register');
@@ -57,6 +57,20 @@ Route::withoutMiddleware($stateless)->group(function () {
     $section('/instructor/applications/new', 'instructorApplications', 'instructor.applications.new');
     $section('/instructor/applications/{application}', 'instructorApplications', 'instructor.applications.show');
     $section('/instructor/{institute}', 'instructorPanel', 'instructor.workspace');
+
+    // Guardian registration, the guardian and student panels, and Institute Admin student pages (Phase 1D-C).
+    $section('/institute/{institute}/student-applications', 'institutePanel', 'institute.student-applications.index');
+    $section('/institute/{institute}/student-applications/{application}', 'institutePanel', 'institute.student-applications.show');
+    $section('/institute/{institute}/guardian-links', 'institutePanel', 'institute.guardian-links.index');
+    $section('/institute/{institute}/students/new', 'institutePanel', 'institute.students.new');
+    $section('/institute/{institute}/memberships/{membership}/guardians/new', 'institutePanel', 'institute.memberships.guardians.new');
+    $section('/guardians/register', 'guardianRegistration', 'guardians.register');
+    $section('/guardian', 'guardianPanel', 'guardian.overview');
+    $section('/guardian/enrolments/new', 'guardianPanel', 'guardian.enrolments.new');
+    $section('/guardian/enrolments/{application}', 'guardianPanel', 'guardian.enrolments.show');
+    $section('/guardian/links/new', 'guardianPanel', 'guardian.links.new');
+    $section('/guardian/children/{student}', 'guardianPanel', 'guardian.children.show');
+    $section('/student/{institute}', 'studentPanel', 'student.workspace');
 
     // Addresses of the original static design.
     Route::permanentRedirect('/index.html', '/');

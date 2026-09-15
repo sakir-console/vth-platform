@@ -11,6 +11,7 @@ import { type RouteLocationRaw, RouterLink, useRouter } from 'vue-router';
 import AuthAlert from '@/components/auth/AuthAlert.vue';
 import AuthLayout from '@/layouts/AuthLayout.vue';
 import { useAuthStore } from '@/stores/auth';
+import { offersGuardianPanel } from '@/utils/guardians';
 import { localizedName } from '@/utils/institutes';
 
 const { t, locale } = useI18n();
@@ -58,8 +59,14 @@ const links = computed<{ to: RouteLocationRaw; label: string }[]>(() => {
                           },
                       ]
                     : []),
+                ...(roles.includes('student')
+                    ? [{ to: { name: 'student-workspace', params }, label: t('auth.account.links.student', { name }) }]
+                    : []),
             ];
         }),
+        ...(offersGuardianPanel(auth.user)
+            ? [{ to: { name: 'guardian' }, label: t('auth.account.links.guardian') }]
+            : []),
         ...((applicant?.applications ?? 0) > 0
             ? [{ to: { name: 'applications' }, label: t('auth.account.links.applications') }]
             : []),
@@ -73,6 +80,9 @@ const links = computed<{ to: RouteLocationRaw; label: string }[]>(() => {
         (instructorApplicant?.applications ?? 0) === 0 &&
         instructorApplicant?.can_apply !== false
             ? [{ to: { name: 'instructor-application-new' }, label: t('auth.account.links.applyInstructor') }]
+            : []),
+        ...(auth.needsAccountSetup && !offersGuardianPanel(auth.user) && auth.user?.guardian?.can_apply !== false
+            ? [{ to: { name: 'guardian-enrolment-new' }, label: t('auth.account.links.enrolChild') }]
             : []),
     ];
 });

@@ -43,6 +43,10 @@ export const useAuthStore = defineStore('auth', () => {
     const hasPlatformContext = computed(() =>
         (user.value?.contexts ?? []).some((context) => context.type === 'platform'),
     );
+    /** The Guardian role. It never grants a child: each child needs a verified link, checked by the API. */
+    const hasGuardianContext = computed(() =>
+        (user.value?.contexts ?? []).some((context) => context.type === 'guardian'),
+    );
     const instituteContexts = computed(() =>
         (user.value?.contexts ?? []).filter(
             (context): context is Extract<MeContext, { type: 'institute' }> => context.type === 'institute',
@@ -158,6 +162,7 @@ export const useAuthStore = defineStore('auth', () => {
         mustChangePassword,
         needsAccountSetup,
         hasPlatformContext,
+        hasGuardianContext,
         instituteContexts,
         hasInstituteContext,
         hasInstitutePermission,

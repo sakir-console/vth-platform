@@ -62,6 +62,18 @@ it('serves institute registration and the panels as noindex shell pages', functi
     'new instructor application' => ['/instructor/applications/new', 'instructorApplications'],
     'instructor application' => ['/instructor/applications/01jabcdefghjkmnpqrstvwxyz0', 'instructorApplications'],
     'instructor panel' => ['/instructor/01jabcdefghjkmnpqrstvwxyz0', 'instructorPanel'],
+    'student applications' => ['/institute/01jabcdefghjkmnpqrstvwxyz0/student-applications', 'institutePanel'],
+    'student application review' => ['/institute/01jabcdefghjkmnpqrstvwxyz0/student-applications/01jabcdefghjkmnpqrstvwxyz1', 'institutePanel'],
+    'guardian links' => ['/institute/01jabcdefghjkmnpqrstvwxyz0/guardian-links', 'institutePanel'],
+    'add student' => ['/institute/01jabcdefghjkmnpqrstvwxyz0/students/new', 'institutePanel'],
+    'add guardian' => ['/institute/01jabcdefghjkmnpqrstvwxyz0/memberships/01jabcdefghjkmnpqrstvwxyz1/guardians/new', 'institutePanel'],
+    'guardian registration' => ['/guardians/register', 'guardianRegistration'],
+    'guardian panel' => ['/guardian', 'guardianPanel'],
+    'new enrolment' => ['/guardian/enrolments/new', 'guardianPanel'],
+    'enrolment' => ['/guardian/enrolments/01jabcdefghjkmnpqrstvwxyz0', 'guardianPanel'],
+    'link request' => ['/guardian/links/new', 'guardianPanel'],
+    'child' => ['/guardian/children/01jabcdefghjkmnpqrstvwxyz0', 'guardianPanel'],
+    'student panel' => ['/student/01jabcdefghjkmnpqrstvwxyz0', 'studentPanel'],
 ]);
 
 it('answers 404 for panel addresses with malformed record identifiers', function (string $uri) {

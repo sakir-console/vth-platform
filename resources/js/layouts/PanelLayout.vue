@@ -13,6 +13,7 @@ import LanguageSwitcher from '@/components/ui/LanguageSwitcher.vue';
 import ResponsiveImage from '@/components/ui/ResponsiveImage.vue';
 import ThemeToggle from '@/components/ui/ThemeToggle.vue';
 import { useAuthStore } from '@/stores/auth';
+import { offersGuardianPanel } from '@/utils/guardians';
 import { localizedName } from '@/utils/institutes';
 
 export interface PanelNavItem {
@@ -63,8 +64,14 @@ const workspaces = computed<PanelNavItem[]>(() => {
                           },
                       ]
                     : []),
+                ...(roles.includes('student')
+                    ? [{ to: { name: 'student-workspace', params }, label: t('panel.workspaces.student', { name }) }]
+                    : []),
             ];
         }),
+        ...(offersGuardianPanel(auth.user)
+            ? [{ to: { name: 'guardian' }, label: t('panel.workspaces.guardian') }]
+            : []),
         ...((auth.user.instructor_applicant?.applications ?? 0) > 0
             ? [{ to: { name: 'instructor-applications' }, label: t('panel.workspaces.instructorApplications') }]
             : []),

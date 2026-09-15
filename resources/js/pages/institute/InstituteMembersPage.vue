@@ -21,15 +21,20 @@ import { useInstructorApi } from '@/composables/useInstructorApi';
 import { useLoader } from '@/composables/useLoader';
 import { useInstituteNav } from '@/composables/usePanelNav';
 import PanelLayout from '@/layouts/PanelLayout.vue';
+import { useAuthStore } from '@/stores/auth';
 import { errorMessageOf } from '@/utils/apiErrors';
 
 const { t } = useI18n();
 const route = useRoute();
+const auth = useAuthStore();
 const api = useInstituteApi();
 const instructorApi = useInstructorApi();
 
 const id = computed(() => String(route.params.instituteId));
 const nav = useInstituteNav(id);
+const guardianInstituteId = computed(() =>
+    auth.hasInstitutePermission(id.value, 'institute.guardian_accounts.create') ? id.value : null,
+);
 const { data: members, loading, error, run } = useLoader(() => api.getMembers(id.value));
 
 const target = ref<InstituteMember | null>(null);
@@ -103,7 +108,12 @@ onMounted(run);
         :nav-label="t('institute.navLabel')"
     >
         <LoadState :loading="loading" :error="error" @retry="run">
-            <MemberTable v-if="members" :members="members" @reissue="openReissue" />
+            <MemberTable
+                v-if="members"
+                :members="members"
+                :guardian-institute-id="guardianInstituteId"
+                @reissue="openReissue"
+            />
         </LoadState>
 
         <ConfirmDialog

@@ -8,7 +8,9 @@
             "applications": "আমার আবেদন",
             "platform": "গ্লোবাল অ্যাডমিন",
             "instructor": "{name} — শিক্ষক",
-            "instructorApplications": "আমার শিক্ষক-আবেদন"
+            "instructorApplications": "আমার শিক্ষক-আবেদন",
+            "guardian": "অভিভাবক প্যানেল",
+            "student": "{name} — শিক্ষার্থী"
         },
         "account": {
             "account": "আমার অ্যাকাউন্ট",
@@ -80,12 +82,30 @@
                 "active": "চালু",
                 "suspended": "সাময়িকভাবে বন্ধ",
                 "inactive": "বন্ধ"
+            },
+            "studentApplication": {
+                "pending_institute_approval": "প্রতিষ্ঠানের অনুমোদনের অপেক্ষায়",
+                "more_information_required": "আরও তথ্য প্রয়োজন",
+                "approved": "অনুমোদিত",
+                "rejected": "প্রত্যাখ্যাত",
+                "withdrawn": "প্রত্যাহার করা হয়েছে"
+            },
+            "guardianLink": {
+                "pending_verification": "প্রতিষ্ঠানের যাচাইয়ের অপেক্ষায়",
+                "pending_guardian_acceptance": "অভিভাবকের সম্মতির অপেক্ষায়",
+                "verified": "যাচাই করা",
+                "rejected": "প্রত্যাখ্যাত",
+                "declined": "অভিভাবক গ্রহণ করেননি",
+                "withdrawn": "প্রত্যাহার করা হয়েছে",
+                "revoked": "বাতিল"
             }
         },
         "roles": {
             "global_admin": "গ্লোবাল অ্যাডমিন",
             "institute_admin": "প্রতিষ্ঠানের অ্যাডমিন",
-            "instructor": "শিক্ষক"
+            "instructor": "শিক্ষক",
+            "student": "শিক্ষার্থী",
+            "guardian": "অভিভাবক"
         },
         "actorRoles": {
             "applicant": "আবেদনকারী",

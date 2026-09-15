@@ -4,13 +4,23 @@ import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 
 const props = defineProps<{
-    kind: 'application' | 'instructorApplication' | 'institute' | 'membership' | 'account';
+    kind:
+        | 'application'
+        | 'instructorApplication'
+        | 'studentApplication'
+        | 'guardianLink'
+        | 'institute'
+        | 'membership'
+        | 'account';
     status: string;
 }>();
 
 const TONES: Record<string, 'success' | 'danger' | 'warning' | 'info' | 'neutral'> = {
     approved: 'success',
     active: 'success',
+    verified: 'success',
+    pending_verification: 'info',
+    pending_guardian_acceptance: 'info',
     rejected: 'danger',
     suspended: 'danger',
     revoked: 'danger',

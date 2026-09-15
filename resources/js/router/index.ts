@@ -220,6 +220,113 @@ export function createRoutes(): RouteRecordRaw[] {
             },
         },
         {
+            path: `/institute/:instituteId(${ULID})/student-applications`,
+            name: 'institute-student-applications',
+            component: () => import('@/pages/institute/InstituteStudentApplicationsPage.vue'),
+            meta: {
+                metaKey: 'institutePanel',
+                requiresAuth: true,
+                context: 'institute',
+                permission: 'institute.student_applications.view',
+            },
+        },
+        {
+            path: `/institute/:instituteId(${ULID})/student-applications/:applicationId(${ULID})`,
+            name: 'institute-student-application',
+            component: () => import('@/pages/institute/InstituteStudentApplicationPage.vue'),
+            meta: {
+                metaKey: 'institutePanel',
+                requiresAuth: true,
+                context: 'institute',
+                permission: 'institute.student_applications.view',
+            },
+        },
+        {
+            path: `/institute/:instituteId(${ULID})/guardian-links`,
+            name: 'institute-guardian-links',
+            component: () => import('@/pages/institute/InstituteGuardianLinksPage.vue'),
+            meta: {
+                metaKey: 'institutePanel',
+                requiresAuth: true,
+                context: 'institute',
+                permission: 'institute.guardian_links.view',
+            },
+        },
+        {
+            path: `/institute/:instituteId(${ULID})/students/new`,
+            name: 'institute-student-new',
+            component: () => import('@/pages/institute/InstituteStudentNewPage.vue'),
+            meta: {
+                metaKey: 'institutePanel',
+                requiresAuth: true,
+                context: 'institute',
+                permission: 'institute.student_accounts.create',
+            },
+        },
+        {
+            path: `/institute/:instituteId(${ULID})/memberships/:membershipId(${ULID})/guardians/new`,
+            name: 'institute-student-guardian-new',
+            component: () => import('@/pages/institute/InstituteStudentGuardianNewPage.vue'),
+            meta: {
+                metaKey: 'institutePanel',
+                requiresAuth: true,
+                context: 'institute',
+                permission: 'institute.guardian_accounts.create',
+            },
+        },
+        {
+            path: '/guardians/register',
+            name: 'guardian-registration',
+            component: () => import('@/pages/guardians/GuardianRegistrationPage.vue'),
+            meta: {
+                metaKey: 'guardianRegistration',
+                guestOnly: true,
+                authenticatedRedirect: 'guardian-enrolment-new',
+            },
+        },
+        {
+            // Reachable without the Guardian role or any child: invitations and applications are listed here.
+            path: '/guardian',
+            name: 'guardian',
+            component: () => import('@/pages/guardian/GuardianDashboardPage.vue'),
+            meta: { metaKey: 'guardianPanel', requiresAuth: true },
+        },
+        {
+            path: '/guardian/enrolments/new',
+            name: 'guardian-enrolment-new',
+            component: () => import('@/pages/guardian/GuardianEnrolmentNewPage.vue'),
+            meta: { metaKey: 'guardianPanel', requiresAuth: true },
+        },
+        {
+            path: `/guardian/enrolments/:applicationId(${ULID})`,
+            name: 'guardian-enrolment',
+            component: () => import('@/pages/guardian/GuardianEnrolmentPage.vue'),
+            meta: { metaKey: 'guardianPanel', requiresAuth: true },
+        },
+        {
+            path: '/guardian/links/new',
+            name: 'guardian-link-new',
+            component: () => import('@/pages/guardian/GuardianLinkNewPage.vue'),
+            meta: { metaKey: 'guardianPanel', requiresAuth: true },
+        },
+        {
+            path: `/guardian/children/:studentId(${ULID})`,
+            name: 'guardian-child',
+            component: () => import('@/pages/guardian/GuardianChildPage.vue'),
+            meta: { metaKey: 'guardianPanel', requiresAuth: true },
+        },
+        {
+            path: `/student/:instituteId(${ULID})`,
+            name: 'student-workspace',
+            component: () => import('@/pages/student/StudentWorkspacePage.vue'),
+            meta: {
+                metaKey: 'studentPanel',
+                requiresAuth: true,
+                context: 'institute',
+                permission: 'institute.student_workspace.view',
+            },
+        },
+        {
             path: '/:pathMatch(.*)*',
             name: 'not-found',
             component: () => import('@/pages/NotFoundPage.vue'),

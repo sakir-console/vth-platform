@@ -8,7 +8,9 @@
             "applications": "My applications",
             "platform": "Global Admin",
             "instructor": "{name} — instructor",
-            "instructorApplications": "My instructor applications"
+            "instructorApplications": "My instructor applications",
+            "guardian": "Guardian panel",
+            "student": "{name} — student"
         },
         "account": {
             "account": "My account",
@@ -80,12 +82,30 @@
                 "active": "Active",
                 "suspended": "Suspended",
                 "inactive": "Inactive"
+            },
+            "studentApplication": {
+                "pending_institute_approval": "Waiting for the institute",
+                "more_information_required": "More information needed",
+                "approved": "Approved",
+                "rejected": "Rejected",
+                "withdrawn": "Withdrawn"
+            },
+            "guardianLink": {
+                "pending_verification": "Waiting for the institute to verify",
+                "pending_guardian_acceptance": "Waiting for the guardian to accept",
+                "verified": "Verified",
+                "rejected": "Rejected",
+                "declined": "Declined by the guardian",
+                "withdrawn": "Withdrawn",
+                "revoked": "Revoked"
             }
         },
         "roles": {
             "global_admin": "Global Admin",
             "institute_admin": "Institute Admin",
-            "instructor": "Instructor"
+            "instructor": "Instructor",
+            "student": "Student",
+            "guardian": "Guardian"
         },
         "actorRoles": {
             "applicant": "Applicant",

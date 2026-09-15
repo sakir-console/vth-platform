@@ -14,7 +14,7 @@ export interface MeIdentity {
     verified: boolean;
 }
 
-export type AccessScope = 'platform' | 'institute';
+export type AccessScope = 'platform' | 'institute' | 'account';
 
 export interface MeRole {
     key: string;
@@ -42,7 +42,9 @@ export type MeContext =
           institute_name_en: string | null;
           /** Roles held through this membership; they choose which panels to offer. */
           roles?: string[];
-      };
+      }
+    /** The Guardian role. It grants no child by itself: each child needs a verified link. */
+    | { type: 'guardian'; key: 'guardian' };
 
 export interface MePermissions {
     scope: AccessScope;
@@ -62,6 +64,17 @@ export interface MeInstructorApplicant {
     open_applications: number;
     max_open_applications: number;
     can_apply: boolean;
+}
+
+/** Guardian counts only; never child data. */
+export interface MeGuardian {
+    student_applications: number;
+    open_student_applications: number;
+    max_open_student_applications: number;
+    can_apply: boolean;
+    open_link_requests: number;
+    pending_invitations: number;
+    verified_children: number;
 }
 
 /**
@@ -88,6 +101,7 @@ export interface Me {
     permissions: MePermissions[];
     applicant?: MeApplicant;
     instructor_applicant?: MeInstructorApplicant;
+    guardian?: MeGuardian;
     authentication: { method: 'session' | 'token'; token_abilities: string[] | null };
 }
 

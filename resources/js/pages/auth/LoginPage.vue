@@ -26,6 +26,13 @@ const audience = ref<LearnerAudience>('guardian');
             <LoginModeTabs v-model="audience" />
             <LoginForm :key="audience" :audience="audience" />
 
+            <p v-if="audience === 'guardian'" class="auth-step__note auth-step__note--center">
+                {{ t('auth.login.guardianRegisterPrompt') }}
+                <RouterLink :to="{ name: 'guardian-registration' }">{{
+                    t('auth.login.guardianRegisterLink')
+                }}</RouterLink>
+            </p>
+
             <p class="auth-step__note auth-step__note--center">
                 {{ t('auth.login.staffPrompt') }}
                 <RouterLink to="/staff/login">{{ t('auth.login.staffLink') }}</RouterLink>

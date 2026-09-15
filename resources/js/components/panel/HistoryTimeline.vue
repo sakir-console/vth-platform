@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n';
 
+import type { StudentHistoryEntry } from '@/api/guardians';
 import type { ApplicationHistoryEntry } from '@/api/institutes';
 import type { InstructorHistoryEntry } from '@/api/instructors';
 import { useDateFormat } from '@/composables/useDateFormat';
@@ -9,9 +10,9 @@ import StatusBadge from './StatusBadge.vue';
 
 withDefaults(
     defineProps<{
-        entries: (ApplicationHistoryEntry | InstructorHistoryEntry)[];
+        entries: (ApplicationHistoryEntry | InstructorHistoryEntry | StudentHistoryEntry)[];
         internal?: boolean;
-        kind?: 'application' | 'instructorApplication';
+        kind?: 'application' | 'instructorApplication' | 'studentApplication';
     }>(),
     { internal: false, kind: 'application' },
 );

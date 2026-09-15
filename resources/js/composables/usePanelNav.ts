@@ -37,6 +37,31 @@ export function useInstituteNav(instituteId: MaybeRefOrGetter<string>) {
             ...(auth.hasInstitutePermission(id, 'institute.instructor_accounts.create')
                 ? [{ to: { name: 'institute-instructor-new', params }, label: t('instructors.review.navAdd') }]
                 : []),
+            ...(auth.hasInstitutePermission(id, 'institute.student_applications.view')
+                ? [
+                      {
+                          to: { name: 'institute-student-applications', params },
+                          label: t('guardians.review.navApplications'),
+                      },
+                  ]
+                : []),
+            ...(auth.hasInstitutePermission(id, 'institute.guardian_links.view')
+                ? [{ to: { name: 'institute-guardian-links', params }, label: t('guardians.review.navLinks') }]
+                : []),
+            ...(auth.hasInstitutePermission(id, 'institute.student_accounts.create')
+                ? [{ to: { name: 'institute-student-new', params }, label: t('guardians.review.navAddStudent') }]
+                : []),
         ];
     });
+}
+
+/** Guardian pages. Children are listed on the dashboard only through verified links reported by the API. */
+export function useGuardianNav() {
+    const { t } = useI18n();
+
+    return computed<PanelNavItem[]>(() => [
+        { to: { name: 'guardian' }, label: t('guardians.nav.overview') },
+        { to: { name: 'guardian-enrolment-new' }, label: t('guardians.nav.enrol') },
+        { to: { name: 'guardian-link-new' }, label: t('guardians.nav.link') },
+    ]);
 }

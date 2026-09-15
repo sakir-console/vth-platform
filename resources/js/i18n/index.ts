@@ -4,6 +4,7 @@ import bnAdmin from './locales/bn/admin.json';
 import bnApplications from './locales/bn/applications.json';
 import bnAuth from './locales/bn/auth.json';
 import bnCommon from './locales/bn/common.json';
+import bnGuardians from './locales/bn/guardians.json';
 import bnHome from './locales/bn/home.json';
 import bnInstitute from './locales/bn/institute.json';
 import bnInstructors from './locales/bn/instructors.json';
@@ -13,6 +14,7 @@ import enAdmin from './locales/en/admin.json';
 import enApplications from './locales/en/applications.json';
 import enAuth from './locales/en/auth.json';
 import enCommon from './locales/en/common.json';
+import enGuardians from './locales/en/guardians.json';
 import enHome from './locales/en/home.json';
 import enInstitute from './locales/en/institute.json';
 import enInstructors from './locales/en/instructors.json';
@@ -45,6 +47,7 @@ const bn = {
     ...bnAdmin,
     ...bnInstitute,
     ...bnInstructors,
+    ...bnGuardians,
 };
 const en = {
     ...enCommon,
@@ -56,6 +59,7 @@ const en = {
     ...enAdmin,
     ...enInstitute,
     ...enInstructors,
+    ...enGuardians,
 };
 
 export type MessageSchema = typeof bn;

@@ -1,0 +1,121 @@
+<script setup lang="ts">
+/**
+ * The student panel for the institute in the URL: the institute, the
+ * student's own profile and membership, and verified guardians by name and
+ * relationship. The API never takes another student's identifier. Class and
+ * lesson data arrive in a later phase; nothing here is simulated.
+ */
+import { computed, onMounted } from 'vue';
+import { useI18n } from 'vue-i18n';
+import { RouterLink, useRoute } from 'vue-router';
+
+import LoadState from '@/components/panel/LoadState.vue';
+import StatusBadge from '@/components/panel/StatusBadge.vue';
+import { useDateFormat } from '@/composables/useDateFormat';
+import { useGuardianApi } from '@/composables/useGuardianApi';
+import { useLoader } from '@/composables/useLoader';
+import PanelLayout from '@/layouts/PanelLayout.vue';
+import { localizedName } from '@/utils/institutes';
+import { instituteLocation } from '@/utils/instructors';
+
+const { t, locale } = useI18n();
+const { formatDate } = useDateFormat();
+const route = useRoute();
+const api = useGuardianApi();
+
+const id = computed(() => String(route.params.instituteId));
+const { data: workspace, loading, error, run } = useLoader(() => api.getStudentWorkspace(id.value));
+
+onMounted(run);
+</script>
+
+<template>
+    <PanelLayout :title="t('guardians.student.title')" :lede="t('guardians.student.lede')">
+        <LoadState :loading="loading" :error="error" @retry="run">
+            <template v-if="workspace">
+                <section class="panel-card" aria-labelledby="student-institute">
+                    <h2 id="student-institute" class="panel-card__title">
+                        {{ localizedName(locale, workspace.institute.name, workspace.institute.name_en) }}
+                    </h2>
+                    <p><StatusBadge kind="institute" :status="workspace.institute.status" /></p>
+                    <dl class="p-facts">
+                        <div>
+                            <dt>{{ t('guardians.student.type') }}</dt>
+                            <dd>{{ t(`panel.instituteTypes.${workspace.institute.type}`) }}</dd>
+                        </div>
+                        <div>
+                            <dt>{{ t('guardians.student.location') }}</dt>
+                            <dd>{{ instituteLocation(workspace.institute, t) }}</dd>
+                        </div>
+                    </dl>
+                    <p class="p-note">{{ t('guardians.student.noAcademic') }}</p>
+                </section>
+
+                <section class="panel-card" aria-labelledby="student-profile">
+                    <h2 id="student-profile" class="panel-card__title">{{ t('guardians.student.profileHeading') }}</h2>
+                    <dl class="p-facts">
+                        <div>
+                            <dt>{{ t('guardians.student.name') }}</dt>
+                            <dd>{{ workspace.profile.display_name ?? t('panel.common.notProvided') }}</dd>
+                        </div>
+                        <div>
+                            <dt>{{ t('guardians.student.username') }}</dt>
+                            <dd>
+                                <code dir="ltr" translate="no">{{ workspace.profile.username }}</code>
+                            </dd>
+                        </div>
+                        <div>
+                            <dt>{{ t('guardians.student.accountStatus') }}</dt>
+                            <dd><StatusBadge kind="account" :status="workspace.profile.account_status" /></dd>
+                        </div>
+                    </dl>
+                    <div class="p-actions">
+                        <RouterLink class="btn btn--ghost btn--sm" :to="{ name: 'account-password' }">{{
+                            t('guardians.student.changePassword')
+                        }}</RouterLink>
+                    </div>
+                </section>
+
+                <section class="panel-card" aria-labelledby="student-membership">
+                    <h2 id="student-membership" class="panel-card__title">
+                        {{ t('guardians.student.membershipHeading') }}
+                    </h2>
+                    <dl class="p-facts">
+                        <div>
+                            <dt>{{ t('guardians.student.roles') }}</dt>
+                            <dd>{{ workspace.membership.roles.map((role) => t(`panel.roles.${role}`)).join(', ') }}</dd>
+                        </div>
+                        <div>
+                            <dt>{{ t('guardians.student.status') }}</dt>
+                            <dd><StatusBadge kind="membership" :status="workspace.membership.status" /></dd>
+                        </div>
+                        <div>
+                            <dt>{{ t('guardians.student.since') }}</dt>
+                            <dd>{{ formatDate(workspace.membership.activated_at) }}</dd>
+                        </div>
+                    </dl>
+                </section>
+
+                <section class="panel-card" aria-labelledby="student-guardians">
+                    <h2 id="student-guardians" class="panel-card__title">
+                        {{ t('guardians.student.guardiansHeading') }}
+                    </h2>
+                    <p v-if="workspace.guardians.length === 0" class="p-empty">
+                        {{ t('guardians.student.guardiansEmpty') }}
+                    </p>
+                    <dl v-else class="p-facts">
+                        <div v-for="(guardian, index) in workspace.guardians" :key="index">
+                            <dt>{{ t(`guardians.relationship.${guardian.relationship}`) }}</dt>
+                            <dd>
+                                {{ guardian.display_name ?? t('institute.members.unnamed') }}
+                                <span v-if="guardian.is_primary" class="p-facts__meta">{{
+                                    t('guardians.primary')
+                                }}</span>
+                            </dd>
+                        </div>
+                    </dl>
+                </section>
+            </template>
+        </LoadState>
+    </PanelLayout>
+</template>

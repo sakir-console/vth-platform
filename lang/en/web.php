@@ -68,6 +68,18 @@ return [
             'title' => 'Instructor panel — VTH',
             'description' => 'See your institute, profile, membership and approval status.',
         ],
+        'guardianRegistration' => [
+            'title' => 'Register as a guardian — VTH',
+            'description' => 'Create a guardian account and apply to enrol your child at an institute registered on VTH.',
+        ],
+        'guardianPanel' => [
+            'title' => 'Guardian panel — VTH',
+            'description' => 'See your enrolment applications, institute invitations and verified children.',
+        ],
+        'studentPanel' => [
+            'title' => 'Student panel — VTH',
+            'description' => 'See your institute, profile and guardians.',
+        ],
         'notFound' => [
             'title' => 'Page not found — VTH',
             'description' => 'The page you are looking for does not exist or has been moved.',
