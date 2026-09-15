@@ -40,6 +40,22 @@ return [
             'title' => 'Change password — VTH',
             'description' => 'Change the password of your VTH account.',
         ],
+        'instituteRegistration' => [
+            'title' => 'Register an institute — VTH',
+            'description' => 'Heads of institutes apply to register their institute on VTH.',
+        ],
+        'applications' => [
+            'title' => 'My applications — VTH',
+            'description' => 'Create and update institute registration applications and follow their status.',
+        ],
+        'adminPanel' => [
+            'title' => 'Global Admin — VTH',
+            'description' => 'Review institute applications and see registered institutes.',
+        ],
+        'institutePanel' => [
+            'title' => 'Institute panel — VTH',
+            'description' => 'See your institute\'s details, members and setup.',
+        ],
         'notFound' => [
             'title' => 'Page not found — VTH',
             'description' => 'The page you are looking for does not exist or has been moved.',

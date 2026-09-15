@@ -2,7 +2,14 @@ import { defineStore } from 'pinia';
 import { computed, ref, watch } from 'vue';
 
 import { api, ApiError } from '@/api';
-import { type AuthApi, createAuthApi, type LoginMode, type Me, type PasswordChangeInput } from '@/api/auth';
+import {
+    type AuthApi,
+    createAuthApi,
+    type LoginMode,
+    type Me,
+    type MeContext,
+    type PasswordChangeInput,
+} from '@/api/auth';
 import { isSupportedLocale } from '@/i18n';
 
 import { useLocaleStore } from './locale';
@@ -31,6 +38,22 @@ export const useAuthStore = defineStore('auth', () => {
 
     const mustChangePassword = computed(() => user.value?.account.must_change_password ?? false);
     const needsAccountSetup = computed(() => user.value !== null && user.value.contexts.length === 0);
+
+    /** Contexts the server reports as usable. Navigation hints only; the API authorises every request. */
+    const hasPlatformContext = computed(() =>
+        (user.value?.contexts ?? []).some((context) => context.type === 'platform'),
+    );
+    const instituteContexts = computed(() =>
+        (user.value?.contexts ?? []).filter(
+            (context): context is Extract<MeContext, { type: 'institute' }> => context.type === 'institute',
+        ),
+    );
+
+    function hasInstituteContext(instituteId: string): boolean {
+        return instituteContexts.value.some(
+            (context) => context.institute_id.toLowerCase() === instituteId.toLowerCase(),
+        );
+    }
 
     function setUser(me: Me | null): void {
         user.value = me;
@@ -123,6 +146,9 @@ export const useAuthStore = defineStore('auth', () => {
         notice,
         mustChangePassword,
         needsAccountSetup,
+        hasPlatformContext,
+        instituteContexts,
+        hasInstituteContext,
         bootstrap,
         login,
         logout,

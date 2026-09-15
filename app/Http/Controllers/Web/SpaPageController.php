@@ -41,6 +41,15 @@ final class SpaPageController extends Controller
         return $this->shell->render('accountPassword', noindex: true);
     }
 
+    /**
+     * Signed-in panel sections and institute registration. The page key is a
+     * route default; the client guards navigation and the API authorises data.
+     */
+    public function section(Request $request): Response
+    {
+        return $this->shell->render((string) $request->route('page'), noindex: true);
+    }
+
     public function notFound(Request $request): Response
     {
         if ($request->is('api', 'api/*', 'sanctum/*', 'build/*', 'storage/*')) {

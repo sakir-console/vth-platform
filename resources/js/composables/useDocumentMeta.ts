@@ -4,7 +4,17 @@ import { useRoute } from 'vue-router';
 
 import { DEFAULT_LOCALE, isSupportedLocale, LOCALE_TAGS } from '@/i18n';
 
-export type MetaKey = 'home' | 'login' | 'staffLogin' | 'account' | 'accountPassword' | 'notFound';
+export type MetaKey =
+    | 'home'
+    | 'login'
+    | 'staffLogin'
+    | 'account'
+    | 'accountPassword'
+    | 'instituteRegistration'
+    | 'applications'
+    | 'adminPanel'
+    | 'institutePanel'
+    | 'notFound';
 
 function setMeta(attribute: 'name' | 'property', key: string, content: string): void {
     let element = document.head.querySelector<HTMLMetaElement>(`meta[${attribute}="${key}"]`);

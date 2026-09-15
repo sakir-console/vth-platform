@@ -1,18 +1,19 @@
 <script setup lang="ts">
 /**
- * Where a signed-in account lands in Phase 1C. Roles, memberships and
- * dashboards do not exist yet, so an account without contexts sees a truthful
- * "account setup required" state instead of a dashboard.
+ * Where a signed-in account lands. Workspaces (Global Admin, institutes) and
+ * applicant links come from GET /api/v1/me; an account without any context
+ * sees a truthful "account setup required" state instead of a dashboard.
  */
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { RouterLink, useRouter } from 'vue-router';
+import { type RouteLocationRaw, RouterLink, useRouter } from 'vue-router';
 
 import AuthAlert from '@/components/auth/AuthAlert.vue';
 import AuthLayout from '@/layouts/AuthLayout.vue';
 import { useAuthStore } from '@/stores/auth';
+import { localizedName } from '@/utils/institutes';
 
-const { t } = useI18n();
+const { t, locale } = useI18n();
 const router = useRouter();
 const auth = useAuthStore();
 
@@ -26,6 +27,30 @@ const greeting = computed(() =>
 );
 
 const noticeMessage = computed(() => (auth.notice === 'passwordChanged' ? t('auth.account.passwordChanged') : ''));
+
+const links = computed<{ to: RouteLocationRaw; label: string }[]>(() => {
+    const applicant = auth.user?.applicant;
+
+    return [
+        ...(auth.hasPlatformContext
+            ? [{ to: { name: 'admin-applications' }, label: t('auth.account.links.platform') }]
+            : []),
+        ...auth.instituteContexts.map((context) => ({
+            to: { name: 'institute-overview', params: { instituteId: context.institute_id } },
+            label: t('auth.account.links.institute', {
+                name: localizedName(locale.value, context.institute_name, context.institute_name_en),
+            }),
+        })),
+        ...((applicant?.applications ?? 0) > 0
+            ? [{ to: { name: 'applications' }, label: t('auth.account.links.applications') }]
+            : []),
+        ...(auth.needsAccountSetup && (applicant?.applications ?? 0) === 0 && applicant?.can_create_application
+            ? [{ to: { name: 'application-new' }, label: t('auth.account.links.registerInstitute') }]
+            : []),
+    ];
+});
+
+const inactiveMemberships = computed(() => (auth.user?.memberships ?? []).filter((membership) => !membership.usable));
 
 async function logout(): Promise<void> {
     busy.value = true;
@@ -57,6 +82,23 @@ async function logout(): Promise<void> {
                 :title="t('auth.account.setupRequired.title')"
                 :message="t('auth.account.setupRequired.text')"
             />
+
+            <AuthAlert
+                v-for="membership in inactiveMemberships"
+                :key="membership.id"
+                tone="info"
+                :message="
+                    t('auth.account.membershipInactive', {
+                        name: localizedName(locale, membership.institute.name, membership.institute.name_en),
+                    })
+                "
+            />
+
+            <div v-if="links.length" class="account-actions">
+                <RouterLink v-for="link in links" :key="link.label" class="btn btn--ghost btn--block" :to="link.to">
+                    {{ link.label }}
+                </RouterLink>
+            </div>
 
             <dl class="account-facts">
                 <div v-for="identity in auth.user.identities" :key="identity.type" class="account-facts__row">

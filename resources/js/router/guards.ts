@@ -1,5 +1,5 @@
 import type { Pinia } from 'pinia';
-import type { RouteLocationRaw, Router } from 'vue-router';
+import type { RouteLocationNormalized, RouteLocationRaw, Router } from 'vue-router';
 
 import { useAuthStore } from '@/stores/auth';
 
@@ -23,11 +23,23 @@ export function safeRedirect(value: unknown): string | null {
     return candidate;
 }
 
+function hasContext(auth: ReturnType<typeof useAuthStore>, to: RouteLocationNormalized): boolean {
+    if (to.meta.context === 'platform') {
+        return auth.hasPlatformContext;
+    }
+
+    if (to.meta.context === 'institute') {
+        return auth.hasInstituteContext(String(to.params.instituteId ?? ''));
+    }
+
+    return true;
+}
+
 /**
  * Guest-only and signed-in routes. The session is looked up only when such a
  * route is visited, so public pages never call the API or receive cookies.
  * These guards are for navigation only: every API request is authorised by
- * Laravel.
+ * Laravel, including the institute in a panel URL.
  */
 export function installAuthGuards(router: Router, pinia?: Pinia): void {
     router.beforeEach(async (to): Promise<boolean | RouteLocationRaw> => {
@@ -44,17 +56,30 @@ export function installAuthGuards(router: Router, pinia?: Pinia): void {
         }
 
         if (to.meta.requiresAuth && auth.status !== 'authenticated') {
-            return { name: 'login', query: { redirect: to.fullPath } };
+            return { name: to.meta.context ? 'staff-login' : 'login', query: { redirect: to.fullPath } };
         }
 
         if (to.meta.guestOnly && auth.status === 'authenticated') {
-            return auth.mustChangePassword
-                ? { name: 'account-password' }
+            if (auth.mustChangePassword) {
+                return { name: 'account-password' };
+            }
+
+            return to.meta.authenticatedRedirect
+                ? { name: to.meta.authenticatedRedirect }
                 : (safeRedirect(to.query.redirect) ?? { name: 'account' });
         }
 
         if (to.meta.requiresAuth && auth.mustChangePassword && !to.meta.allowWhilePasswordChangeRequired) {
             return { name: 'account-password' };
+        }
+
+        if (to.meta.requiresAuth && !hasContext(auth, to)) {
+            // Access may have changed since /me was read (for example an approval).
+            await auth.bootstrap(true).catch(() => undefined);
+
+            if (!hasContext(auth, to)) {
+                return { name: 'account' };
+            }
         }
 
         return true;

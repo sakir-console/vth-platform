@@ -1,13 +1,21 @@
 import { createI18n } from 'vue-i18n';
 
+import bnAdmin from './locales/bn/admin.json';
+import bnApplications from './locales/bn/applications.json';
 import bnAuth from './locales/bn/auth.json';
 import bnCommon from './locales/bn/common.json';
 import bnHome from './locales/bn/home.json';
+import bnInstitute from './locales/bn/institute.json';
 import bnMeta from './locales/bn/meta.json';
+import bnPanel from './locales/bn/panel.json';
+import enAdmin from './locales/en/admin.json';
+import enApplications from './locales/en/applications.json';
 import enAuth from './locales/en/auth.json';
 import enCommon from './locales/en/common.json';
 import enHome from './locales/en/home.json';
+import enInstitute from './locales/en/institute.json';
 import enMeta from './locales/en/meta.json';
+import enPanel from './locales/en/panel.json';
 
 /**
  * Bangla is the source language: every key must exist in the bn files.
@@ -25,8 +33,8 @@ export const LOCALE_TAGS: Record<AppLocale, { intl: string; openGraph: string }>
     en: { intl: 'en-BD', openGraph: 'en_GB' },
 };
 
-const bn = { ...bnCommon, ...bnHome, ...bnAuth, ...bnMeta };
-const en = { ...enCommon, ...enHome, ...enAuth, ...enMeta };
+const bn = { ...bnCommon, ...bnHome, ...bnAuth, ...bnMeta, ...bnPanel, ...bnApplications, ...bnAdmin, ...bnInstitute };
+const en = { ...enCommon, ...enHome, ...enAuth, ...enMeta, ...enPanel, ...enApplications, ...enAdmin, ...enInstitute };
 
 export type MessageSchema = typeof bn;
 

@@ -14,6 +14,52 @@ export interface MeIdentity {
     verified: boolean;
 }
 
+export type AccessScope = 'platform' | 'institute';
+
+export interface MeRole {
+    key: string;
+    scope: AccessScope;
+    institute_id?: string;
+}
+
+export interface MeMembership {
+    id: string;
+    status: 'active' | 'suspended' | 'revoked';
+    /** Account, membership and institute are all active. */
+    usable: boolean;
+    institute: { id: string; name: string; name_en: string | null; status: 'active' | 'suspended' | 'inactive' };
+    roles: string[];
+}
+
+export type MeContext =
+    | { type: 'platform'; key: 'platform' }
+    | {
+          type: 'institute';
+          key: string;
+          institute_id: string;
+          membership_id: string;
+          institute_name: string;
+          institute_name_en: string | null;
+      };
+
+export interface MePermissions {
+    scope: AccessScope;
+    institute_id?: string;
+    keys: string[];
+}
+
+export interface MeApplicant {
+    applications: number;
+    open_applications: number;
+    max_open_applications: number;
+    can_create_application: boolean;
+}
+
+/**
+ * The signed-in account. Roles, contexts and permissions describe what the
+ * server currently allows; the web client uses them for navigation only and
+ * every request is authorised again by Laravel.
+ */
 export interface Me {
     id: string;
     display_name: string | null;
@@ -26,8 +72,12 @@ export interface Me {
         last_login_at: string | null;
     };
     identities: MeIdentity[];
-    roles: unknown[];
-    contexts: unknown[];
+    roles: MeRole[];
+    memberships: MeMembership[];
+    contexts: MeContext[];
+    default_context: string | null;
+    permissions: MePermissions[];
+    applicant?: MeApplicant;
     authentication: { method: 'session' | 'token'; token_abilities: string[] | null };
 }
 

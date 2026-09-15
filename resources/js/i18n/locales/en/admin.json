@@ -1,0 +1,93 @@
+{
+    "admin": {
+        "navLabel": "Global Admin",
+        "nav": {
+            "applications": "Application review",
+            "institutes": "Registered institutes"
+        },
+        "queue": {
+            "title": "Institute applications",
+            "lede": "Review submitted applications. Drafts are not shown here.",
+            "caption": "Applications",
+            "filters": {
+                "status": "Status",
+                "underReview": "Everything under review",
+                "search": "Institute name or EIIN",
+                "type": "Institute type",
+                "division": "Division",
+                "sort": "Order",
+                "oldest": "Oldest submission first",
+                "newest": "Newest submission first"
+            },
+            "columns": {
+                "institute": "Institute",
+                "applicant": "Applicant",
+                "eiin": "EIIN",
+                "location": "Location",
+                "status": "Status",
+                "submitted": "Submitted"
+            },
+            "empty": "No applications match these filters."
+        },
+        "application": {
+            "title": "Application review",
+            "back": "All applications",
+            "applicantHeading": "Applicant",
+            "accountStatus": "Account status",
+            "ownApplication": "This is your own application, so you cannot decide on it.",
+            "eiinRegistered": "An institute with this EIIN is already registered.",
+            "otherOpen": "{count} other applications with this EIIN are under review.",
+            "uploadsInProgress": "The applicant is uploading a file right now.",
+            "malwareWarning": "Documents are not yet scanned for malware. Open them only on a protected device.",
+            "contactNotVerified": "Ownership of the applicant's phone number or email has not been verified.",
+            "decisionHeading": "Decision",
+            "noActions": "No decision is possible in this status.",
+            "requestInformation": "Request information",
+            "approve": "Approve",
+            "reject": "Reject",
+            "approved": "The application has been approved and the institute created.",
+            "viewInstitute": "View institute",
+            "dialogs": {
+                "requestTitle": "Ask the applicant for more information",
+                "message": "Message to the applicant",
+                "messageHint": "The applicant will see this message.",
+                "internalNote": "Internal note",
+                "internalNoteHint": "Only VTH reviewers will see this.",
+                "approveTitle": "Approve this application?",
+                "approveText": "Approval creates the institute and makes the applicant its admin. It does not change the applicant's account status or the verification of their phone or email.",
+                "applicantNote": "Message to the applicant",
+                "rejectTitle": "Reject this application?",
+                "reason": "Reason",
+                "reasonHint": "The applicant will see this reason.",
+                "confirmRequest": "Send message",
+                "confirmApprove": "Approve",
+                "confirmReject": "Reject",
+                "minLength": "Please write at least {min} characters."
+            }
+        },
+        "institutes": {
+            "title": "Registered institutes",
+            "lede": "Institutes created from approved applications.",
+            "caption": "Institutes",
+            "search": "Institute name or EIIN",
+            "columns": {
+                "name": "Institute",
+                "eiin": "EIIN",
+                "type": "Type",
+                "location": "Location",
+                "status": "Status",
+                "setup": "Setup"
+            },
+            "empty": "No institutes found."
+        },
+        "institute": {
+            "back": "All institutes",
+            "profileHeading": "Institute details",
+            "membersHeading": "Members and roles",
+            "sourceApplication": "Original application",
+            "viewApplication": "View application",
+            "setupComplete": "Complete",
+            "setupPending": "Pending"
+        }
+    }
+}

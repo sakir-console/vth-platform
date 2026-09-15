@@ -28,6 +28,26 @@ Route::withoutMiddleware($stateless)->group(function () {
     Route::get('/account', [SpaPageController::class, 'account'])->name('account');
     Route::get('/account/password', [SpaPageController::class, 'accountPassword'])->name('account.password');
 
+    // Institute registration and the panels (Phase 1D-A). Record IDs must be ULIDs; anything else is a real 404.
+    $section = fn (string $uri, string $page, string $name) => Route::get($uri, [SpaPageController::class, 'section'])
+        ->defaults('page', $page)
+        ->whereUlid(['application', 'institute'])
+        ->name($name);
+
+    $section('/institutes/register', 'instituteRegistration', 'institutes.register');
+    $section('/applications', 'applications', 'applications.index');
+    $section('/applications/new', 'applications', 'applications.new');
+    $section('/applications/{application}', 'applications', 'applications.show');
+    $section('/applications/{application}/edit', 'applications', 'applications.edit');
+    $section('/admin', 'adminPanel', 'admin.home');
+    $section('/admin/applications', 'adminPanel', 'admin.applications.index');
+    $section('/admin/applications/{application}', 'adminPanel', 'admin.applications.show');
+    $section('/admin/institutes', 'adminPanel', 'admin.institutes.index');
+    $section('/admin/institutes/{institute}', 'adminPanel', 'admin.institutes.show');
+    $section('/institute/{institute}', 'institutePanel', 'institute.overview');
+    $section('/institute/{institute}/members', 'institutePanel', 'institute.members');
+    $section('/institute/{institute}/application', 'institutePanel', 'institute.application');
+
     // Addresses of the original static design.
     Route::permanentRedirect('/index.html', '/');
     Route::permanentRedirect('/login.html', '/login');

@@ -1,0 +1,116 @@
+{
+    "applications": {
+        "registration": {
+            "title": "Register your institute",
+            "lede": "The head of the institute, or someone they authorise, applies here. The VTH team reviews the application before the institute is set up.",
+            "steps": "Steps: account and institute details → add supporting documents → submit the application.",
+            "accountHeading": "Your account",
+            "accountNote": "Use this account to follow your application and, once it is approved, to manage your institute.",
+            "haveAccount": "Already have an account?",
+            "signIn": "Sign in and apply",
+            "instituteHeading": "Institute details",
+            "instituteNote": "You can leave some fields for now and complete them before submitting.",
+            "submit": "Create account and save draft",
+            "submitting": "Creating your account…",
+            "passwordMismatch": "The two passwords do not match.",
+            "identifierRequired": "Please give a mobile number or an email."
+        },
+        "list": {
+            "title": "My applications",
+            "lede": "Your institute registration applications and their current status.",
+            "new": "Start a new application",
+            "limitReached": "You can have at most {max} open applications at a time.",
+            "empty": "You have not applied yet.",
+            "caption": "Your applications",
+            "columns": {
+                "institute": "Institute",
+                "status": "Status",
+                "updated": "Last changed",
+                "actions": "Actions"
+            },
+            "unnamed": "No name yet",
+            "open": "Open {name}"
+        },
+        "new": {
+            "title": "New application",
+            "lede": "Save a draft with the institute details first. You can then add documents and submit.",
+            "submit": "Save draft"
+        },
+        "edit": {
+            "title": "Update application",
+            "detailsHeading": "Institute details",
+            "documentsHeading": "Supporting documents",
+            "documentsLede": "Recognition or registration papers, a letter authorising the application and similar. PDF, JPG or PNG; up to 5 MB each; at most {max} files in total.",
+            "submitHeading": "Submit the application",
+            "submitLede": "After submitting, details and documents cannot be changed while the application is being reviewed.",
+            "declaration": "I confirm that the information is correct and that I am entitled to apply on behalf of this institute.",
+            "declarationRequired": "Please confirm the declaration before submitting.",
+            "responseNote": "Your response to the reviewer",
+            "submit": "Submit application",
+            "resubmit": "Submit again",
+            "submitting": "Submitting…",
+            "unsaved": "Please save your changes before submitting.",
+            "back": "Back to the application status"
+        },
+        "detail": {
+            "title": "Application status",
+            "back": "My applications",
+            "feedbackHeading": "Message from the VTH reviewer",
+            "detailsHeading": "Institute details",
+            "documentsHeading": "Supporting documents",
+            "historyHeading": "Application history",
+            "edit": "Update details and documents",
+            "withdraw": "Withdraw application",
+            "withdrawTitle": "Withdraw this application?",
+            "withdrawText": "A withdrawn application cannot be reopened. You would need to start a new application.",
+            "withdrawReason": "Reason",
+            "withdrawConfirm": "Withdraw",
+            "openInstitute": "Open the institute panel",
+            "lastSubmitted": "Last submitted",
+            "explain": {
+                "draft": "This draft has not been submitted yet.",
+                "pending_global_approval": "The VTH team is reviewing the application.",
+                "more_information_required": "The reviewer has asked for more information. Update the details or documents and submit again.",
+                "approved": "The application has been approved. You are now the admin of this institute.",
+                "rejected": "The application has been rejected. You can start a new application if needed.",
+                "withdrawn": "The application has been withdrawn."
+            }
+        },
+        "documents": {
+            "empty": "No documents added yet.",
+            "caption": "Added documents",
+            "choose": "Choose a file",
+            "upload": "Upload",
+            "uploading": "Uploading…",
+            "uploaded": "The file has been added.",
+            "invalidType": "Only PDF, JPG, JPEG or PNG files are accepted.",
+            "tooLarge": "The file is larger than 5 MB.",
+            "limitReached": "No more files can be added to this application.",
+            "notScanned": "Not scanned for malware",
+            "submitted": "Submitted",
+            "notSubmitted": "Not submitted yet",
+            "removed": "Removed by the applicant",
+            "delete": "Delete {name}",
+            "deleteShort": "Delete",
+            "download": "Download {name}",
+            "removeNote": "Documents that were already submitted stay in the reviewer's record when you remove them.",
+            "columns": {
+                "name": "File",
+                "size": "Size",
+                "state": "State",
+                "actions": "Actions"
+            }
+        },
+        "history": {
+            "empty": "No history yet.",
+            "created": "Draft created",
+            "note": "Message",
+            "internalNote": "Internal note",
+            "by": "{role}"
+        },
+        "summary": {
+            "noEiin": "No EIIN",
+            "eiinNotVerified": "Not verified against official records"
+        }
+    }
+}

@@ -3,7 +3,7 @@ import { type Mock, vi } from 'vitest';
 import type { AuthApi, Me } from '@/api/auth';
 import { ApiError } from '@/api/errors';
 
-/** A signed-in account as GET /api/v1/me returns it (no roles or contexts in Phase 1C). */
+/** A signed-in account as GET /api/v1/me returns it; no roles, memberships or contexts by default. */
 export function makeMe(overrides: Omit<Partial<Me>, 'account'> & { account?: Partial<Me['account']> } = {}): Me {
     const { account, ...rest } = overrides;
 
@@ -13,7 +13,11 @@ export function makeMe(overrides: Omit<Partial<Me>, 'account'> & { account?: Par
         locale: 'bn',
         identities: [{ type: 'phone', value: '+880 17•• •••• 78', masked: true, is_primary: true, verified: false }],
         roles: [],
+        memberships: [],
         contexts: [],
+        default_context: null,
+        permissions: [],
+        applicant: { applications: 0, open_applications: 0, max_open_applications: 3, can_create_application: true },
         authentication: { method: 'session', token_abilities: null },
         ...rest,
         account: {

@@ -1,0 +1,202 @@
+{
+    "panel": {
+        "skipToContent": "মূল অংশে যান",
+        "homeLink": "ভিটিএইচ — প্রথম পাতা",
+        "contextsLabel": "আপনার কাজের জায়গা",
+        "sectionNavLabel": "এই অংশের পাতা",
+        "workspaces": {
+            "applications": "আমার আবেদন",
+            "platform": "গ্লোবাল অ্যাডমিন"
+        },
+        "account": {
+            "account": "আমার অ্যাকাউন্ট",
+            "logout": "লগআউট",
+            "loggingOut": "লগআউট হচ্ছে…"
+        },
+        "common": {
+            "loading": "লোড হচ্ছে…",
+            "retry": "আবার চেষ্টা করুন",
+            "reload": "নতুন করে লোড করুন",
+            "save": "সংরক্ষণ করুন",
+            "saving": "সংরক্ষণ হচ্ছে…",
+            "saved": "পরিবর্তন সংরক্ষণ হয়েছে।",
+            "cancel": "বাতিল",
+            "close": "বন্ধ করুন",
+            "yes": "হ্যাঁ",
+            "no": "না",
+            "notProvided": "দেওয়া হয়নি",
+            "choose": "বেছে নিন",
+            "search": "খুঁজুন",
+            "applyFilters": "ফিল্টার করুন",
+            "resetFilters": "সব ফিল্টার মুছুন",
+            "all": "সব",
+            "previous": "আগের পাতা",
+            "next": "পরের পাতা",
+            "pageOf": "মোট {last} পাতার {current} নম্বর পাতা",
+            "total": "মোট {count}টি",
+            "pagination": "পাতা বদলান",
+            "view": "দেখুন",
+            "required": "আবশ্যক",
+            "optional": "ঐচ্ছিক"
+        },
+        "errors": {
+            "loadFailed": "তথ্য লোড করা যায়নি।",
+            "notFound": "যা খুঁজছেন তা পাওয়া যায়নি, অথবা এটি দেখার অনুমতি আপনার নেই।",
+            "forbidden": "এই কাজটি করার অনুমতি আপনার নেই।",
+            "conflict": "এর মধ্যে তথ্যটি বদলে গেছে। পাতাটি নতুন করে লোড করে আবার চেষ্টা করুন।",
+            "validation": "কিছু তথ্যে ভুল আছে। চিহ্নিত ঘরগুলো দেখুন।",
+            "rateLimited": "খুব বেশি অনুরোধ পাঠানো হয়েছে। একটু পরে আবার চেষ্টা করুন।"
+        },
+        "status": {
+            "application": {
+                "draft": "খসড়া",
+                "pending_global_approval": "অনুমোদনের অপেক্ষায়",
+                "more_information_required": "আরও তথ্য প্রয়োজন",
+                "approved": "অনুমোদিত",
+                "rejected": "প্রত্যাখ্যাত",
+                "withdrawn": "প্রত্যাহার করা হয়েছে"
+            },
+            "institute": {
+                "active": "চালু",
+                "suspended": "সাময়িকভাবে বন্ধ",
+                "inactive": "বন্ধ"
+            },
+            "membership": {
+                "active": "চালু",
+                "suspended": "সাময়িকভাবে বন্ধ",
+                "revoked": "বাতিল"
+            },
+            "account": {
+                "pending": "অনুমোদনের অপেক্ষায়",
+                "active": "চালু",
+                "suspended": "সাময়িকভাবে বন্ধ",
+                "inactive": "বন্ধ"
+            }
+        },
+        "roles": {
+            "global_admin": "গ্লোবাল অ্যাডমিন",
+            "institute_admin": "প্রতিষ্ঠানের অ্যাডমিন"
+        },
+        "actorRoles": {
+            "applicant": "আবেদনকারী",
+            "global_admin": "ভিটিএইচ পর্যালোচক"
+        },
+        "instituteTypes": {
+            "government_primary": "সরকারি প্রাথমিক বিদ্যালয়",
+            "non_government_primary": "বেসরকারি প্রাথমিক বিদ্যালয়",
+            "kindergarten": "কিন্ডারগার্টেন",
+            "ebtedayee_madrasa": "ইবতেদায়ি মাদ্রাসা",
+            "secondary_with_primary": "প্রাথমিক শাখাসহ মাধ্যমিক বিদ্যালয়",
+            "ngo_school": "এনজিও পরিচালিত বিদ্যালয়",
+            "other": "অন্যান্য"
+        },
+        "fields": {
+            "institute_name": "প্রতিষ্ঠানের নাম",
+            "institute_name_en": "প্রতিষ্ঠানের ইংরেজি নাম",
+            "has_eiin": "প্রতিষ্ঠানের কি EIIN আছে?",
+            "eiin": "EIIN",
+            "institute_type": "প্রতিষ্ঠানের ধরন",
+            "address_line": "ঠিকানা",
+            "division": "বিভাগ",
+            "district": "জেলা",
+            "upazila": "উপজেলা",
+            "union_name": "ইউনিয়ন",
+            "contact_phone": "প্রতিষ্ঠানের ফোন নম্বর",
+            "contact_email": "প্রতিষ্ঠানের ইমেইল",
+            "head_name": "প্রতিষ্ঠানপ্রধানের নাম",
+            "head_designation": "প্রতিষ্ঠানপ্রধানের পদবি",
+            "display_name": "আপনার নাম",
+            "phone": "আপনার মোবাইল নম্বর",
+            "email": "আপনার ইমেইল",
+            "password": "পাসওয়ার্ড",
+            "password_confirmation": "পাসওয়ার্ড আবার লিখুন"
+        },
+        "hints": {
+            "eiin": "শুধু সংখ্যা লিখুন। এখানে শুধু লেখার ধরন দেখা হয়; ভিটিএইচ সরকারি রেকর্ডের সঙ্গে EIIN মিলিয়ে দেখে না।",
+            "noEiin": "অনেক প্রাথমিক বিদ্যালয় ও কিন্ডারগার্টেনের EIIN নেই। না থাকলেও আবেদন করা যাবে।",
+            "contactPhone": "মোবাইল বা ল্যান্ডফোন নম্বর, ০ দিয়ে শুরু। যেমন ০২-৯১২৩৪৫৬ বা ০১৭xxxxxxxx।",
+            "contactInfo": "এগুলো প্রতিষ্ঠানের যোগাযোগের তথ্য, লগইনের পরিচয় নয়। এগুলো যাচাই করা হয় না।",
+            "signInIdentifier": "মোবাইল নম্বর বা ইমেইল — অন্তত একটি দিন। এটি দিয়েই আপনি স্টাফ লগইনে ঢুকবেন।",
+            "password": "কমপক্ষে ৮ অক্ষর। কয়েকটি শব্দ মিলিয়ে একটি বাক্য ভালো পাসওয়ার্ড।",
+            "notVerified": "যাচাই করা হয়নি"
+        },
+        "locations": {
+            "divisions": {
+                "barishal": "বরিশাল",
+                "chattogram": "চট্টগ্রাম",
+                "dhaka": "ঢাকা",
+                "khulna": "খুলনা",
+                "mymensingh": "ময়মনসিংহ",
+                "rajshahi": "রাজশাহী",
+                "rangpur": "রংপুর",
+                "sylhet": "সিলেট"
+            },
+            "districts": {
+                "barguna": "বরগুনা",
+                "barishal": "বরিশাল",
+                "bhola": "ভোলা",
+                "jhalokathi": "ঝালকাঠি",
+                "patuakhali": "পটুয়াখালী",
+                "pirojpur": "পিরোজপুর",
+                "bandarban": "বান্দরবান",
+                "brahmanbaria": "ব্রাহ্মণবাড়িয়া",
+                "chandpur": "চাঁদপুর",
+                "chattogram": "চট্টগ্রাম",
+                "coxs_bazar": "কক্সবাজার",
+                "cumilla": "কুমিল্লা",
+                "feni": "ফেনী",
+                "khagrachhari": "খাগড়াছড়ি",
+                "lakshmipur": "লক্ষ্মীপুর",
+                "noakhali": "নোয়াখালী",
+                "rangamati": "রাঙ্গামাটি",
+                "dhaka": "ঢাকা",
+                "faridpur": "ফরিদপুর",
+                "gazipur": "গাজীপুর",
+                "gopalganj": "গোপালগঞ্জ",
+                "kishoreganj": "কিশোরগঞ্জ",
+                "madaripur": "মাদারীপুর",
+                "manikganj": "মানিকগঞ্জ",
+                "munshiganj": "মুন্সীগঞ্জ",
+                "narayanganj": "নারায়ণগঞ্জ",
+                "narsingdi": "নরসিংদী",
+                "rajbari": "রাজবাড়ী",
+                "shariatpur": "শরীয়তপুর",
+                "tangail": "টাঙ্গাইল",
+                "bagerhat": "বাগেরহাট",
+                "chuadanga": "চুয়াডাঙ্গা",
+                "jashore": "যশোর",
+                "jhenaidah": "ঝিনাইদহ",
+                "khulna": "খুলনা",
+                "kushtia": "কুষ্টিয়া",
+                "magura": "মাগুরা",
+                "meherpur": "মেহেরপুর",
+                "narail": "নড়াইল",
+                "satkhira": "সাতক্ষীরা",
+                "jamalpur": "জামালপুর",
+                "mymensingh": "ময়মনসিংহ",
+                "netrokona": "নেত্রকোণা",
+                "sherpur": "শেরপুর",
+                "bogura": "বগুড়া",
+                "chapainawabganj": "চাঁপাইনবাবগঞ্জ",
+                "joypurhat": "জয়পুরহাট",
+                "naogaon": "নওগাঁ",
+                "natore": "নাটোর",
+                "pabna": "পাবনা",
+                "rajshahi": "রাজশাহী",
+                "sirajganj": "সিরাজগঞ্জ",
+                "dinajpur": "দিনাজপুর",
+                "gaibandha": "গাইবান্ধা",
+                "kurigram": "কুড়িগ্রাম",
+                "lalmonirhat": "লালমনিরহাট",
+                "nilphamari": "নীলফামারী",
+                "panchagarh": "পঞ্চগড়",
+                "rangpur": "রংপুর",
+                "thakurgaon": "ঠাকুরগাঁও",
+                "habiganj": "হবিগঞ্জ",
+                "moulvibazar": "মৌলভীবাজার",
+                "sunamganj": "সুনামগঞ্জ",
+                "sylhet": "সিলেট"
+            }
+        }
+    }
+}

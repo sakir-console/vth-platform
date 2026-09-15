@@ -1,0 +1,202 @@
+{
+    "panel": {
+        "skipToContent": "Skip to main content",
+        "homeLink": "VTH — home page",
+        "contextsLabel": "Your workspaces",
+        "sectionNavLabel": "Pages in this section",
+        "workspaces": {
+            "applications": "My applications",
+            "platform": "Global Admin"
+        },
+        "account": {
+            "account": "My account",
+            "logout": "Log out",
+            "loggingOut": "Logging out…"
+        },
+        "common": {
+            "loading": "Loading…",
+            "retry": "Try again",
+            "reload": "Reload",
+            "save": "Save",
+            "saving": "Saving…",
+            "saved": "Your changes have been saved.",
+            "cancel": "Cancel",
+            "close": "Close",
+            "yes": "Yes",
+            "no": "No",
+            "notProvided": "Not provided",
+            "choose": "Choose",
+            "search": "Search",
+            "applyFilters": "Apply filters",
+            "resetFilters": "Clear filters",
+            "all": "All",
+            "previous": "Previous page",
+            "next": "Next page",
+            "pageOf": "Page {current} of {last}",
+            "total": "{count} in total",
+            "pagination": "Change page",
+            "view": "View",
+            "required": "Required",
+            "optional": "Optional"
+        },
+        "errors": {
+            "loadFailed": "The information could not be loaded.",
+            "notFound": "We could not find this, or you do not have access to it.",
+            "forbidden": "You do not have permission to do this.",
+            "conflict": "This information changed in the meantime. Please reload the page and try again.",
+            "validation": "Some information is not valid. Please check the highlighted fields.",
+            "rateLimited": "Too many requests. Please try again shortly."
+        },
+        "status": {
+            "application": {
+                "draft": "Draft",
+                "pending_global_approval": "Waiting for approval",
+                "more_information_required": "More information needed",
+                "approved": "Approved",
+                "rejected": "Rejected",
+                "withdrawn": "Withdrawn"
+            },
+            "institute": {
+                "active": "Active",
+                "suspended": "Suspended",
+                "inactive": "Inactive"
+            },
+            "membership": {
+                "active": "Active",
+                "suspended": "Suspended",
+                "revoked": "Revoked"
+            },
+            "account": {
+                "pending": "Waiting for approval",
+                "active": "Active",
+                "suspended": "Suspended",
+                "inactive": "Inactive"
+            }
+        },
+        "roles": {
+            "global_admin": "Global Admin",
+            "institute_admin": "Institute Admin"
+        },
+        "actorRoles": {
+            "applicant": "Applicant",
+            "global_admin": "VTH reviewer"
+        },
+        "instituteTypes": {
+            "government_primary": "Government primary school",
+            "non_government_primary": "Non-government primary school",
+            "kindergarten": "Kindergarten",
+            "ebtedayee_madrasa": "Ebtedayee madrasa",
+            "secondary_with_primary": "Secondary school with a primary section",
+            "ngo_school": "NGO-run school",
+            "other": "Other"
+        },
+        "fields": {
+            "institute_name": "Institute name",
+            "institute_name_en": "Institute name in English",
+            "has_eiin": "Does the institute have an EIIN?",
+            "eiin": "EIIN",
+            "institute_type": "Institute type",
+            "address_line": "Address",
+            "division": "Division",
+            "district": "District",
+            "upazila": "Upazila",
+            "union_name": "Union",
+            "contact_phone": "Institute phone number",
+            "contact_email": "Institute email",
+            "head_name": "Name of the head of the institute",
+            "head_designation": "Designation of the head",
+            "display_name": "Your name",
+            "phone": "Your mobile number",
+            "email": "Your email",
+            "password": "Password",
+            "password_confirmation": "Type the password again"
+        },
+        "hints": {
+            "eiin": "Digits only. Only the format is checked; VTH does not verify the EIIN against official records.",
+            "noEiin": "Many primary schools and kindergartens have no EIIN. You can still apply.",
+            "contactPhone": "A mobile or landline number starting with 0, for example 02-9123456 or 017xxxxxxxx.",
+            "contactInfo": "These are the institute's contact details, not sign-in details. They are not verified.",
+            "signInIdentifier": "Give a mobile number or an email, or both. You will use it at staff sign-in.",
+            "password": "At least 8 characters. A phrase of a few words makes a good password.",
+            "notVerified": "Not verified"
+        },
+        "locations": {
+            "divisions": {
+                "barishal": "Barishal",
+                "chattogram": "Chattogram",
+                "dhaka": "Dhaka",
+                "khulna": "Khulna",
+                "mymensingh": "Mymensingh",
+                "rajshahi": "Rajshahi",
+                "rangpur": "Rangpur",
+                "sylhet": "Sylhet"
+            },
+            "districts": {
+                "barguna": "Barguna",
+                "barishal": "Barishal",
+                "bhola": "Bhola",
+                "jhalokathi": "Jhalokathi",
+                "patuakhali": "Patuakhali",
+                "pirojpur": "Pirojpur",
+                "bandarban": "Bandarban",
+                "brahmanbaria": "Brahmanbaria",
+                "chandpur": "Chandpur",
+                "chattogram": "Chattogram",
+                "coxs_bazar": "Cox's Bazar",
+                "cumilla": "Cumilla",
+                "feni": "Feni",
+                "khagrachhari": "Khagrachhari",
+                "lakshmipur": "Lakshmipur",
+                "noakhali": "Noakhali",
+                "rangamati": "Rangamati",
+                "dhaka": "Dhaka",
+                "faridpur": "Faridpur",
+                "gazipur": "Gazipur",
+                "gopalganj": "Gopalganj",
+                "kishoreganj": "Kishoreganj",
+                "madaripur": "Madaripur",
+                "manikganj": "Manikganj",
+                "munshiganj": "Munshiganj",
+                "narayanganj": "Narayanganj",
+                "narsingdi": "Narsingdi",
+                "rajbari": "Rajbari",
+                "shariatpur": "Shariatpur",
+                "tangail": "Tangail",
+                "bagerhat": "Bagerhat",
+                "chuadanga": "Chuadanga",
+                "jashore": "Jashore",
+                "jhenaidah": "Jhenaidah",
+                "khulna": "Khulna",
+                "kushtia": "Kushtia",
+                "magura": "Magura",
+                "meherpur": "Meherpur",
+                "narail": "Narail",
+                "satkhira": "Satkhira",
+                "jamalpur": "Jamalpur",
+                "mymensingh": "Mymensingh",
+                "netrokona": "Netrokona",
+                "sherpur": "Sherpur",
+                "bogura": "Bogura",
+                "chapainawabganj": "Chapainawabganj",
+                "joypurhat": "Joypurhat",
+                "naogaon": "Naogaon",
+                "natore": "Natore",
+                "pabna": "Pabna",
+                "rajshahi": "Rajshahi",
+                "sirajganj": "Sirajganj",
+                "dinajpur": "Dinajpur",
+                "gaibandha": "Gaibandha",
+                "kurigram": "Kurigram",
+                "lalmonirhat": "Lalmonirhat",
+                "nilphamari": "Nilphamari",
+                "panchagarh": "Panchagarh",
+                "rangpur": "Rangpur",
+                "thakurgaon": "Thakurgaon",
+                "habiganj": "Habiganj",
+                "moulvibazar": "Moulvibazar",
+                "sunamganj": "Sunamganj",
+                "sylhet": "Sylhet"
+            }
+        }
+    }
+}

@@ -1,0 +1,45 @@
+{
+    "institute": {
+        "navLabel": "Institute",
+        "nav": {
+            "overview": "Overview",
+            "members": "Members and roles",
+            "application": "Registration application"
+        },
+        "overview": {
+            "title": "Institute overview",
+            "profileHeading": "Institute details",
+            "profileNote": "To change approved details, contact the VTH support team.",
+            "setupHeading": "Setup",
+            "steps": {
+                "approved": "VTH has approved the institute",
+                "profile": "Check and confirm the institute details"
+            },
+            "done": "Done",
+            "pending": "Pending",
+            "confirm": "Details are correct — complete setup",
+            "confirming": "Completing…",
+            "complete": "Setup is complete.",
+            "later": "Adding teachers and students will be available in a later release.",
+            "membershipHeading": "Your membership",
+            "roles": "Roles",
+            "since": "Member since"
+        },
+        "members": {
+            "title": "Members and roles",
+            "lede": "Accounts linked to this institute and their roles.",
+            "caption": "Members",
+            "columns": {
+                "name": "Name",
+                "roles": "Roles",
+                "status": "Status",
+                "since": "Member since"
+            },
+            "unnamed": "No name given"
+        },
+        "application": {
+            "title": "Registration application",
+            "lede": "The application through which this institute was approved."
+        }
+    }
+}

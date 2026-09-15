@@ -34,6 +34,32 @@ it('renders route metadata for search engines and link previews', function (stri
     'password change' => ['/account/password', 'accountPassword', true],
 ]);
 
+it('serves institute registration and the panels as noindex shell pages', function (string $uri, string $page) {
+    $this->get($uri)
+        ->assertOk()
+        ->assertSee('<div id="app"></div>', false)
+        ->assertSee('<title>'.e(trans("web.meta.{$page}.title", [], 'bn')).'</title>', false)
+        ->assertSee('<meta name="robots" content="noindex">', false);
+})->with([
+    'registration' => ['/institutes/register', 'instituteRegistration'],
+    'applications' => ['/applications', 'applications'],
+    'new application' => ['/applications/new', 'applications'],
+    'application' => ['/applications/01jabcdefghjkmnpqrstvwxyz0', 'applications'],
+    'edit application' => ['/applications/01JABCDEFGHJKMNPQRSTVWXYZ0/edit', 'applications'],
+    'admin' => ['/admin', 'adminPanel'],
+    'review queue' => ['/admin/applications', 'adminPanel'],
+    'review' => ['/admin/applications/01jabcdefghjkmnpqrstvwxyz0', 'adminPanel'],
+    'institutes' => ['/admin/institutes', 'adminPanel'],
+    'institute' => ['/admin/institutes/01jabcdefghjkmnpqrstvwxyz0', 'adminPanel'],
+    'institute overview' => ['/institute/01jabcdefghjkmnpqrstvwxyz0', 'institutePanel'],
+    'institute members' => ['/institute/01jabcdefghjkmnpqrstvwxyz0/members', 'institutePanel'],
+    'institute application' => ['/institute/01jabcdefghjkmnpqrstvwxyz0/application', 'institutePanel'],
+]);
+
+it('answers 404 for panel addresses with malformed record identifiers', function (string $uri) {
+    $this->get($uri)->assertNotFound()->assertSee(e(trans('web.meta.notFound.title', [], 'bn')), false);
+})->with(['/applications/not-a-ulid', '/admin/applications/123', '/institute/../admin']);
+
 it('applies the stored theme before first paint', function () {
     $this->get('/')->assertSee("localStorage.getItem('vth-theme')", false);
 });

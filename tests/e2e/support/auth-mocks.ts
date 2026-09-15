@@ -8,7 +8,11 @@ export function mockAccount(overrides: { must_change_password?: boolean; display
         locale: 'bn',
         identities: [{ type: 'phone', value: '+880 17•• •••• 78', masked: true, is_primary: true, verified: false }],
         roles: [],
+        memberships: [],
         contexts: [],
+        default_context: null,
+        permissions: [],
+        applicant: { applications: 0, open_applications: 0, max_open_applications: 3, can_create_application: true },
         authentication: { method: 'session', token_abilities: null },
         account: {
             status: 'active',

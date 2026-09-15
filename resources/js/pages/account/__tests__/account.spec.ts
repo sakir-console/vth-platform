@@ -31,6 +31,52 @@ describe('AccountPage', () => {
         expect(wrapper.text()).toContain('যাচাই করা হয়নি');
     });
 
+    it('links to the workspaces and applications the server reports', async () => {
+        const { wrapper } = mountWithApp(AccountPage);
+        await signIn(
+            makeMe({
+                contexts: [
+                    { type: 'platform', key: 'platform' },
+                    {
+                        type: 'institute',
+                        key: 'institute:01JABCDEFGHJKMNPQRSTVWXYZ1',
+                        institute_id: '01JABCDEFGHJKMNPQRSTVWXYZ1',
+                        membership_id: '01JABCDEFGHJKMNPQRSTVWXYZ3',
+                        institute_name: 'রূপনগর বিদ্যালয়',
+                        institute_name_en: null,
+                    },
+                ],
+                memberships: [
+                    {
+                        id: '01JABCDEFGHJKMNPQRSTVWXYZ4',
+                        status: 'suspended',
+                        usable: false,
+                        institute: {
+                            id: '01JABCDEFGHJKMNPQRSTVWXYZ5',
+                            name: 'পুরোনো বিদ্যালয়',
+                            name_en: null,
+                            status: 'active',
+                        },
+                        roles: ['institute_admin'],
+                    },
+                ],
+                applicant: {
+                    applications: 1,
+                    open_applications: 0,
+                    max_open_applications: 3,
+                    can_create_application: true,
+                },
+            }),
+        );
+        await flushPromises();
+
+        expect(wrapper.text()).toContain('গ্লোবাল অ্যাডমিন প্যানেল');
+        expect(wrapper.text()).toContain('রূপনগর বিদ্যালয় — প্রতিষ্ঠানের প্যানেল');
+        expect(wrapper.text()).toContain('আমার আবেদন');
+        expect(wrapper.text()).toContain('পুরোনো বিদ্যালয়-এ আপনার সদস্যপদ বা প্রতিষ্ঠানটি এখন চালু নেই।');
+        expect(wrapper.text()).not.toContain('অ্যাকাউন্ট সেটআপ বাকি');
+    });
+
     it('signs out and returns to the sign-in page', async () => {
         const { wrapper, router } = mountWithApp(AccountPage);
         const api = await signIn();

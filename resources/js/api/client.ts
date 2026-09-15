@@ -91,9 +91,12 @@ export function createApiClient(options: ApiClientOptions) {
             ...init.headers,
         };
 
-        let body: string | undefined;
+        let body: string | FormData | undefined;
 
-        if (init.body !== undefined) {
+        if (init.body instanceof FormData) {
+            // The browser sets the multipart boundary itself.
+            body = init.body;
+        } else if (init.body !== undefined) {
             headers['Content-Type'] = 'application/json';
             body = JSON.stringify(init.body);
         }
