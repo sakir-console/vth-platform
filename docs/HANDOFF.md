@@ -84,9 +84,18 @@ Pest 669 passed (includes real lock-contention tests for invitations, first
 passwords, primary guardians and duplicate requests) · Vitest 140 passed ·
 type-check, Pint, Prettier, build clean · audits 0/0 · Playwright `panels`
 17 + setup passed (7 new guardian/student flows with axe) · `e2e` 55 passed,
-1 failed in the full run (`a11y › staff sign-in (light)`), which passed when
-rerun alone (light and dark) — treat as intermittent and watch it · homepage
-four-state smoke 4 passed. Full parity matrix not run (no homepage change).
+1 failed in the full run: `a11y › staff sign-in (light)`. Its error text and
+trace were not preserved (the log kept only the summary and the next
+Playwright run cleared `storage/playwright/results`), so the cause is
+unknown. That full `e2e` run took 21.9 minutes, far longer than usual, which
+points to machine load or timeouts rather than a rule violation, but this is
+unproven. Not reproduced: the test alone (light, dark), the whole a11y spec in
+original order (23 passed, 56 s) and the 11 sign-in/account a11y tests
+repeated 5 times (55 passed) all passed with unchanged assertions. The only
+Phase 1D-C change on `/staff/login` is the recovery text inside a closed
+`<details>`, which axe does not evaluate. Treat as intermittent; if it
+recurs, keep the trace. Homepage four-state smoke 4 passed. Full parity
+matrix not run (no homepage change).
 
 ## Open items
 
