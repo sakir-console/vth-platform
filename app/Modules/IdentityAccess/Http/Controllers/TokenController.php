@@ -33,6 +33,7 @@ final class TokenController extends Controller
             $request->password(),
             $request->loginMode(),
             $request->deviceName(),
+            $request->requestedAbilities(),
         );
 
         return response()->json([

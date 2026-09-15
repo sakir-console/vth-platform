@@ -1,5 +1,8 @@
 <?php
 
+use App\Modules\IdentityAccess\Access\PlatformAccess;
+use App\Modules\IdentityAccess\Access\RoleKey;
+use App\Modules\IdentityAccess\Models\PlatformRoleAssignment;
 use App\Modules\IdentityAccess\Models\User;
 use App\Modules\IdentityAccess\Models\UserIdentity;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -17,8 +20,11 @@ it('creates the deterministic test-only accounts without printing secrets', func
         ->doesntExpectOutputToContain('$2y$')
         ->assertSuccessful();
 
-    expect(User::query()->count())->toBe(7)
-        ->and(UserIdentity::query()->whereNotNull('verified_at')->count())->toBe(0);
+    $globalAdmin = UserIdentity::query()->where('identifier', 'global.admin@test.vth.invalid')->firstOrFail()->user;
+
+    expect(User::query()->count())->toBe(8)
+        ->and(UserIdentity::query()->whereNotNull('verified_at')->count())->toBe(0)
+        ->and(app(PlatformAccess::class)->roles($globalAdmin))->toBe([RoleKey::GlobalAdmin]);
 
     $this->postJson('/api/v1/auth/tokens', ['identifier' => '01700000001', 'password' => fixturePassword(), 'device_name' => 'Test'])
         ->assertCreated();
@@ -35,7 +41,8 @@ it('is idempotent and resets accounts to their fixture state', function () {
 
     $guardian->refresh();
 
-    expect(User::query()->count())->toBe(7)
+    expect(User::query()->count())->toBe(8)
+        ->and(PlatformRoleAssignment::query()->count())->toBe(1)
         ->and($guardian->status->value)->toBe('active')
         ->and($guardian->tokens()->count())->toBe(0);
 

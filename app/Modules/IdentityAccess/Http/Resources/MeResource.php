@@ -2,6 +2,7 @@
 
 namespace App\Modules\IdentityAccess\Http\Resources;
 
+use App\Modules\IdentityAccess\Access\AccountAccess;
 use App\Modules\IdentityAccess\Models\User;
 use App\Modules\IdentityAccess\Models\UserIdentity;
 use Illuminate\Http\Request;
@@ -10,8 +11,9 @@ use Laravel\Sanctum\PersonalAccessToken;
 
 /**
  * The signed-in account. Only primary identities are listed, with phone
- * numbers and email addresses masked. Roles and contexts stay empty until
- * memberships exist (Phase 1D); clients must handle that state.
+ * numbers and email addresses masked. Roles, memberships, contexts and
+ * permissions come from server records (AccountAccess); an account without
+ * any has empty lists and clients must handle that state.
  *
  * @mixin User
  */
@@ -49,8 +51,7 @@ final class MeResource extends JsonResource
                     'verified' => $identity->verified_at !== null,
                 ])
                 ->all(),
-            'roles' => [],
-            'contexts' => [],
+            ...app(AccountAccess::class)->describe($user),
             'authentication' => [
                 'method' => $token instanceof PersonalAccessToken ? 'token' : 'session',
                 'token_abilities' => $token instanceof PersonalAccessToken ? $token->abilities : null,

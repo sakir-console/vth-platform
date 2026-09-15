@@ -3,11 +3,14 @@
 namespace App\Modules\IdentityAccess\Console;
 
 use App\Modules\IdentityAccess\Auth\LoginRateLimiter;
+use App\Modules\IdentityAccess\Enums\AccessScope;
 use App\Modules\IdentityAccess\Enums\AccountStatus;
 use App\Modules\IdentityAccess\Enums\IdentityType;
 use App\Modules\IdentityAccess\Enums\LoginChannel;
 use App\Modules\IdentityAccess\Identity\IdentifierNormalizer;
 use App\Modules\IdentityAccess\Identity\NormalizedIdentifier;
+use App\Modules\IdentityAccess\Models\PlatformRoleAssignment;
+use App\Modules\IdentityAccess\Models\Role;
 use App\Modules\IdentityAccess\Models\User;
 use App\Modules\IdentityAccess\Models\UserIdentity;
 use App\Support\Database\DestructiveDatabaseGuard;
@@ -39,7 +42,7 @@ final class CreateTestingAuthAccounts extends Command
             return self::FAILURE;
         }
 
-        /** @var array{password: string, accounts: list<array{key: string, display_name: ?string, status: string, must_change_password?: bool, temporary_password_expired?: bool, identities: list<array{type: string, value: string}>}>} $fixture */
+        /** @var array{password: string, accounts: list<array{key: string, display_name: ?string, status: string, must_change_password?: bool, temporary_password_expired?: bool, platform_roles?: list<string>, identities: list<array{type: string, value: string}>}>} $fixture */
         $fixture = json_decode((string) file_get_contents(base_path('tests/Fixtures/auth-test-accounts.json')), true, flags: JSON_THROW_ON_ERROR);
         $passwordHash = Hash::make($fixture['password']);
         $rows = [];
@@ -69,6 +72,15 @@ final class CreateTestingAuthAccounts extends Command
                     'password_changed_at' => now(),
                     'last_login_at' => null,
                 ])->save();
+
+                foreach ($account['platform_roles'] ?? [] as $roleKey) {
+                    $roleId = Role::query()->where('key', $roleKey)->where('scope', AccessScope::Platform)->value('id')
+                        ?? throw new \UnexpectedValueException("Fixture platform role {$roleKey} is not in the catalog.");
+
+                    if (! PlatformRoleAssignment::query()->active()->where('user_id', $user->getKey())->where('role_id', $roleId)->exists()) {
+                        (new PlatformRoleAssignment)->forceFill(['user_id' => $user->getKey(), 'role_id' => $roleId, 'granted_at' => now()])->save();
+                    }
+                }
 
                 $user->tokens()->delete();
                 $user->loginHistories()->delete();

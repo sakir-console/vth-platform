@@ -43,6 +43,13 @@
             "identities": [{ "type": "username", "value": "stest0002" }]
         },
         {
+            "key": "global_admin",
+            "display_name": "Test Global Admin (test only)",
+            "status": "active",
+            "platform_roles": ["global_admin"],
+            "identities": [{ "type": "email", "value": "global.admin@test.vth.invalid" }]
+        },
+        {
             "key": "expired_temporary",
             "display_name": null,
             "status": "active",

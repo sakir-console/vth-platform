@@ -49,4 +49,45 @@ return [
         'login_history_retention_days' => (int) env('VTH_LOGIN_HISTORY_RETENTION_DAYS', 180),
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Platform administration (Phase 1D-A)
+    |--------------------------------------------------------------------------
+    |
+    | The first Global Admin is created by a server console command with a
+    | temporary password that must be changed within this many hours.
+    |
+    */
+
+    'platform' => [
+        'bootstrap_password_ttl_hours' => 24,
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Institute registration (Phase 1D-A)
+    |--------------------------------------------------------------------------
+    |
+    | Documents: PDF, JPG/JPEG and PNG up to 5 MB each and 5 per application
+    | (uploads in progress count). max_rows also bounds removed documents
+    | that are kept for reviewers. Cleanup removes abandoned upload
+    | reservations, unreferenced files and never-submitted files of
+    | withdrawn drafts.
+    |
+    */
+
+    'institutes' => [
+        'max_open_applications' => 3,
+        'registrations_per_hour' => (int) env('VTH_INSTITUTE_REGISTRATIONS_PER_HOUR', 5),
+        'documents' => [
+            'disk' => 'institute_documents',
+            'max_files' => 5,
+            'max_rows' => 15,
+            'max_bytes' => 5 * 1024 * 1024,
+            'stale_upload_minutes' => 60,
+            'orphan_file_hours' => 24,
+            'withdrawn_draft_retention_days' => 30,
+        ],
+    ],
+
 ];

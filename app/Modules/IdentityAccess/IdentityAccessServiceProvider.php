@@ -2,16 +2,24 @@
 
 namespace App\Modules\IdentityAccess;
 
+use App\Modules\IdentityAccess\Access\AccountAccess;
+use App\Modules\IdentityAccess\Access\PermissionKey;
+use App\Modules\IdentityAccess\Access\PlatformAccess;
+use App\Modules\IdentityAccess\Access\PlatformAccessContributor;
 use App\Modules\IdentityAccess\Auth\AuthenticationFailed;
+use App\Modules\IdentityAccess\Console\BootstrapGlobalAdmin;
 use App\Modules\IdentityAccess\Console\CreateTestingAuthAccounts;
+use App\Modules\IdentityAccess\Enums\AccessScope;
 use App\Modules\IdentityAccess\Enums\LoginFailureReason;
 use App\Modules\IdentityAccess\Http\Middleware\ApplyUserLocale;
 use App\Modules\IdentityAccess\Http\Middleware\EnsureAccountIsActive;
 use App\Modules\IdentityAccess\Http\Middleware\EnsurePasswordIsCurrent;
+use App\Modules\IdentityAccess\Models\User;
 use App\Support\Api\ApiExceptionRenderer;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Router;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
@@ -20,10 +28,16 @@ use Symfony\Component\HttpFoundation\Response;
 
 /**
  * Identity and authentication: users, sign-in identifiers, password sessions,
- * API tokens and the current-user API (Phase 1C).
+ * API tokens and the current-user API (Phase 1C); platform roles, permission
+ * catalog and account access description (Phase 1D-A).
  */
 final class IdentityAccessServiceProvider extends ServiceProvider
 {
+    public function register(): void
+    {
+        $this->app->tag([PlatformAccessContributor::class], AccountAccess::TAG);
+    }
+
     public function boot(Router $router): void
     {
         $router->aliasMiddleware('account.active', EnsureAccountIsActive::class);
@@ -31,6 +45,7 @@ final class IdentityAccessServiceProvider extends ServiceProvider
         $router->aliasMiddleware('password.current', EnsurePasswordIsCurrent::class);
         $router->aliasMiddleware('ability', CheckForAnyAbility::class);
 
+        $this->definePlatformGates();
         $this->configureRateLimiting();
 
         if (! $this->app->routesAreCached()) {
@@ -41,7 +56,20 @@ final class IdentityAccessServiceProvider extends ServiceProvider
         }
 
         if ($this->app->runningInConsole()) {
-            $this->commands([CreateTestingAuthAccounts::class]);
+            $this->commands([CreateTestingAuthAccounts::class, BootstrapGlobalAdmin::class]);
+        }
+    }
+
+    /**
+     * One gate per platform permission, named by its key. There is no
+     * Gate::before bypass.
+     */
+    private function definePlatformGates(): void
+    {
+        foreach (PermissionKey::cases() as $permission) {
+            if ($permission->scope() === AccessScope::Platform) {
+                Gate::define($permission->value, fn (User $user): bool => $this->app->make(PlatformAccess::class)->has($user, $permission));
+            }
         }
     }
 
