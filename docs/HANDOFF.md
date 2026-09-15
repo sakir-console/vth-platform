@@ -32,6 +32,16 @@ this file does not repeat them. It contains no secrets.
   holding `institute.guardian_links.view`; the link still needs
   `institute.guardian_accounts.create` and the add-guardian API re-checks
   everything.
+- Members-list follow-up (no migration): the count is now a "অভিভাবক দেখুন (n)"
+  / "View guardians (n)" button (shown whenever the server sends the count)
+  opening an accessible modal (`StudentGuardiansDialog`: focus trap, Escape,
+  focus return; loading, empty, error and retry states) with each verified
+  guardian's name, relationship, primary badge and masked mobile number.
+  Data comes from the new `GET /institutes/{institute}/memberships/{membership}/guardians`
+  (`institute.guardian_links.view`; Student members of this institute only,
+  else 404; verified links only; no notes or reasons; `no-store`). The
+  existing guardian-links list was not reused because it returns internal
+  notes and has no per-student filter.
 - Git: branch `main`. Phase 1D-C commits: `0f46f32` (API), `d4b5d25` (tests),
   `4a6b1df` (error-code fix), `9c53327` (pages), `f284ce4` (page and browser
   tests), `68f1244` and `47831b4` (docs), `4c59d7f` (migration record), then
@@ -115,6 +125,17 @@ Members-list correction (targeted only): Pest 146 passed
 (new `member-guardians.spec.ts`, guardian and instructor page specs) ·
 type-check, Pint and Prettier clean. The Playwright guardian spec's link name
 was updated for the new label but not rerun.
+
+View-guardians modal (targeted only): Pest 16 passed (new
+`StudentGuardiansListTest`: verified-only, institute scope, primary first,
+masked phone, no notes; 404 for other institutes and non-students; 403 without
+`institute.guardian_links.view`, for instructors, students and narrower
+tokens; plus `StudentAccountTest`) · Vitest 24 passed (`member-guardians.spec.ts`
+button, loading, list, Escape, error/retry, empty) · type-check, Pint,
+Prettier and `npm run build` clean · Playwright `panels` guardian spec 7 + setup
+passed, now opening the modal as an Institute Admin (content, masked number,
+no other student's guardian, axe, Escape and focus return; screenshot
+reviewed).
 
 ## Open items
 

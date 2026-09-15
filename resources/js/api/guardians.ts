@@ -196,6 +196,19 @@ export interface GuardianChild {
     is_last_verified_guardian: boolean;
 }
 
+/** A student member's verified guardians at the institute, for Institute Admins; mobile numbers are masked. */
+export interface StudentGuardians {
+    student: { id: string; display_name: string | null };
+    guardians: {
+        link_id: string;
+        display_name: string | null;
+        relationship: GuardianRelationship;
+        is_primary: boolean;
+        verified_at: string | null;
+        phone: string | null;
+    }[];
+}
+
 export interface StudentWorkspace {
     institute: InstructorInstitute;
     profile: { display_name: string | null; username: string | null; account_status: string };
@@ -385,6 +398,12 @@ export function createGuardianApi(client: ApiClient) {
                 locale,
                 guardian,
             }),
+        studentGuardians: (instituteId: string, membershipId: string) =>
+            data(
+                client.get<DataResponse<StudentGuardians>>(
+                    `institutes/${instituteId}/memberships/${membershipId}/guardians`,
+                ),
+            ),
 
         // Student
         getStudentWorkspace: (instituteId: string) =>

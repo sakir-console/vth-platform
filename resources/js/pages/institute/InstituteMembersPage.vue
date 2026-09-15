@@ -15,6 +15,7 @@ import ConfirmDialog from '@/components/panel/ConfirmDialog.vue';
 import FormField from '@/components/panel/FormField.vue';
 import LoadState from '@/components/panel/LoadState.vue';
 import MemberTable from '@/components/panel/MemberTable.vue';
+import StudentGuardiansDialog from '@/components/panel/StudentGuardiansDialog.vue';
 import TemporaryPasswordReveal from '@/components/panel/TemporaryPasswordReveal.vue';
 import { useInstituteApi } from '@/composables/useInstituteApi';
 import { useInstructorApi } from '@/composables/useInstructorApi';
@@ -43,6 +44,7 @@ const reissuing = ref(false);
 const reissueError = ref('');
 const credentials = shallowRef<TemporaryCredentials | null>(null);
 const credentialsName = ref('');
+const guardiansOf = ref<InstituteMember | null>(null);
 
 function openReissue(member: InstituteMember): void {
     target.value = member;
@@ -113,8 +115,11 @@ onMounted(run);
                 :members="members"
                 :guardian-institute-id="guardianInstituteId"
                 @reissue="openReissue"
+                @view-guardians="guardiansOf = $event"
             />
         </LoadState>
+
+        <StudentGuardiansDialog :institute-id="id" :member="guardiansOf" @close="guardiansOf = null" />
 
         <ConfirmDialog
             :open="target !== null"

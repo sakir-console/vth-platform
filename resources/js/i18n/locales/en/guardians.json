@@ -334,8 +334,20 @@
             "submit": "Add guardian",
             "submitting": "Adding…",
             "linkAnother": "Add another guardian",
-            "linkAnotherFor": "Add another guardian — {name}",
-            "verifiedCount": "Verified guardians: {count}"
+            "linkAnotherFor": "Add another guardian — {name}"
+        },
+        "members": {
+            "view": "View guardians ({count})",
+            "viewFor": "View verified guardians of {name} ({count})",
+            "title": "Verified guardians — {name}",
+            "empty": "This student has no verified guardian yet.",
+            "columns": {
+                "name": "Name",
+                "relationship": "Relationship",
+                "phone": "Mobile number"
+            },
+            "noPhone": "No mobile number",
+            "privacy": "Mobile numbers are partly hidden. Pending and revoked links are not shown here."
         }
     }
 }

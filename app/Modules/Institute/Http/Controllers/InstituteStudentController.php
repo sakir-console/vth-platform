@@ -4,6 +4,7 @@ namespace App\Modules\Institute\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Modules\IdentityAccess\Access\PermissionKey;
+use App\Modules\IdentityAccess\Access\RoleKey;
 use App\Modules\IdentityAccess\Models\User;
 use App\Modules\Institute\Access\CurrentInstitute;
 use App\Modules\Institute\Actions\AddStudentGuardian;
@@ -20,6 +21,7 @@ use App\Modules\Institute\Http\Resources\InstitutePresenter;
 use App\Modules\Institute\Http\Resources\StudentApplicationSummaryResource;
 use App\Modules\Institute\Http\Resources\StudentGuardianPresenter;
 use App\Modules\Institute\Models\GuardianStudentLink;
+use App\Modules\Institute\Models\InstituteMembership;
 use App\Modules\Institute\Models\StudentApplication;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -67,6 +69,22 @@ final class InstituteStudentController extends Controller
     public function links(InstituteStudentListRequest $request, CurrentInstitute $context): AnonymousResourceCollection
     {
         return GuardianLinkResource::collection($request->links($context->institute->id)->paginate($request->perPage()));
+    }
+
+    /**
+     * Verified guardians of one Student member of this institute. Other
+     * institutes' memberships and non-student members answer 404.
+     */
+    public function studentGuardians(Request $request, CurrentInstitute $context): JsonResponse
+    {
+        $context->authorize(PermissionKey::InstituteGuardianLinksView);
+
+        $membership = InstituteMembership::query()
+            ->where('institute_id', $context->institute->id)
+            ->whereHas('roles', fn ($role) => $role->where('key', RoleKey::Student->value))
+            ->findOrFail($this->id($request, 'membership'));
+
+        return response()->json(['data' => StudentGuardianPresenter::verifiedGuardians($membership)], 200, self::NO_STORE);
     }
 
     public function verifyLink(GuardianLinkDecisionRequest $request, CurrentInstitute $context, DecideGuardianLink $action): JsonResponse

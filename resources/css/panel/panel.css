@@ -100,6 +100,7 @@
 .data-table thead th { border-top: 0; background: var(--surface-2); font-size: var(--fs-xs); font-weight: 700; color: var(--text-2); }
 .data-table a { color: var(--link-text); font-weight: 700; overflow-wrap: anywhere; }
 .data-table__meta { display: block; font-size: var(--fs-xs); color: var(--text-muted); }
+.data-table__nowrap { white-space: nowrap; }
 
 /* ----------------------------------------------------------------- Forms -- */
 .p-form { display: grid; gap: var(--sp-5); }

@@ -17,7 +17,7 @@ const props = withDefaults(
     }>(),
     { guardianInstituteId: null },
 );
-const emit = defineEmits<{ reissue: [member: InstituteMember] }>();
+const emit = defineEmits<{ reissue: [member: InstituteMember]; viewGuardians: [member: InstituteMember] }>();
 
 const { t } = useI18n();
 const { formatDate } = useDateFormat();
@@ -32,9 +32,16 @@ function hasGuardians(member: InstituteMember): boolean {
     return (member.verified_guardians ?? 0) > 0;
 }
 
+/** The server sends the count only to viewers of guardian links; it opens the guardian list. */
+function canViewGuardians(member: InstituteMember): boolean {
+    return member.verified_guardians !== undefined && member.roles.includes('student');
+}
+
 /** The server marks the accounts whose unused temporary password may be replaced. */
 const hasActions = computed(() =>
-    props.members.some((member) => member.temporary_password_reissuable === true || canAddGuardian(member)),
+    props.members.some(
+        (member) => member.temporary_password_reissuable === true || canAddGuardian(member) || canViewGuardians(member),
+    ),
 );
 
 function name(member: InstituteMember): string {
@@ -98,15 +105,20 @@ function name(member: InstituteMember): string {
                                 )
                             }}</RouterLink
                         >
-                        <span
-                            v-if="canAddGuardian(member) && member.verified_guardians !== undefined"
-                            class="data-table__meta"
-                            >{{
-                                t('guardians.addGuardian.verifiedCount', {
-                                    count: formatNumber(member.verified_guardians),
+                        <button
+                            v-if="canViewGuardians(member)"
+                            type="button"
+                            class="btn btn--ghost btn--sm"
+                            :aria-label="
+                                t('guardians.members.viewFor', {
+                                    name: name(member),
+                                    count: formatNumber(member.verified_guardians ?? 0),
                                 })
-                            }}</span
+                            "
+                            @click="emit('viewGuardians', member)"
                         >
+                            {{ t('guardians.members.view', { count: formatNumber(member.verified_guardians ?? 0) }) }}
+                        </button>
                     </td>
                 </tr>
             </tbody>

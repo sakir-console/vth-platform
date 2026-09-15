@@ -123,6 +123,7 @@ export function fakeGuardianApi(
         decideLink: reject(),
         createStudentAccount: reject(),
         addGuardian: reject(),
+        studentGuardians: reject(),
         getStudentWorkspace: reject(),
         ...overrides,
     } as unknown as FakeGuardianApi & GuardianApi;

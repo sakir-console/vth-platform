@@ -129,6 +129,7 @@ Route::middleware(['auth:sanctum', 'account.active', 'account.locale', 'password
             Route::get('student-applications', [InstituteStudentController::class, 'applications'])->name('student-applications.index');
             Route::get('student-applications/{application}', [InstituteStudentController::class, 'application'])->name('student-applications.show');
             Route::get('guardian-links', [InstituteStudentController::class, 'links'])->name('guardian-links.index');
+            Route::get('memberships/{membership}/guardians', [InstituteStudentController::class, 'studentGuardians'])->name('memberships.guardians.index');
             Route::get('student-workspace', [StudentWorkspaceController::class, 'show'])->name('student-workspace.show');
         });
 

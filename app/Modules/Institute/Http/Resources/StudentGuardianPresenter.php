@@ -367,6 +367,48 @@ final class StudentGuardianPresenter
         ];
     }
 
+    /**
+     * A student member's verified guardians at that membership's institute,
+     * for the Institute Admin members list: name, relationship, primary flag
+     * and masked mobile number only — never notes, reasons or other links.
+     *
+     * @return array{student: array{id: string, display_name: string|null}, guardians: list<array<string, mixed>>}
+     */
+    public static function verifiedGuardians(InstituteMembership $membership): array
+    {
+        $membership->loadMissing('user');
+
+        return [
+            'student' => ['id' => $membership->user->id, 'display_name' => $membership->user->display_name],
+            'guardians' => GuardianStudentLink::query()
+                ->where('institute_id', $membership->institute_id)
+                ->where('student_user_id', $membership->user_id)
+                ->where('status', GuardianLinkStatus::Verified)
+                ->with('guardian.identities')
+                ->orderByDesc('is_primary')
+                ->orderBy('verified_at')
+                ->orderBy('id')
+                ->get()
+                ->map(fn (GuardianStudentLink $link) => [
+                    'link_id' => $link->id,
+                    'display_name' => $link->guardian->display_name,
+                    'relationship' => $link->relationship->value,
+                    'is_primary' => $link->is_primary,
+                    'verified_at' => $link->verified_at?->toIso8601String(),
+                    'phone' => self::maskedPhone($link->guardian),
+                ])
+                ->values()
+                ->all(),
+        ];
+    }
+
+    private static function maskedPhone(User $user): ?string
+    {
+        $phones = $user->loadMissing('identities')->identities->filter(fn (UserIdentity $identity) => $identity->type === IdentityType::Phone);
+
+        return ($phones->firstWhere('is_primary', true) ?? $phones->first())?->normalized()->masked();
+    }
+
     private static function requestedStudent(GuardianStudentLink $link): ?User
     {
         if ($link->requested_student_username === null) {

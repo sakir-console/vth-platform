@@ -342,8 +342,23 @@ test('an Institute Admin creates a student with a new guardian who must change t
     await expect(page.getByRole('button', { name: `নতুন অস্থায়ী পাসওয়ার্ড — ${CREATED_CHILD}` })).toBeVisible();
     await expect(page.getByRole('button', { name: /নতুন অস্থায়ী পাসওয়ার্ড/ })).toHaveCount(1);
     await expect(page.getByRole('link', { name: `আরেকজন অভিভাবক যুক্ত করুন — ${CHILD}` })).toBeVisible();
-    await expect(page.getByText('যাচাই করা অভিভাবক: ১')).toHaveCount(2);
+    await expect(page.getByRole('button', { name: /যাচাই করা অভিভাবক দেখুন \(১\)$/ })).toHaveCount(2);
     expect(await violations(page)).toEqual([]);
+
+    const viewGuardians = page.getByRole('button', { name: `${CHILD}-এর যাচাই করা অভিভাবক দেখুন (১)` });
+    await viewGuardians.click();
+    const guardians = page.getByRole('dialog', { name: `যাচাই করা অভিভাবক — ${CHILD}` });
+    await expect(guardians.getByRole('cell', { name: new RegExp(GUARDIAN_NAME) })).toBeVisible();
+    await expect(guardians.getByText('প্রধান অভিভাবক', { exact: true })).toBeVisible();
+    await expect(guardians.getByRole('cell', { name: 'মা', exact: true })).toBeVisible();
+    await expect(guardians.getByText(/^\+880 19•• •••• \d\d$/)).toBeVisible();
+    expect(await guardians.textContent()).not.toContain(GUARDIAN_PHONE.slice(1));
+    expect(await guardians.textContent()).not.toContain(CREATED_GUARDIAN);
+    expect(await violations(page)).toEqual([]);
+    await page.screenshot({ path: 'storage/playwright/results/student-guardians-dialog.png' });
+    await page.keyboard.press('Escape');
+    await expect(guardians).toBeHidden();
+    await expect(viewGuardians).toBeFocused();
 
     await learnerSignIn(page, CREATED_GUARDIAN_PHONE, guardianTemporary);
     await expect(page).toHaveURL(/\/account\/password$/);
