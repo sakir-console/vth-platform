@@ -27,7 +27,9 @@ language means adding it in both places plus its translation files.
   `locales/{bn,en}/common.json` (app, a11y, theme, language, stores, social,
   notFound, errors), `home.json`, `auth.json`, `meta.json`, `panel.json`,
   `applications.json`, `admin.json`, `institute.json`, (Phase 1D-B)
-  `instructors.json` and (Phase 1D-C) `guardians.json`. Backend instructor
+  `instructors.json`, (Phase 1D-C) `guardians.json` and (Phase 1D-D)
+  `features.json` (feature names, feature control, paused notices, Instructor
+  permissions and delegated tools). Backend instructor
   and guardian messages live in `lang/{bn,en}/instructors.php` and
   `lang/{bn,en}/guardians.php`. The student panel addresses the child
   informally (তুমি); guardian and admin pages use আপনি.

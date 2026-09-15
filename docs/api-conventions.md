@@ -55,6 +55,8 @@ machine-readable fields such as `version`, `status` or `max_open_applications`.
 | 403 | `student_application.self_review_forbidden` | An Institute Admin acting on their own student application |
 | 403 | `guardian_link.self_review_forbidden` | An Institute Admin deciding their own guardian link, or adding themselves as a guardian |
 | 403 | `guardian_link.inactive` | The guardian's link is no longer verified, or the child's membership is not usable |
+| 403 | `institute.feature_disabled` | The permission is authorised but its institute feature is off (`feature` field); applicant submissions answer 422 with the same code |
+| 403 | `permission_grant.self_forbidden` | An Institute Admin changing their own permissions |
 | 404 | `resource.not_found` | Unknown route, missing record, or access denied without revealing existence |
 | 405 | `http.method_not_allowed` | Method not supported for this path |
 | 409 | `auth.already_authenticated` | Registration while signed in |
@@ -90,6 +92,8 @@ machine-readable fields such as `version`, `status` or `max_open_applications`.
 | 422 | `guardian_link.guardian_limit_reached` | The child already has four verified guardians (`max_verified_guardians`) |
 | 422 | `guardian_link.student_unavailable` | No active Student member of this institute matches, or the child's membership is not usable |
 | 422 | `guardian_link.already_linked` | The guardian already has a live link to this child |
+| 422 | `permission_grant.not_delegable` | The permission cannot be delegated to Instructors |
+| 422 | `permission_grant.target_ineligible` | The target is not an active Instructor member of this institute |
 | 429 | `http.rate_limited` | Too many requests |
 | 503 | `document.storage_failed` | The file could not be stored |
 | 503 | `server.unavailable` | Maintenance or temporary outage |
@@ -267,6 +271,34 @@ only); the Guardian role appears as a role with scope `account`, a
 | Method | Path | Ability | Permission |
 | --- | --- | --- | --- |
 | GET | `/institutes/{institute}/student-workspace` | `institute:read` | `institute.student_workspace.view` (institute, own profile and username, membership, verified guardians by name and relationship) |
+
+## Endpoints (Phase 1D-D)
+
+Every institute endpoint now checks effective permissions (decision D-093):
+an authorised permission whose feature is off answers 403
+`institute.feature_disabled` with `feature`; applicant submissions,
+resubmissions, link requests and invitation acceptance answer 422 with the
+same code. `GET /me` institute contexts add `disabled_features` and
+`paused_permissions`. `GET /institutes/{institute}` (Institute Admin view) adds
+`features` [{`key`, `enabled`}]. Applicant instructor and student applications
+and guardian links add `paused`. `GET /institute-directory` accepts
+`purpose` = `instructor` (default) | `student` | `guardian_link` and lists only
+institutes whose matching feature is on. A reviewer without `…decide` receives
+the restricted instructor-application resource (`restricted: true`).
+
+### Global Admin
+
+| Method | Path | Ability | Permission |
+| --- | --- | --- | --- |
+| GET | `/admin/institutes/{institute}/features` | `platform:read` | `platform.institute_features.view`; each feature: `key`, `enabled`, `default_enabled`, `version` (0 before the first change), `reason`, `changed_at`, `changed_by`, `permissions` |
+| PUT | `/admin/institutes/{institute}/features/{feature}` | `platform:write` | `platform.institute_features.manage`; `enabled`, `version`, `reason` (10–500, required when disabling); stale version → 409 `resource.conflict` with `version`; unknown feature → 404; returns the list |
+
+### Institute Admin
+
+| Method | Path | Ability | Permission |
+| --- | --- | --- | --- |
+| GET | `/institutes/{institute}/memberships/{membership}/permissions` | `institute:read` | `institute.instructor_permissions.view`; `membership`, `self`, `eligible`, `can_manage`, `revision`, `permissions` (each delegable key: `feature`, `feature_enabled`, `granted`, `effective`, `granted_at`, `granted_by`) |
+| PATCH | `/institutes/{institute}/memberships/{membership}/permissions` | `institute:write` | `institute.instructor_permissions.manage`; `revision` (64 hex, SHA-256), `changes` {key: bool} (1–3 keys). Only listed keys change; stale revision → 409 with `revision`; granting needs the feature on and the permission in the granter's own effective set; audited per grant and revocation |
 
 ## CORS
 

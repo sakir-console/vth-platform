@@ -187,6 +187,27 @@ permissions and 26 links. MySQL DDL commits implicitly and one table is
 created per migration, so a failure affects at most one table; recovery is
 fix-forward as above.
 
+## Phase 1D-D migrations
+
+Three new, additive migrations (2 tables + 1 catalog-data migration). They
+alter no existing table and backfill nothing: a missing feature-state row means
+the feature's declared default (all three enabled), so existing institutes
+keep their behaviour. They run on `vth_platform_test` through the test suites.
+**They have not run on `vth_platform`**; `migrate:status` there shows 24 run
+and exactly these 3 pending. Running them needs the separate owner migration
+checkpoint (migration list, SQL preview from `migrate --pretend`, risks,
+backup, command).
+
+| Order | Migration | Creates |
+| --- | --- | --- |
+| 1 | `2026_09_19_100001_create_institute_feature_states_table` | `institute_feature_states` (unique institute and feature; `feature_key` and `version >= 1` CHECKs; restrict foreign keys to `institutes` and `users`) |
+| 2 | `2026_09_19_100002_create_membership_permission_grants_table` | `membership_permission_grants` (stored generated `active_permission_id`, unique per membership and active permission; restrict foreign keys to `institute_memberships`, `permissions` and `users`) |
+| 3 | `2026_09_19_100003_insert_feature_delegation_catalog` | rows: 4 permissions (`platform.institute_features.view|manage` for `global_admin`, `institute.instructor_permissions.view|manage` for `institute_admin`), 4 links (idempotent; `down()` removes only these rows) |
+
+After the run the catalog has 5 roles, 30 permissions and 30 links. One table
+is created per migration and MySQL DDL commits implicitly, so a failure affects
+at most one table; recovery is fix-forward.
+
 ### First-migration preflight (used in Phase 1C)
 
 1. Code committed and working tree clean.

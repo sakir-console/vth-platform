@@ -4,12 +4,12 @@ VTH (Virtual Tutorial Home) is a curriculum-aligned digital tutor for primary
 students in Bangladesh, starting with NCTB Class 3. This document describes the
 technical shape of the platform and is updated at the end of every phase.
 
-**Current phase:** 1D-C — student and guardian onboarding, institute approval,
-guardian–student links, and the guardian and student panels (implemented;
-migration of `vth_platform` awaits a separate owner checkpoint). Phases 1A
-(foundation), 1B (design migration, see `docs/design-migration.md`), 1C
-(password authentication), 1D-A (Global Admin, institute registration and
-approval) and 1D-B (instructors) are accepted.
+**Current phase:** 1D-D — institute feature control and Instructor permission
+delegation (implemented; migration of `vth_platform` awaits a separate owner
+checkpoint). Phases 1A (foundation), 1B (design migration, see
+`docs/design-migration.md`), 1C (password authentication), 1D-A (Global Admin,
+institute registration and approval), 1D-B (instructors) and 1D-C (students
+and guardians) are accepted.
 
 ## System overview
 
@@ -222,10 +222,11 @@ Separate states, never inferred from each other:
   `institute.guardian_accounts.create` and, separately,
   `institute.student_credentials.reissue`.
 - **Permissions**: one Laravel gate per platform permission; institute
-  permissions come from the membership's roles (`InstituteAccess`). There is
+  permissions are the membership's effective permissions from
+  `InstituteAccess::evaluate` (roles, Instructor grants and enabled features;
+  see "Feature control and Instructor delegation"). There is
   **no `Gate::before` bypass**: a Global Admin has no access inside an
-  institute without a membership. Future feature limits and instructor
-  delegation narrow the role baseline in `InstituteAccess::permissions`.
+  institute without a membership.
 - **Token abilities** are checked together with permissions. Tokens always get
   the standard account abilities; clients may request
   `institute-applications:read|write`, `instructor-applications:read|write`,
@@ -250,6 +251,43 @@ Separate states, never inferred from each other:
   `guardian` (counts only; `AccountAccess` collects them from tagged
   contributors). The Guardian role adds an `account`-scope role, a
   `guardian` context and `account` permissions.
+
+## Feature control and Instructor delegation (Phase 1D-D)
+
+- **Formula** (`EffectivePermissions::compute`, pure and unit-tested): for each
+  institute role, its defaults (`role_permissions`) plus active grants that the
+  role may receive (`RoleKey::delegable`), kept only inside the role's ceiling
+  (`RoleKey::ceiling`); union over roles; keep a permission when it is core
+  (`InstitutePermissionMap::CORE`, exempt from feature gating, never granted)
+  or its feature (`FeatureKey::permissions`) is enabled; otherwise it is
+  paused; an unmapped permission is dropped. Account, membership and
+  institute status, token abilities and resource policies apply afterwards.
+- **One evaluation point**: `InstituteAccess::evaluate` serves
+  `ResolveInstituteMembership` (`CurrentInstitute` with effective and paused
+  permissions), `InstituteAuthority::recheck` inside writers (shared locks on
+  institute, feature states, own membership and own grants) and `/me`.
+  `CurrentInstitute::authorize` refuses a paused permission with 403
+  `institute.feature_disabled` instead of `auth.forbidden`.
+- **Features**: `institute_feature_states` (one row per changed feature,
+  `version` pinned by the Global Admin page; a missing row is the default with
+  version 0). Applicant Actions call `InstituteFeatures::require` in their own
+  transaction; withdrawal, declining, revoking own links and first student
+  passwords are never gated. The directory filters by `purpose`.
+- **Delegation**: `membership_permission_grants` (revocation keeps history;
+  stored generated `active_permission_id` unique per membership).
+  `UpdateMemberPermissions` locks the institute, feature states, both
+  memberships (ascending id) and the target's grants, re-checks the actor,
+  compares the grant `revision`, then applies only the listed changes. Only
+  active Instructors of the institute, never the actor, and only the option A
+  permissions within the granter's own effective set.
+- **Restricted review**: `InstructorApplicationPresenter::forReviewer` returns a
+  restricted resource to reviewers without `…decide` (masked identities, no
+  internal notes, account status, membership or history actors).
+- **Vue**: Global Admin institute page `InstituteFeaturesCard`; Institute Admin
+  members list "Permissions" link and `InstituteMemberPermissionsPage`;
+  `useInstituteNav` shows each institute page only with its permission; the
+  instructor workspace lists delegated tools and explains paused ones; paused
+  notices on applicant and invitation pages.
 
 ## Institute registration and approval (Phase 1D-A)
 

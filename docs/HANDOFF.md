@@ -42,10 +42,20 @@ this file does not repeat them. It contains no secrets.
   else 404; verified links only; no notes or reasons; `no-store`). The
   existing guardian-links list was not reused because it returns internal
   notes and has no per-student filter.
+- **Phase 1D-D Gate 2 (implemented, awaiting the migration checkpoint and
+  owner acceptance)**: institute feature control (Global Admin) and Instructor
+  permission delegation (Institute Admin), option A only. Effective
+  permissions, feature gates, restricted review, concurrency and the Vue
+  screens are in place; see `architecture.md` "Feature control and Instructor
+  delegation" and D-093…D-101. The three migrations have **not** run on
+  `vth_platform`.
 - Git: branch `main`. Phase 1D-C commits: `0f46f32` (API), `d4b5d25` (tests),
   `4a6b1df` (error-code fix), `9c53327` (pages), `f284ce4` (page and browser
-  tests), `68f1244` and `47831b4` (docs), `4c59d7f` (migration record), then
-  the members-list guardian action correction and acceptance commit.
+  tests), `68f1244` and `47831b4` (docs), `4c59d7f` (migration record),
+  `f5cf720` and `3c01a20` (members-list follow-ups). Phase 1D-D: `2cff627`
+  (effective permissions), `1661323` (feature control, applicant gates,
+  delegation API), `0641b61` (Vue screens, `paused_permissions`, SHA-256
+  revision), then the docs commit.
 - Git history must not be rewritten, squashed or amended.
 
 ## Governing decisions (preserve)
@@ -67,6 +77,13 @@ this file does not repeat them. It contains no secrets.
   guardians per child, 5 open applications per guardian; "Register as a
   guardian" under the Guardian option on `/login`; guardians may revoke their
   own link with a last-guardian warning.
+- Phase 1D-D decisions (D-093…D-101): core means exempt from feature gating,
+  never granted; role defaults and ceilings stay distinct; unmapped permissions
+  fail closed; delegation option A only; the three features default on and new
+  features need an explicit default; disabling pauses staff work and new
+  applications but keeps account, withdrawal, student panels and verified
+  guardian access; grants are kept and reactivate; no explicit denies; saves
+  pin `version` / grant `revision` under a fixed lock order.
 - Keep the approved design and visual parity; Bangla default, English secondary.
 
 ## Documentation
@@ -75,9 +92,9 @@ this file does not repeat them. It contains no secrets.
   institute registration, instructor and student/guardian onboarding,
   documents, audit, bootstrap, schedule
 - [`api-conventions.md`](api-conventions.md) — endpoints, abilities, error codes
-- [`decisions.md`](decisions.md) — owner answers and decisions (D-001…D-092, open items)
+- [`decisions.md`](decisions.md) — owner answers and decisions (D-001…D-101, open items)
 - [`database-safety.md`](database-safety.md) — rules, migration protocol,
-  Phase 1D-B and 1D-C migrations, fix-forward recovery, `CommittedTestData`
+  Phase 1D-B, 1D-C and 1D-D migrations, fix-forward recovery, `CommittedTestData`
 - [`localization.md`](localization.md), [`design-migration.md`](design-migration.md),
   [`english-copy-review.md`](english-copy-review.md)
 - Master product specification: not in the repository; the owner's phase
@@ -92,15 +109,40 @@ this file does not repeat them. It contains no secrets.
   approval and backup and verified read-only (schema, CHECKs, generated
   unique indexes, catalog 5/26/26 with correct scopes, existing data unchanged
   by content hash; see `database-safety.md`). Fix-forward only.
+- Phase 1D-D: 3 migrations **pending on `vth_platform`**
+  (`2026_09_19_100001_create_institute_feature_states_table`,
+  `…100002_create_membership_permission_grants_table`,
+  `…100003_insert_feature_delegation_catalog`; catalog becomes 5/30/30).
+  `migrate:status` and `migrate --pretend` were read only. Run only after the
+  owner approves the migration checkpoint and takes a backup.
 - The owner has real Global Admin, Institute Admin and instructor data from
   manual testing. **Do not assume the database is empty**; row counts are
   unknown. Never record or print credentials.
-- `vth_platform_test`: all 24 migrations; test data only (Pest and Playwright).
+- `vth_platform_test`: test data only (Pest and Playwright). Pest's schema
+  tests and Playwright's setup (`migrate` with `DB_DATABASE=vth_platform_test`)
+  exercise all 27 migrations. Note: `migrate:status --env=testing` reports
+  `vth_platform`, not the test database, so do not use it to check the test
+  schema.
 - Never against `vth_platform`: `migrate:fresh`, `migrate:refresh`,
   `migrate:reset`, `migrate:rollback`, `db:wipe`, seeders, test-account
   commands. If a migration fails part-way, stop and propose a fix-forward repair.
 
-## Latest automated results (end of Phase 1D-C Gate 2)
+## Latest automated results (end of Phase 1D-D Gate 2)
+
+Pest 719 passed (full suite; the first full run failed 1 of 719 because the
+architecture rules forbid `sha1` in the grant revision; fixed with SHA-256,
+then the delegation, feature-access, concurrency and architecture tests (22)
+and the full suite passed) · Vitest 154 passed · type-check, Pint, Prettier
+and `npm run build` clean · Playwright `panels` 21 + setup passed (includes the
+new `feature-delegation.spec.ts`: delegation from the members list, restricted
+delegated review, feature off pausing delegated access and the applicant
+notice, feature on restoring it, axe on each new screen) · `e2e` 56 passed
+(including `a11y › staff sign-in (light)`) · homepage four-state smoke 4 passed
+(17 reference captures). Full parity matrix not run (no homepage change).
+Audits not run (no dependency change). Logs were kept outside the repository
+during the run; no failure traces were produced.
+
+### Earlier: end of Phase 1D-C Gate 2
 
 Pest 669 passed (includes real lock-contention tests for invitations, first
 passwords, primary guardians and duplicate requests) · Vitest 140 passed ·
@@ -141,6 +183,8 @@ reviewed).
 
 - Unexplained intermittent failure of `a11y › staff sign-in (light)` in one
   full `e2e` run (see results above); keep the trace if it recurs.
+- Per-member explicit denies and delegation beyond option A are not
+  implemented (owner decision for this phase).
 - Account recovery for forgotten chosen passwords (separate slice).
 - Sole Institute Admin who also teaches or applies as guardian at their own
   institute cannot be approved (self-review forbidden; deferred).
@@ -157,9 +201,11 @@ reviewed).
 
 ## Next
 
-1. Phase 1D-C is accepted. Wait for the owner to approve and brief the next
-   phase; do not start it (feature entitlements, delegation and Phase 2
-   academic assignments stay out of scope until then).
+1. Phase 1D-D migration checkpoint: the owner reviews the three migrations,
+   catalog effects, SQL preview and risks, takes a backup and approves
+   `php artisan migrate` on `vth_platform`; then verify read-only.
+2. Owner manual testing and acceptance of Phase 1D-D. Academic and content
+   work (Phase 2) stays out of scope until briefed.
 
 ## Working rules
 
