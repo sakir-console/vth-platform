@@ -31,4 +31,22 @@ return [
         'version' => 'v1',
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Authentication (Phase 1C)
+    |--------------------------------------------------------------------------
+    |
+    | bcrypt only uses the first 72 bytes of a password, so longer passwords
+    | are rejected instead of being silently truncated.
+    |
+    */
+
+    'auth' => [
+        'password_min_length' => 8,
+        'password_max_bytes' => 72,
+        'token_ttl_days' => (int) env('VTH_TOKEN_TTL_DAYS', 90),
+        'token_max_per_user' => (int) env('VTH_TOKEN_MAX_PER_USER', 10),
+        'login_history_retention_days' => (int) env('VTH_LOGIN_HISTORY_RETENTION_DAYS', 180),
+    ],
+
 ];

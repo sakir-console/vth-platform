@@ -2,44 +2,68 @@
 
 namespace Database\Factories;
 
-use App\Models\User;
+use App\Modules\IdentityAccess\Enums\AccountStatus;
+use App\Modules\IdentityAccess\Enums\IdentityType;
+use App\Modules\IdentityAccess\Identity\IdentifierNormalizer;
+use App\Modules\IdentityAccess\Models\User;
+use DateTimeInterface;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Str;
 
 /**
  * @extends Factory<User>
  */
 class UserFactory extends Factory
 {
-    /**
-     * The current password being used by the factory.
-     */
-    protected static ?string $password;
+    protected $model = User::class;
 
-    /**
-     * Define the model's default state.
-     *
-     * @return array<string, mixed>
-     */
+    /** Plain password used by every factory account in tests. */
+    public const PASSWORD = 'correct horse battery';
+
+    protected static ?string $passwordHash = null;
+
     public function definition(): array
     {
         return [
-            'name' => fake()->name(),
-            'email' => fake()->unique()->safeEmail(),
-            'email_verified_at' => now(),
-            'password' => static::$password ??= Hash::make('password'),
-            'remember_token' => Str::random(10),
+            'display_name' => fake()->name(),
+            'password' => static::$passwordHash ??= Hash::make(self::PASSWORD),
+            'locale' => 'bn',
+            'status' => AccountStatus::Active,
+            'must_change_password' => false,
+            'password_changed_at' => now(),
         ];
     }
 
-    /**
-     * Indicate that the model's email address should be unverified.
-     */
-    public function unverified(): static
+    public function status(AccountStatus $status): static
     {
-        return $this->state(fn (array $attributes) => [
-            'email_verified_at' => null,
-        ]);
+        return $this->state(['status' => $status]);
+    }
+
+    public function withoutPassword(): static
+    {
+        return $this->state(['password' => null, 'password_changed_at' => null]);
+    }
+
+    public function mustChangePassword(?DateTimeInterface $expiresAt = null): static
+    {
+        return $this->state(['must_change_password' => true, 'temporary_password_expires_at' => $expiresAt]);
+    }
+
+    public function withIdentity(IdentityType $type, string $input, bool $primary = true): static
+    {
+        return $this->afterCreating(function (User $user) use ($type, $input, $primary) {
+            $normalizer = new IdentifierNormalizer;
+            $identifier = match ($type) {
+                IdentityType::Phone => $normalizer->phone($input),
+                IdentityType::Email => $normalizer->email($input),
+                IdentityType::Username => $normalizer->username($input),
+            };
+
+            $user->identities()->create([
+                'type' => $identifier->type,
+                'identifier' => $identifier->value,
+                'is_primary' => $primary,
+            ]);
+        });
     }
 }
