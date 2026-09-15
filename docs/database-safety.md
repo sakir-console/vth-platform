@@ -91,10 +91,33 @@ The Global Admin bootstrap command is a separate checkpoint after the migration.
 Three new, additive migrations (2 tables + 1 catalog-data migration). They
 alter no existing table and backfill nothing; existing Institute Admin roles
 gain five permissions through new `role_permissions` rows. They run on
-`vth_platform_test` through the test suites. **They have not run on
-`vth_platform`**; that is a separate owner checkpoint (same protocol and
-preflight as Phase 1D-A, with `migrate:status` listing the 16 earlier
-migrations as ran).
+`vth_platform_test` through the test suites. **On 2026-09-15 (local clock),
+after the owner approved the migration list, tables, SQL preview
+(`migrate --pretend`), risks and command and took a backup, `php artisan
+migrate` ran them on `vth_platform` as batch 3 without errors.** Preflight:
+resolved database `vth_platform`, clean working tree at `20850a2`,
+`migrate:status` with 16 run and exactly these 3 pending.
+
+Read-only verification after the run:
+
+- `migrate:status`: all 19 migrations ran (batch 3 for these three).
+- `instructor_applications` (0 rows): stored generated `open_institute_id`
+  (`case when status in ('pending_institute_approval', 'more_information_required') then institute_id end`);
+  unique `instructor_applications_open_unique` (applicant_user_id,
+  open_institute_id); `instructor_applications_queue_index`,
+  `instructor_applications_applicant_index`; restrict foreign keys to
+  `users` (applicant, decided by, created by), `institutes` and
+  `institute_memberships`.
+- `instructor_application_status_histories` (0 rows):
+  `instructor_histories_application_index`; restrict foreign keys to
+  `instructor_applications` and `users`.
+- Catalog: 3 roles, 15 permissions, 15 links; `instructor` (institute scope)
+  holds only `institute.instructor_workspace.view`; `institute_admin` gained
+  the five instructor review, account and reissue permissions; Global Admin
+  links unchanged.
+- Existing data unchanged: users, identities, memberships, membership roles,
+  platform assignments and institutes had identical counts and content hashes
+  before and after the migration.
 
 | Order | Migration | Creates |
 | --- | --- | --- |

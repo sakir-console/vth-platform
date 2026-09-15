@@ -17,11 +17,13 @@ this file does not repeat them. It contains no secrets.
 - **Phase 1D-B Gate 2 implemented** (instructor self-registration and
   applications, Institute Admin review and approval, admin-created instructor
   accounts with one-time temporary passwords and guarded reissue, instructor
-  panel, multi-institute and multi-role `/me`). Not yet accepted: waiting for
-  the owner's **migration checkpoint** for `vth_platform`, then manual testing.
+  panel, multi-institute and multi-role `/me`). The three Phase 1D-B
+  migrations ran on `vth_platform` after owner approval and backup (verified).
+  **Not yet accepted: waiting for the owner's manual testing.** Do not start
+  Phase 1D-C.
 - Git: branch `main`. Phase 1D-B commits: `d3dfe74` (API), `5665e1e` (pages),
-  `dbdbfa6` (tests), `fab4a5d` (docs), then this handoff commit. Working tree
-  clean after the handoff commit.
+  `dbdbfa6` (tests), `fab4a5d` (docs), `20850a2` (handoff), then the commit
+  recording the migration. Working tree clean after that commit.
 - Git history must not be rewritten, squashed or amended.
 
 ## Governing decisions (preserve)
@@ -59,14 +61,12 @@ this file does not repeat them. It contains no secrets.
 
 ## Database state
 
-- `vth_platform`: 16 migrations ran (Phase 1C batch 1, Phase 1D-A batch 2).
-  The three Phase 1D-B migrations are **pending** (read-only
-  `migrate:status`; SQL reviewed with `migrate --pretend`, which ran nothing):
-  `2026_09_17_100001_create_instructor_applications_table`,
-  `2026_09_17_100002_create_instructor_application_status_histories_table`,
-  `2026_09_17_100003_insert_instructor_access_catalog`.
-  Run them only after the owner approves and takes a backup:
-  `php artisan migrate` (no `--force`). Fix-forward only.
+- `vth_platform`: all 19 migrations ran — Phase 1C (batch 1), Phase 1D-A
+  (batch 2) and Phase 1D-B (batch 3: `instructor_applications`,
+  `instructor_application_status_histories`, instructor access catalog), run
+  after owner approval and backup and verified read-only (schema, catalog,
+  existing data unchanged by content hash; see `database-safety.md`).
+  Fix-forward only.
 - The owner has real Global Admin and Institute Admin data from manual
   testing. **Do not assume the database is empty**; row counts are unknown.
   Never record or print credentials.
@@ -85,7 +85,7 @@ change).
 
 ## Open items
 
-- Owner migration checkpoint for the Phase 1D-B migrations, then manual testing.
+- Owner manual testing and acceptance of Phase 1D-B.
 - Sole Institute Admin who also teaches cannot be approved (deferred).
 - Membership suspension/reinstatement and Instructor role removal (later phase).
 - Malware scanning of uploads before production (`scan_status = not_scanned`).
@@ -100,13 +100,12 @@ change).
 
 ## Next
 
-1. Owner approves (or corrects) the Phase 1D-B migration checkpoint; after a
-   backup, run `php artisan migrate` on `vth_platform` and verify read-only
-   (tables, catalog rows, `migrate:status`).
-2. Owner manually tests self-registration, review, approval, admin-created
-   accounts, reissue and the instructor panel.
-3. Student and Guardian onboarding, feature entitlements, delegation and
-   Phase 2 assignments stay out of scope until the owner approves them.
+1. Owner manually tests self-registration, review, approval, admin-created
+   accounts, reissue, the instructor panel and closed access, then decides on
+   Phase 1D-B acceptance.
+2. Do not start Phase 1D-C until the owner approves it. Student and Guardian
+   onboarding, feature entitlements, delegation and Phase 2 assignments stay
+   out of scope until then.
 
 ## Working rules
 
