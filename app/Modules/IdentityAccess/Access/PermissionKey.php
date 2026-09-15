@@ -26,9 +26,24 @@ enum PermissionKey: string
     case InstituteInstructorAccountsCreate = 'institute.instructor_accounts.create';
     case InstituteInstructorCredentialsReissue = 'institute.instructor_credentials.reissue';
     case InstituteInstructorWorkspaceView = 'institute.instructor_workspace.view';
+    case InstituteStudentApplicationsView = 'institute.student_applications.view';
+    case InstituteStudentApplicationsRequestInformation = 'institute.student_applications.request_information';
+    case InstituteStudentApplicationsDecide = 'institute.student_applications.decide';
+    case InstituteStudentAccountsCreate = 'institute.student_accounts.create';
+    case InstituteStudentCredentialsReissue = 'institute.student_credentials.reissue';
+    case InstituteGuardianLinksView = 'institute.guardian_links.view';
+    case InstituteGuardianLinksDecide = 'institute.guardian_links.decide';
+    case InstituteGuardianAccountsCreate = 'institute.guardian_accounts.create';
+    case InstituteStudentWorkspaceView = 'institute.student_workspace.view';
+    case GuardianWorkspaceView = 'guardian.workspace.view';
+    case GuardianChildrenView = 'guardian.children.view';
 
     public function scope(): AccessScope
     {
-        return str_starts_with($this->value, 'platform.') ? AccessScope::Platform : AccessScope::Institute;
+        return match (true) {
+            str_starts_with($this->value, 'platform.') => AccessScope::Platform,
+            str_starts_with($this->value, 'guardian.') => AccessScope::Account,
+            default => AccessScope::Institute,
+        };
     }
 }

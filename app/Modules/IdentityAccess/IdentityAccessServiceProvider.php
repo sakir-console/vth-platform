@@ -3,6 +3,8 @@
 namespace App\Modules\IdentityAccess;
 
 use App\Modules\IdentityAccess\Access\AccountAccess;
+use App\Modules\IdentityAccess\Access\AccountRoleAccess;
+use App\Modules\IdentityAccess\Access\AccountRoleContributor;
 use App\Modules\IdentityAccess\Access\PermissionKey;
 use App\Modules\IdentityAccess\Access\PlatformAccess;
 use App\Modules\IdentityAccess\Access\PlatformAccessContributor;
@@ -45,7 +47,11 @@ final class IdentityAccessServiceProvider extends ServiceProvider
         $router->aliasMiddleware('password.current', EnsurePasswordIsCurrent::class);
         $router->aliasMiddleware('ability', CheckForAnyAbility::class);
 
+        // Tagged in boot so account roles follow platform and institute contexts in /me.
+        $this->app->tag([AccountRoleContributor::class], AccountAccess::TAG);
+
         $this->definePlatformGates();
+        $this->defineAccountGates();
         $this->configureRateLimiting();
 
         if (! $this->app->routesAreCached()) {
@@ -69,6 +75,19 @@ final class IdentityAccessServiceProvider extends ServiceProvider
         foreach (PermissionKey::cases() as $permission) {
             if ($permission->scope() === AccessScope::Platform) {
                 Gate::define($permission->value, fn (User $user): bool => $this->app->make(PlatformAccess::class)->has($user, $permission));
+            }
+        }
+    }
+
+    /**
+     * One gate per account-scoped permission (Guardian). A gate proves the role
+     * only; child access additionally needs a verified guardian link.
+     */
+    private function defineAccountGates(): void
+    {
+        foreach (PermissionKey::cases() as $permission) {
+            if ($permission->scope() === AccessScope::Account) {
+                Gate::define($permission->value, fn (User $user): bool => $this->app->make(AccountRoleAccess::class)->has($user, $permission));
             }
         }
     }

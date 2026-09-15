@@ -4,6 +4,7 @@ namespace App\Modules\Institute\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Modules\IdentityAccess\Access\PermissionKey;
+use App\Modules\IdentityAccess\Access\RoleKey;
 use App\Modules\IdentityAccess\Models\User;
 use App\Modules\Institute\Access\CurrentInstitute;
 use App\Modules\Institute\Actions\CompleteInstituteSetup;
@@ -12,6 +13,7 @@ use App\Modules\Institute\Http\Resources\InstitutePresenter;
 use App\Modules\Institute\Models\InstituteApplication;
 use App\Modules\Institute\Models\InstituteMembership;
 use App\Modules\Institute\Support\InstructorCredentialEligibility;
+use App\Modules\Institute\Support\StudentCredentialEligibility;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -29,10 +31,11 @@ final class InstituteController extends Controller
         return response()->json(['data' => InstitutePresenter::forInstituteAdmin($context)]);
     }
 
-    public function memberships(CurrentInstitute $context, InstructorCredentialEligibility $eligibility): JsonResponse
+    public function memberships(CurrentInstitute $context, InstructorCredentialEligibility $eligibility, StudentCredentialEligibility $students): JsonResponse
     {
         $context->authorize(PermissionKey::InstituteMembershipsView);
         $canReissue = $context->can(PermissionKey::InstituteInstructorCredentialsReissue);
+        $canReissueStudents = $context->can(PermissionKey::InstituteStudentCredentialsReissue);
 
         return response()->json([
             'data' => InstituteMembership::query()
@@ -44,7 +47,9 @@ final class InstituteController extends Controller
                 ->map(fn (InstituteMembership $membership) => [
                     ...InstitutePresenter::membership($membership),
                     // A display hint only; the reissue action re-checks every condition under lock.
-                    'temporary_password_reissuable' => $canReissue && $eligibility->reissuable($membership->user, $context->institute->id),
+                    'temporary_password_reissuable' => $membership->roles->pluck('key')->all() === [RoleKey::Student->value]
+                        ? $canReissueStudents && $students->reissuable($membership->user, $context->institute->id)
+                        : $canReissue && $eligibility->reissuable($membership->user, $context->institute->id),
                 ])
                 ->all(),
         ]);

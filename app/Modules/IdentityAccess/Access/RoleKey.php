@@ -15,12 +15,15 @@ enum RoleKey: string
     case GlobalAdmin = 'global_admin';
     case InstituteAdmin = 'institute_admin';
     case Instructor = 'instructor';
+    case Student = 'student';
+    case Guardian = 'guardian';
 
     public function scope(): AccessScope
     {
         return match ($this) {
             self::GlobalAdmin => AccessScope::Platform,
-            self::InstituteAdmin, self::Instructor => AccessScope::Institute,
+            self::InstituteAdmin, self::Instructor, self::Student => AccessScope::Institute,
+            self::Guardian => AccessScope::Account,
         };
     }
 
@@ -47,11 +50,28 @@ enum RoleKey: string
                 PermissionKey::InstituteInstructorApplicationsDecide,
                 PermissionKey::InstituteInstructorAccountsCreate,
                 PermissionKey::InstituteInstructorCredentialsReissue,
+                PermissionKey::InstituteStudentApplicationsView,
+                PermissionKey::InstituteStudentApplicationsRequestInformation,
+                PermissionKey::InstituteStudentApplicationsDecide,
+                PermissionKey::InstituteStudentAccountsCreate,
+                PermissionKey::InstituteStudentCredentialsReissue,
+                PermissionKey::InstituteGuardianLinksView,
+                PermissionKey::InstituteGuardianLinksDecide,
+                PermissionKey::InstituteGuardianAccountsCreate,
             ],
             // Deny by default (O-8): only the instructor's own workspace until
             // Phase 2 assignments and delegated grants exist.
             self::Instructor => [
                 PermissionKey::InstituteInstructorWorkspaceView,
+            ],
+            self::Student => [
+                PermissionKey::InstituteStudentWorkspaceView,
+            ],
+            // Never sufficient for a child on its own: every child request also
+            // needs an active, institute-verified guardian link.
+            self::Guardian => [
+                PermissionKey::GuardianWorkspaceView,
+                PermissionKey::GuardianChildrenView,
             ],
         };
     }

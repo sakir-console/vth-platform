@@ -108,4 +108,24 @@ return [
         'directory_results' => 20,
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Guardians and students (Phase 1D-C)
+    |--------------------------------------------------------------------------
+    |
+    | Student accounts are created only through a guardian's approved
+    | application or by an Institute Admin. A child has at most this many
+    | verified guardians; limits apply to open applications and to unresolved
+    | link requests per guardian.
+    |
+    */
+
+    'guardians' => [
+        'registrations_per_hour' => (int) env('VTH_GUARDIAN_REGISTRATIONS_PER_HOUR', 5),
+        'max_open_student_applications' => 5,
+        'max_open_link_requests' => 5,
+        'max_verified_guardians_per_student' => 4,
+        'temporary_password_ttl_hours' => 72,
+    ],
+
 ];

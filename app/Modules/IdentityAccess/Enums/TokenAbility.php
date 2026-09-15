@@ -22,6 +22,8 @@ enum TokenAbility: string
     case InstituteApplicationsWrite = 'institute-applications:write';
     case InstructorApplicationsRead = 'instructor-applications:read';
     case InstructorApplicationsWrite = 'instructor-applications:write';
+    case GuardianRead = 'guardian:read';
+    case GuardianWrite = 'guardian:write';
     case InstituteRead = 'institute:read';
     case InstituteWrite = 'institute:write';
     case PlatformRead = 'platform:read';
@@ -57,6 +59,8 @@ enum TokenAbility: string
             self::InstituteApplicationsWrite,
             self::InstructorApplicationsRead,
             self::InstructorApplicationsWrite,
+            self::GuardianRead,
+            self::GuardianWrite,
             self::InstituteRead,
             self::InstituteWrite,
             self::PlatformRead,

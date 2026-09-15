@@ -10,5 +10,6 @@ enum MembershipSource: string
 {
     case InstituteApplication = 'institute_application';
     case InstructorApplication = 'instructor_application';
+    case StudentApplication = 'student_application';
     case InstituteAdmin = 'institute_admin';
 }
