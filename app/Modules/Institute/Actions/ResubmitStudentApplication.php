@@ -3,6 +3,8 @@
 namespace App\Modules\Institute\Actions;
 
 use App\Modules\IdentityAccess\Models\User;
+use App\Modules\Institute\Access\FeatureKey;
+use App\Modules\Institute\Access\InstituteFeatures;
 use App\Modules\Institute\Enums\ApplicationActorRole;
 use App\Modules\Institute\Enums\StudentApplicationStatus;
 use App\Modules\Institute\Models\StudentApplication;
@@ -20,6 +22,7 @@ final class ResubmitStudentApplication
     public function __construct(
         private readonly ConcurrentTransaction $transaction,
         private readonly RecordStudentApplicationTransition $history,
+        private readonly InstituteFeatures $features,
     ) {}
 
     /**
@@ -31,6 +34,7 @@ final class ResubmitStudentApplication
 
         return $this->transaction->run(function () use ($guardian, $applicationId, $instituteId, $version, $responseNote, $values): StudentApplication {
             InstructorApplicationGuard::lockEligibleInstitute($instituteId, ApiErrorCode::StudentApplicationInstituteUnavailable);
+            $this->features->require($instituteId, FeatureKey::StudentOnboarding);
             $application = StudentGuardianGuard::lockApplicationForApplicant($applicationId, $guardian);
             StudentGuardianGuard::requireApplicationStatus($application, $application->status === StudentApplicationStatus::MoreInformationRequired);
             StudentGuardianGuard::requireApplicationVersion($application, $version);

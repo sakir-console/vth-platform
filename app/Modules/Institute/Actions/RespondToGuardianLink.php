@@ -5,6 +5,8 @@ namespace App\Modules\Institute\Actions;
 use App\Modules\IdentityAccess\Access\RoleKey;
 use App\Modules\IdentityAccess\Actions\AssignAccountRole;
 use App\Modules\IdentityAccess\Models\User;
+use App\Modules\Institute\Access\FeatureKey;
+use App\Modules\Institute\Access\InstituteFeatures;
 use App\Modules\Institute\Enums\GuardianLinkOrigin;
 use App\Modules\Institute\Enums\GuardianLinkStatus;
 use App\Modules\Institute\Models\GuardianStudentLink;
@@ -20,7 +22,9 @@ use Illuminate\Database\UniqueConstraintViolationException;
  * A guardian's own actions on their links: withdraw an unresolved request,
  * accept or decline an institute invitation, and revoke a verified link.
  * Declined, withdrawn and revoked links are kept. Revoking never changes the
- * child's account or membership.
+ * child's account or membership. While the institute's guardian-link
+ * feature is disabled only acceptance is refused; withdrawing, declining and
+ * revoking one's own link stay available.
  */
 final class RespondToGuardianLink
 {
@@ -29,6 +33,7 @@ final class RespondToGuardianLink
         private readonly GuardianLinks $links,
         private readonly AssignAccountRole $roles,
         private readonly AuditRecorder $audit,
+        private readonly InstituteFeatures $features,
     ) {}
 
     public function withdraw(User $guardian, string $linkId, int $version): GuardianStudentLink
@@ -77,6 +82,7 @@ final class RespondToGuardianLink
                 $link = StudentGuardianGuard::lockLinkForGuardian($linkId, $guardian);
                 StudentGuardianGuard::requireLinkStatus($link, $link->status === GuardianLinkStatus::PendingGuardianAcceptance);
                 StudentGuardianGuard::requireLinkVersion($link, $version);
+                $this->features->require($link->institute_id, FeatureKey::GuardianLinks);
                 StudentGuardianGuard::refuseStudentAccount($locked);
 
                 $student = $users->get((string) $studentId);

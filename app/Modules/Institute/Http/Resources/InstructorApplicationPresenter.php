@@ -6,6 +6,8 @@ use App\Modules\IdentityAccess\Access\PermissionKey;
 use App\Modules\IdentityAccess\Models\User;
 use App\Modules\IdentityAccess\Models\UserIdentity;
 use App\Modules\Institute\Access\CurrentInstitute;
+use App\Modules\Institute\Access\FeatureKey;
+use App\Modules\Institute\Access\InstituteFeatures;
 use App\Modules\Institute\Enums\ApplicationActorRole;
 use App\Modules\Institute\Enums\InstructorApplicationStatus;
 use App\Modules\Institute\Models\Institute;
@@ -85,13 +87,16 @@ final class InstructorApplicationPresenter
     {
         $application->loadMissing('histories');
         $histories = self::orderedHistories($application);
+        // The institute has paused instructor onboarding: the application stays as it is.
+        $paused = ! app(InstituteFeatures::class)->isEnabled($application->institute_id, FeatureKey::InstructorOnboarding);
 
         return [
             ...self::summary($application),
             'applicant_message' => $application->applicant_message,
             'declaration_accepted_at' => $application->declaration_accepted_at?->toIso8601String(),
+            'paused' => $paused,
             'allowed_actions' => [
-                'resubmit' => $application->status === InstructorApplicationStatus::MoreInformationRequired,
+                'resubmit' => ! $paused && $application->status === InstructorApplicationStatus::MoreInformationRequired,
                 'withdraw' => $application->status->isOpen(),
             ],
             'feedback' => self::latestFeedback($histories),
@@ -121,6 +126,10 @@ final class InstructorApplicationPresenter
      */
     public static function forReviewer(InstructorApplication $application, User $reviewer, CurrentInstitute $context): array
     {
+        if (! $context->can(PermissionKey::InstituteInstructorApplicationsDecide)) {
+            return self::forDelegatedReviewer($application, $reviewer, $context);
+        }
+
         $application->loadMissing(['histories.actor', 'applicant.identities']);
         $applicant = $application->applicant;
         $own = $application->applicant_user_id === $reviewer->id;
@@ -147,7 +156,42 @@ final class InstructorApplicationPresenter
                 'reject' => ! $own && $application->status->isOpen() && $context->can(PermissionKey::InstituteInstructorApplicationsDecide),
             ],
             'own_application' => $own,
+            'restricted' => false,
             'history' => self::orderedHistories($application)->map(fn (InstructorApplicationStatusHistory $history) => self::history($history, internal: true))->all(),
+        ];
+    }
+
+    /**
+     * For reviewers without decision authority (delegated Instructors):
+     * masked contact details, no account status, roster data, internal notes
+     * or reviewer names, and only the actions their permissions allow.
+     *
+     * @return array<string, mixed>
+     */
+    private static function forDelegatedReviewer(InstructorApplication $application, User $reviewer, CurrentInstitute $context): array
+    {
+        $application->loadMissing(['histories', 'applicant.identities']);
+        $own = $application->applicant_user_id === $reviewer->id;
+        $pending = $application->status === InstructorApplicationStatus::PendingInstituteApproval;
+
+        return [
+            ...self::summary($application),
+            'applicant_message' => $application->applicant_message,
+            'declaration_accepted_at' => $application->declaration_accepted_at?->toIso8601String(),
+            'applicant' => [
+                'id' => $application->applicant->id,
+                'display_name' => $application->applicant->display_name,
+                'identities' => self::identities($application->applicant, masked: true),
+            ],
+            'existing_membership' => null,
+            'allowed_actions' => [
+                'request_information' => ! $own && $pending && $context->can(PermissionKey::InstituteInstructorApplicationsRequestInformation),
+                'approve' => false,
+                'reject' => false,
+            ],
+            'own_application' => $own,
+            'restricted' => true,
+            'history' => self::orderedHistories($application)->map(fn (InstructorApplicationStatusHistory $history) => self::history($history, internal: false))->all(),
         ];
     }
 

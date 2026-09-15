@@ -4,6 +4,8 @@ namespace App\Modules\Institute\Actions;
 
 use App\Modules\IdentityAccess\Access\RoleKey;
 use App\Modules\IdentityAccess\Models\User;
+use App\Modules\Institute\Access\FeatureKey;
+use App\Modules\Institute\Access\InstituteFeatures;
 use App\Modules\Institute\Enums\ApplicationActorRole;
 use App\Modules\Institute\Enums\InstructorApplicationOrigin;
 use App\Modules\Institute\Enums\InstructorApplicationStatus;
@@ -31,6 +33,7 @@ final class CreateInstructorApplication
     public function __construct(
         private readonly ConcurrentTransaction $transaction,
         private readonly RecordInstructorApplicationTransition $history,
+        private readonly InstituteFeatures $features,
     ) {}
 
     /**
@@ -59,6 +62,9 @@ final class CreateInstructorApplication
         if ($institute === null || ! InstructorApplicationGuard::isEligible($institute)) {
             throw ValidationException::withMessages(['requested_institute_id' => [__('instructors.validation.institute_unavailable')]]);
         }
+
+        // Registration runs in the same transaction, so a refusal also discards the new account.
+        $this->features->require($institute->id, FeatureKey::InstructorOnboarding);
 
         $membership = InstituteMembership::query()->where('user_id', $applicant->id)->where('institute_id', $institute->id)->with('roles')->first();
 

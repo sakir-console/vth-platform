@@ -54,4 +54,20 @@ return [
         'invalid_type' => 'Only PDF, JPG, JPEG or PNG files are accepted, and the file content must match its name.',
     ],
 
+    'features' => [
+        'fields' => [
+            'enabled' => 'Enabled',
+            'version' => 'Version',
+            'reason' => 'Reason',
+        ],
+    ],
+
+    'permissions' => [
+        'fields' => [
+            'revision' => 'Revision',
+            'changes' => 'Permission changes',
+        ],
+        'not_delegable' => 'Only the listed instructor permissions can be changed.',
+    ],
+
 ];

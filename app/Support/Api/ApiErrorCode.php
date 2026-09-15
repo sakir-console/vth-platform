@@ -28,6 +28,9 @@ enum ApiErrorCode: string
     case NotFound = 'resource.not_found';
     case Conflict = 'resource.conflict';
     case InstituteFeatureDisabled = 'institute.feature_disabled';
+    case PermissionGrantNotDelegable = 'permission_grant.not_delegable';
+    case PermissionGrantTargetIneligible = 'permission_grant.target_ineligible';
+    case PermissionGrantSelfForbidden = 'permission_grant.self_forbidden';
     case ApplicationInvalidTransition = 'institute_application.invalid_transition';
     case ApplicationLimitReached = 'institute_application.limit_reached';
     case ApplicationDuplicateOpen = 'institute_application.duplicate_open';

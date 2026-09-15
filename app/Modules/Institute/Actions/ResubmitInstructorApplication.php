@@ -3,6 +3,8 @@
 namespace App\Modules\Institute\Actions;
 
 use App\Modules\IdentityAccess\Models\User;
+use App\Modules\Institute\Access\FeatureKey;
+use App\Modules\Institute\Access\InstituteFeatures;
 use App\Modules\Institute\Enums\ApplicationActorRole;
 use App\Modules\Institute\Enums\InstructorApplicationStatus;
 use App\Modules\Institute\Models\InstructorApplication;
@@ -18,6 +20,7 @@ final class ResubmitInstructorApplication
     public function __construct(
         private readonly ConcurrentTransaction $transaction,
         private readonly RecordInstructorApplicationTransition $history,
+        private readonly InstituteFeatures $features,
     ) {}
 
     /**
@@ -29,6 +32,7 @@ final class ResubmitInstructorApplication
 
         return $this->transaction->run(function () use ($applicant, $applicationId, $instituteId, $version, $responseNote, $values): InstructorApplication {
             InstructorApplicationGuard::lockEligibleInstitute($instituteId);
+            $this->features->require($instituteId, FeatureKey::InstructorOnboarding);
             $application = InstructorApplicationGuard::lockForApplicant($applicationId, $applicant);
             InstructorApplicationGuard::requireStatus($application, $application->status === InstructorApplicationStatus::MoreInformationRequired);
             InstructorApplicationGuard::requireVersion($application, $version);

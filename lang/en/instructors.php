@@ -25,6 +25,7 @@ return [
         'email' => 'email',
         'status' => 'status',
         'q' => 'search text',
+        'purpose' => 'search purpose',
         'locale' => 'language',
     ],
 

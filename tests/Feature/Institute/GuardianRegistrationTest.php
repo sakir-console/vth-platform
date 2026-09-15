@@ -80,7 +80,7 @@ it('shows a pending guardian their applications, requests and invitations with n
         ->assertJsonCount(1, 'data.invitations');
 
     // An invitation shows only what is needed to recognise it.
-    expect(array_keys($overview->json('data.invitations.0')))->toBe(['id', 'status', 'origin', 'relationship', 'version', 'created_at', 'institute', 'allowed_actions'])
+    expect(array_keys($overview->json('data.invitations.0')))->toBe(['id', 'status', 'origin', 'relationship', 'version', 'created_at', 'institute', 'paused', 'allowed_actions'])
         ->and($overview->getContent())->not->toContain($student->display_name)
         ->and($overview->getContent())->not->toContain($otherStudent->display_name)
         ->and($overview->getContent())->not->toContain('swaitkid1');

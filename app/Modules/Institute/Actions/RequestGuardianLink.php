@@ -5,6 +5,8 @@ namespace App\Modules\Institute\Actions;
 use App\Modules\IdentityAccess\Access\RoleKey;
 use App\Modules\IdentityAccess\Actions\AssignAccountRole;
 use App\Modules\IdentityAccess\Models\User;
+use App\Modules\Institute\Access\FeatureKey;
+use App\Modules\Institute\Access\InstituteFeatures;
 use App\Modules\Institute\Enums\GuardianLinkOrigin;
 use App\Modules\Institute\Enums\GuardianLinkStatus;
 use App\Modules\Institute\Models\GuardianStudentLink;
@@ -30,6 +32,7 @@ final class RequestGuardianLink
         private readonly ConcurrentTransaction $transaction,
         private readonly AssignAccountRole $roles,
         private readonly AuditRecorder $audit,
+        private readonly InstituteFeatures $features,
     ) {}
 
     public function handle(User $guardian, string $instituteId, string $username, string $relationship): GuardianStudentLink
@@ -44,6 +47,8 @@ final class RequestGuardianLink
                 if ($institute === null || ! InstructorApplicationGuard::isEligible($institute)) {
                     throw ValidationException::withMessages(['requested_institute_id' => [__('guardians.validation.institute_unavailable')]]);
                 }
+
+                $this->features->require($institute->id, FeatureKey::GuardianLinks);
 
                 $open = GuardianStudentLink::query()
                     ->where('guardian_user_id', $guardian->id)

@@ -4,6 +4,7 @@ namespace App\Modules\Institute\Http\Resources;
 
 use App\Modules\IdentityAccess\Access\PermissionKey;
 use App\Modules\Institute\Access\CurrentInstitute;
+use App\Modules\Institute\Access\InstituteFeatures;
 use App\Modules\Institute\Models\Institute;
 use App\Modules\Institute\Models\InstituteMembership;
 
@@ -110,6 +111,7 @@ final class InstitutePresenter
                 'complete' => $institute->approved_at !== null && $institute->setup_completed_at !== null,
             ],
             'has_source_application' => $institute->source_application_id !== null,
+            'features' => InstituteFeaturePresenter::forInstitute(app(InstituteFeatures::class)->enabled($institute->id)),
         ];
     }
 }

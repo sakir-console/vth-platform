@@ -28,7 +28,10 @@ final class InstructorReviewDecisionRequest extends FormRequest
         return [
             ...ProhibitedInput::rules('status'),
             'version' => ['required', 'integer', 'min:1'],
-            'internal_note' => ['nullable', 'string', 'max:2000'],
+            // Internal notes are for reviewers who may decide; delegated instructors can neither read nor write them.
+            'internal_note' => app(CurrentInstitute::class)->can(PermissionKey::InstituteInstructorApplicationsDecide)
+                ? ['nullable', 'string', 'max:2000']
+                : ['prohibited'],
             ...match ($this->decision()) {
                 'requestInformation' => ['message' => ['required', 'string', 'min:10', 'max:2000']],
                 'reject' => ['reason' => ['required', 'string', 'min:10', 'max:2000']],

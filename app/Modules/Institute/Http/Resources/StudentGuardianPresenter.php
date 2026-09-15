@@ -9,6 +9,8 @@ use App\Modules\IdentityAccess\Models\User;
 use App\Modules\IdentityAccess\Models\UserIdentity;
 use App\Modules\Institute\Access\CurrentGuardianChild;
 use App\Modules\Institute\Access\CurrentInstitute;
+use App\Modules\Institute\Access\FeatureKey;
+use App\Modules\Institute\Access\InstituteFeatures;
 use App\Modules\Institute\Enums\ApplicationActorRole;
 use App\Modules\Institute\Enums\GuardianLinkOrigin;
 use App\Modules\Institute\Enums\GuardianLinkStatus;
@@ -72,13 +74,16 @@ final class StudentGuardianPresenter
             'credentials_state' => StudentGuardianGuard::credentialsState($application->student),
         ] : null;
         $histories = $application->histories->sortBy('id')->values();
+        // The institute has paused student onboarding: the application stays as it is.
+        $paused = ! app(InstituteFeatures::class)->isEnabled($application->institute_id, FeatureKey::StudentOnboarding);
 
         return [
             ...self::applicationSummary($application),
             'applicant_message' => $application->applicant_message,
             'declaration_accepted_at' => $application->declaration_accepted_at?->toIso8601String(),
+            'paused' => $paused,
             'allowed_actions' => [
-                'resubmit' => $application->status === StudentApplicationStatus::MoreInformationRequired,
+                'resubmit' => ! $paused && $application->status === StudentApplicationStatus::MoreInformationRequired,
                 'withdraw' => $application->status->isOpen(),
                 'set_student_password' => $student !== null && $student['credentials_state'] === 'not_set',
             ],
@@ -193,9 +198,11 @@ final class StudentGuardianPresenter
             'version' => $link->version,
             'created_at' => $link->created_at->toIso8601String(),
             'institute' => ['id' => $link->institute->id, 'name' => $link->institute->name, 'name_en' => $link->institute->name_en],
+            // Paused guardian-link management: requests wait, invitations cannot be accepted yet.
+            'paused' => $paused = ! app(InstituteFeatures::class)->isEnabled($link->institute_id, FeatureKey::GuardianLinks),
             'allowed_actions' => [
                 'withdraw' => $link->status === GuardianLinkStatus::PendingVerification && $link->origin === GuardianLinkOrigin::GuardianRequest,
-                'accept' => $link->status === GuardianLinkStatus::PendingGuardianAcceptance,
+                'accept' => ! $paused && $link->status === GuardianLinkStatus::PendingGuardianAcceptance,
                 'decline' => $link->status === GuardianLinkStatus::PendingGuardianAcceptance,
                 'revoke' => $verified,
             ],

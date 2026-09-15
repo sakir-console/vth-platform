@@ -5,6 +5,8 @@ namespace App\Modules\Institute\Actions;
 use App\Modules\IdentityAccess\Access\RoleKey;
 use App\Modules\IdentityAccess\Actions\AssignAccountRole;
 use App\Modules\IdentityAccess\Models\User;
+use App\Modules\Institute\Access\FeatureKey;
+use App\Modules\Institute\Access\InstituteFeatures;
 use App\Modules\Institute\Enums\ApplicationActorRole;
 use App\Modules\Institute\Enums\StudentApplicationStatus;
 use App\Modules\Institute\Models\StudentApplication;
@@ -31,6 +33,7 @@ final class CreateStudentApplication
         private readonly ConcurrentTransaction $transaction,
         private readonly RecordStudentApplicationTransition $history,
         private readonly AssignAccountRole $roles,
+        private readonly InstituteFeatures $features,
     ) {}
 
     /**
@@ -66,6 +69,8 @@ final class CreateStudentApplication
         if ($institute === null || ! InstructorApplicationGuard::isEligible($institute)) {
             throw ValidationException::withMessages(['requested_institute_id' => [__('guardians.validation.institute_unavailable')]]);
         }
+
+        $this->features->require($institute->id, FeatureKey::StudentOnboarding);
 
         $max = (int) config('vth.guardians.max_open_student_applications');
         $open = StudentApplication::query()->where('applicant_user_id', $guardian->id)->whereIn('status', StudentApplicationStatus::open())->count();

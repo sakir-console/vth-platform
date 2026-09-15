@@ -2,6 +2,7 @@
 
 use App\Modules\Institute\Http\Controllers\AdminApplicationController;
 use App\Modules\Institute\Http\Controllers\AdminInstituteController;
+use App\Modules\Institute\Http\Controllers\AdminInstituteFeatureController;
 use App\Modules\Institute\Http\Controllers\ApplicantApplicationController;
 use App\Modules\Institute\Http\Controllers\ApplicantDocumentController;
 use App\Modules\Institute\Http\Controllers\ApplicantRegistrationController;
@@ -10,6 +11,7 @@ use App\Modules\Institute\Http\Controllers\InstituteController;
 use App\Modules\Institute\Http\Controllers\InstituteDirectoryController;
 use App\Modules\Institute\Http\Controllers\InstituteInstructorAccountController;
 use App\Modules\Institute\Http\Controllers\InstituteInstructorApplicationController;
+use App\Modules\Institute\Http\Controllers\InstituteMemberPermissionController;
 use App\Modules\Institute\Http\Controllers\InstituteStudentController;
 use App\Modules\Institute\Http\Controllers\InstructorApplicationController;
 use App\Modules\Institute\Http\Controllers\InstructorRegistrationController;
@@ -108,12 +110,14 @@ Route::middleware(['auth:sanctum', 'account.active', 'account.locale', 'password
             Route::get('institute-applications/{application}/documents/{document}/download', [AdminApplicationController::class, 'downloadDocument'])->name('institute-applications.documents.download');
             Route::get('institutes', [AdminInstituteController::class, 'index'])->name('institutes.index');
             Route::get('institutes/{institute}', [AdminInstituteController::class, 'show'])->name('institutes.show');
+            Route::get('institutes/{institute}/features', [AdminInstituteFeatureController::class, 'index'])->name('institutes.features.index');
         });
 
         Route::middleware('ability:platform:write')->group(function (): void {
             Route::post('institute-applications/{application}/request-information', [AdminApplicationController::class, 'requestInformation'])->name('institute-applications.request-information');
             Route::post('institute-applications/{application}/approve', [AdminApplicationController::class, 'approve'])->name('institute-applications.approve');
             Route::post('institute-applications/{application}/reject', [AdminApplicationController::class, 'reject'])->name('institute-applications.reject');
+            Route::put('institutes/{institute}/features/{feature}', [AdminInstituteFeatureController::class, 'update'])->name('institutes.features.update');
         });
     });
 
@@ -130,6 +134,7 @@ Route::middleware(['auth:sanctum', 'account.active', 'account.locale', 'password
             Route::get('student-applications/{application}', [InstituteStudentController::class, 'application'])->name('student-applications.show');
             Route::get('guardian-links', [InstituteStudentController::class, 'links'])->name('guardian-links.index');
             Route::get('memberships/{membership}/guardians', [InstituteStudentController::class, 'studentGuardians'])->name('memberships.guardians.index');
+            Route::get('memberships/{membership}/permissions', [InstituteMemberPermissionController::class, 'show'])->name('memberships.permissions.show');
             Route::get('student-workspace', [StudentWorkspaceController::class, 'show'])->name('student-workspace.show');
         });
 
@@ -145,6 +150,7 @@ Route::middleware(['auth:sanctum', 'account.active', 'account.locale', 'password
             Route::post('student-applications/{application}/reject', [InstituteStudentController::class, 'reject'])->name('student-applications.reject');
             Route::post('students', [InstituteStudentController::class, 'store'])->middleware('throttle:student-accounts')->name('students.store');
             Route::post('memberships/{membership}/guardians', [InstituteStudentController::class, 'addGuardian'])->middleware('throttle:student-accounts')->name('memberships.guardians.store');
+            Route::patch('memberships/{membership}/permissions', [InstituteMemberPermissionController::class, 'update'])->name('memberships.permissions.update');
             Route::post('guardian-links/{link}/verify', [InstituteStudentController::class, 'verifyLink'])->name('guardian-links.verify');
             Route::post('guardian-links/{link}/reject', [InstituteStudentController::class, 'rejectLink'])->name('guardian-links.reject');
             Route::post('guardian-links/{link}/revoke', [InstituteStudentController::class, 'revokeLink'])->name('guardian-links.revoke');

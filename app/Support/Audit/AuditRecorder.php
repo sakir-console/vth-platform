@@ -20,8 +20,10 @@ final class AuditRecorder
         'assignment_id',
         'document_id',
         'environment',
+        'feature',
         'fields',
         'from_status',
+        'grant_id',
         'guardian_link_id',
         'history_id',
         'identity_types',
@@ -31,6 +33,7 @@ final class AuditRecorder
         'membership_id',
         'mime_type',
         'origin',
+        'permission',
         'removal',
         'role',
         'sha256',
@@ -39,6 +42,7 @@ final class AuditRecorder
         'student_user_id',
         'submission_count',
         'to_status',
+        'version',
     ];
 
     public function __construct(private readonly Request $request) {}
