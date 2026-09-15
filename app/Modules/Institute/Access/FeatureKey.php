@@ -1,0 +1,54 @@
+<?php
+
+namespace App\Modules\Institute\Access;
+
+use App\Modules\IdentityAccess\Access\PermissionKey;
+
+/**
+ * Institute features a Global Admin enables or disables per institute. Each
+ * covers existing permissions only. Every case declares its own default with
+ * no fallback, so a future feature is never enabled without a decision.
+ */
+enum FeatureKey: string
+{
+    case InstructorOnboarding = 'instructor_onboarding';
+    case StudentOnboarding = 'student_onboarding';
+    case GuardianLinks = 'guardian_links';
+
+    public function defaultEnabled(): bool
+    {
+        return match ($this) {
+            self::InstructorOnboarding => true,
+            self::StudentOnboarding => true,
+            self::GuardianLinks => true,
+        };
+    }
+
+    /**
+     * @return list<PermissionKey>
+     */
+    public function permissions(): array
+    {
+        return match ($this) {
+            self::InstructorOnboarding => [
+                PermissionKey::InstituteInstructorApplicationsView,
+                PermissionKey::InstituteInstructorApplicationsRequestInformation,
+                PermissionKey::InstituteInstructorApplicationsDecide,
+                PermissionKey::InstituteInstructorAccountsCreate,
+                PermissionKey::InstituteInstructorCredentialsReissue,
+            ],
+            self::StudentOnboarding => [
+                PermissionKey::InstituteStudentApplicationsView,
+                PermissionKey::InstituteStudentApplicationsRequestInformation,
+                PermissionKey::InstituteStudentApplicationsDecide,
+                PermissionKey::InstituteStudentAccountsCreate,
+                PermissionKey::InstituteStudentCredentialsReissue,
+            ],
+            self::GuardianLinks => [
+                PermissionKey::InstituteGuardianLinksView,
+                PermissionKey::InstituteGuardianLinksDecide,
+                PermissionKey::InstituteGuardianAccountsCreate,
+            ],
+        };
+    }
+}

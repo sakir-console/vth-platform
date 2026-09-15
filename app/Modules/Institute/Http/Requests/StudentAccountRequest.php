@@ -22,9 +22,11 @@ final class StudentAccountRequest extends FormRequest
     {
         $context = app(CurrentInstitute::class);
 
-        return $this->isAddingGuardian()
-            ? $context->can(PermissionKey::InstituteGuardianAccountsCreate) || $context->can(PermissionKey::InstituteGuardianLinksDecide)
-            : $context->can(PermissionKey::InstituteStudentAccountsCreate);
+        $this->isAddingGuardian()
+            ? $context->authorizeAny(PermissionKey::InstituteGuardianAccountsCreate, PermissionKey::InstituteGuardianLinksDecide)
+            : $context->authorize(PermissionKey::InstituteStudentAccountsCreate);
+
+        return true;
     }
 
     /**

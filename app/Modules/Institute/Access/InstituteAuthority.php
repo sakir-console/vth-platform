@@ -4,6 +4,7 @@ namespace App\Modules\Institute\Access;
 
 use App\Modules\IdentityAccess\Access\PermissionKey;
 use App\Modules\IdentityAccess\Models\User;
+use App\Modules\Institute\Models\Institute;
 use App\Modules\Institute\Models\InstituteMembership;
 use App\Support\Api\ApiErrorCode;
 use App\Support\Api\RefusedRequest;
@@ -12,20 +13,28 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
  * Re-checks, inside a writer's transaction, that the acting user still holds
- * a usable membership of the institute with the required permission. The
- * membership row is read with a shared lock, so a concurrent suspension or
- * role change cannot commit while the write is in progress. Token abilities
- * are only a ceiling; this is the authority.
+ * a usable membership of the institute with the required effective
+ * permission. The institute row, its feature settings, the membership and
+ * its grants are read with shared locks, so a concurrent suspension, role,
+ * grant or feature change cannot commit while the write is in progress.
+ * Token abilities are only a ceiling; this is the authority.
  *
- * Lock order: call after locking users, institutes and instructor
- * applications, and before locking other memberships.
+ * Lock order: institutes → institute_feature_states → institute_memberships
+ * → membership_permission_grants. Call after locking users, the institute
+ * and the records being changed, and before locking other memberships.
  */
 final class InstituteAuthority
 {
-    public function __construct(private readonly InstituteAccess $access) {}
+    public function __construct(
+        private readonly InstituteAccess $access,
+        private readonly InstituteFeatures $features,
+    ) {}
 
     public function recheck(User $actor, string $instituteId, PermissionKey $permission): InstituteMembership
     {
+        Institute::query()->whereKey($instituteId)->sharedLock()->first();
+        $enabled = $this->features->enabled($instituteId, lock: true);
+
         $membership = InstituteMembership::query()
             ->where('user_id', $actor->id)
             ->where('institute_id', $instituteId)
@@ -44,10 +53,16 @@ final class InstituteAuthority
             throw new RefusedRequest(ApiErrorCode::MembershipInactive, 403);
         }
 
-        if (! in_array($permission, $this->access->permissions($membership), true)) {
-            throw new AuthorizationException;
+        $access = $this->access->evaluate($membership, lock: true, enabledFeatures: $enabled);
+
+        if (in_array($permission, $access->permissions, true)) {
+            return $membership;
         }
 
-        return $membership;
+        if (in_array($permission, $access->paused, true)) {
+            throw InstitutePermissionMap::featureDisabled($permission);
+        }
+
+        throw new AuthorizationException;
     }
 }

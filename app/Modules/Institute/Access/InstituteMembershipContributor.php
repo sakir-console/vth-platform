@@ -46,6 +46,8 @@ final class InstituteMembershipContributor implements ContributesAccountAccess
                 $roles[] = ['key' => $key, 'scope' => AccessScope::Institute->value, 'institute_id' => $institute->id];
             }
 
+            $access = $this->access->evaluate($membership);
+
             $contexts[] = [
                 'type' => AccessScope::Institute->value,
                 'key' => 'institute:'.$institute->id,
@@ -55,12 +57,14 @@ final class InstituteMembershipContributor implements ContributesAccountAccess
                 'institute_name_en' => $institute->name_en,
                 // Which panels this context opens; each request is still authorised by permission.
                 'roles' => $roleKeys,
+                // Explains paused pages; permissions below are already effective.
+                'disabled_features' => array_map(fn (FeatureKey $feature) => $feature->value, $access->disabledFeatures),
             ];
 
             $permissions[] = [
                 'scope' => AccessScope::Institute->value,
                 'institute_id' => $institute->id,
-                'keys' => array_map(fn (PermissionKey $permission) => $permission->value, $this->access->permissions($membership)),
+                'keys' => array_map(fn (PermissionKey $permission) => $permission->value, $access->permissions),
             ];
         }
 

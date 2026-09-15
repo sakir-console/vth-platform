@@ -16,6 +16,8 @@ enum PermissionKey: string
     case PlatformApplicationsDecide = 'platform.institute_applications.decide';
     case PlatformApplicationDocumentsView = 'platform.institute_application_documents.view';
     case PlatformInstitutesView = 'platform.institutes.view';
+    case PlatformInstituteFeaturesView = 'platform.institute_features.view';
+    case PlatformInstituteFeaturesManage = 'platform.institute_features.manage';
     case InstituteProfileView = 'institute.profile.view';
     case InstituteMembershipsView = 'institute.memberships.view';
     case InstituteApplicationHistoryView = 'institute.application_history.view';
@@ -35,6 +37,8 @@ enum PermissionKey: string
     case InstituteGuardianLinksDecide = 'institute.guardian_links.decide';
     case InstituteGuardianAccountsCreate = 'institute.guardian_accounts.create';
     case InstituteStudentWorkspaceView = 'institute.student_workspace.view';
+    case InstituteInstructorPermissionsView = 'institute.instructor_permissions.view';
+    case InstituteInstructorPermissionsManage = 'institute.instructor_permissions.manage';
     case GuardianWorkspaceView = 'guardian.workspace.view';
     case GuardianChildrenView = 'guardian.children.view';
 

@@ -14,7 +14,9 @@ final class GuardianLinkDecisionRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return app(CurrentInstitute::class)->can(PermissionKey::InstituteGuardianLinksDecide);
+        app(CurrentInstitute::class)->authorize(PermissionKey::InstituteGuardianLinksDecide);
+
+        return true;
     }
 
     /**

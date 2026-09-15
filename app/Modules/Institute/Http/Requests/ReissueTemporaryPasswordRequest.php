@@ -17,7 +17,9 @@ final class ReissueTemporaryPasswordRequest extends FormRequest
         $context = app(CurrentInstitute::class);
 
         // The action re-checks the permission that matches the target's role.
-        return $context->can(PermissionKey::InstituteInstructorCredentialsReissue) || $context->can(PermissionKey::InstituteStudentCredentialsReissue);
+        $context->authorizeAny(PermissionKey::InstituteInstructorCredentialsReissue, PermissionKey::InstituteStudentCredentialsReissue);
+
+        return true;
     }
 
     /**

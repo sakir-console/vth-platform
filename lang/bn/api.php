@@ -37,6 +37,7 @@ return [
         'institute_application_upload_in_progress' => 'একটি ফাইল এখনো আপলোড হচ্ছে। আপলোড শেষ হলে আবার চেষ্টা করুন।',
         'institute_eiin_unavailable' => 'এই EIIN দিয়ে একটি প্রতিষ্ঠান ইতিমধ্যে নিবন্ধিত আছে।',
         'institute_membership_inactive' => 'এই প্রতিষ্ঠানে আপনার সদস্যপদ বা প্রতিষ্ঠানটি এখন চালু নেই।',
+        'institute_feature_disabled' => 'এই প্রতিষ্ঠানে সুবিধাটি এখন বন্ধ আছে, তাই কাজটি আপাতত স্থগিত।',
         'instructor_application_invalid_transition' => 'আবেদনের বর্তমান অবস্থায় এই কাজটি করা যায় না।',
         'instructor_application_limit_reached' => 'শিক্ষক হিসেবে চলমান আবেদনের সর্বোচ্চ সীমায় পৌঁছে গেছেন। আগের কোনো আবেদনের সিদ্ধান্ত হলে বা সেটি প্রত্যাহার করলে আবার আবেদন করতে পারবেন।',
         'instructor_application_duplicate_open' => 'এই প্রতিষ্ঠানে আপনার একটি আবেদন ইতিমধ্যে চলমান আছে।',

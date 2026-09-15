@@ -17,7 +17,9 @@ final class InstituteInstructorApplicationIndexRequest extends ListRequest
 {
     public function authorize(): bool
     {
-        return app(CurrentInstitute::class)->can(PermissionKey::InstituteInstructorApplicationsView);
+        app(CurrentInstitute::class)->authorize(PermissionKey::InstituteInstructorApplicationsView);
+
+        return true;
     }
 
     /**

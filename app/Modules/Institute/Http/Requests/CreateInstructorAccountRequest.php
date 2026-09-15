@@ -20,7 +20,9 @@ final class CreateInstructorAccountRequest extends FormRequest
 
     public function authorize(): bool
     {
-        return app(CurrentInstitute::class)->can(PermissionKey::InstituteInstructorAccountsCreate);
+        app(CurrentInstitute::class)->authorize(PermissionKey::InstituteInstructorAccountsCreate);
+
+        return true;
     }
 
     /**

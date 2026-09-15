@@ -1,0 +1,145 @@
+<?php
+
+use App\Modules\IdentityAccess\Access\PermissionKey;
+use App\Modules\IdentityAccess\Access\RoleKey;
+use App\Modules\IdentityAccess\Enums\AccessScope;
+use App\Modules\Institute\Access\EffectivePermissions;
+use App\Modules\Institute\Access\FeatureKey;
+use App\Modules\Institute\Access\InstitutePermissionMap;
+
+function role(RoleKey $role, ?array $defaults = null): array
+{
+    return ['role' => $role, 'defaults' => $defaults ?? $role->baseline()];
+}
+
+function allFeatures(): array
+{
+    return FeatureKey::cases();
+}
+
+it('never grants core permissions to Students or Instructors, even with grants and every feature enabled', function (RoleKey $role) {
+    $forbidden = [
+        PermissionKey::InstituteMembershipsView,
+        PermissionKey::InstituteSetupComplete,
+        PermissionKey::InstituteApplicationHistoryView,
+        PermissionKey::InstituteInstructorPermissionsView,
+        PermissionKey::InstituteInstructorPermissionsManage,
+    ];
+
+    $access = EffectivePermissions::compute([role($role)], $forbidden, allFeatures());
+
+    expect($access->permissions)->toBe($role->baseline())
+        ->and(array_intersect(array_map(fn ($p) => $p->value, $access->permissions), array_map(fn ($p) => $p->value, $forbidden)))->toBe([]);
+})->with([RoleKey::Student, RoleKey::Instructor]);
+
+it('drops role defaults outside the role ceiling', function () {
+    $access = EffectivePermissions::compute(
+        [role(RoleKey::Instructor, [PermissionKey::InstituteInstructorWorkspaceView, PermissionKey::InstituteMembershipsView, PermissionKey::InstituteInstructorApplicationsDecide])],
+        [],
+        allFeatures(),
+    );
+
+    expect($access->permissions)->toBe([PermissionKey::InstituteInstructorWorkspaceView]);
+});
+
+it('adds only grants within the delegation ceiling', function () {
+    $access = EffectivePermissions::compute(
+        [role(RoleKey::Instructor)],
+        [
+            PermissionKey::InstituteInstructorApplicationsView,
+            PermissionKey::InstituteInstructorApplicationsRequestInformation,
+            PermissionKey::InstituteProfileView,
+            PermissionKey::InstituteInstructorApplicationsDecide,
+            PermissionKey::InstituteStudentApplicationsView,
+            PermissionKey::InstituteGuardianLinksView,
+            PermissionKey::InstituteInstructorCredentialsReissue,
+        ],
+        allFeatures(),
+    );
+
+    expect(array_map(fn ($p) => $p->value, $access->permissions))->toBe([
+        'institute.instructor_applications.request_information',
+        'institute.instructor_applications.view',
+        'institute.instructor_workspace.view',
+        'institute.profile.view',
+    ]);
+});
+
+it('ignores grants for a membership whose roles cannot receive them', function () {
+    $access = EffectivePermissions::compute([role(RoleKey::Student)], [PermissionKey::InstituteInstructorApplicationsView, PermissionKey::InstituteProfileView], allFeatures());
+
+    expect($access->permissions)->toBe([PermissionKey::InstituteStudentWorkspaceView]);
+});
+
+it('pauses permissions of disabled features and keeps core ones', function () {
+    $access = EffectivePermissions::compute(
+        [role(RoleKey::Instructor)],
+        [PermissionKey::InstituteInstructorApplicationsView, PermissionKey::InstituteProfileView],
+        [FeatureKey::StudentOnboarding, FeatureKey::GuardianLinks],
+    );
+
+    expect($access->permissions)->toBe([PermissionKey::InstituteInstructorWorkspaceView, PermissionKey::InstituteProfileView])
+        ->and($access->paused)->toBe([PermissionKey::InstituteInstructorApplicationsView])
+        ->and($access->disabledFeatures)->toBe([FeatureKey::InstructorOnboarding]);
+});
+
+it('fails closed for a permission that is neither core nor in a feature', function () {
+    $access = EffectivePermissions::compute(
+        [role(RoleKey::InstituteAdmin)],
+        [],
+        allFeatures(),
+        isCore: fn (PermissionKey $permission): bool => $permission === PermissionKey::InstituteProfileView,
+        featureOf: fn (PermissionKey $permission): ?FeatureKey => null,
+    );
+
+    expect($access->permissions)->toBe([PermissionKey::InstituteProfileView])
+        ->and($access->paused)->toBe([]);
+});
+
+it('unions role-authorised sets, so removing an Instructor grant keeps access another role authorises', function () {
+    $roles = [role(RoleKey::InstituteAdmin), role(RoleKey::Instructor)];
+    $withGrant = EffectivePermissions::compute($roles, [PermissionKey::InstituteInstructorApplicationsView], allFeatures());
+    $withoutGrant = EffectivePermissions::compute($roles, [], allFeatures());
+
+    expect($withoutGrant->permissions)->toBe($withGrant->permissions)
+        ->and($withoutGrant->permissions)->toContain(PermissionKey::InstituteInstructorApplicationsView, PermissionKey::InstituteInstructorWorkspaceView);
+});
+
+it('ignores platform and account roles', function (RoleKey $role) {
+    expect(EffectivePermissions::compute([role($role)], [], allFeatures())->permissions)->toBe([]);
+})->with([RoleKey::GlobalAdmin, RoleKey::Guardian]);
+
+it('maps every institute permission to exactly one of core or a single feature', function () {
+    foreach (PermissionKey::cases() as $permission) {
+        if ($permission->scope() !== AccessScope::Institute) {
+            continue;
+        }
+
+        $features = array_filter(FeatureKey::cases(), fn (FeatureKey $feature) => in_array($permission, $feature->permissions(), true));
+
+        expect(count($features) + (InstitutePermissionMap::isCore($permission) ? 1 : 0))->toBe(1, $permission->value);
+    }
+});
+
+it('declares an explicit default for every feature and enables the three current ones', function () {
+    expect(array_map(fn (FeatureKey $feature) => [$feature->value, $feature->defaultEnabled()], FeatureKey::cases()))->toBe([
+        ['instructor_onboarding', true],
+        ['student_onboarding', true],
+        ['guardian_links', true],
+    ]);
+});
+
+it('keeps defaults and delegable permissions inside each role ceiling and delegates only option A', function () {
+    foreach (RoleKey::cases() as $role) {
+        foreach ([...$role->baseline(), ...$role->delegable()] as $permission) {
+            expect(in_array($permission, $role->ceiling(), true))->toBeTrue("{$role->value}: {$permission->value}");
+        }
+    }
+
+    expect(RoleKey::Instructor->delegable())->toBe([
+        PermissionKey::InstituteProfileView,
+        PermissionKey::InstituteInstructorApplicationsView,
+        PermissionKey::InstituteInstructorApplicationsRequestInformation,
+    ])->and(RoleKey::Student->delegable())->toBe([])
+        ->and(RoleKey::InstituteAdmin->delegable())->toBe([]);
+});

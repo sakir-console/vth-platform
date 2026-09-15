@@ -20,8 +20,8 @@ function tableNames(): array
 it('creates only the approved Phase 1C and 1D tables', function () {
     expect(tableNames())->toBe([
         'account_role_assignments', 'audit_logs', 'guardian_student_links', 'institute_application_documents',
-        'institute_application_status_histories', 'institute_applications', 'institute_membership_roles', 'institute_memberships',
-        'institutes', 'instructor_application_status_histories', 'instructor_applications', 'login_histories', 'migrations', 'permissions',
+        'institute_application_status_histories', 'institute_applications', 'institute_feature_states', 'institute_membership_roles', 'institute_memberships',
+        'institutes', 'instructor_application_status_histories', 'instructor_applications', 'login_histories', 'membership_permission_grants', 'migrations', 'permissions',
         'personal_access_tokens', 'platform_role_assignments', 'role_permissions', 'roles', 'sessions',
         'student_application_status_histories', 'student_applications', 'user_identities', 'users',
     ]);
@@ -29,12 +29,13 @@ it('creates only the approved Phase 1C and 1D tables', function () {
 
 it('declares the student application and guardian link check constraints', function () {
     $constraints = collect(DB::select(
-        'select constraint_name as name from information_schema.table_constraints where table_schema = database() and constraint_type = ? and table_name in (?, ?) order by constraint_name',
-        ['CHECK', 'guardian_student_links', 'student_applications'],
+        'select constraint_name as name from information_schema.table_constraints where table_schema = database() and constraint_type = ? and table_name in (?, ?, ?) order by constraint_name',
+        ['CHECK', 'guardian_student_links', 'student_applications', 'institute_feature_states'],
     ))->pluck('name')->all();
 
     expect($constraints)->toBe([
         'guardian_links_origin_check', 'guardian_links_relationship_check', 'guardian_links_status_check', 'guardian_links_target_check',
+        'institute_feature_states_feature_check', 'institute_feature_states_version_check',
         'student_applications_relationship_check', 'student_applications_status_check',
     ]);
 });

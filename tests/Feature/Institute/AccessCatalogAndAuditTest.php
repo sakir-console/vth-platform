@@ -34,7 +34,7 @@ it('keeps the database catalog equal to the code catalog', function () {
         }
     }
 
-    expect(DB::table('permissions')->count())->toBe(26)
+    expect(DB::table('permissions')->count())->toBe(30)
         ->and(RoleKey::Instructor->baseline())->toBe([PermissionKey::InstituteInstructorWorkspaceView])
         ->and(RoleKey::Student->baseline())->toBe([PermissionKey::InstituteStudentWorkspaceView])
         ->and(RoleKey::Guardian->scope()->value)->toBe('account')
@@ -42,14 +42,14 @@ it('keeps the database catalog equal to the code catalog', function () {
 });
 
 it('is idempotent when the catalog migrations run again', function () {
-    foreach (['2026_09_16_100006_insert_v1_access_catalog.php', '2026_09_17_100003_insert_instructor_access_catalog.php', '2026_09_18_100005_insert_student_guardian_access_catalog.php'] as $file) {
+    foreach (['2026_09_16_100006_insert_v1_access_catalog.php', '2026_09_17_100003_insert_instructor_access_catalog.php', '2026_09_18_100005_insert_student_guardian_access_catalog.php', '2026_09_19_100003_insert_feature_delegation_catalog.php'] as $file) {
         $migration = require database_path('migrations/'.$file);
         $migration->up();
     }
 
     expect(DB::table('roles')->count())->toBe(5)
-        ->and(DB::table('permissions')->count())->toBe(26)
-        ->and(DB::table('role_permissions')->count())->toBe(26);
+        ->and(DB::table('permissions')->count())->toBe(30)
+        ->and(DB::table('role_permissions')->count())->toBe(30);
 });
 
 it('allows one active platform role assignment per user and role, keeping revoked history', function () {

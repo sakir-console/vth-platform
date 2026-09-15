@@ -58,6 +58,8 @@ it('describes platform and institute roles, contexts and scoped permissions in /
                 'institute.instructor_applications.request_information',
                 'institute.instructor_applications.view',
                 'institute.instructor_credentials.reissue',
+                'institute.instructor_permissions.manage',
+                'institute.instructor_permissions.view',
                 'institute.memberships.view',
                 'institute.profile.view',
                 'institute.setup.complete',

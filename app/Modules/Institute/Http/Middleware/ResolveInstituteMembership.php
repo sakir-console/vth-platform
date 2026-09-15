@@ -18,7 +18,8 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
  * memberships on every request. Institutes the user does not belong to
  * answer 404 without revealing whether they exist; a membership that is no
  * longer usable (suspended or revoked membership, inactive institute)
- * answers 403 institute.membership_inactive.
+ * answers 403 institute.membership_inactive. Effective permissions (role
+ * defaults, delegated grants, enabled features) are evaluated per request.
  */
 final class ResolveInstituteMembership
 {
@@ -41,10 +42,13 @@ final class ResolveInstituteMembership
             throw new RefusedRequest(ApiErrorCode::MembershipInactive, 403);
         }
 
+        $access = $this->access->evaluate($membership);
+
         $this->container->instance(CurrentInstitute::class, new CurrentInstitute(
             $membership->institute,
             $membership,
-            $this->access->permissions($membership),
+            $access->permissions,
+            $access->paused,
         ));
 
         return $next($request);

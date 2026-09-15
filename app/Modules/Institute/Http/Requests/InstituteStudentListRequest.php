@@ -20,7 +20,9 @@ final class InstituteStudentListRequest extends ListRequest
 {
     public function authorize(): bool
     {
-        return app(CurrentInstitute::class)->can($this->isLinks() ? PermissionKey::InstituteGuardianLinksView : PermissionKey::InstituteStudentApplicationsView);
+        app(CurrentInstitute::class)->authorize($this->isLinks() ? PermissionKey::InstituteGuardianLinksView : PermissionKey::InstituteStudentApplicationsView);
+
+        return true;
     }
 
     /**

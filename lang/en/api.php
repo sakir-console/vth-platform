@@ -37,6 +37,7 @@ return [
         'institute_application_upload_in_progress' => 'A file is still uploading. Please try again when the upload has finished.',
         'institute_eiin_unavailable' => 'An institute with this EIIN is already registered.',
         'institute_membership_inactive' => 'Your membership of this institute, or the institute itself, is not active.',
+        'institute_feature_disabled' => 'This feature is turned off for this institute, so this action is paused for now.',
         'instructor_application_invalid_transition' => 'This action is not possible in the application’s current status.',
         'instructor_application_limit_reached' => 'You have reached the limit of open instructor applications. You can apply again once an earlier application is decided or withdrawn.',
         'instructor_application_duplicate_open' => 'You already have an open application to this institute.',

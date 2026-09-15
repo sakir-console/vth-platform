@@ -27,6 +27,7 @@ enum ApiErrorCode: string
     case AlreadyAuthenticated = 'auth.already_authenticated';
     case NotFound = 'resource.not_found';
     case Conflict = 'resource.conflict';
+    case InstituteFeatureDisabled = 'institute.feature_disabled';
     case ApplicationInvalidTransition = 'institute_application.invalid_transition';
     case ApplicationLimitReached = 'institute_application.limit_reached';
     case ApplicationDuplicateOpen = 'institute_application.duplicate_open';

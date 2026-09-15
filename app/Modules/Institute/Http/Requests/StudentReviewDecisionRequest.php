@@ -15,9 +15,11 @@ final class StudentReviewDecisionRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return app(CurrentInstitute::class)->can($this->decision() === 'requestInformation'
+        app(CurrentInstitute::class)->authorize($this->decision() === 'requestInformation'
             ? PermissionKey::InstituteStudentApplicationsRequestInformation
             : PermissionKey::InstituteStudentApplicationsDecide);
+
+        return true;
     }
 
     /**

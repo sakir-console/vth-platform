@@ -5,10 +5,15 @@ namespace App\Modules\IdentityAccess\Access;
 use App\Modules\IdentityAccess\Enums\AccessScope;
 
 /**
- * System roles and their baseline permissions.
+ * System roles with three separate lists:
  *
- * Future institute feature limits and instructor delegation narrow a
- * membership's baseline; they never widen it.
+ * - baseline(): the role's default permissions (mirrored by role_permissions);
+ * - delegable(): permissions an Institute Admin may grant to a membership
+ *   holding the role;
+ * - ceiling(): everything the role may ever hold. Defaults and grants outside
+ *   it are ignored.
+ *
+ * Institute feature settings then narrow the result; nothing widens a role.
  */
 enum RoleKey: string
 {
@@ -39,28 +44,12 @@ enum RoleKey: string
                 PermissionKey::PlatformApplicationsDecide,
                 PermissionKey::PlatformApplicationDocumentsView,
                 PermissionKey::PlatformInstitutesView,
+                PermissionKey::PlatformInstituteFeaturesView,
+                PermissionKey::PlatformInstituteFeaturesManage,
             ],
-            self::InstituteAdmin => [
-                PermissionKey::InstituteProfileView,
-                PermissionKey::InstituteMembershipsView,
-                PermissionKey::InstituteApplicationHistoryView,
-                PermissionKey::InstituteSetupComplete,
-                PermissionKey::InstituteInstructorApplicationsView,
-                PermissionKey::InstituteInstructorApplicationsRequestInformation,
-                PermissionKey::InstituteInstructorApplicationsDecide,
-                PermissionKey::InstituteInstructorAccountsCreate,
-                PermissionKey::InstituteInstructorCredentialsReissue,
-                PermissionKey::InstituteStudentApplicationsView,
-                PermissionKey::InstituteStudentApplicationsRequestInformation,
-                PermissionKey::InstituteStudentApplicationsDecide,
-                PermissionKey::InstituteStudentAccountsCreate,
-                PermissionKey::InstituteStudentCredentialsReissue,
-                PermissionKey::InstituteGuardianLinksView,
-                PermissionKey::InstituteGuardianLinksDecide,
-                PermissionKey::InstituteGuardianAccountsCreate,
-            ],
-            // Deny by default (O-8): only the instructor's own workspace until
-            // Phase 2 assignments and delegated grants exist.
+            self::InstituteAdmin => self::instituteAdminPermissions(),
+            // Deny by default (O-8): only the instructor's own workspace;
+            // more only through explicit grants within delegable().
             self::Instructor => [
                 PermissionKey::InstituteInstructorWorkspaceView,
             ],
@@ -74,5 +63,76 @@ enum RoleKey: string
                 PermissionKey::GuardianChildrenView,
             ],
         };
+    }
+
+    /**
+     * Phase 1D-D owner decision (option A): no student or guardian data,
+     * credential operations, account creation, decisions, roster access or
+     * delegation management.
+     *
+     * @return list<PermissionKey>
+     */
+    public function delegable(): array
+    {
+        return match ($this) {
+            self::Instructor => [
+                PermissionKey::InstituteProfileView,
+                PermissionKey::InstituteInstructorApplicationsView,
+                PermissionKey::InstituteInstructorApplicationsRequestInformation,
+            ],
+            self::GlobalAdmin, self::InstituteAdmin, self::Student, self::Guardian => [],
+        };
+    }
+
+    /**
+     * @return list<PermissionKey>
+     */
+    public function ceiling(): array
+    {
+        return match ($this) {
+            self::GlobalAdmin => $this->baseline(),
+            self::InstituteAdmin => self::instituteAdminPermissions(),
+            self::Instructor => [
+                PermissionKey::InstituteInstructorWorkspaceView,
+                PermissionKey::InstituteProfileView,
+                PermissionKey::InstituteInstructorApplicationsView,
+                PermissionKey::InstituteInstructorApplicationsRequestInformation,
+            ],
+            self::Student => [
+                PermissionKey::InstituteStudentWorkspaceView,
+            ],
+            self::Guardian => [
+                PermissionKey::GuardianWorkspaceView,
+                PermissionKey::GuardianChildrenView,
+            ],
+        };
+    }
+
+    /**
+     * @return list<PermissionKey>
+     */
+    private static function instituteAdminPermissions(): array
+    {
+        return [
+            PermissionKey::InstituteProfileView,
+            PermissionKey::InstituteMembershipsView,
+            PermissionKey::InstituteApplicationHistoryView,
+            PermissionKey::InstituteSetupComplete,
+            PermissionKey::InstituteInstructorApplicationsView,
+            PermissionKey::InstituteInstructorApplicationsRequestInformation,
+            PermissionKey::InstituteInstructorApplicationsDecide,
+            PermissionKey::InstituteInstructorAccountsCreate,
+            PermissionKey::InstituteInstructorCredentialsReissue,
+            PermissionKey::InstituteStudentApplicationsView,
+            PermissionKey::InstituteStudentApplicationsRequestInformation,
+            PermissionKey::InstituteStudentApplicationsDecide,
+            PermissionKey::InstituteStudentAccountsCreate,
+            PermissionKey::InstituteStudentCredentialsReissue,
+            PermissionKey::InstituteGuardianLinksView,
+            PermissionKey::InstituteGuardianLinksDecide,
+            PermissionKey::InstituteGuardianAccountsCreate,
+            PermissionKey::InstituteInstructorPermissionsView,
+            PermissionKey::InstituteInstructorPermissionsManage,
+        ];
     }
 }
