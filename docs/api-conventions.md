@@ -177,7 +177,9 @@ and `password.current`. IDs are ULIDs; anything else is 404.
 | POST | `/institutes/{institute}/setup/complete` | `institute:write` | `institute.setup.complete` (idempotent) |
 
 `GET /institutes/{institute}/memberships` adds `temporary_password_reissuable`
-per member (a display hint; the reissue endpoint re-checks everything).
+per member (a display hint; the reissue endpoint re-checks everything) and,
+for viewers holding `institute.guardian_links.view`, `verified_guardians` on
+Student rows (verified guardian links of this institute).
 
 ## Endpoints (Phase 1D-B)
 

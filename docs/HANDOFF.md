@@ -13,19 +13,29 @@ this file does not repeat them. It contains no secrets.
 
 - Accepted: Phase 1A (foundation), 1B (design migration), 1C (password
   authentication), 1D-A (Global Admin, institute registration and approval,
-  both admin panels) and 1D-B (instructor onboarding and panel).
-- **Phase 1D-C Gate 2 implemented** (guardian registration and guardian-led
+  both admin panels), 1D-B (instructor onboarding and panel) and **1D-C**
+  (accepted by the owner after manual testing and the members-list correction
+  below). Do not start the next phase until the owner approves it.
+- **Phase 1D-C** (guardian registration and guardian-led
   enrolment, Institute Admin approval creating a passwordless student with a
   verified primary guardian link, one-time first password by the applying
   guardian, guardian link requests, invitations and decisions, institute-managed
   student and guardian accounts, strict student temporary-password reissue,
   guardian and student panels). The five Phase 1D-C migrations ran on
   `vth_platform` after owner approval and backup (batch 4, verified).
-  **Not yet accepted: waiting for the owner's manual testing.** Do not start
-  the next phase.
+- Post-test correction (no migration): on the Institute Admin members list,
+  active Student rows show "অভিভাবক যুক্ত করুন" / "Add guardian" without
+  verified guardians and "আরেকজন অভিভাবক যুক্ত করুন" / "Add another guardian"
+  with them, beside "যাচাই করা অভিভাবক: n" / "Verified guardians: n".
+  `GET /institutes/{institute}/memberships` adds `verified_guardians` to
+  Student rows (verified links of this institute only) solely for viewers
+  holding `institute.guardian_links.view`; the link still needs
+  `institute.guardian_accounts.create` and the add-guardian API re-checks
+  everything.
 - Git: branch `main`. Phase 1D-C commits: `0f46f32` (API), `d4b5d25` (tests),
   `4a6b1df` (error-code fix), `9c53327` (pages), `f284ce4` (page and browser
-  tests), `68f1244` and `47831b4` (docs), then the commit recording the migration.
+  tests), `68f1244` and `47831b4` (docs), `4c59d7f` (migration record), then
+  the members-list guardian action correction and acceptance commit.
 - Git history must not be rewritten, squashed or amended.
 
 ## Governing decisions (preserve)
@@ -99,9 +109,15 @@ Phase 1D-C change on `/staff/login` is the recovery text inside a closed
 recurs, keep the trace. Homepage four-state smoke 4 passed. Full parity
 matrix not run (no homepage change).
 
+Members-list correction (targeted only): Pest 146 passed
+(`StudentAccountTest` with the new authorised count test,
+`InstructorCredentialReissueTest`, localization parity) · Vitest 21 passed
+(new `member-guardians.spec.ts`, guardian and instructor page specs) ·
+type-check, Pint and Prettier clean. The Playwright guardian spec's link name
+was updated for the new label but not rerun.
+
 ## Open items
 
-- Owner manual testing and acceptance of Phase 1D-C.
 - Unexplained intermittent failure of `a11y › staff sign-in (light)` in one
   full `e2e` run (see results above); keep the trace if it recurs.
 - Account recovery for forgotten chosen passwords (separate slice).
@@ -120,11 +136,9 @@ matrix not run (no homepage change).
 
 ## Next
 
-1. The owner manually tests guardian registration and enrolment, approval,
-   first password, student sign-in and panel, link requests and invitations,
-   institute-created students and guardians, reissue and access revocation,
-   then decides on Phase 1D-C acceptance.
-2. Do not start the next phase until the owner approves it.
+1. Phase 1D-C is accepted. Wait for the owner to approve and brief the next
+   phase; do not start it (feature entitlements, delegation and Phase 2
+   academic assignments stay out of scope until then).
 
 ## Working rules
 

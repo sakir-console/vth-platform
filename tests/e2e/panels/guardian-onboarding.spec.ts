@@ -341,7 +341,8 @@ test('an Institute Admin creates a student with a new guardian who must change t
     await page.getByRole('link', { name: 'সদস্য ও ভূমিকা দেখুন' }).click();
     await expect(page.getByRole('button', { name: `নতুন অস্থায়ী পাসওয়ার্ড — ${CREATED_CHILD}` })).toBeVisible();
     await expect(page.getByRole('button', { name: /নতুন অস্থায়ী পাসওয়ার্ড/ })).toHaveCount(1);
-    await expect(page.getByRole('link', { name: `অভিভাবক যুক্ত করুন — ${CHILD}` })).toBeVisible();
+    await expect(page.getByRole('link', { name: `আরেকজন অভিভাবক যুক্ত করুন — ${CHILD}` })).toBeVisible();
+    await expect(page.getByText('যাচাই করা অভিভাবক: ১')).toHaveCount(2);
     expect(await violations(page)).toEqual([]);
 
     await learnerSignIn(page, CREATED_GUARDIAN_PHONE, guardianTemporary);

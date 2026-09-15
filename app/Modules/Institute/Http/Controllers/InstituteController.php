@@ -8,8 +8,10 @@ use App\Modules\IdentityAccess\Access\RoleKey;
 use App\Modules\IdentityAccess\Models\User;
 use App\Modules\Institute\Access\CurrentInstitute;
 use App\Modules\Institute\Actions\CompleteInstituteSetup;
+use App\Modules\Institute\Enums\GuardianLinkStatus;
 use App\Modules\Institute\Http\Resources\ApplicationPresenter;
 use App\Modules\Institute\Http\Resources\InstitutePresenter;
+use App\Modules\Institute\Models\GuardianStudentLink;
 use App\Modules\Institute\Models\InstituteApplication;
 use App\Modules\Institute\Models\InstituteMembership;
 use App\Modules\Institute\Support\InstructorCredentialEligibility;
@@ -37,19 +39,36 @@ final class InstituteController extends Controller
         $canReissue = $context->can(PermissionKey::InstituteInstructorCredentialsReissue);
         $canReissueStudents = $context->can(PermissionKey::InstituteStudentCredentialsReissue);
 
-        return response()->json([
-            'data' => InstituteMembership::query()
+        $memberships = InstituteMembership::query()
+            ->where('institute_id', $context->institute->id)
+            ->with(['user', 'roles'])
+            ->orderBy('activated_at')
+            ->orderBy('id')
+            ->get();
+        $isStudent = fn (InstituteMembership $membership): bool => $membership->roles->contains('key', RoleKey::Student->value);
+
+        // Verified guardians of this institute's students, only for viewers of guardian links.
+        $verifiedGuardians = $context->can(PermissionKey::InstituteGuardianLinksView)
+            ? GuardianStudentLink::query()
                 ->where('institute_id', $context->institute->id)
-                ->with(['user', 'roles'])
-                ->orderBy('activated_at')
-                ->orderBy('id')
-                ->get()
+                ->where('status', GuardianLinkStatus::Verified)
+                ->whereIn('student_user_id', $memberships->filter($isStudent)->pluck('user_id'))
+                ->selectRaw('student_user_id, count(*) as total')
+                ->groupBy('student_user_id')
+                ->pluck('total', 'student_user_id')
+            : null;
+
+        return response()->json([
+            'data' => $memberships
                 ->map(fn (InstituteMembership $membership) => [
                     ...InstitutePresenter::membership($membership),
                     // A display hint only; the reissue action re-checks every condition under lock.
                     'temporary_password_reissuable' => $membership->roles->pluck('key')->all() === [RoleKey::Student->value]
                         ? $canReissueStudents && $students->reissuable($membership->user, $context->institute->id)
                         : $canReissue && $eligibility->reissuable($membership->user, $context->institute->id),
+                    ...($verifiedGuardians !== null && $isStudent($membership)
+                        ? ['verified_guardians' => (int) ($verifiedGuardians[$membership->user_id] ?? 0)]
+                        : []),
                 ])
                 ->all(),
         ]);

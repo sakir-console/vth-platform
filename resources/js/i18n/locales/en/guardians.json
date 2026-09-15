@@ -326,13 +326,16 @@
             "viewMembers": "View members and roles"
         },
         "addGuardian": {
-            "link": "Add a guardian",
-            "linkFor": "Add a guardian — {name}",
+            "link": "Add guardian",
+            "linkFor": "Add guardian — {name}",
             "title": "Add a guardian",
             "lede": "Create a guardian account for this student, or invite someone who already has a VTH account.",
             "back": "Back to members",
             "submit": "Add guardian",
-            "submitting": "Adding…"
+            "submitting": "Adding…",
+            "linkAnother": "Add another guardian",
+            "linkAnotherFor": "Add another guardian — {name}",
+            "verifiedCount": "Verified guardians: {count}"
         }
     }
 }

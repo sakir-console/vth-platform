@@ -203,6 +203,8 @@ export interface InstituteMember {
     user: { id: string; display_name: string | null };
     /** Display hint for Institute Admins; the server re-checks every condition. */
     temporary_password_reissuable?: boolean;
+    /** Student rows only, for viewers of guardian links: verified guardians at this institute. */
+    verified_guardians?: number;
 }
 
 export interface InstituteAdminView extends InstituteProfile {

@@ -211,3 +211,27 @@ it('never reissues a passwordless child from a guardian application or an accoun
 
     expect($child->refresh()->password)->toBeNull();
 });
+
+it('lists each student member’s verified guardians of this institute only to viewers of guardian links', function () {
+    [$institute, $admin] = readyInstitute();
+    [$other] = readyInstitute('01822222222', '2002');
+    $withGuardians = studentMemberOf($institute, 'scount01');
+    $withoutGuardians = studentMemberOf($institute, 'scount02');
+    guardianLinkFor(guardianUser('01911111111'), $withGuardians, $institute, ['is_primary' => true]);
+    guardianLinkFor(guardianUser('01922222222'), $withGuardians, $institute);
+    guardianLinkFor(guardianUser('01933333333'), $withGuardians, $institute, ['status' => 'pending_guardian_acceptance', 'verified_at' => null]);
+    guardianLinkFor(guardianUser('01944444444'), $withGuardians, $institute, ['status' => 'revoked', 'revoked_at' => now()]);
+    guardianLinkFor(guardianUser('01955555555'), $withGuardians, $other);
+
+    $rows = collect(actAs($this, $admin)->getJson(institutePath($institute, '/memberships'))->assertOk()->json('data'))->keyBy(fn (array $row) => $row['user']['id']);
+
+    expect($rows[$withGuardians->id]['verified_guardians'])->toBe(2)
+        ->and($rows[$withoutGuardians->id]['verified_guardians'])->toBe(0)
+        ->and(array_key_exists('verified_guardians', $rows[$admin->id]))->toBeFalse();
+
+    revokeRolePermission(RoleKey::InstituteAdmin, 'institute.guardian_links.view');
+
+    $rows = collect($this->getJson(institutePath($institute, '/memberships'))->assertOk()->json('data'));
+
+    expect($rows->contains(fn (array $row) => array_key_exists('verified_guardians', $row)))->toBeFalse();
+});
