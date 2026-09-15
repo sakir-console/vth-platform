@@ -6,129 +6,107 @@ this file does not repeat them. It contains no secrets.
 ## Project
 
 - Project: `D:\VTH-Platform` — Laravel 13 REST API + Vue 3 (TypeScript) SPA.
-- Read-only design reference: `D:\VTH-Frontend` (never modify; 19 files,
-  hashes unchanged at the end of Phase 1C).
+- Read-only design reference: `D:\VTH-Frontend` (never modify; 19 files, none
+  modified during Phase 1D-A).
 - Agent rules: [`CLAUDE.md`](../CLAUDE.md) (identical to `AGENTS.md`).
 
 ## Status
 
-- Completed: Phase 1A (foundation), 1B (design migration), 1C (password
-  authentication). Phase 1C was delivered and reported; **owner acceptance of
-  1C is unknown** at the time of writing.
-- Git HEAD before this handoff commit: `caa5ba9` (docs: document Phase 1C
-  authentication), branch `main`, working tree clean. Phase 1C commits:
-  `ba494d7`, `2bee5bc`, `849b2b1`, `52bf5d5`, `93a8733`, `caa5ba9`.
+- Accepted: Phase 1A (foundation), 1B (design migration), 1C (password
+  authentication).
+- **Phase 1D-A (Global Admin, institute registration and approval): Gate 2
+  implemented and committed on `main`; awaiting owner review.**
+- **Not done yet — owner checkpoints:**
+  1. Run the 12 Phase 1D-A migrations on `vth_platform` (preview and preflight
+     in [`database-safety.md`](database-safety.md); needs explicit approval).
+  2. Afterwards, run `php artisan vth:platform:bootstrap-global-admin` on the
+     real database (separate approval; the temporary password is shown only in
+     the operator's terminal and must never be pasted anywhere).
 - Git history must not be rewritten, squashed or amended.
 
-## V1 decision
+## V1 decisions that still govern
 
-Password authentication only. **No OTP, no SMS, no fake verification** in V1
-(D-032 in [`decisions.md`](decisions.md)). Self-service password recovery is
-deferred; recovery goes through the institute (temporary passwords, Phase 1D).
+Password authentication only — no OTP, no SMS, no fake verification (D-032).
+Identity `verified_at` stays null; approval never verifies phone or email and
+never changes an account's status. Bangla is the default language.
 
-## Authentication as implemented
+## Phase 1D-A as implemented
 
-Described in [`architecture.md` → Authentication](architecture.md). Key paths:
+Described in [`architecture.md`](architecture.md) (Access control, Institute
+registration and approval, Documents, Audit, Global Admin bootstrap,
+Scheduled maintenance), [`api-conventions.md`](api-conventions.md)
+(endpoints, abilities, error codes) and [`decisions.md`](decisions.md)
+(D-046…D-062).
 
 | Area | Path |
 | --- | --- |
-| Module | `app/Modules/IdentityAccess/` (provider, `routes/api_v1.php`) |
-| Credential check, limits, history | `Auth/AuthenticateUser.php`, `Auth/CredentialVerifier.php`, `Auth/LoginRateLimiter.php`, `Auth/RecordLoginAttempt.php` |
-| Sessions, tokens, password, preferences | `Actions/StartWebSession.php`, `Actions/EndWebSession.php`, `Actions/IssueApiToken.php`, `Actions/ChangePassword.php`, `Actions/UpdatePreferences.php` |
-| Enforcement | `Http/Middleware/EnsureAccountIsActive.php`, `EnsurePasswordIsCurrent.php`, `ApplyUserLocale.php` |
-| Identifier normalisation and masking | `Identity/IdentifierNormalizer.php`, `Identity/NormalizedIdentifier.php` |
-| Models and enums | `Models/User.php`, `Models/UserIdentity.php`, `Models/LoginHistory.php`, `Enums/` |
-| Test-only accounts | `Console/CreateTestingAuthAccounts.php`, `tests/Fixtures/auth-test-accounts.json` |
-| API errors | `app/Support/Api/` (codes, renderer, unescaped Unicode JSON) |
-| Web | `resources/js/api/auth.ts`, `stores/auth.ts`, `router/guards.ts`, `components/auth/`, `pages/auth/`, `pages/account/` |
+| Access catalog, platform roles, `/me` access | `app/Modules/IdentityAccess/Access/`, `Models/{Role,Permission,PlatformRoleAssignment}.php` |
+| Global Admin bootstrap | `app/Modules/IdentityAccess/Console/BootstrapGlobalAdmin.php` |
+| Institute module | `app/Modules/Institute/` (Actions, Access, Documents, Http, Models, Policies, routes) |
+| Audit, transactions | `app/Support/Audit/`, `app/Support/Database/ConcurrentTransaction.php` |
+| Migrations | `database/migrations/2026_09_16_100001` … `100012` |
+| Web panels | `resources/js/layouts/PanelLayout.vue`, `components/panel/`, `pages/{institutes,applications,admin,institute}/`, `api/institutes.ts`, `resources/css/panel/panel.css` |
+| Schedule | `routes/console.php` |
+| Tests | `tests/Feature/Institute/`, `tests/Feature/Console/`, `tests/Unit/Institute/`, `tests/e2e/panels/`, Vitest specs beside the code |
 
-Endpoints (`/api/v1`): `auth/session` (POST, DELETE), `auth/tokens` (POST,
-GET), `auth/tokens/current` and `auth/tokens/{token}` (DELETE), `me` (GET),
-`me/password` (PUT), `me/preferences` (PATCH). Web routes: `/login`,
-`/staff/login`, `/account`, `/account/password`.
+Key owner decisions applied: EIIN optional, digits-only format check with no
+fixed length and no official verification; institute contacts separate from
+sign-in identifiers (landlines accepted); platform APIs support sessions and
+scoped bearer tokens (abilities never widened); uploads in progress count
+toward the five-file limit and block submission, withdrawal and deletion;
+one-way `institutes.source_application_id`; "Register your institute" on
+`/staff/login`; path-based institute context.
 
 ## Database state
 
-Rules: [`database-safety.md`](database-safety.md) (includes the preflight used).
+- `vth_platform`: still only the Phase 1C migrations (batch 1). Row counts
+  unknown; no Phase 1D-A table exists there yet. Fix-forward only.
+- `vth_platform_test`: migrated with all Phase 1D-A migrations by Pest and the
+  Playwright `auth-setup` project; contains test data only (including
+  e2e-created applications and institutes).
+- Never against `vth_platform`: `migrate:fresh`, `migrate:refresh`,
+  `migrate:reset`, `migrate:rollback`, `db:wipe`, seeders. Never print or
+  commit `.env` / credentials. If a real migration fails part-way, stop and
+  propose a fix-forward repair; never drop a partially created table routinely.
 
-- `vth_platform`: migrated once (batch 1) — `users`, `sessions`,
-  `personal_access_tokens`, `user_identities`, `login_histories`, `migrations`.
-  **Fix-forward only** from now on.
-- Migrations: `0001_01_01_000000_create_users_table`,
-  `2026_09_14_165948_create_personal_access_tokens_table`,
-  `2026_09_15_000001_create_user_identities_table`,
-  `2026_09_15_000002_create_login_histories_table`.
-- `vth_platform_test`: used by Pest (`RefreshDatabase`, guard-checked) and
-  Playwright (`auth-setup` project). Its current contents are test data only.
-- Drivers: database sessions, file cache, sync queue. No cache, queue, job,
-  password-reset, OTP, role or institute tables exist.
-- Rows in `vth_platform`: **unknown** (no accounts were created by tooling;
-  none are expected).
-
-Never against `vth_platform`: `migrate:fresh`, `migrate:refresh`,
-`migrate:reset`, `migrate:rollback`, `db:wipe`, seeders. Every new migration
-needs the owner's approval with names, tables, risk and exact command. Never
-print or commit `.env` / credentials.
-
-## Latest results (end of Phase 1C)
+## Latest results (end of Phase 1D-A Gate 2)
 
 | Check | Result |
 | --- | --- |
-| Pest (incl. database tests on `vth_platform_test`) | 286 passed |
-| Vitest | 93 passed |
+| Pest (unit, feature, architecture; database tests on `vth_platform_test`) | 451 passed |
+| Vitest | 119 passed (18 files) |
 | Type-check, Pint, Prettier, production build | clean |
-| Composer / npm audit | 0 advisories / 0 vulnerabilities |
+| Composer / npm audit (report only) | 0 advisories / 0 vulnerabilities |
 | Playwright `auth` (full stack) | 9 passed |
+| Playwright `panels` (full-stack onboarding, both panels, axe) | 5 passed |
 | Playwright `e2e` (interactions, routes, a11y) | 56 passed |
 | Homepage visual smoke (1440 light, 760 light, 375 light, 375 dark) | 4 passed |
 
-Known issues and open items:
+The full 230-state parity matrix was not run (no public homepage change).
 
-- Scheduled pruning (`model:prune` for login history, `sanctum:prune-expired`)
-  exists but is not scheduled yet.
-- Bangla wording for API, validation and sign-in text needs owner review.
+## Open items
+
+- Owner checkpoints above (real migration, then bootstrap).
+- Malware scanning of uploaded documents before production (`scan_status`
+  records `not_scanned`; reviewers are warned).
+- Retention periods for submitted documents, audit records and IP addresses.
+- Verify the division/district list against BBS geocodes before production.
+- Owner review of Bangla wording for registration, review and panel text
+  (and the earlier API/auth wording).
+- The server scheduler (`php artisan schedule:run` every minute) must be set
+  up by the operator; tooling does not change OS scheduling.
+- Local PHP upload limits are 2G (`upload_max_filesize`, `post_max_size`);
+  production needs at least 6M / 8M.
 - Colour contrast of some approved homepage marketing tokens is below 4.5:1
-  (documented for a later design review; functional auth text is compliant).
+  (unchanged; panel text meets 4.5:1 in both themes).
 - PHP 8.3 is security-only; plan PHP 8.4 before production.
-- Laravel's local-disk signed `storage/{path}` routes must be reviewed before
-  institute document uploads (open item in `decisions.md`).
-- Intermediate Phase 1B/1C commits are not individually verified to build; HEAD
-  is.
+- Intermediate commits are not individually verified to build; HEAD is.
 
-## Next phase: 1D-A (not started, needs approval)
+## Next phase
 
-Global Admin bootstrap and Institute registration → application → approval,
-with two minimal functional panels (Global Admin, Institute Admin). Proposed
-outline is in the Phase 1C completion report; start with a Gate 1 design and
-migration proposal and stop for approval.
-
-Keep these states **separate** (separate columns/tables, never inferred from
-each other):
-
-| State | Where |
-| --- | --- |
-| User account status | `users.status` (`pending`, `active`, `suspended`, `inactive`) |
-| Institute application status | future `institute_applications` lifecycle (O-7 in `decisions.md`) |
-| Institute membership status | future `institute_memberships` |
-| Identity verification | `user_identities.verified_at` (stays null in V1) |
-
-Rules carried forward: roles, memberships and permissions are resolved
-server-side (no role column on users, never trust a client `institute_id`);
-institute scope fails closed; cross-institute access answers "not found".
-
-## Documents
-
-- Architecture: [`architecture.md`](architecture.md)
-- Decisions and owner answers (O-1…O-9, D-001…D-045): [`decisions.md`](decisions.md)
-- Database safety: [`database-safety.md`](database-safety.md)
-- API conventions: [`api-conventions.md`](api-conventions.md)
-- Localization: [`localization.md`](localization.md)
-- Design migration and parity method: [`design-migration.md`](design-migration.md)
-- English copy review: [`english-copy-review.md`](english-copy-review.md)
-- Master product specification (roles, account creation, institutes,
-  curriculum, learning, assessments): **not stored in the repository — unknown
-  location**; it was provided in the owner's phase briefs. Latest overriding
-  decisions are summarised above and in `decisions.md`.
+Not started and not approved. Instructor, Student and Guardian onboarding,
+institute feature limits and instructor delegation remain out of scope until
+the owner approves a new phase gate.
 
 ## Working rules for the next session
 
@@ -136,7 +114,7 @@ institute scope fails closed; cross-institute access answers "not found".
 - Concise progress updates; report only blockers, failed safety conditions and
   major checkpoints.
 - Targeted tests while developing; complete suites once at the end.
-- Do not run the full homepage parity matrix unless public UI that it covers
-  changes; use the four-state smoke check otherwise.
+- Run the four-state homepage smoke check instead of the full parity matrix
+  unless public homepage UI changes.
 - Inspect staged files before every commit; no secrets, logs, build output,
   screenshots, browsers, `vendor` or `node_modules`.

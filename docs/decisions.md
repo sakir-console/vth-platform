@@ -84,11 +84,39 @@ Short records of decisions that shape the platform. Newest phase last.
 | D-044 | Expected API outcomes (`ApiException`) are not logged, and prepared responses (`HttpResponseException`, e.g. throttles) pass through the error renderer | Wrong passwords are not errors; throttled sign-ins must answer 429, not 500 |
 | D-045 | Routine phases run a four-state homepage visual smoke check; the full parity matrix is for major public UI changes and release candidates | Speed without losing regression coverage of the unchanged homepage |
 
+## Phase 1D-A — Global Admin, institute registration and approval
+
+| ID | Decision | Reason |
+| --- | --- | --- |
+| D-046 | `pending_verification` is not stored; in V1 it is the synchronous submission check (fields, contact and EIIN format, documents). Supersedes the "contact verified" wording of O-7 | No ownership verification exists in V1 (D-032); a stored state nothing leaves would mislead |
+| D-047 | EIIN optional; digits-only string with leading zeros, no fixed length, format check only, never official verification; DPE School Code deferred | Many primary schools have no EIIN; no authoritative published format was confirmed (owner decision) |
+| D-048 | Registered institutes have unique EIINs (including soft-deleted); one open application per applicant and EIIN via generated `open_eiin`; different applicants may apply for one EIIN | Database-enforced uniqueness without letting one applicant block a real school |
+| D-049 | Institute contact phone and email are separate from sign-in identifiers; landlines accepted | Owner decision; the login mobile validator would exclude institute landlines |
+| D-050 | Custom access catalog (`roles`, `permissions`, `role_permissions`, `platform_role_assignments`, `institute_membership_roles`) inserted by a data migration and mirrored by enums; no `Gate::before` | Explicit, scoped permissions; compatible with future feature limits and delegation |
+| D-051 | Institute context is part of the API path and re-authorised from the user's own membership on every request; no server-stored context | Identical for sessions and tokens; switching context cannot grant access |
+| D-052 | Platform APIs accept sessions and bearer tokens; tokens request extra abilities; platform abilities only for accounts with a platform role at issue; abilities never grow | Flutter compatibility with least privilege (owner decision) |
+| D-053 | `institutes.source_application_id` (unique) references the application; applications do not reference institutes | One-way foreign key, no circular dependency, one institute per application |
+| D-054 | Documented lock order and `ConcurrentTransaction` (3 attempts, then 409 `resource.conflict`) | Deadlock-safe concurrent writes with bounded retries |
+| D-055 | Three-step document upload (reserve under lock, write, finalise under lock); reservations count toward limits; submission, withdrawal and deletion wait for uploads; scheduled cleanup | Database and filesystem writes cannot share a transaction |
+| D-056 | Local-disk serving disabled; private `institute_documents` disk without URL; authorised streamed downloads with hardening headers; no signed links | Laravel's signed `storage/{path}` routes needed no authentication (resolves the Phase 1A open item) |
+| D-057 | `audit_logs` append-only without foreign keys; allow-listed properties | Records outlive subjects; no credentials, contents, notes or contact details |
+| D-058 | Global Admin bootstrap: console only, interactive terminal, first admin only, never elevates, reissue only for unused temporary passwords, production confirmation | Safe repeated execution without exposing or resetting credentials |
+| D-059 | `membership_status_histories` not created; membership changes are audited | No suspension flow exists yet |
+| D-060 | "Register your institute" link on `/staff/login` using existing note styles | Owner decision |
+| D-061 | Scheduled token pruning, login-history pruning and document cleanup; OS scheduler configured by the operator | Maintenance without changing machine settings |
+| D-062 | `GET /api/v1/me` always answers 200 | JsonResource answers 201 when the user row was created earlier in the same request lifecycle |
+
 ## Open items recorded at the end of Phase 1A
 
 | Item | Phase to resolve |
 | --- | --- |
-| Laravel 13 registers signed `storage/{path}` GET and PUT routes for the local disk (`serve` option). Review or disable before institute document uploads (O-9) | 1D |
+| Laravel 13 registers signed `storage/{path}` GET and PUT routes for the local disk (`serve` option). Review or disable before institute document uploads (O-9) | Resolved in 1D-A (D-056) |
+| Run the Phase 1D-A migrations on `vth_platform` | Owner checkpoint |
+| Run the Global Admin bootstrap on the real database | Owner checkpoint after the migration |
+| Malware scanning of uploaded documents | Before production |
+| Retention period for submitted documents, audit records and IP addresses | Before production |
+| Verify the division and district list against BBS geocodes | Before production |
+| Owner review of Bangla wording for registration, review and panel text | Next review |
 | JSON responses escape every non-ASCII character as a six-character `\uXXXX` sequence, roughly doubling Bangla payload size; consider unescaped UTF-8 output for low-bandwidth users | Resolved in 1C (D-044, localization.md) |
 | Bangla backend wording (API messages, validation, auth, passwords) drafted in 1A needs owner review | 1B review |
 | Validation placeholders such as `:max` render Latin digits | Resolved in 1C (Bengali digits in Bangla messages) |

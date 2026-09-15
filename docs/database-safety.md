@@ -18,7 +18,7 @@ their values are never printed or committed.
 There is **no SQLite fallback**: every `DB_CONNECTION` default in `config/`
 is `mysql`, and a test verifies it.
 
-## Current state (end of Phase 1C)
+## State of `vth_platform` (Phase 1C migrations)
 
 - The first approved migration ran on `vth_platform` (batch 1) after the
   preflight below: `users`, `sessions`, `personal_access_tokens`,
@@ -33,6 +33,57 @@ is `mysql`, and a test verifies it.
   cache, queue, job or password-reset tables exist.
 - `vth_app` has `USAGE` globally and privileges only on `vth_platform` and
   `vth_platform_test`.
+
+## Phase 1D-A migrations
+
+Twelve new, additive migrations (11 tables + 1 catalog-data migration). They
+alter no existing table and backfill nothing. They run on
+`vth_platform_test` through the test suites; **they have not run on
+`vth_platform`** — that needs the owner's approval of the migration list,
+tables, SQL preview, risks and command.
+
+| Order | Migration | Creates |
+| --- | --- | --- |
+| 1 | `2026_09_16_100001_create_audit_logs_table` | `audit_logs` (no foreign keys) |
+| 2 | `2026_09_16_100002_create_roles_table` | `roles` |
+| 3 | `2026_09_16_100003_create_permissions_table` | `permissions` |
+| 4 | `2026_09_16_100004_create_role_permissions_table` | `role_permissions` |
+| 5 | `2026_09_16_100005_create_platform_role_assignments_table` | `platform_role_assignments` (stored generated `active_role_id`) |
+| 6 | `2026_09_16_100006_insert_v1_access_catalog` | rows: 2 roles, 9 permissions, 9 links (idempotent) |
+| 7 | `2026_09_16_100007_create_institute_applications_table` | `institute_applications` (stored generated `open_eiin`) |
+| 8 | `2026_09_16_100008_create_institute_application_documents_table` | `institute_application_documents` |
+| 9 | `2026_09_16_100009_create_institute_application_status_histories_table` | `institute_application_status_histories` |
+| 10 | `2026_09_16_100010_create_institutes_table` | `institutes` (soft deletes, FK to applications) |
+| 11 | `2026_09_16_100011_create_institute_memberships_table` | `institute_memberships` |
+| 12 | `2026_09_16_100012_create_institute_membership_roles_table` | `institute_membership_roles` |
+
+One table per migration: MySQL DDL commits implicitly, so a failure affects at
+most one table.
+
+### Fix-forward recovery
+
+- Migrations recorded in `migrations` are never edited or rolled back on
+  `vth_platform`; corrections are new migrations.
+- If a migration fails part-way on `vth_platform` (for example a table exists
+  but the migration is not recorded), **stop**. Do not drop the table as a
+  routine step. Inspect the state read-only, then propose a fix-forward repair
+  (for example a guarded migration that completes or reconciles the partial
+  object) for the owner's approval.
+- The catalog-data migration only inserts missing keys and links, so running
+  it again after a partial run is safe.
+- Disabling the feature means reverting the provider registration; tables and
+  data stay.
+
+### Preflight for running them on `vth_platform`
+
+1. Code committed, working tree clean.
+2. Resolved database confirmed by name, without printing credentials.
+3. Owner backup taken.
+4. `php artisan migrate:status` lists exactly the four Phase 1C migrations as ran.
+5. `php artisan migrate --pretend` reviewed statement by statement.
+6. `php artisan migrate` only after approval.
+
+The Global Admin bootstrap command is a separate checkpoint after the migration.
 
 ### First-migration preflight (used in Phase 1C)
 
