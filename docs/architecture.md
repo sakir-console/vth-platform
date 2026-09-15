@@ -4,9 +4,9 @@ VTH (Virtual Tutorial Home) is a curriculum-aligned digital tutor for primary
 students in Bangladesh, starting with NCTB Class 3. This document describes the
 technical shape of the platform and is updated at the end of every phase.
 
-**Current phase:** 1B — Existing design migration (complete, awaiting review).
-Phase 1A (foundation) is accepted. See `docs/design-migration.md` for the
-homepage and login migration.
+**Current phase:** 1C — Password-based identity and authentication (complete,
+awaiting review). Phases 1A (foundation) and 1B (design migration, see
+`docs/design-migration.md`) are accepted.
 
 ## System overview
 
@@ -50,8 +50,11 @@ app/
   Http/Middleware/           SetRequestLocale, EnsureVisualFixturesEnabled
   Support/Api/               ApiErrorCode, ApiExceptionRenderer
   Support/Database/          DestructiveDatabaseGuard
-  Support/Web/               SpaShell (route metadata), VisualFixtures
-  Modules/                   domain modules — created only when their phase starts
+  Support/Web/               SpaShell (route metadata)
+  Support/Localization/      Bengali digits in Bangla messages (translator, validator)
+  Modules/IdentityAccess/    Phase 1C: users, identities, sessions, tokens, /me
+    Actions/ Auth/ Console/ Enums/ Http/{Controllers,Middleware,Requests,Resources}/
+    Identity/ Models/ Rules/ routes/api_v1.php, IdentityAccessServiceProvider
 bootstrap/app.php            routing, middleware, exception rendering
 config/vth.php               supported locales, API version
 lang/{bn,en}/                backend messages and server page metadata
@@ -101,7 +104,8 @@ Rules:
 
 ## Request flow
 
-**Browser page load** — `GET /` or `/login` → `SpaPageController` →
+**Browser page load** — `GET /`, `/login`, `/staff/login`, `/account` or
+`/account/password` → `SpaPageController` →
 `resources/views/app.blade.php` with route metadata (Bangla `lang`, title,
 description, Open Graph, pre-paint theme script, Vite assets; no session) →
 Vue boots, the router resolves the page. Unknown public paths receive the same
@@ -134,14 +138,50 @@ requests) → controller → JSON. Any exception becomes the error envelope via
   `Accept-Language` from the locale store, failures normalised to `ApiError`
   with a stable `code`. Tokens are never stored in the browser.
 
-## Authentication direction (Phase 1C, not implemented)
+## Authentication (Phase 1C, implemented)
 
-- Web: Sanctum cookie sessions (`statefulApi()` is already enabled).
-- Flutter: Sanctum personal access tokens issued by the same business actions.
-- Guardians: phone + OTP (replaceable SMS provider; array driver for tests, log
-  driver for local only, refused in production).
-- Instructors and Institute Admins: phone or email + password.
-  Global Admin: email + password. Staff sign-in lives at `/staff/login`.
+V1 has **no OTP or SMS**. Every account signs in with a password:
+
+| Account | Identifier | Page |
+| --- | --- | --- |
+| Guardian | Bangladesh mobile number (Bangla or Latin digits → E.164) | `/login` |
+| Student | Platform-wide username (not the institute roll number) | `/login` |
+| Instructor, Institute Admin | Mobile number or email | `/staff/login` |
+| Global Admin | Email | `/staff/login` |
+
+- Identity first: `users` has no role column; `user_identities` holds
+  normalised identifiers (binary collation, unique per type). The form's
+  `login_mode` only chooses the identifier parser. Roles, memberships and
+  contexts come from server records in Phase 1D; `/api/v1/me` returns empty
+  `roles` and `contexts` until then and the web app shows "account setup
+  required".
+- One credential check (`AuthenticateUser` → `CredentialVerifier`) serves both
+  channels. Unknown identifiers, wrong passwords, inactive accounts and
+  accounts without a password get the same 422 `auth.invalid_credentials`;
+  pending/suspended accounts and expired temporary passwords are explained
+  only after the password is verified.
+- Web: Sanctum cookie session (`POST/DELETE /api/v1/auth/session`), session
+  regenerated on sign-in, HttpOnly `vth_session` cookie, SameSite=Lax,
+  encrypted database sessions, CSRF via `XSRF-TOKEN`. No token ever reaches
+  the browser.
+- Flutter: `POST /api/v1/auth/tokens` (identifier, password, device name)
+  returns a `vth_`-prefixed token once; 90-day expiry, at most 10 per user,
+  abilities `account:read`, `account:update`, `account:password`,
+  `tokens:manage` (only read and password while a change is required).
+- Every authenticated request re-checks the account status
+  (`account.active`); a non-active account's session or token is ended. A
+  required password change blocks everything except reading the account,
+  changing the password, preferences and sign-out (`password.current`).
+- Rate limits: per IP (20/min session, 10/min token, 100/15 min shared) and per
+  HMAC of the identifier (5 failures per identifier+IP per channel in 15 min,
+  20 per identifier in 60 min). Unknown identifiers create no database rows.
+- `login_histories` records attempts for existing accounts only (no
+  credentials, tokens or session IDs), pruned after 180 days.
+- Password rules: at least 8 characters, at most 72 UTF-8 bytes (bcrypt),
+  no composition rules, a local common-password list and no reuse of the
+  account's identifiers. Changing the password revokes every other session
+  and token. There is no self-service reset in V1; institutes issue temporary
+  passwords (Phase 1D).
 
 ## Multi-institute direction (Phase 1D, not implemented)
 
@@ -161,6 +201,7 @@ returns a response that does not reveal whether a record exists
 | Frontend formatting | Prettier | `npm run format:check` |
 | Production build | Vite | `npm run build` |
 | Browser: design parity, interactions, routes, accessibility | Playwright + axe | `npm run build && npm run test:e2e` |
+| Browser: full-stack password sign-in (test database) | Playwright | `npm run test:e2e -- --project=auth` |
 
 Browser tests need the Chromium headless shell once: `npm run test:e2e:install`
 (installed inside `node_modules`, never globally). They start a read-only
@@ -168,4 +209,6 @@ server for `D:\VTH-Frontend` (override with `VTH_REFERENCE_DIR`) and
 `php artisan serve` with `APP_ENV=testing`.
 
 Database-backed tests are opt-in per file and restricted to `vth_platform_test`
-(see `database-safety.md`). Phase 1A tests never open a database connection.
+(see `database-safety.md`). The full homepage parity matrix is kept for major
+public UI changes and release candidates; routine phases run the four-state
+homepage smoke check (1440 light, 760 light, 375 light, 375 dark).

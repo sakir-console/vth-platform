@@ -9,9 +9,10 @@ track concept-level mastery.
 This repository contains the Laravel 13 REST API and the Vue 3 (TypeScript)
 web application. A future Flutter app will use the same `/api/v1` API.
 
-**Status:** Phase 1B — the approved homepage and login design are migrated to
-Vue. No authentication, domain features or database tables exist yet; the
-login page validates a phone number but does not sign anyone in.
+**Status:** Phase 1C — password-based identity and authentication (web
+sessions, Flutter-compatible tokens, `/api/v1/me`). Institutes, roles and
+dashboards arrive in Phases 1D and 1E; signed-in accounts currently see an
+"account setup required" page. V1 has no OTP or SMS.
 
 ## Requirements
 
@@ -72,7 +73,11 @@ npm run build && npm run test:e2e
 ```
 
 Run a single project with `npm run test:e2e -- --project=e2e` (interactions,
-routes, accessibility) or `--project=parity` (captures the reference first).
+routes, accessibility), `--project=auth` (full-stack sign-in against
+`vth_platform_test`) or `--project=parity` (captures the reference first).
+
+Database-backed tests use `vth_platform_test` only (see
+`docs/database-safety.md`).
 
 ## Documentation
 

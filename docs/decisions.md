@@ -65,14 +65,33 @@ Short records of decisions that shape the platform. Newest phase last.
 | D-030 | Focus into panels revealed by a `visibility` transition retries each frame (`focusWhenReady`) | A single focus call right after opening is silently ignored while the panel is still hidden |
 | D-031 | Impact-section photographs are masked in parity screenshots; their boxes are still compared | Lossy WebP derivatives (owner-required optimisation) cannot match browser-downscaled original JPEGs pixel for pixel; 99.8% of that section's difference was inside the photos |
 
+## Phase 1C — Password-based identity and authentication
+
+| ID | Decision | Reason |
+| --- | --- | --- |
+| D-032 | OTP and SMS excluded from V1; every account uses a password | Owner decision; no verified delivery provider exists |
+| D-033 | Identity-first schema: `users` without a role column, `user_identities` (phone, email, username) with platform-wide uniqueness | Roles and memberships come from server records in Phase 1D; one person may hold several roles |
+| D-034 | Normalised plain identifiers with binary collation, strict masking, log and limiter-key redaction; no blind-index encryption | Reliable uniqueness, admin lookup and key rotation; encryption would add risk without real protection for low-entropy phone numbers |
+| D-035 | Account statuses `pending`, `active`, `suspended`, `inactive`; no permanent `locked` status | Lockout is temporary and cache-based so an attacker cannot lock accounts permanently |
+| D-036 | Identity verification (`verified_at`) is independent of account approval | Institute approval does not prove phone or email ownership |
+| D-037 | Password policy: 8+ characters, ≤ 72 UTF-8 bytes, no composition rules, local common-password list | Passphrases welcome; bcrypt truncates beyond 72 bytes; no external breach API in V1 |
+| D-038 | Database sessions, file cache, sync queue; cache, queue and password-reset tables removed before the first migration | Sessions must be revocable; the other tables had no use |
+| D-039 | Sanctum tokens keep a bigint id with `ulidMorphs` for the owner; 90-day expiry, 10 per user, `vth_` prefix | Package compatibility, bounded token sprawl and secret scanning |
+| D-040 | Password change revokes all other sessions and tokens, keeping the current one | Most password changes follow a suspected compromise |
+| D-041 | Student login usernames are platform-wide, contain a letter and are separate from institute roll numbers | Numeric roll numbers are academic data and must not create login ambiguity |
+| D-042 | Guarded `vth:testing:auth-accounts` command for browser-test accounts instead of a seeder | Deterministic full-stack tests that can never touch `vth_platform` |
+| D-043 | OTP-era login components, fixture route and login parity tests retired | Dead OTP code must not ship; the static design stays the visual reference |
+| D-044 | Expected API outcomes (`ApiException`) are not logged, and prepared responses (`HttpResponseException`, e.g. throttles) pass through the error renderer | Wrong passwords are not errors; throttled sign-ins must answer 429, not 500 |
+| D-045 | Routine phases run a four-state homepage visual smoke check; the full parity matrix is for major public UI changes and release candidates | Speed without losing regression coverage of the unchanged homepage |
+
 ## Open items recorded at the end of Phase 1A
 
 | Item | Phase to resolve |
 | --- | --- |
 | Laravel 13 registers signed `storage/{path}` GET and PUT routes for the local disk (`serve` option). Review or disable before institute document uploads (O-9) | 1D |
-| JSON responses escape every non-ASCII character as a six-character `\uXXXX` sequence, roughly doubling Bangla payload size; consider unescaped UTF-8 output for low-bandwidth users | 1C |
+| JSON responses escape every non-ASCII character as a six-character `\uXXXX` sequence, roughly doubling Bangla payload size; consider unescaped UTF-8 output for low-bandwidth users | Resolved in 1C (D-044, localization.md) |
 | Bangla backend wording (API messages, validation, auth, passwords) drafted in 1A needs owner review | 1B review |
-| Validation placeholders such as `:max` render Latin digits | 1C |
+| Validation placeholders such as `:max` render Latin digits | Resolved in 1C (Bengali digits in Bangla messages) |
 | `@vue/test-utils` 2.4.6 → `js-beautify` → deprecated `glob@10.5.0` (dev-only, 0 advisories); not auto-upgraded | Next dependency review |
 | PHP 8.3 is in security-only support; plan PHP 8.4 before production | Before production |
 | Browser verification in 1A ran `php artisan serve` as a background process and served the production build, because the desktop preview runner used the design reference project's launch configuration | 1B tooling |

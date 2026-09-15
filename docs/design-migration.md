@@ -5,6 +5,14 @@ migrated into the Vue application with measured visual and behavioural
 parity. The static design is a read-only reference: its files were never
 modified, and their SHA-256 hashes were verified before and after the phase.
 
+> **Phase 1C update.** The login part of this migration was intentionally
+> replaced by password sign-in (`/login` for guardians and students,
+> `/staff/login` for staff, `/account`, `/account/password`). The OTP, resend,
+> profile-picker and welcome components, the `/__visual/login/*` fixture route
+> and the login parity tests were retired; `AuthLayout` and the VTH identity
+> are unchanged apart from brand-panel copy that no longer promised
+> "no password". The homepage sections below are unchanged.
+
 ## What was migrated
 
 | Static source | Vue / Laravel |

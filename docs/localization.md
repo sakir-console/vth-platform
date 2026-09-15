@@ -59,6 +59,27 @@ language means adding it in both places plus its translation files.
 - Server-rendered metadata (`lang/{locale}/web.php` → `meta`) must equal the
   client metadata (`locales/{locale}/meta.json`); `MetadataParityTest` enforces it.
 
+## Phase 1C (implemented)
+
+- API JSON is sent with unescaped Unicode (`EncodeUnescapedUnicode` on the
+  `api` group and in the error renderer), so Bangla is UTF-8, not `\uXXXX`.
+- Bangla messages render numbers with Bengali digits: numeric placeholders
+  through `LocalizedDigitsTranslator`, and finished validation messages
+  through `LocalizedDigitsValidator` (the validator substitutes `:min` itself).
+  English keeps Latin digits; values such as `retry_after` stay numeric.
+- A signed-in account's stored `locale` wins over `Accept-Language`
+  (`account.locale` middleware). The web app adopts it from `/api/v1/me` and
+  saves language switches with `PATCH /api/v1/me/preferences`.
+- New stable error codes (`auth.invalid_credentials`, `auth.too_many_attempts`,
+  `auth.account_pending`, `auth.account_suspended`,
+  `auth.temporary_password_expired`, `auth.password_change_required`,
+  `auth.current_password_incorrect`, `auth.token_required`,
+  `auth.session_required`) have Bangla and English messages in
+  `lang/*/api.php`; field labels and password-rule messages are in
+  `lang/*/auth.php`. Clients branch on the code, never on the message.
+- All sign-in, account, password-guidance and recovery text is in
+  `locales/{bn,en}/auth.json`; the OTP-era keys were removed.
+
 ## Content translations (Phase 3 direction)
 
 Curriculum, lesson content and questions get per-aggregate translation tables
@@ -67,8 +88,5 @@ Business records are never duplicated per language.
 
 ## Known limitations
 
-- Placeholder values inside Laravel validation messages (for example `:max`)
-  are rendered with Latin digits. Localized digit rendering for server
-  messages will be addressed when user-facing forms arrive (Phase 1C).
-- The Bangla validation and API wording was drafted during Phase 1A and needs
+- The Bangla validation, API and sign-in wording (Phases 1A and 1C) needs
   review by the project owner.

@@ -36,7 +36,10 @@ Read `docs/architecture.md` before making changes.
 - Modules live in `app/Modules/<Module>` and are created only when their phase starts.
 - The design reference stays read-only (rule 1). Parity
   screenshots are compared with `maxDiffPixelRatio 0.001` and must not be loosened.
-- `/__visual/*` fixture routes exist only in `local`/`testing` and must stay 404 in production.
+- V1 has no OTP or SMS: every account signs in with a password (see `docs/architecture.md`).
+- `vth_platform` has been migrated: schema changes are new fix-forward migrations only.
+- `php artisan vth:testing:auth-accounts` creates browser-test accounts; it runs only with
+  `APP_ENV=testing` against a `_test` database.
 
 ## Commands
 

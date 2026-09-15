@@ -18,16 +18,33 @@ their values are never printed or committed.
 There is **no SQLite fallback**: every `DB_CONNECTION` default in `config/`
 is `mysql`, and a test verifies it.
 
-## Current state (end of Phase 1A)
+## Current state (end of Phase 1C)
 
-- No database or table has been created. No migration has been run.
-- Migration files present but **not run**: the three skeleton migrations
-  (`users`, `cache`, `jobs`) and Sanctum's `personal_access_tokens`. They
-  will be revised (ULID users, `ulidMorphs` for tokens) before the first
-  approved migration in Phase 1C.
-- Because no tables exist, local `SESSION_DRIVER=file`, `CACHE_STORE=file` and
-  `QUEUE_CONNECTION=sync`. They move to database drivers together with the
-  first approved migration.
+- The first approved migration ran on `vth_platform` (batch 1) after the
+  preflight below: `users`, `sessions`, `personal_access_tokens`,
+  `user_identities`, `login_histories` (plus `migrations`). The generated SQL
+  was 5 `CREATE TABLE` statements and 12 additive `ALTER TABLE` statements
+  (indexes, unique keys and foreign keys on those new tables only).
+- `vth_platform` is now **fix-forward only**: schema changes are new
+  migrations; the unexecuted skeleton files were redesigned before this first
+  run and must not be edited again.
+- Drivers: `SESSION_DRIVER=database` (sessions can be revoked),
+  `CACHE_STORE=file`, `QUEUE_CONNECTION=sync`, `QUEUE_FAILED_DRIVER=null`. No
+  cache, queue, job or password-reset tables exist.
+- `vth_app` has `USAGE` globally and privileges only on `vth_platform` and
+  `vth_platform_test`.
+
+### First-migration preflight (used in Phase 1C)
+
+1. Code committed and working tree clean.
+2. Resolved databases confirmed by name (`vth_platform`, and
+   `vth_platform_test` under the test overrides), without printing credentials.
+3. Both databases empty (read-only `information_schema` query).
+4. `SHOW GRANTS` shows no global privileges.
+5. `php artisan migrate:status` → "Migration table not found".
+6. `php artisan migrate --pretend` reviewed statement by statement. Note:
+   `--pretend` creates the `migrations` table itself.
+7. `php artisan migrate` only after every check passed.
 
 ## Destructive operation guard
 
@@ -65,11 +82,19 @@ that each is refused **and that no database connection was opened**.
 and an empty `DB_URL`. Database traits are never applied globally in
 `tests/Pest.php`; each database-backed test file opts in explicitly.
 
-Before the first database-backed test phase the owner will:
+`vth_platform_test` exists (utf8mb4, `utf8mb4_unicode_ci`) and uses the
+`vth_app` credentials from `.env`; no `.env.testing` is needed.
+Database-backed Pest files (`tests/Feature/IdentityAccess`) opt in to
+`RefreshDatabase`, which the guard permits only there.
 
-1. Create `vth_platform_test` (utf8mb4, `utf8mb4_unicode_ci`).
-2. Grant `vth_app` privileges on it.
-3. Put test credentials in `.env.testing` or rely on `.env`.
+Browser tests use the same database: Playwright starts the candidate server
+with `APP_ENV=testing` and `DB_DATABASE=vth_platform_test`, and the
+`auth-setup` project runs `php artisan migrate` and
+`php artisan vth:testing:auth-accounts` against it. That command creates the
+deterministic test-only accounts (`tests/Fixtures/auth-test-accounts.json`)
+and refuses to run unless `APP_ENV` is exactly `testing` and the resolved
+database name ends in `_test`; it never prints passwords, hashes, tokens or
+connection details.
 
 ## Migration approval protocol
 
