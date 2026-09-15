@@ -106,13 +106,35 @@ Short records of decisions that shape the platform. Newest phase last.
 | D-061 | Scheduled token pruning, login-history pruning and document cleanup; OS scheduler configured by the operator | Maintenance without changing machine settings |
 | D-062 | `GET /api/v1/me` always answers 200 | JsonResource answers 201 when the user row was created earlier in the same request lifecycle |
 
+## Phase 1D-B — Instructor accounts, approval and panel
+
+| ID | Decision | Reason |
+| --- | --- | --- |
+| D-063 | Instructor applications are institute-owned records (`instructor_applications` + status history), separate from the user-owned account; one open application per person and institute (generated `open_institute_id` + unique index), at most 3 open; no drafts and no documents | Account data stays with the person; database-enforced uniqueness; owner decision (designation and optional message only) |
+| D-064 | Approval creates an active membership or adds the Instructor role to the applicant's existing active membership; a suspended or revoked membership is refused, never reactivated; the application references the membership (one way) | No reinstatement flow in 1D-B; no circular foreign key |
+| D-065 | Instructor baseline is only `institute.instructor_workspace.view` (deny by default, O-8). Institute Admins gain view, request information, decide, `instructor_accounts.create` and a separate `instructor_credentials.reissue` | Least privilege; account creation is not reset authority (owner correction) |
+| D-066 | `AssignInstituteRole` is the only writer of `institute_membership_roles` and refuses platform-scoped roles; the bootstrap command selects the Global Admin role by scope | Role scope enforced where roles are granted (owner correction) |
+| D-067 | Institute writers re-check the actor's own membership and permission under a shared lock inside the transaction (`InstituteAuthority`) and re-check that the institute is active and set up; token abilities are only a ceiling | A revocation or suspension between request start and commit cannot be bypassed |
+| D-068 | Public institute directory: active, setup-complete institutes only; search by name or exact normalised EIIN (leading zeros kept, no fixed length); results never include the EIIN, contact details or people; 60 requests/minute per IP | Owner decision and master specification; minimal public data |
+| D-069 | Admin-created instructor accounts get a 16-character server-generated temporary password (unambiguous alphabet), 72-hour expiry and a forced change; it is returned once in a `no-store` response and shown once in a dialog; the record has origin `institute_admin`, status `approved` and no applicant declaration | Owner decisions; truthful records (owner correction) |
+| D-070 | Creating or reissuing credentials requires the admin's current password in the same request (`ConfirmCurrentPassword`, 5 wrong attempts per 15 minutes) | Always-recent confirmation that works for sessions and tokens; Laravel's `password.confirm` is session-only |
+| D-071 | Reissue only for an active account that never changed its password, whose single membership (this institute, admin-created, Instructor role only) and single instructor record came from this institute's admin workflow, with no institute application and no platform assignment (revoked included); evaluated on locked rows; revokes sessions and tokens | Never overwrite a chosen password or an account with ambiguous ownership (owner correction) |
+| D-072 | Applicant contact details: full only in the reviewer detail, masked in reviewer lists, disclosed in the declaration | Owner decision |
+| D-073 | `/me` institute contexts carry `roles`; the SPA offers one workspace link per institute and role; route meta `permission` gates navigation from `/me` permissions | Multiple institutes and roles; the API still authorises every request |
+| D-074 | "Apply as an instructor" link on `/staff/login` using existing note styles | Owner decision |
+| D-075 | Access, ownership and status fields in instructor request bodies are refused with 422 (`prohibited`), not silently ignored | Clients cannot mistake an ignored role or institute for a granted one |
+| D-076 | `Tests\Support\CommittedTestData` (guarded like `RefreshDatabase`) empties data tables around lock-contention tests that use a second connection | Real concurrency tests against `vth_platform_test` only |
+
 ## Open items recorded at the end of Phase 1A
 
 | Item | Phase to resolve |
 | --- | --- |
 | Laravel 13 registers signed `storage/{path}` GET and PUT routes for the local disk (`serve` option). Review or disable before institute document uploads (O-9) | Resolved in 1D-A (D-056) |
-| Run the Phase 1D-A migrations on `vth_platform` | Owner checkpoint |
-| Run the Global Admin bootstrap on the real database | Owner checkpoint after the migration |
+| Run the Phase 1D-A migrations on `vth_platform` | Done 2026-09-16 (owner checkpoint) |
+| Run the Global Admin bootstrap on the real database | Done by the owner |
+| Run the Phase 1D-B migrations on `vth_platform` | Owner checkpoint |
+| Sole Institute Admin who also teaches cannot be approved (self-approval forbidden) | Deferred (owner decision) |
+| Membership suspension and reinstatement, removing the Instructor role, feature delegation | Deferred (later phase) |
 | Malware scanning of uploaded documents | Before production |
 | Retention period for submitted documents, audit records and IP addresses | Before production |
 | Verify the division and district list against BBS geocodes | Before production |

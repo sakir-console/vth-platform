@@ -4,10 +4,12 @@ VTH (Virtual Tutorial Home) is a curriculum-aligned digital tutor for primary
 students in Bangladesh, starting with NCTB Class 3. This document describes the
 technical shape of the platform and is updated at the end of every phase.
 
-**Current phase:** 1D-A — Global Admin, institute registration and approval
-(implemented; migration of `vth_platform` and the Global Admin bootstrap await
-separate owner checkpoints). Phases 1A (foundation), 1B (design migration, see
-`docs/design-migration.md`) and 1C (password authentication) are accepted.
+**Current phase:** 1D-B — instructor applications, Institute Admin approval
+and instructor accounts, and the instructor panel (implemented; migration of
+`vth_platform` awaits a separate owner checkpoint). Phases 1A (foundation), 1B
+(design migration, see `docs/design-migration.md`), 1C (password
+authentication) and 1D-A (Global Admin, institute registration and approval)
+are accepted.
 
 ## System overview
 
@@ -42,7 +44,7 @@ Flutter app (future) ──Bearer tokens─────┘      /api/v1 (REST, J
 | Accessibility tests | @axe-core/playwright, axe-core | 4.13.0, 4.13.0 |
 | Font | Hind Siliguri 400/500/600/700 (self-hosted WOFF2, SIL OFL 1.1) | Google Fonts v14 files |
 
-No dependency was added in Phase 1D-A.
+No dependency was added in Phases 1D-A and 1D-B.
 
 ## Repository layout
 
@@ -61,21 +63,24 @@ app/
                              1D-A: Access/ (catalog enums, PlatformAccess, AccountAccess),
                              roles, permissions, platform role assignments, bootstrap command
   Modules/Institute/         1D-A: applications, documents, institutes, memberships,
+                             1D-B: institute directory, instructor applications and accounts,
+                             instructor workspace, AssignInstituteRole, InstituteAuthority
     Access/ Actions/ Console/ Documents/ Enums/ Http/{Controllers,Middleware,Requests,Resources}/
     Models/ Policies/ Rules/ Support/ routes/api_v1.php, InstituteServiceProvider
 bootstrap/app.php            routing, middleware, exception rendering
-config/vth.php               locales, API version, auth, platform and institute limits
-lang/{bn,en}/                backend messages (api, auth, institutes, validation, web)
+config/vth.php               locales, API version, auth, platform, institute and instructor limits
+lang/{bn,en}/                backend messages (api, auth, institutes, instructors, validation, web)
 resources/views/app.blade.php  SPA shell (metadata, pre-paint theme script)
 resources/css/               base/, site/, home/, auth/, panel/
 resources/js/                Vue application (TypeScript)
   api/ components/{ui,site,home,auth,panel} composables/ content/ directives/
-  i18n/ layouts/{Public,Auth,Panel}Layout pages/{auth,account,institutes,applications,admin,institute}
+  i18n/ layouts/{Public,Auth,Panel}Layout
+  pages/{auth,account,institutes,applications,admin,institute,instructors,instructor}
   router/ stores/ utils/ test-utils/
 routes/api.php → routes/api/v1.php
 routes/console.php           scheduled maintenance
 routes/web.php               public pages, panel shells, legacy redirects, 404 fallback
-tests/{Unit,Feature,Arch}    Pest
+tests/{Unit,Feature,Arch}    Pest (Helpers/, Support/CommittedTestData)
 tests/e2e/                   Playwright: parity/, interactions/, routes/, a11y/, auth/, panels/, support/
 docs/                        architecture, conventions, decisions, handoff
 ```
@@ -85,7 +90,7 @@ docs/                        architecture, conventions, decisions, handoff
 | Module | Phase | Responsibility |
 | --- | --- | --- |
 | IdentityAccess | 1C, 1D-A | users, identities, sessions and tokens, permission catalog, platform roles, account access description |
-| Institute | 1D-A | institute applications and documents, institutes, memberships and their roles |
+| Institute | 1D-A, 1D-B | institute applications and documents, institutes, memberships and their roles, institute directory, instructor applications, instructor accounts and workspace |
 | Academic | 2 | sessions, academic levels, sections, subjects, assignments, enrolments |
 | Curriculum | 3 | curricula, versions, chapters, topics, learning concepts |
 | Content | 3 | content, versions, blocks, media, scopes, review and publishing |
@@ -110,7 +115,8 @@ Rules:
 
 **Browser page load** — a known path (`/`, sign-in and account pages,
 `/institutes/register`, `/applications/...`, `/admin/...`,
-`/institute/{ULID}/...`) → `SpaPageController` → Blade shell with route
+`/institute/{ULID}/...`, `/instructors/register`, `/instructor/applications/...`,
+`/instructor/{ULID}`) → `SpaPageController` → Blade shell with route
 metadata (no session) → Vue boots, the router resolves the page. Panel paths
 with malformed record IDs and unknown paths receive the shell with HTTP 404.
 
@@ -121,19 +127,24 @@ Exceptions become the error envelope (`api-conventions.md`).
 ## Frontend architecture
 
 - **Router**: lazy pages; `meta.metaKey` drives localized metadata;
-  `requiresAuth`, `guestOnly`, `authenticatedRedirect` and `context`
-  (`platform` or `institute`) drive the navigation guards. Record parameters
-  must be ULIDs. Guards are navigation only; the API authorises every request.
+  `requiresAuth`, `guestOnly`, `authenticatedRedirect`, `context`
+  (`platform` or `institute`) and `permission` (an institute permission from
+  `/me`) drive the navigation guards. Record parameters must be ULIDs. Guards
+  are navigation only; the API authorises every request.
 - **Layouts**: `PublicLayout`, `AuthLayout` (sign-in and account pages) and
-  `PanelLayout` (institute registration, applicant pages, Global Admin and
-  Institute Admin panels). Workspace links come from `/api/v1/me` contexts.
+  `PanelLayout` (registration, applicant pages, Global Admin, Institute Admin
+  and instructor panels). Workspace links come from `/api/v1/me` contexts: one
+  link per institute and role.
 - **Panel components** (`components/panel`): accessible form fields, status
   badges with text, alerts, tables, pagination, focus-trapped confirmation
-  dialog, document list and uploader, history timeline, institute fields form.
+  dialog, document list and uploader, history timeline, institute fields form,
+  institute directory picker (radio group), instructor application form and the
+  one-time temporary password dialog.
 - **Pinia**: `locale`, `theme`, `auth` (account, contexts, platform/institute
-  context helpers).
+  context and institute permission helpers). Temporary passwords are never
+  stored in Pinia or browser storage.
 - **i18n**: namespaces `common`, `home`, `auth`, `meta`, `panel`,
-  `applications`, `admin`, `institute`; Bangla source, English secondary,
+  `applications`, `admin`, `institute`, `instructors`; Bangla source, English secondary,
   Bangla fallback. Division and district keys are shared with the API
   (`resources/js/content/bd-locations.json`).
 - **API client**: the only HTTP entry point (JSON or multipart), same-origin
@@ -165,7 +176,7 @@ V1 has **no OTP or SMS**. Every account signs in with a password:
 - Password rules: 8+ characters, at most 72 UTF-8 bytes, common-password list,
   no reuse of the account's identifiers. No self-service reset in V1.
 
-## Access control (Phase 1D-A)
+## Access control (Phases 1D-A and 1D-B)
 
 Separate states, never inferred from each other:
 
@@ -173,6 +184,7 @@ Separate states, never inferred from each other:
 | --- | --- |
 | Account authentication status | `users.status` |
 | Application status | `institute_applications.status` |
+| Instructor application status | `instructor_applications.status` |
 | Institute status | `institutes.status` |
 | Membership status | `institute_memberships.status` |
 | Identity verification | `user_identities.verified_at` (null in V1; approval never sets it) |
@@ -183,8 +195,15 @@ Separate states, never inferred from each other:
 - **Global Admin** is a platform role (`platform_role_assignments`, revocation
   keeps history, one active assignment per user and role).
   **Institute Admin** is an institute role on a membership
-  (`institute_membership_roles`). A user may hold memberships of several
-  institutes, and a membership may hold several roles.
+  (`institute_membership_roles`). **Instructor** is an institute role on a
+  membership. A user may hold memberships of several institutes, and a
+  membership may hold several roles. `AssignInstituteRole` is the only writer
+  of membership roles and refuses platform-scoped roles.
+- **Instructor baseline**: only `institute.instructor_workspace.view` (deny by
+  default). No class or student access exists before Phase 2 assignments.
+  Institute Admins hold `institute.instructor_applications.view|request_information|decide`,
+  `institute.instructor_accounts.create` and, separately,
+  `institute.instructor_credentials.reissue`.
 - **Permissions**: one Laravel gate per platform permission; institute
   permissions come from the membership's roles (`InstituteAccess`). There is
   **no `Gate::before` bypass**: a Global Admin has no access inside an
@@ -192,9 +211,12 @@ Separate states, never inferred from each other:
   delegation narrow the role baseline in `InstituteAccess::permissions`.
 - **Token abilities** are checked together with permissions. Tokens always get
   the standard account abilities; clients may request
-  `institute-applications:read|write`, `institute:read|write` and
-  `platform:read|write` (platform abilities only for accounts holding a platform
-  role when the token is issued). Existing tokens are never widened — after
+  `institute-applications:read|write`, `instructor-applications:read|write`,
+  `institute:read|write` and `platform:read|write` (platform abilities only
+  for accounts holding a platform role when the token is issued). Abilities are
+  only a ceiling: every request also needs the current membership and
+  permission, and institute writers re-check both under a shared lock inside
+  their transaction (`InstituteAuthority`). Existing tokens are never widened — after
   becoming an Institute Admin or Global Admin, or after a required password
   change, a client issues a new token. Browser sessions are not
   ability-restricted.
@@ -205,8 +227,9 @@ Separate states, never inferred from each other:
   (`institute.membership_inactive`, `auth.account_suspended`). No context is
   stored in the session, so switching context cannot grant access and web and
   token clients behave identically. A client-supplied `institute_id` is never read.
-- `/api/v1/me` adds `roles`, `memberships` (with `usable`), `contexts`,
-  `default_context`, `permissions` (per scope) and `applicant`
+- `/api/v1/me` adds `roles`, `memberships` (with `usable`), `contexts`
+  (institute contexts carry the membership's `roles`), `default_context`,
+  `permissions` (per scope), `applicant` and `instructor_applicant`
   (`AccountAccess` collects them from tagged contributors).
 
 ## Institute registration and approval (Phase 1D-A)
@@ -257,7 +280,8 @@ without partial records. The applicant's account status and identity
 verification are never changed.
 
 **Concurrency.** Lock order for every writer: users → institute_applications
-→ institute_application_documents → institutes → institute_memberships.
+→ institute_application_documents → institutes → instructor_applications →
+institute_memberships.
 `ConcurrentTransaction` retries deadlocks and lock-wait timeouts up to three
 times, then answers 409 `resource.conflict`.
 
@@ -265,6 +289,70 @@ times, then answers 409 `resource.conflict`.
 application (one way only, unique); memberships reference their source
 application. Applications do not reference institutes, so there is no
 circular foreign key.
+
+## Instructor onboarding (Phase 1D-B)
+
+**Directory.** `GET /institute-directory?q=` (public, 60/minute per IP) lists
+at most 20 active institutes whose setup is complete, matching the name
+(Bangla or English) or the exact normalised EIIN. Results carry name, type and
+location only — never the EIIN, contact details or people.
+
+**Self-service.** A new visitor creates an active account (own password,
+unverified identifiers) and an application in one transaction and gets a web
+session; an existing identifier is refused and nothing is attached or
+changed. Signed-in accounts apply without any credential or identifier in the
+request. The requested institute is only the application's target: it is
+re-validated under lock and never used as an access context. Applicants hold
+no institute access before approval; the application never changes the
+account status.
+
+**Lifecycle** (every step writes a status-history row and an audit record;
+writes are pinned to `version`):
+
+| From | To | Actor |
+| --- | --- | --- |
+| — | pending_institute_approval | applicant (declaration; at most 3 open, 1 per institute) |
+| — | approved (origin `institute_admin`, no declaration) | Institute Admin creating an account |
+| pending_institute_approval | more_information_required | Institute Admin (visible message) |
+| more_information_required | pending_institute_approval | applicant (response note, declaration) |
+| pending_institute_approval | approved | Institute Admin |
+| pending_institute_approval, more_information_required | rejected | Institute Admin (visible reason) |
+| pending_institute_approval, more_information_required | withdrawn | applicant |
+
+`approved`, `rejected` and `withdrawn` are final; rejected or withdrawn
+applicants may apply again. An Institute Admin never decides their own
+application. Applicant contact details appear in full only in the reviewer
+detail and masked in reviewer lists; internal notes only to reviewers.
+
+**Atomic approval** (`ApproveInstructorApplication`): lock the applicant, the
+institute (active and set up), the application and the applicant's
+membership; re-check status, version, self-review, the reviewer's own
+permission and the applicant's account; create an active membership or use the
+existing active one (a suspended or revoked membership is refused, never
+reactivated); grant the Instructor role; write history and audit. The account
+status, password and identity verification never change.
+
+**Admin-created accounts** (`CreateInstructorAccount`, after the admin
+confirms their own password): an active account with a 16-character
+server-generated temporary password (72-hour expiry, forced change),
+unverified identifiers, an approved `institute_admin` record without a
+declaration, an active membership and the Instructor role, in one transaction.
+The password is returned once with `Cache-Control: no-store` and shown once in
+a dialog; it is never logged, audited or stored in the browser. An identifier
+that belongs to any account is refused (422) and audited with identity types
+only.
+
+**Reissue** (`ReissueInstructorTemporaryPassword`, separate permission,
+current password): only for an active account that never changed its
+password whose single membership (this institute, admin-created, Instructor
+only) and single instructor record came from this institute's admin workflow,
+with no institute application and no platform assignment. Checked on locked
+rows; revokes the account's sessions and tokens; otherwise 409.
+
+**Instructor panel.** `GET /institutes/{institute}/instructor-workspace`
+returns the institute, the person's own profile (masked identifiers), the
+membership and the approval with visible history. No teaching statistics or
+academic data.
 
 ## Documents (Phase 1D-A)
 
@@ -308,7 +396,10 @@ Admin bootstrap and password reissue, self-registration, application
 creation, updates, submission, resubmission, information requests, approval,
 rejection, withdrawal, document upload, deletion, removal, download and
 cleanup, institute creation, membership creation, role assignment and setup
-completion.
+completion. Phase 1D-B adds instructor application submission, resubmission,
+information requests, approval, rejection and withdrawal, accounts created by
+an Institute Admin, refused account creation, record creation and temporary
+password reissue.
 
 ## Global Admin bootstrap (Phase 1D-A)
 
@@ -355,7 +446,7 @@ This is configured by the server operator, not by project tooling:
 | Production build | Vite | `npm run build` |
 | Browser: design parity, interactions, routes, accessibility | Playwright + axe | `npm run build && npm run test:e2e` |
 | Browser: full-stack password sign-in (test database) | Playwright | `npm run test:e2e -- --project=auth` |
-| Browser: institute onboarding and panels (test database) | Playwright + axe | `npm run test:e2e -- --project=panels` |
+| Browser: institute and instructor onboarding and panels (test database) | Playwright + axe | `npm run test:e2e -- --project=panels` |
 
 Browser tests need the Chromium headless shell once: `npm run test:e2e:install`.
 They start a read-only server for `D:\VTH-Frontend` and `php artisan serve`
@@ -363,6 +454,7 @@ with `APP_ENV=testing`, the test database, a high registration rate limit and
 documents stored under `storage/playwright/institute-documents`.
 
 Database-backed tests are opt-in per file and restricted to `vth_platform_test`
-(see `database-safety.md`). The full homepage parity matrix is kept for major
+(see `database-safety.md`). Lock-contention tests hold row locks from a second
+connection on committed test data (`CommittedTestData`). The full homepage parity matrix is kept for major
 public UI changes and release candidates; routine phases run the four-state
 homepage smoke check (1440 light, 760 light, 375 light, 375 dark).

@@ -51,12 +51,15 @@ machine-readable fields such as `version`, `status` or `max_open_applications`.
 | 403 | `auth.password_change_required` | A temporary password must be changed first |
 | 403 | `institute.membership_inactive` | Own membership or its institute is not active |
 | 403 | `institute_application.self_review_forbidden` | A reviewer acting on their own application |
+| 403 | `instructor_application.self_review_forbidden` | An Institute Admin acting on their own instructor application |
 | 404 | `resource.not_found` | Unknown route, missing record, or access denied without revealing existence |
 | 405 | `http.method_not_allowed` | Method not supported for this path |
 | 409 | `auth.already_authenticated` | Registration while signed in |
 | 409 | `resource.conflict` | Stale `version`, or a concurrent write after bounded retries |
 | 409 | `institute_application.invalid_transition` | Not allowed in the current status (`status` field) |
 | 409 | `institute_application.upload_in_progress` | A document upload has not finished |
+| 409 | `instructor_application.invalid_transition` | Not allowed in the current status (`status` field) |
+| 409 | `instructor_account.temporary_password_unavailable` | The account's temporary password may not be replaced |
 | 419 | `auth.csrf_token_mismatch` | Expired session / missing XSRF token (SPA) |
 | 422 | `validation.failed` | Input failed validation; see `errors` |
 | 422 | `institute_application.limit_reached` | Three open applications already |
@@ -64,6 +67,13 @@ machine-readable fields such as `version`, `status` or `max_open_applications`.
 | 422 | `institute_application.applicant_ineligible` | Applicant account not active at approval |
 | 422 | `institute.eiin_unavailable` | A registered institute already has this EIIN |
 | 422 | `document.limit_reached` | Document limit reached (uploads in progress count) |
+| 422 | `auth.current_password_incorrect` | The signed-in user's own password confirmation is wrong |
+| 422 | `instructor_application.limit_reached` | Three open instructor applications already (`max_open_applications`) |
+| 422 | `instructor_application.duplicate_open` | Already an open application to this institute |
+| 422 | `instructor_application.already_instructor` | Already an instructor at this institute |
+| 422 | `instructor_application.membership_unavailable` | The membership of this institute is suspended or revoked |
+| 422 | `instructor_application.applicant_ineligible` | Applicant account not active at approval (`account_status`) |
+| 422 | `instructor_application.institute_unavailable` | The institute is not active or its setup is not complete |
 | 429 | `http.rate_limited` | Too many requests |
 | 503 | `document.storage_failed` | The file could not be stored |
 | 503 | `server.unavailable` | Maintenance or temporary outage |
@@ -88,6 +98,7 @@ stored locale takes precedence. Responses carry `Content-Language`.
   `device_name` and optional `abilities`. Every token receives
   `account:read`, `account:update`, `account:password`, `tokens:manage`.
   Requestable: `institute-applications:read`, `institute-applications:write`,
+  `instructor-applications:read`, `instructor-applications:write`,
   `institute:read`, `institute:write`, `platform:read`, `platform:write`
   (platform abilities are granted only when the account holds a platform role
   at that moment). The response lists the abilities actually granted.
@@ -96,7 +107,8 @@ stored locale takes precedence. Responses carry `Content-Language`.
 - **Abilities never grow.** Issue a new token after a required password
   change, after becoming a Global Admin or an Institute Admin, or when a
   feature needs an ability the current token lacks.
-- Token abilities and user permissions are both required.
+- Token abilities and user permissions are both required. Abilities are a
+  ceiling, never a permission.
 
 ## Endpoints (Phase 1D-A)
 
@@ -146,6 +158,47 @@ and `password.current`. IDs are ULIDs; anything else is 404.
 | GET | `/institutes/{institute}/memberships` | `institute:read` | `institute.memberships.view` |
 | GET | `/institutes/{institute}/application` | `institute:read` | `institute.application_history.view` (no internal notes) |
 | POST | `/institutes/{institute}/setup/complete` | `institute:write` | `institute.setup.complete` (idempotent) |
+
+`GET /institutes/{institute}/memberships` adds `temporary_password_reissuable`
+per member (a display hint; the reissue endpoint re-checks everything).
+
+## Endpoints (Phase 1D-B)
+
+Request bodies that contain access, ownership or status fields (`role`,
+`roles`, `permissions`, `institute_id`, `membership_id`, `user_id`, `status`,
+`origin`, `must_change_password`, …) are refused with 422. `GET /me` adds
+`roles` to institute contexts and `instructor_applicant`
+(`applications`, `open_applications`, `max_open_applications`, `can_apply`).
+
+### Instructor applicant (own records only)
+
+| Method | Path | Ability | Notes |
+| --- | --- | --- | --- |
+| GET | `/institute-directory?q=` | — (public, 60/minute per IP) | Active, set-up institutes by name or exact normalised EIIN; at most 20; no EIIN or contacts in results |
+| POST | `/instructor-applications/registrations` | — (guest, 5/hour per IP) | Account + application: `display_name`, `phone?`/`email?`, `password`, `password_confirmation`, `locale?`, `requested_institute_id`, `designation?`, `applicant_message?`, `declaration_accepted`; 201 with `application` and `session_started` |
+| GET | `/instructor-applications` | `instructor-applications:read` | Paginated |
+| POST | `/instructor-applications` | `instructor-applications:write` | `requested_institute_id`, `designation?`, `applicant_message?`, `declaration_accepted` (10/hour) |
+| GET | `/instructor-applications/{application}` | read | Institute, visible history, `feedback`, `allowed_actions` |
+| POST | `/instructor-applications/{application}/resubmit` | write | `version`, `response_note` (10–2000), `designation?`, `declaration_accepted` |
+| POST | `/instructor-applications/{application}/withdraw` | write | `version`, `reason?` |
+
+### Institute Admin (institute in the path, own active membership)
+
+| Method | Path | Ability | Permission |
+| --- | --- | --- | --- |
+| GET | `/institutes/{institute}/instructor-applications?status&q&page&per_page` | `institute:read` | `institute.instructor_applications.view` (`status` = `open` by default; masked contacts) |
+| GET | `/institutes/{institute}/instructor-applications/{application}` | `institute:read` | view (full contacts, internal notes, `existing_membership`, `allowed_actions`) |
+| POST | `/institutes/{institute}/instructor-applications/{application}/request-information` | `institute:write` | `…request_information`; `version`, `message` (10–2000), `internal_note?` |
+| POST | `/institutes/{institute}/instructor-applications/{application}/approve` | `institute:write` | `…decide`; `version`, `applicant_note?`, `internal_note?` |
+| POST | `/institutes/{institute}/instructor-applications/{application}/reject` | `institute:write` | `…decide`; `version`, `reason` (10–2000), `internal_note?` |
+| POST | `/institutes/{institute}/instructors` | `institute:write` | `institute.instructor_accounts.create` (20/hour); `current_password`, `display_name`, `phone?`/`email?`, `designation?`, `locale?`; 201 with `membership`, `application`, `credentials` (`temporary_password`, `expires_at`), `Cache-Control: no-store` |
+| POST | `/institutes/{institute}/memberships/{membership}/temporary-password` | `institute:write` | `institute.instructor_credentials.reissue` (10/hour); `current_password`; `credentials`, `Cache-Control: no-store` |
+
+### Instructor
+
+| Method | Path | Ability | Permission |
+| --- | --- | --- | --- |
+| GET | `/institutes/{institute}/instructor-workspace` | `institute:read` | `institute.instructor_workspace.view` (institute, own profile with masked identifiers, membership, approval) |
 
 ## CORS
 

@@ -86,6 +86,25 @@ most one table.
 
 The Global Admin bootstrap command is a separate checkpoint after the migration.
 
+## Phase 1D-B migrations
+
+Three new, additive migrations (2 tables + 1 catalog-data migration). They
+alter no existing table and backfill nothing; existing Institute Admin roles
+gain five permissions through new `role_permissions` rows. They run on
+`vth_platform_test` through the test suites. **They have not run on
+`vth_platform`**; that is a separate owner checkpoint (same protocol and
+preflight as Phase 1D-A, with `migrate:status` listing the 16 earlier
+migrations as ran).
+
+| Order | Migration | Creates |
+| --- | --- | --- |
+| 1 | `2026_09_17_100001_create_instructor_applications_table` | `instructor_applications` (stored generated `open_institute_id`; FKs to `users`, `institutes`, `institute_memberships`) |
+| 2 | `2026_09_17_100002_create_instructor_application_status_histories_table` | `instructor_application_status_histories` |
+| 3 | `2026_09_17_100003_insert_instructor_access_catalog` | rows: 1 role (`instructor`), 6 permissions, 6 links (idempotent) |
+
+Fix-forward recovery is unchanged: never roll back on `vth_platform`; the
+catalog migration only inserts missing rows and can run again safely.
+
 ### First-migration preflight (used in Phase 1C)
 
 1. Code committed and working tree clean.
@@ -114,7 +133,7 @@ It is enforced in three places:
 | --- | --- | --- |
 | Framework prohibition | `AppServiceProvider::boot()` → `DB::prohibitDestructiveCommands()` | `db:wipe`, `migrate:fresh`, `migrate:refresh`, `migrate:reset`, `migrate:rollback` — checked by the framework before any connection is opened, in the console and in tests |
 | Runtime console re-check | `CommandStarting` listener | The same commands, including an explicit `--database=` option pointing at another connection. Laravel dispatches this event for real console runs only |
-| Test trait guard | `Tests\TestCase::setUpTraits()` | `RefreshDatabase`, `LazilyRefreshDatabase`, `DatabaseMigrations`, `DatabaseTruncation`, `DatabaseTransactions` — refused before the framework migrates or opens a transaction |
+| Test trait guard | `Tests\TestCase::setUpTraits()` | `RefreshDatabase`, `LazilyRefreshDatabase`, `DatabaseMigrations`, `DatabaseTruncation`, `DatabaseTransactions` and the project's `CommittedTestData` — refused before the framework migrates or opens a transaction |
 
 The framework prohibition is evaluated when the application boots. A test
 that changes database configuration at runtime and then calls a destructive
@@ -136,8 +155,13 @@ and an empty `DB_URL`. Database traits are never applied globally in
 
 `vth_platform_test` exists (utf8mb4, `utf8mb4_unicode_ci`) and uses the
 `vth_app` credentials from `.env`; no `.env.testing` is needed.
-Database-backed Pest files (`tests/Feature/IdentityAccess`) opt in to
-`RefreshDatabase`, which the guard permits only there.
+Database-backed Pest files (`tests/Feature/IdentityAccess`,
+`tests/Feature/Institute`) opt in to `RefreshDatabase`, which the guard
+permits only there. Lock-contention tests
+(`tests/Feature/Institute/InstructorConcurrencyTest.php`) use
+`Tests\Support\CommittedTestData` instead: data is committed so a second
+connection can hold row locks, and every data table (not `migrations` or the
+access catalog) is emptied before and after each test.
 
 Browser tests use the same database: Playwright starts the candidate server
 with `APP_ENV=testing` and `DB_DATABASE=vth_platform_test`, and the
