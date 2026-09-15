@@ -94,6 +94,11 @@ export function makeReviewerApplication(overrides: Partial<ReviewerApplication> 
 
 export function makeInstituteView(overrides: Partial<InstituteAdminView> = {}): InstituteAdminView {
     return {
+        features: [
+            { key: 'instructor_onboarding', enabled: true },
+            { key: 'student_onboarding', enabled: true },
+            { key: 'guardian_links', enabled: true },
+        ],
         id: INSTITUTE_ID,
         name: 'রূপনগর সরকারি প্রাথমিক বিদ্যালয়',
         name_en: 'Rupnagar Government Primary School',

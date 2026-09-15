@@ -55,7 +55,10 @@ it('pauses a disabled feature for sessions on the next request and restores it w
     $this->getJson(institutePath($institute, '/student-applications'))->assertOk();
 
     $me = $this->getJson('/api/v1/me')->assertOk();
-    expect(collect($me->json('data.contexts'))->firstWhere('institute_id', $institute->id)['disabled_features'])->toBe(['instructor_onboarding'])
+    $context = collect($me->json('data.contexts'))->firstWhere('institute_id', $institute->id);
+    expect($context['disabled_features'])->toBe(['instructor_onboarding'])
+        ->and($context['paused_permissions'])->toContain('institute.instructor_applications.view', 'institute.instructor_accounts.create')
+        ->and($context['paused_permissions'])->not->toContain('institute.student_applications.view')
         ->and(institutePermissionKeys($this, $institute))->not->toContain('institute.instructor_applications.view', 'institute.instructor_accounts.create');
 
     setFeature($institute, FeatureKey::InstructorOnboarding, true, $global);

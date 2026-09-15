@@ -59,6 +59,8 @@ final class InstituteMembershipContributor implements ContributesAccountAccess
                 'roles' => $roleKeys,
                 // Explains paused pages; permissions below are already effective.
                 'disabled_features' => array_map(fn (FeatureKey $feature) => $feature->value, $access->disabledFeatures),
+                // Permissions the roles or grants authorise that a disabled feature pauses; never usable.
+                'paused_permissions' => array_map(fn (PermissionKey $permission) => $permission->value, $access->paused),
             ];
 
             $permissions[] = [

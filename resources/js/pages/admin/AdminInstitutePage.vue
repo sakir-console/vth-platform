@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n';
 import { RouterLink, useRoute } from 'vue-router';
 
 import ApplicationFieldsSummary from '@/components/panel/ApplicationFieldsSummary.vue';
+import InstituteFeaturesCard from '@/components/panel/InstituteFeaturesCard.vue';
 import LoadState from '@/components/panel/LoadState.vue';
 import MemberTable from '@/components/panel/MemberTable.vue';
 import StatusBadge from '@/components/panel/StatusBadge.vue';
@@ -60,6 +61,8 @@ onMounted(run);
                         >
                     </p>
                 </section>
+
+                <InstituteFeaturesCard :institute-id="institute.id" />
 
                 <section class="panel-card" aria-labelledby="institute-members">
                     <h2 id="institute-members" class="panel-card__title">{{ t('admin.institute.membersHeading') }}</h2>

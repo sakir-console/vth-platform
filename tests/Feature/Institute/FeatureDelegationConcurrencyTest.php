@@ -81,13 +81,13 @@ it('never lets two saves starting from the same empty grant set overwrite each o
         'granted_by_user_id' => $admin->id, 'granted_at' => now(), 'created_at' => now(), 'updated_at' => now(),
     ]);
 
-    $body = ['revision' => sha1('[]'), 'changes' => ['institute.instructor_applications.view' => true]];
+    $body = ['revision' => hash('sha256', '[]'), 'changes' => ['institute.instructor_applications.view' => true]];
     actAs($this, $admin)->patchJson(institutePath($institute, "/memberships/{$membership->id}/permissions"), $body)->assertStatus(409)->assertJsonPath('code', 'resource.conflict');
 
     $race->commit();
 
     $conflict = $this->patchJson(institutePath($institute, "/memberships/{$membership->id}/permissions"), $body)->assertStatus(409);
-    expect($conflict->json('revision'))->not->toBe(sha1('[]'))
+    expect($conflict->json('revision'))->not->toBe(hash('sha256', '[]'))
         ->and(MembershipPermissionGrant::query()->count())->toBe(1);
 });
 

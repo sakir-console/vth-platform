@@ -66,9 +66,14 @@ export interface InstructorApplicationSummary {
     applicant?: { id: string; display_name: string | null; identities: ContactIdentity[] };
 }
 
+/** Which feature the directory search is for: instructor applications, enrolment or guardian link requests. */
+export type DirectoryPurpose = 'instructor' | 'student' | 'guardian_link';
+
 export interface ApplicantInstructorApplication extends InstructorApplicationSummary {
     applicant_message: string | null;
     declaration_accepted_at: string | null;
+    /** The institute has turned off instructor onboarding: resubmission waits; withdrawal stays available. */
+    paused: boolean;
     allowed_actions: { resubmit: boolean; withdraw: boolean };
     feedback: { status: InstructorApplicationStatus; note: string; created_at: string } | null;
     history: InstructorHistoryEntry[];
@@ -77,10 +82,13 @@ export interface ApplicantInstructorApplication extends InstructorApplicationSum
 export interface ReviewerInstructorApplication extends Omit<InstructorApplicationSummary, 'applicant'> {
     applicant_message: string | null;
     declaration_accepted_at: string | null;
-    applicant: { id: string; display_name: string | null; account_status: string; identities: ContactIdentity[] };
+    /** Delegated reviewers get masked identities and no account status. */
+    applicant: { id: string; display_name: string | null; account_status?: string; identities: ContactIdentity[] };
     existing_membership: { status: InstituteMember['status']; roles: string[] } | null;
     allowed_actions: { request_information: boolean; approve: boolean; reject: boolean };
     own_application: boolean;
+    /** True for reviewers without decision authority: no internal notes, full contacts or roster data. */
+    restricted: boolean;
     history: InstructorHistoryEntry[];
 }
 
@@ -153,8 +161,8 @@ export function createInstructorApi(client: ApiClient) {
 
     return {
         // Applicant
-        searchDirectory: (q: string) =>
-            data(client.get<DataResponse<DirectoryInstitute[]>>('institute-directory', { query: { q } })),
+        searchDirectory: (q: string, purpose: DirectoryPurpose = 'instructor') =>
+            data(client.get<DataResponse<DirectoryInstitute[]>>('institute-directory', { query: { q, purpose } })),
         async register(input: InstructorRegistrationInput) {
             await client.ensureCsrfCookie();
 

@@ -176,6 +176,9 @@ onMounted(run);
                                         <span class="data-table__meta">{{
                                             formatDateTime(invitation.created_at)
                                         }}</span>
+                                        <span v-if="invitation.paused" class="data-table__meta">{{
+                                            t('features.paused.invitation')
+                                        }}</span>
                                     </td>
                                     <td>
                                         <div class="p-actions">

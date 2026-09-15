@@ -8,7 +8,7 @@
 import { computed, ref, useId } from 'vue';
 import { useI18n } from 'vue-i18n';
 
-import type { DirectoryInstitute } from '@/api/instructors';
+import type { DirectoryInstitute, DirectoryPurpose } from '@/api/instructors';
 import { useInstructorApi } from '@/composables/useInstructorApi';
 import { useLocaleFormat } from '@/composables/useLocaleFormat';
 import { errorMessageOf, fieldErrorsOf } from '@/utils/apiErrors';
@@ -17,7 +17,11 @@ import { instituteLocation } from '@/utils/instructors';
 
 import FormField from './FormField.vue';
 
-withDefaults(defineProps<{ error?: string }>(), { error: '' });
+/** `purpose` lists only institutes whose matching feature is enabled; the server refuses a disabled one again. */
+const props = withDefaults(defineProps<{ error?: string; purpose?: DirectoryPurpose }>(), {
+    error: '',
+    purpose: 'instructor',
+});
 
 const model = defineModel<DirectoryInstitute | null>({ required: true });
 
@@ -58,7 +62,7 @@ async function search(): Promise<void> {
     searching.value = true;
 
     try {
-        results.value = await api.searchDirectory(term);
+        results.value = await api.searchDirectory(term, props.purpose);
     } catch (failure) {
         results.value = null;
         searchError.value = fieldErrorsOf(failure).q ?? errorMessageOf(failure, t);

@@ -13,7 +13,11 @@ export function useAdminNav() {
     ]);
 }
 
-/** Institute Admin pages. Instructor pages appear only with their permission; the API authorises every request. */
+/**
+ * Institute pages, each shown only with its effective permission from /me, so
+ * an Instructor with delegated access sees only the pages delegated to them.
+ * Navigation only; the API authorises every request.
+ */
 export function useInstituteNav(instituteId: MaybeRefOrGetter<string>) {
     const { t } = useI18n();
     const auth = useAuthStore();
@@ -23,9 +27,15 @@ export function useInstituteNav(instituteId: MaybeRefOrGetter<string>) {
         const params = { instituteId: id };
 
         return [
-            { to: { name: 'institute-overview', params }, label: t('institute.nav.overview') },
-            { to: { name: 'institute-members', params }, label: t('institute.nav.members') },
-            { to: { name: 'institute-application', params }, label: t('institute.nav.application') },
+            ...(auth.hasInstitutePermission(id, 'institute.profile.view')
+                ? [{ to: { name: 'institute-overview', params }, label: t('institute.nav.overview') }]
+                : []),
+            ...(auth.hasInstitutePermission(id, 'institute.memberships.view')
+                ? [{ to: { name: 'institute-members', params }, label: t('institute.nav.members') }]
+                : []),
+            ...(auth.hasInstitutePermission(id, 'institute.application_history.view')
+                ? [{ to: { name: 'institute-application', params }, label: t('institute.nav.application') }]
+                : []),
             ...(auth.hasInstitutePermission(id, 'institute.instructor_applications.view')
                 ? [
                       {

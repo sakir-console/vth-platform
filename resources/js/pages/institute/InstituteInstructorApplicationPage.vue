@@ -114,7 +114,8 @@ async function confirm(): Promise<void> {
 
     busy.value = true;
     dialogError.value = '';
-    const note = internalNote.value.trim() || null;
+    // Delegated reviewers can neither read nor write internal notes.
+    const note = current.restricted ? null : internalNote.value.trim() || null;
 
     try {
         if (decision.value === 'request') {
@@ -168,6 +169,7 @@ onMounted(run);
                     <p><StatusBadge kind="instructorApplication" :status="application.status" /></p>
                     <p class="p-note">{{ t(`instructors.review.origin.${application.origin}`) }}</p>
 
+                    <PanelAlert v-if="application.restricted" tone="info" :message="t('features.review.restricted')" />
                     <PanelAlert
                         v-if="application.own_application"
                         tone="info"
@@ -219,11 +221,11 @@ onMounted(run);
                         {{ t('instructors.review.applicantHeading') }}
                     </h2>
                     <dl class="p-facts">
-                        <div>
+                        <div v-if="application.applicant.account_status">
                             <dt>{{ t('instructors.review.accountStatus') }}</dt>
                             <dd><StatusBadge kind="account" :status="application.applicant.account_status" /></dd>
                         </div>
-                        <div>
+                        <div v-if="!application.restricted">
                             <dt>{{ t('instructors.review.existingMembership') }}</dt>
                             <dd>
                                 <template v-if="application.existing_membership">
@@ -281,7 +283,11 @@ onMounted(run);
                     <h2 id="instructor-review-history" class="panel-card__title">
                         {{ t('instructors.detail.historyHeading') }}
                     </h2>
-                    <HistoryTimeline :entries="application.history" kind="instructorApplication" internal />
+                    <HistoryTimeline
+                        :entries="application.history"
+                        kind="instructorApplication"
+                        :internal="!application.restricted"
+                    />
                 </section>
 
                 <ConfirmDialog
@@ -344,6 +350,7 @@ onMounted(run);
                         ></textarea>
                     </FormField>
                     <FormField
+                        v-if="!application.restricted"
                         v-slot="{ id: fieldId, describedBy }"
                         :label="t('instructors.review.dialogs.internalNote')"
                         :hint="t('instructors.review.dialogs.internalNoteHint')"

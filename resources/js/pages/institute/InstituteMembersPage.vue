@@ -36,6 +36,9 @@ const nav = useInstituteNav(id);
 const guardianInstituteId = computed(() =>
     auth.hasInstitutePermission(id.value, 'institute.guardian_accounts.create') ? id.value : null,
 );
+const permissionsInstituteId = computed(() =>
+    auth.hasInstitutePermission(id.value, 'institute.instructor_permissions.view') ? id.value : null,
+);
 const { data: members, loading, error, run } = useLoader(() => api.getMembers(id.value));
 
 const target = ref<InstituteMember | null>(null);
@@ -114,6 +117,8 @@ onMounted(run);
                 v-if="members"
                 :members="members"
                 :guardian-institute-id="guardianInstituteId"
+                :permissions-institute-id="permissionsInstituteId"
+                :current-user-id="auth.user?.id ?? null"
                 @reissue="openReissue"
                 @view-guardians="guardiansOf = $event"
             />

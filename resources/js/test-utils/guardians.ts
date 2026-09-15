@@ -36,6 +36,7 @@ export function makeStudentApplication(
         institute: INSTITUTE,
         applicant_message: null,
         declaration_accepted_at: '2026-09-18T04:00:00Z',
+        paused: false,
         allowed_actions: { resubmit: false, withdraw: true, set_student_password: false },
         student: null,
         guardian_link: null,
@@ -54,6 +55,7 @@ export function makeInvitation(overrides: Partial<GuardianLink> = {}): GuardianL
         version: 1,
         created_at: '2026-09-18T04:00:00Z',
         institute: { id: INSTITUTE.id, name: INSTITUTE.name, name_en: INSTITUTE.name_en },
+        paused: false,
         allowed_actions: { withdraw: false, accept: true, decline: true, revoke: false },
         ...overrides,
     };

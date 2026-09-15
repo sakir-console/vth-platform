@@ -66,7 +66,7 @@ describe('instructor pages', () => {
         await wrapper.get('.p-directory__search button').trigger('click');
         await flushPromises();
 
-        expect(api.searchDirectory).toHaveBeenCalledWith('০১২৩৪৫');
+        expect(api.searchDirectory).toHaveBeenCalledWith('০১২৩৪৫', 'instructor');
         expect(wrapper.text()).toContain('১টি প্রতিষ্ঠান পাওয়া গেছে।');
 
         await wrapper.get('input[type="radio"][name="requested_institute_id"]').setValue(true);

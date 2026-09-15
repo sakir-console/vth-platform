@@ -42,6 +42,10 @@ export type MeContext =
           institute_name_en: string | null;
           /** Roles held through this membership; they choose which panels to offer. */
           roles?: string[];
+          /** Features turned off at this institute; explains paused pages. Permissions are already effective. */
+          disabled_features?: string[];
+          /** Permissions held but paused by a disabled feature; never usable, only explained. */
+          paused_permissions?: string[];
       }
     /** The Guardian role. It grants no child by itself: each child needs a verified link. */
     | { type: 'guardian'; key: 'guardian' };

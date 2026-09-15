@@ -14,8 +14,11 @@ const props = withDefaults(
         members: InstituteMember[];
         /** Set when the viewer may add guardians; links appear on active student members. */
         guardianInstituteId?: string | null;
+        /** Set when the viewer may view Instructor permissions; links appear on other active instructors. */
+        permissionsInstituteId?: string | null;
+        currentUserId?: string | null;
     }>(),
-    { guardianInstituteId: null },
+    { guardianInstituteId: null, permissionsInstituteId: null, currentUserId: null },
 );
 const emit = defineEmits<{ reissue: [member: InstituteMember]; viewGuardians: [member: InstituteMember] }>();
 
@@ -37,10 +40,23 @@ function canViewGuardians(member: InstituteMember): boolean {
     return member.verified_guardians !== undefined && member.roles.includes('student');
 }
 
+function canOpenPermissions(member: InstituteMember): boolean {
+    return (
+        props.permissionsInstituteId !== null &&
+        member.status === 'active' &&
+        member.roles.includes('instructor') &&
+        member.user.id !== props.currentUserId
+    );
+}
+
 /** The server marks the accounts whose unused temporary password may be replaced. */
 const hasActions = computed(() =>
     props.members.some(
-        (member) => member.temporary_password_reissuable === true || canAddGuardian(member) || canViewGuardians(member),
+        (member) =>
+            member.temporary_password_reissuable === true ||
+            canAddGuardian(member) ||
+            canViewGuardians(member) ||
+            canOpenPermissions(member),
     ),
 );
 
@@ -82,6 +98,16 @@ function name(member: InstituteMember): string {
                         >
                             {{ t('instructors.credentials.reissue') }}
                         </button>
+                        <RouterLink
+                            v-if="canOpenPermissions(member)"
+                            class="btn btn--ghost btn--sm"
+                            :to="{
+                                name: 'institute-member-permissions',
+                                params: { instituteId: permissionsInstituteId, membershipId: member.id },
+                            }"
+                            :aria-label="t('features.memberPermissions.linkFor', { name: name(member) })"
+                            >{{ t('features.memberPermissions.link') }}</RouterLink
+                        >
                         <RouterLink
                             v-if="canAddGuardian(member)"
                             class="btn btn--ghost btn--sm"

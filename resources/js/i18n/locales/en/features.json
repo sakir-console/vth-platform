@@ -1,0 +1,91 @@
+{
+    "features": {
+        "names": {
+            "instructor_onboarding": "Instructor onboarding",
+            "student_onboarding": "Student enrolment",
+            "guardian_links": "Guardian links"
+        },
+        "descriptions": {
+            "instructor_onboarding": "Instructor applications, review, instructor accounts and temporary passwords.",
+            "student_onboarding": "Enrolment applications, review, student accounts and temporary passwords.",
+            "guardian_links": "Guardian link requests, verification and guardian accounts."
+        },
+        "permissions": {
+            "profile_view": "View the institute profile",
+            "instructor_applications_view": "View instructor applications",
+            "instructor_applications_request_information": "Ask instructor applicants for more information"
+        },
+        "admin": {
+            "heading": "Features",
+            "lede": "Choose which features are available at this institute. Turning one off pauses related actions; accounts and sign-in always stay available.",
+            "columns": {
+                "feature": "Feature",
+                "status": "Status",
+                "actions": "Actions"
+            },
+            "on": "On",
+            "off": "Off",
+            "changed": "Changed by {name} on {date}",
+            "reason": "Reason: {reason}",
+            "enable": "Turn on",
+            "disable": "Turn off",
+            "enableFor": "Turn on {feature}",
+            "disableFor": "Turn off {feature}",
+            "enabled": "{feature} is now on.",
+            "disabled": "{feature} is now off.",
+            "conflict": "Someone changed this feature just now. The latest settings are shown; please try again.",
+            "dialogs": {
+                "disableTitle": "Turn off {feature}?",
+                "disableText": "Staff actions and new applications for this feature pause at this institute. Pending applications stay pending. Permissions given to instructors for this feature are kept and work again as soon as you turn it back on.",
+                "enableTitle": "Turn on {feature}?",
+                "enableText": "Paused actions resume. Permissions previously given to instructors for this feature work again immediately.",
+                "reason": "Reason for turning it off",
+                "reasonHint": "At least {min} characters. Only Global Admins see it.",
+                "confirmDisable": "Turn off",
+                "confirmEnable": "Turn on",
+                "minLength": "Please write at least {min} characters."
+            }
+        },
+        "paused": {
+            "staff": "VTH has turned off “{feature}” at this institute for now. Related actions are paused; pending applications stay pending.",
+            "applicant": "This institute is not taking new applications for now. Your application stays as it is; you can still withdraw it.",
+            "invitation": "Guardian links are paused at this institute, so this invitation cannot be accepted yet."
+        },
+        "memberPermissions": {
+            "link": "Permissions",
+            "linkFor": "Permissions — {name}",
+            "title": "Instructor permissions",
+            "lede": "Give this instructor a few specific institute tasks. Student or guardian data, decisions and account tasks cannot be given.",
+            "back": "Back to members",
+            "legend": "Permissions that can be given",
+            "core": "Always available",
+            "notGranted": "Not given",
+            "effective": "Given by {name} on {date} — active now",
+            "notEffective": "Given, but not active now",
+            "featurePaused": "Paused because “{feature}” is off; the permission is kept and works again when it is turned back on.",
+            "featureOffNew": "Cannot be given while “{feature}” is off.",
+            "self": "You cannot change your own permissions.",
+            "notEligible": "Permissions can be given only to an active instructor of this institute.",
+            "readOnly": "You can view these permissions but not change them.",
+            "save": "Save changes",
+            "saving": "Saving…",
+            "noChanges": "There are no changes to save.",
+            "confirmTitle": "Save permission changes?",
+            "confirmText": "Changes apply from the instructor’s next request, including in the app. Permissions not listed stay as they are.",
+            "grants": "Give: {list}",
+            "revokes": "Remove: {list}",
+            "confirm": "Save",
+            "saved": "Permissions saved.",
+            "conflict": "Someone changed these permissions just now. The latest permissions are shown; review them and save again."
+        },
+        "delegated": {
+            "heading": "Tasks given by your institute",
+            "lede": "Your institute admin has given you these tasks.",
+            "profile": "Institute profile",
+            "instructorApplications": "Instructor applications"
+        },
+        "review": {
+            "restricted": "You are reviewing with delegated access: contact details are partly hidden, internal notes are not shown, and only an institute admin can approve or reject."
+        }
+    }
+}

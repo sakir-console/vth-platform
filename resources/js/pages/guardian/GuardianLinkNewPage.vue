@@ -114,7 +114,11 @@ async function submit(): Promise<void> {
         <form ref="form" class="p-form" novalidate @submit.prevent="submit">
             <section class="panel-card" aria-labelledby="guardian-link-institute">
                 <h2 id="guardian-link-institute" class="panel-card__title">{{ t('instructors.directory.label') }}</h2>
-                <InstituteDirectoryPicker v-model="draft.institute" :error="errors.requested_institute_id" />
+                <InstituteDirectoryPicker
+                    v-model="draft.institute"
+                    purpose="guardian_link"
+                    :error="errors.requested_institute_id"
+                />
             </section>
 
             <section class="panel-card" aria-labelledby="guardian-link-student">

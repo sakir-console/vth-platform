@@ -46,6 +46,7 @@ export function makeInstructorApplication(
         status: 'pending_institute_approval',
         applicant_message: null,
         declaration_accepted_at: '2026-09-17T04:00:00Z',
+        paused: false,
         allowed_actions: { resubmit: false, withdraw: true },
         feedback: null,
         history: [],
@@ -70,6 +71,7 @@ export function makeReviewerInstructorApplication(
         existing_membership: null,
         allowed_actions: { request_information: true, approve: true, reject: true },
         own_application: false,
+        restricted: false,
         history: [],
         ...overrides,
     };

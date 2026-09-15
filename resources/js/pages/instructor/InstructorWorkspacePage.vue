@@ -11,21 +11,52 @@ import { RouterLink, useRoute } from 'vue-router';
 
 import HistoryTimeline from '@/components/panel/HistoryTimeline.vue';
 import LoadState from '@/components/panel/LoadState.vue';
+import PanelAlert from '@/components/panel/PanelAlert.vue';
 import StatusBadge from '@/components/panel/StatusBadge.vue';
 import { useDateFormat } from '@/composables/useDateFormat';
 import { useInstructorApi } from '@/composables/useInstructorApi';
 import { useLoader } from '@/composables/useLoader';
-import PanelLayout from '@/layouts/PanelLayout.vue';
+import PanelLayout, { type PanelNavItem } from '@/layouts/PanelLayout.vue';
+import { useAuthStore } from '@/stores/auth';
 import { localizedName } from '@/utils/institutes';
 import { instituteLocation } from '@/utils/instructors';
 
 const { t, locale } = useI18n();
 const { formatDate } = useDateFormat();
 const route = useRoute();
+const auth = useAuthStore();
 const api = useInstructorApi();
 
 const id = computed(() => String(route.params.instituteId));
 const { data: workspace, loading, error, run } = useLoader(() => api.getWorkspace(id.value));
+
+/** Pages an Institute Admin delegated to this instructor, from the effective permissions in /me. */
+const tools = computed<PanelNavItem[]>(() => {
+    const params = { instituteId: id.value };
+
+    return [
+        ...(auth.hasInstitutePermission(id.value, 'institute.profile.view')
+            ? [{ to: { name: 'institute-overview', params }, label: t('features.delegated.profile') }]
+            : []),
+        ...(auth.hasInstitutePermission(id.value, 'institute.instructor_applications.view')
+            ? [
+                  {
+                      to: { name: 'institute-instructor-applications', params },
+                      label: t('features.delegated.instructorApplications'),
+                  },
+              ]
+            : []),
+    ];
+});
+
+/** Delegated instructor-application permissions paused because the institute's feature is off. */
+const instructorOnboardingPaused = computed(() =>
+    auth.instituteContexts.some(
+        (context) =>
+            context.institute_id.toLowerCase() === id.value.toLowerCase() &&
+            (context.paused_permissions ?? []).some((key) => key.startsWith('institute.instructor_applications.')),
+    ),
+);
 
 onMounted(run);
 </script>
@@ -34,6 +65,29 @@ onMounted(run);
     <PanelLayout :title="t('instructors.workspace.title')" :lede="t('instructors.workspace.lede')">
         <LoadState :loading="loading" :error="error" @retry="run">
             <template v-if="workspace">
+                <section
+                    v-if="tools.length > 0 || instructorOnboardingPaused"
+                    class="panel-card"
+                    aria-labelledby="workspace-delegated"
+                >
+                    <h2 id="workspace-delegated" class="panel-card__title">{{ t('features.delegated.heading') }}</h2>
+                    <p class="panel-card__lede">{{ t('features.delegated.lede') }}</p>
+                    <PanelAlert
+                        v-if="instructorOnboardingPaused"
+                        tone="warning"
+                        :message="t('features.paused.staff', { feature: t('features.names.instructor_onboarding') })"
+                    />
+                    <div v-if="tools.length > 0" class="p-actions">
+                        <RouterLink
+                            v-for="tool in tools"
+                            :key="tool.label"
+                            class="btn btn--ghost btn--sm"
+                            :to="tool.to"
+                            >{{ tool.label }}</RouterLink
+                        >
+                    </div>
+                </section>
+
                 <section class="panel-card" aria-labelledby="workspace-institute">
                     <h2 id="workspace-institute" class="panel-card__title">
                         {{ localizedName(locale, workspace.institute.name, workspace.institute.name_en) }}

@@ -29,7 +29,7 @@ final class UpdateMemberPermissionsRequest extends FormRequest
     {
         return [
             ...ProhibitedInput::rules('permission_id', 'granted_by_user_id', 'revoked_by_user_id'),
-            'revision' => ['required', 'string', 'size:40'],
+            'revision' => ['required', 'string', 'size:64'],
             'changes' => ['required', 'array', 'min:1', 'max:'.count(RoleKey::Instructor->delegable())],
             'changes.*' => ['required', 'boolean'],
         ];

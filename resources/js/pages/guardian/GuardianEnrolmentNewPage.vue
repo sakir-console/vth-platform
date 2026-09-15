@@ -117,7 +117,11 @@ async function submit(): Promise<void> {
                 <h2 id="guardian-enrol-institute" class="panel-card__title">
                     {{ t('instructors.directory.label') }}
                 </h2>
-                <InstituteDirectoryPicker v-model="draft.institute" :error="errors.requested_institute_id" />
+                <InstituteDirectoryPicker
+                    v-model="draft.institute"
+                    purpose="student"
+                    :error="errors.requested_institute_id"
+                />
             </section>
 
             <section class="panel-card" aria-labelledby="guardian-enrol-child">

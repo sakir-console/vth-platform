@@ -165,6 +165,7 @@ onMounted(run);
                         :title="t('instructors.detail.feedbackHeading')"
                         :message="application.feedback.note"
                     />
+                    <PanelAlert v-if="application.paused" tone="warning" :message="t('features.paused.applicant')" />
 
                     <div class="p-actions">
                         <button

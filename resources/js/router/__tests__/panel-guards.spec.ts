@@ -120,6 +120,51 @@ describe('panel route guards (navigation only)', () => {
         expect(router.currentRoute.value.name).toBe('account');
     });
 
+    it('opens only the institute pages delegated to an instructor', async () => {
+        const { router } = setup(
+            makeMe({
+                contexts: [{ ...instituteContext, roles: ['instructor'] }],
+                permissions: [
+                    {
+                        scope: 'institute',
+                        institute_id: INSTITUTE_ID,
+                        keys: ['institute.instructor_workspace.view', 'institute.instructor_applications.view'],
+                    },
+                ],
+            }),
+        );
+
+        await router.push(`/institute/${INSTITUTE_ID}/instructor-applications`);
+        expect(router.currentRoute.value.name).toBe('institute-instructor-applications');
+
+        for (const path of ['', '/members', `/memberships/01JABCDEFGHJKMNPQRSTVWXYZ4/permissions`]) {
+            await router.push(`/institute/${INSTITUTE_ID}${path}`);
+            expect(router.currentRoute.value.name).toBe('account');
+        }
+    });
+
+    it('opens Instructor permissions only with their view permission', async () => {
+        const permissionsPage = `/institute/${INSTITUTE_ID}/memberships/01JABCDEFGHJKMNPQRSTVWXYZ4/permissions`;
+        const withView = setup(
+            makeMe({
+                contexts: [instituteContext],
+                permissions: [
+                    {
+                        ...instituteAdminPermissions,
+                        keys: [...instituteAdminPermissions.keys, 'institute.instructor_permissions.view'],
+                    },
+                ],
+            }),
+        );
+
+        await withView.router.push(permissionsPage);
+        expect(withView.router.currentRoute.value.name).toBe('institute-member-permissions');
+
+        const without = setup(makeMe({ contexts: [instituteContext], permissions: [instituteAdminPermissions] }));
+        await without.router.push(permissionsPage);
+        expect(without.router.currentRoute.value.name).toBe('account');
+    });
+
     it('keeps accounts without an institute out of the instructor panel', async () => {
         const { router } = setup(makeMe());
 

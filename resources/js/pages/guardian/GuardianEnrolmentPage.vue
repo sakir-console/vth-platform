@@ -215,6 +215,7 @@ onMounted(run);
                         :title="t('guardians.application.feedbackHeading')"
                         :message="application.feedback.note"
                     />
+                    <PanelAlert v-if="application.paused" tone="warning" :message="t('features.paused.applicant')" />
 
                     <div v-if="application.allowed_actions.withdraw" class="p-actions">
                         <button type="button" class="btn btn--ghost" @click="openWithdraw">

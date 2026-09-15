@@ -1,5 +1,6 @@
 import type { ApiClient, DataResponse, QueryValue } from './client';
 import { withCsrfRetry } from './csrf';
+import type { InstituteFeatureState } from './features';
 
 export type ApplicationStatus =
     'draft' | 'pending_global_approval' | 'more_information_required' | 'approved' | 'rejected' | 'withdrawn';
@@ -211,6 +212,8 @@ export interface InstituteAdminView extends InstituteProfile {
     membership: InstituteMember & { permissions: string[] };
     setup: { approved: boolean; profile_confirmed: boolean; complete: boolean };
     has_source_application: boolean;
+    /** Whether each feature is on at this institute (set by VTH). */
+    features: InstituteFeatureState[];
 }
 
 export interface PlatformInstitute extends InstituteProfile {

@@ -87,6 +87,7 @@ export interface StudentAccountSummary {
 export interface GuardianStudentApplication extends StudentApplicationSummary {
     applicant_message: string | null;
     declaration_accepted_at: string | null;
+    paused: boolean;
     allowed_actions: { resubmit: boolean; withdraw: boolean; set_student_password: boolean };
     /** Present only while the applying guardian's link to the child is verified. */
     student: StudentAccountSummary | null;
@@ -127,6 +128,7 @@ export interface GuardianLink {
     version: number;
     created_at: string;
     institute: LinkInstitute;
+    paused: boolean;
     allowed_actions: { withdraw: boolean; accept: boolean; decline: boolean; revoke: boolean };
     requested_student_username?: string | null;
     is_primary?: boolean;

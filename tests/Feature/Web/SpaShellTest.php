@@ -74,6 +74,7 @@ it('serves institute registration and the panels as noindex shell pages', functi
     'link request' => ['/guardian/links/new', 'guardianPanel'],
     'child' => ['/guardian/children/01jabcdefghjkmnpqrstvwxyz0', 'guardianPanel'],
     'student panel' => ['/student/01jabcdefghjkmnpqrstvwxyz0', 'studentPanel'],
+    'instructor permissions' => ['/institute/01jabcdefghjkmnpqrstvwxyz0/memberships/01jabcdefghjkmnpqrstvwxyz1/permissions', 'institutePanel'],
 ]);
 
 it('answers 404 for panel addresses with malformed record identifiers', function (string $uri) {

@@ -31,6 +31,9 @@ const { data: institute, loading, error, run } = useLoader(() => api.getInstitut
 const completing = ref(false);
 const alert = ref('');
 const notice = ref('');
+const pausedFeatures = computed(() =>
+    (institute.value?.features ?? []).filter((feature) => !feature.enabled).map((feature) => feature.key),
+);
 
 const canComplete = computed(
     () =>
@@ -65,6 +68,12 @@ onMounted(run);
                         {{ localizedName(locale, institute.name, institute.name_en) }}
                     </h2>
                     <p><StatusBadge kind="institute" :status="institute.status" /></p>
+                    <PanelAlert
+                        v-for="feature in pausedFeatures"
+                        :key="feature"
+                        tone="warning"
+                        :message="t('features.paused.staff', { feature: t(`features.names.${feature}`) })"
+                    />
                 </section>
 
                 <section class="panel-card" aria-labelledby="institute-setup">

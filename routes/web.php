@@ -64,6 +64,8 @@ Route::withoutMiddleware($stateless)->group(function () {
     $section('/institute/{institute}/guardian-links', 'institutePanel', 'institute.guardian-links.index');
     $section('/institute/{institute}/students/new', 'institutePanel', 'institute.students.new');
     $section('/institute/{institute}/memberships/{membership}/guardians/new', 'institutePanel', 'institute.memberships.guardians.new');
+    // Instructor permission delegation (Phase 1D-D).
+    $section('/institute/{institute}/memberships/{membership}/permissions', 'institutePanel', 'institute.memberships.permissions');
     $section('/guardians/register', 'guardianRegistration', 'guardians.register');
     $section('/guardian', 'guardianPanel', 'guardian.overview');
     $section('/guardian/enrolments/new', 'guardianPanel', 'guardian.enrolments.new');

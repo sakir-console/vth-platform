@@ -123,7 +123,23 @@ export function createRoutes(): RouteRecordRaw[] {
             path: `/institute/:instituteId(${ULID})`,
             name: 'institute-overview',
             component: () => import('@/pages/institute/InstituteOverviewPage.vue'),
-            meta: { metaKey: 'institutePanel', requiresAuth: true, context: 'institute' },
+            meta: {
+                metaKey: 'institutePanel',
+                requiresAuth: true,
+                context: 'institute',
+                permission: 'institute.profile.view',
+            },
+        },
+        {
+            path: `/institute/:instituteId(${ULID})/memberships/:membershipId(${ULID})/permissions`,
+            name: 'institute-member-permissions',
+            component: () => import('@/pages/institute/InstituteMemberPermissionsPage.vue'),
+            meta: {
+                metaKey: 'institutePanel',
+                requiresAuth: true,
+                context: 'institute',
+                permission: 'institute.instructor_permissions.view',
+            },
         },
         {
             path: `/institute/:instituteId(${ULID})/members`,

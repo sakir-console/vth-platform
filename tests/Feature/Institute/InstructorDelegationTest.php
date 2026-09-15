@@ -21,7 +21,7 @@ beforeEach(function () {
     Storage::fake('institute_documents');
 });
 
-const EMPTY_REVISION = '97d170e1550eee4afc0af065b78cda302a97674c';
+const EMPTY_REVISION = '4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945';
 
 function permissionsPath($institute, InstituteMembership $membership): string
 {
@@ -41,7 +41,7 @@ it('shows an Instructor’s delegable permissions with an empty revision before 
     [$other, $otherAdmin] = readyInstitute('01822222222', '2002');
     $student = studentMemberOf($institute);
 
-    expect(sha1('[]'))->toBe(EMPTY_REVISION);
+    expect(hash('sha256', '[]'))->toBe(EMPTY_REVISION);
 
     actAs($this, $admin)->getJson(permissionsPath($institute, $membership))
         ->assertOk()
