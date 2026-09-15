@@ -1,0 +1,54 @@
+{
+    "description": "Test-only sign-in accounts created by `php artisan vth:testing:auth-accounts` in the _test database. Never used outside automated tests.",
+    "password": "vth-test-only-password",
+    "accounts": [
+        {
+            "key": "guardian",
+            "display_name": "Test Guardian (test only)",
+            "status": "active",
+            "identities": [{ "type": "phone", "value": "01700000001" }]
+        },
+        {
+            "key": "student",
+            "display_name": "Test Student (test only)",
+            "status": "active",
+            "identities": [{ "type": "username", "value": "stest0001" }]
+        },
+        {
+            "key": "staff",
+            "display_name": "Test Staff (test only)",
+            "status": "active",
+            "identities": [
+                { "type": "phone", "value": "01700000002" },
+                { "type": "email", "value": "staff@test.vth.invalid" }
+            ]
+        },
+        {
+            "key": "pending",
+            "display_name": "Test Pending (test only)",
+            "status": "pending",
+            "identities": [{ "type": "phone", "value": "01700000003" }]
+        },
+        {
+            "key": "suspended",
+            "display_name": "Test Suspended (test only)",
+            "status": "suspended",
+            "identities": [{ "type": "phone", "value": "01700000004" }]
+        },
+        {
+            "key": "must_change",
+            "display_name": null,
+            "status": "active",
+            "must_change_password": true,
+            "identities": [{ "type": "username", "value": "stest0002" }]
+        },
+        {
+            "key": "expired_temporary",
+            "display_name": null,
+            "status": "active",
+            "must_change_password": true,
+            "temporary_password_expired": true,
+            "identities": [{ "type": "phone", "value": "01700000005" }]
+        }
+    ]
+}

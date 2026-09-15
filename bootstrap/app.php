@@ -2,6 +2,7 @@
 
 use App\Http\Middleware\SetRequestLocale;
 use App\Support\Api\ApiExceptionRenderer;
+use App\Support\Api\EncodeUnescapedUnicode;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -18,6 +19,12 @@ return Application::configure(basePath: dirname(__DIR__))
         // First-party SPA requests from stateful domains get session + CSRF
         // protection on /api; token clients (Flutter) are unaffected.
         $middleware->statefulApi();
+
+        // Bangla in API JSON is sent as UTF-8, not \uXXXX escapes.
+        $middleware->api(append: [EncodeUnescapedUnicode::class]);
+
+        // API clients get a JSON 401 instead of a redirect to a login page.
+        $middleware->redirectGuestsTo(fn (Request $request) => $request->is('api', 'api/*') ? null : '/login');
 
         // Global so routing failures (404/405) are localized as well; the
         // middleware itself only acts on /api requests.

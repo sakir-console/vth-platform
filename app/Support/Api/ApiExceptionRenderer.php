@@ -50,6 +50,10 @@ final class ApiExceptionRenderer
             $payload['errors'] = $exception->errors();
         }
 
+        if ($exception instanceof ApiException) {
+            $payload = [...$payload, ...$exception->extra()];
+        }
+
         if ($this->debug && $status >= 500) {
             $payload['debug'] = [
                 'exception' => $exception::class,
@@ -57,7 +61,7 @@ final class ApiExceptionRenderer
             ];
         }
 
-        return new JsonResponse($payload, $status, $headers);
+        return new JsonResponse($payload, $status, $headers, EncodeUnescapedUnicode::FLAGS);
     }
 
     /**
@@ -66,6 +70,7 @@ final class ApiExceptionRenderer
     private function classify(Throwable $exception): array
     {
         return match (true) {
+            $exception instanceof ApiException => [$exception->status(), $exception->errorCode(), $exception->headers()],
             $exception instanceof ValidationException => [$exception->status, ApiErrorCode::ValidationFailed, []],
             $exception instanceof AuthenticationException => [401, ApiErrorCode::Unauthenticated, []],
             $exception instanceof AuthorizationException => $this->classifyStatus($exception->hasStatus() ? (int) $exception->status() : 403),

@@ -15,6 +15,15 @@ enum ApiErrorCode: string
     case Unauthenticated = 'auth.unauthenticated';
     case Forbidden = 'auth.forbidden';
     case CsrfTokenMismatch = 'auth.csrf_token_mismatch';
+    case InvalidCredentials = 'auth.invalid_credentials';
+    case TooManyAttempts = 'auth.too_many_attempts';
+    case AccountPending = 'auth.account_pending';
+    case AccountSuspended = 'auth.account_suspended';
+    case TemporaryPasswordExpired = 'auth.temporary_password_expired';
+    case PasswordChangeRequired = 'auth.password_change_required';
+    case CurrentPasswordIncorrect = 'auth.current_password_incorrect';
+    case TokenRequired = 'auth.token_required';
+    case SessionRequired = 'auth.session_required';
     case NotFound = 'resource.not_found';
     case MethodNotAllowed = 'http.method_not_allowed';
     case RateLimited = 'http.rate_limited';

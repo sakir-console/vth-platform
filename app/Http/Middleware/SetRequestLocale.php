@@ -32,7 +32,9 @@ final class SetRequestLocale
 
         $response = $next($request);
 
-        $response->headers->set('Content-Language', $locale);
+        // An authenticated user's stored preference may have replaced the
+        // negotiated locale further down the stack.
+        $response->headers->set('Content-Language', App::getLocale());
         $response->setVary(array_values(array_unique([...$response->getVary(), 'Accept-Language'])));
 
         return $response;
