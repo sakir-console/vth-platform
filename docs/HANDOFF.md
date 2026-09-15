@@ -16,12 +16,18 @@ this file does not repeat them. It contains no secrets.
   authentication).
 - **Phase 1D-A (Global Admin, institute registration and approval): Gate 2
   implemented and committed on `main`; awaiting owner review.**
-- **Not done yet — owner checkpoints:**
-  1. Run the 12 Phase 1D-A migrations on `vth_platform` (preview and preflight
-     in [`database-safety.md`](database-safety.md); needs explicit approval).
-  2. Afterwards, run `php artisan vth:platform:bootstrap-global-admin` on the
-     real database (separate approval; the temporary password is shown only in
-     the operator's terminal and must never be pasted anywhere).
+- **Checkpoint 1 done (2026-09-16):** after the owner's approval and backup,
+  `php artisan migrate` ran the 12 Phase 1D-A migrations on `vth_platform`
+  (batch 2) without errors. Verified read-only afterwards: all 16 migrations
+  ran; the 11 new tables exist; catalog = 2 roles, 9 permissions, 9 links and
+  matches the code (no scope mismatches); both stored generated columns, the
+  six unique indexes and 23 foreign keys present (`audit_logs` has none by
+  design); no other rows in the new tables; 0 platform role assignments;
+  routes, schedule and commands resolve; local-disk storage routes absent.
+- **Checkpoint 2 not done:** the owner runs
+  `php artisan vth:platform:bootstrap-global-admin` personally in an
+  interactive terminal. The temporary password is shown only there and must
+  never be pasted anywhere.
 - Git history must not be rewritten, squashed or amended.
 
 ## V1 decisions that still govern
@@ -59,8 +65,10 @@ one-way `institutes.source_application_id`; "Register your institute" on
 
 ## Database state
 
-- `vth_platform`: still only the Phase 1C migrations (batch 1). Row counts
-  unknown; no Phase 1D-A table exists there yet. Fix-forward only.
+- `vth_platform`: Phase 1C migrations (batch 1) and Phase 1D-A migrations
+  (batch 2). New tables are empty apart from the access catalog; no Global
+  Admin, applications or institutes yet. Row counts of the Phase 1C tables are
+  unknown. Fix-forward only.
 - `vth_platform_test`: migrated with all Phase 1D-A migrations by Pest and the
   Playwright `auth-setup` project; contains test data only (including
   e2e-created applications and institutes).
@@ -86,7 +94,7 @@ The full 230-state parity matrix was not run (no public homepage change).
 
 ## Open items
 
-- Owner checkpoints above (real migration, then bootstrap).
+- Owner checkpoint 2 (Global Admin bootstrap) and manual acceptance testing.
 - Malware scanning of uploaded documents before production (`scan_status`
   records `not_scanned`; reviewers are warned).
 - Retention periods for submitted documents, audit records and IP addresses.

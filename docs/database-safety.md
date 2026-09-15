@@ -38,9 +38,10 @@ is `mysql`, and a test verifies it.
 
 Twelve new, additive migrations (11 tables + 1 catalog-data migration). They
 alter no existing table and backfill nothing. They run on
-`vth_platform_test` through the test suites; **they have not run on
-`vth_platform`** — that needs the owner's approval of the migration list,
-tables, SQL preview, risks and command.
+`vth_platform_test` through the test suites. **On 2026-09-16, after the
+owner approved the migration list, tables, SQL preview, risks and command and
+took a backup, `php artisan migrate` ran them on `vth_platform` as batch 2
+without errors**; the read-only verification is recorded in `HANDOFF.md`.
 
 | Order | Migration | Creates |
 | --- | --- | --- |
