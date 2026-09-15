@@ -20,7 +20,7 @@ uses(RefreshDatabase::class);
 it('keeps the database catalog equal to the code catalog', function () {
     $roles = Role::query()->with('permissions')->orderBy('key')->get();
 
-    expect($roles->pluck('key')->all())->toBe(['global_admin', 'institute_admin', 'instructor']);
+    expect($roles->pluck('key')->all())->toBe(['global_admin', 'guardian', 'institute_admin', 'instructor', 'student']);
 
     foreach (RoleKey::cases() as $role) {
         $stored = $roles->firstWhere('key', $role->value);
@@ -34,19 +34,22 @@ it('keeps the database catalog equal to the code catalog', function () {
         }
     }
 
-    expect(DB::table('permissions')->count())->toBe(15)
-        ->and(RoleKey::Instructor->baseline())->toBe([PermissionKey::InstituteInstructorWorkspaceView]);
+    expect(DB::table('permissions')->count())->toBe(26)
+        ->and(RoleKey::Instructor->baseline())->toBe([PermissionKey::InstituteInstructorWorkspaceView])
+        ->and(RoleKey::Student->baseline())->toBe([PermissionKey::InstituteStudentWorkspaceView])
+        ->and(RoleKey::Guardian->scope()->value)->toBe('account')
+        ->and(RoleKey::Guardian->baseline())->toBe([PermissionKey::GuardianWorkspaceView, PermissionKey::GuardianChildrenView]);
 });
 
 it('is idempotent when the catalog migrations run again', function () {
-    foreach (['2026_09_16_100006_insert_v1_access_catalog.php', '2026_09_17_100003_insert_instructor_access_catalog.php'] as $file) {
+    foreach (['2026_09_16_100006_insert_v1_access_catalog.php', '2026_09_17_100003_insert_instructor_access_catalog.php', '2026_09_18_100005_insert_student_guardian_access_catalog.php'] as $file) {
         $migration = require database_path('migrations/'.$file);
         $migration->up();
     }
 
-    expect(DB::table('roles')->count())->toBe(3)
-        ->and(DB::table('permissions')->count())->toBe(15)
-        ->and(DB::table('role_permissions')->count())->toBe(15);
+    expect(DB::table('roles')->count())->toBe(5)
+        ->and(DB::table('permissions')->count())->toBe(26)
+        ->and(DB::table('role_permissions')->count())->toBe(26);
 });
 
 it('allows one active platform role assignment per user and role, keeping revoked history', function () {

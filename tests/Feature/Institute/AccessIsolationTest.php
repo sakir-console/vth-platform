@@ -50,6 +50,9 @@ it('describes platform and institute roles, contexts and scoped permissions in /
             'institute_id' => $institute->id,
             'keys' => [
                 'institute.application_history.view',
+                'institute.guardian_accounts.create',
+                'institute.guardian_links.decide',
+                'institute.guardian_links.view',
                 'institute.instructor_accounts.create',
                 'institute.instructor_applications.decide',
                 'institute.instructor_applications.request_information',
@@ -58,6 +61,11 @@ it('describes platform and institute roles, contexts and scoped permissions in /
                 'institute.memberships.view',
                 'institute.profile.view',
                 'institute.setup.complete',
+                'institute.student_accounts.create',
+                'institute.student_applications.decide',
+                'institute.student_applications.request_information',
+                'institute.student_applications.view',
+                'institute.student_credentials.reissue',
             ],
         ])
         ->assertJsonPath('data.memberships.0.usable', true);

@@ -27,6 +27,9 @@ trait CommittedTestData
         'login_histories',
         'personal_access_tokens',
         'sessions',
+        'guardian_student_links',
+        'student_application_status_histories',
+        'student_applications',
         'instructor_application_status_histories',
         'instructor_applications',
         'institute_membership_roles',
@@ -36,6 +39,7 @@ trait CommittedTestData
         'institutes',
         'institute_applications',
         'platform_role_assignments',
+        'account_role_assignments',
         'user_identities',
         'users',
     ];
