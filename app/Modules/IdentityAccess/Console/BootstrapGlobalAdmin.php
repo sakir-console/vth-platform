@@ -4,6 +4,7 @@ namespace App\Modules\IdentityAccess\Console;
 
 use App\Modules\IdentityAccess\Access\RoleKey;
 use App\Modules\IdentityAccess\Auth\RevokeUserAccess;
+use App\Modules\IdentityAccess\Enums\AccessScope;
 use App\Modules\IdentityAccess\Enums\AccountStatus;
 use App\Modules\IdentityAccess\Enums\IdentityType;
 use App\Modules\IdentityAccess\Identity\IdentifierNormalizer;
@@ -75,7 +76,7 @@ final class BootstrapGlobalAdmin extends Command
             return self::FAILURE;
         }
 
-        $role = Role::query()->where('key', RoleKey::GlobalAdmin->value)->first();
+        $role = Role::query()->where('key', RoleKey::GlobalAdmin->value)->where('scope', AccessScope::Platform)->first();
 
         if ($role === null) {
             $this->components->error('The access catalog is missing. Run the approved migrations first.');

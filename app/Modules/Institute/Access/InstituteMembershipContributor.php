@@ -53,6 +53,8 @@ final class InstituteMembershipContributor implements ContributesAccountAccess
                 'membership_id' => $membership->id,
                 'institute_name' => $institute->name,
                 'institute_name_en' => $institute->name_en,
+                // Which panels this context opens; each request is still authorised by permission.
+                'roles' => $roleKeys,
             ];
 
             $permissions[] = [

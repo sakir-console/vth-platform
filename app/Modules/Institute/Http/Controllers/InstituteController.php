@@ -11,6 +11,7 @@ use App\Modules\Institute\Http\Resources\ApplicationPresenter;
 use App\Modules\Institute\Http\Resources\InstitutePresenter;
 use App\Modules\Institute\Models\InstituteApplication;
 use App\Modules\Institute\Models\InstituteMembership;
+use App\Modules\Institute\Support\InstructorCredentialEligibility;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -28,9 +29,10 @@ final class InstituteController extends Controller
         return response()->json(['data' => InstitutePresenter::forInstituteAdmin($context)]);
     }
 
-    public function memberships(CurrentInstitute $context): JsonResponse
+    public function memberships(CurrentInstitute $context, InstructorCredentialEligibility $eligibility): JsonResponse
     {
         $context->authorize(PermissionKey::InstituteMembershipsView);
+        $canReissue = $context->can(PermissionKey::InstituteInstructorCredentialsReissue);
 
         return response()->json([
             'data' => InstituteMembership::query()
@@ -39,7 +41,11 @@ final class InstituteController extends Controller
                 ->orderBy('activated_at')
                 ->orderBy('id')
                 ->get()
-                ->map(fn (InstituteMembership $membership) => InstitutePresenter::membership($membership))
+                ->map(fn (InstituteMembership $membership) => [
+                    ...InstitutePresenter::membership($membership),
+                    // A display hint only; the reissue action re-checks every condition under lock.
+                    'temporary_password_reissuable' => $canReissue && $eligibility->reissuable($membership->user, $context->institute->id),
+                ])
                 ->all(),
         ]);
     }

@@ -14,12 +14,13 @@ enum RoleKey: string
 {
     case GlobalAdmin = 'global_admin';
     case InstituteAdmin = 'institute_admin';
+    case Instructor = 'instructor';
 
     public function scope(): AccessScope
     {
         return match ($this) {
             self::GlobalAdmin => AccessScope::Platform,
-            self::InstituteAdmin => AccessScope::Institute,
+            self::InstituteAdmin, self::Instructor => AccessScope::Institute,
         };
     }
 
@@ -41,6 +42,16 @@ enum RoleKey: string
                 PermissionKey::InstituteMembershipsView,
                 PermissionKey::InstituteApplicationHistoryView,
                 PermissionKey::InstituteSetupComplete,
+                PermissionKey::InstituteInstructorApplicationsView,
+                PermissionKey::InstituteInstructorApplicationsRequestInformation,
+                PermissionKey::InstituteInstructorApplicationsDecide,
+                PermissionKey::InstituteInstructorAccountsCreate,
+                PermissionKey::InstituteInstructorCredentialsReissue,
+            ],
+            // Deny by default (O-8): only the instructor's own workspace until
+            // Phase 2 assignments and delegated grants exist.
+            self::Instructor => [
+                PermissionKey::InstituteInstructorWorkspaceView,
             ],
         };
     }

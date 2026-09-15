@@ -90,4 +90,22 @@ return [
         ],
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Instructors (Phase 1D-B)
+    |--------------------------------------------------------------------------
+    |
+    | A person may have a limited number of open instructor applications (one
+    | per institute). Accounts created by an Institute Admin get a temporary
+    | password that must be changed at first sign-in within this many hours.
+    |
+    */
+
+    'instructors' => [
+        'max_open_applications' => 3,
+        'registrations_per_hour' => (int) env('VTH_INSTRUCTOR_REGISTRATIONS_PER_HOUR', 5),
+        'temporary_password_ttl_hours' => 72,
+        'directory_results' => 20,
+    ],
+
 ];

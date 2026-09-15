@@ -20,6 +20,12 @@ enum PermissionKey: string
     case InstituteMembershipsView = 'institute.memberships.view';
     case InstituteApplicationHistoryView = 'institute.application_history.view';
     case InstituteSetupComplete = 'institute.setup.complete';
+    case InstituteInstructorApplicationsView = 'institute.instructor_applications.view';
+    case InstituteInstructorApplicationsRequestInformation = 'institute.instructor_applications.request_information';
+    case InstituteInstructorApplicationsDecide = 'institute.instructor_applications.decide';
+    case InstituteInstructorAccountsCreate = 'institute.instructor_accounts.create';
+    case InstituteInstructorCredentialsReissue = 'institute.instructor_credentials.reissue';
+    case InstituteInstructorWorkspaceView = 'institute.instructor_workspace.view';
 
     public function scope(): AccessScope
     {

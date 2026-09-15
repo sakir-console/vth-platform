@@ -35,6 +35,15 @@ enum ApiErrorCode: string
     case ApplicationUploadInProgress = 'institute_application.upload_in_progress';
     case EiinUnavailable = 'institute.eiin_unavailable';
     case MembershipInactive = 'institute.membership_inactive';
+    case InstructorApplicationInvalidTransition = 'instructor_application.invalid_transition';
+    case InstructorApplicationLimitReached = 'instructor_application.limit_reached';
+    case InstructorApplicationDuplicateOpen = 'instructor_application.duplicate_open';
+    case InstructorApplicationAlreadyInstructor = 'instructor_application.already_instructor';
+    case InstructorApplicationMembershipUnavailable = 'instructor_application.membership_unavailable';
+    case InstructorApplicationApplicantIneligible = 'instructor_application.applicant_ineligible';
+    case InstructorApplicationSelfReviewForbidden = 'instructor_application.self_review_forbidden';
+    case InstructorApplicationInstituteUnavailable = 'instructor_application.institute_unavailable';
+    case InstructorTemporaryPasswordUnavailable = 'instructor_account.temporary_password_unavailable';
     case DocumentLimitReached = 'document.limit_reached';
     case DocumentStorageFailed = 'document.storage_failed';
     case MethodNotAllowed = 'http.method_not_allowed';

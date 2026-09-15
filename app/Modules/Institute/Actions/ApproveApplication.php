@@ -3,13 +3,12 @@
 namespace App\Modules\Institute\Actions;
 
 use App\Modules\IdentityAccess\Access\RoleKey;
-use App\Modules\IdentityAccess\Enums\AccessScope;
-use App\Modules\IdentityAccess\Models\Role;
 use App\Modules\IdentityAccess\Models\User;
 use App\Modules\Institute\Enums\ApplicationActorRole;
 use App\Modules\Institute\Enums\ApplicationStatus;
 use App\Modules\Institute\Enums\DocumentStatus;
 use App\Modules\Institute\Enums\InstituteStatus;
+use App\Modules\Institute\Enums\MembershipSource;
 use App\Modules\Institute\Enums\MembershipStatus;
 use App\Modules\Institute\Models\Institute;
 use App\Modules\Institute\Models\InstituteApplication;
@@ -21,7 +20,6 @@ use App\Support\Api\RefusedRequest;
 use App\Support\Audit\AuditRecorder;
 use App\Support\Database\ConcurrentTransaction;
 use Illuminate\Database\UniqueConstraintViolationException;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -42,6 +40,7 @@ final class ApproveApplication
         private readonly ConcurrentTransaction $transaction,
         private readonly RecordApplicationTransition $history,
         private readonly AuditRecorder $audit,
+        private readonly AssignInstituteRole $roles,
     ) {}
 
     public function handle(User $reviewer, string $applicationId, int $version, ?string $applicantNote, ?string $internalNote): Institute
@@ -148,20 +147,13 @@ final class ApproveApplication
             'institute_id' => $institute->id,
             'user_id' => $application->applicant_user_id,
             'status' => MembershipStatus::Active,
-            'source' => 'institute_application',
+            'source' => MembershipSource::InstituteApplication->value,
             'source_application_id' => $application->id,
             'created_by_user_id' => $reviewer->id,
             'activated_at' => now(),
         ])->save();
 
-        $role = Role::query()->where('key', RoleKey::InstituteAdmin->value)->where('scope', AccessScope::Institute)->firstOrFail();
-
-        DB::table('institute_membership_roles')->insert([
-            'membership_id' => $membership->id,
-            'role_id' => $role->id,
-            'granted_by_user_id' => $reviewer->id,
-            'granted_at' => now(),
-        ]);
+        $this->roles->handle($membership, RoleKey::InstituteAdmin, $reviewer);
 
         return $membership;
     }

@@ -5,6 +5,7 @@ namespace App\Modules\Institute;
 use App\Modules\IdentityAccess\Access\AccountAccess;
 use App\Modules\Institute\Access\ApplicantContributor;
 use App\Modules\Institute\Access\InstituteMembershipContributor;
+use App\Modules\Institute\Access\InstructorApplicantContributor;
 use App\Modules\Institute\Console\CleanInstituteDocuments;
 use App\Modules\Institute\Http\Middleware\ResolveInstituteMembership;
 use App\Modules\Institute\Models\InstituteApplication;
@@ -19,7 +20,8 @@ use Illuminate\Support\ServiceProvider;
 
 /**
  * Institutes, memberships and institute registration applications
- * (Phase 1D-A).
+ * (Phase 1D-A); instructor applications, instructor accounts and the
+ * instructor workspace (Phase 1D-B).
  */
 final class InstituteServiceProvider extends ServiceProvider
 {
@@ -27,7 +29,7 @@ final class InstituteServiceProvider extends ServiceProvider
 
     public function register(): void
     {
-        $this->app->tag([InstituteMembershipContributor::class, ApplicantContributor::class], AccountAccess::TAG);
+        $this->app->tag([InstituteMembershipContributor::class, ApplicantContributor::class, InstructorApplicantContributor::class], AccountAccess::TAG);
     }
 
     public function boot(Router $router): void
@@ -39,7 +41,7 @@ final class InstituteServiceProvider extends ServiceProvider
         $this->configureRateLimiting();
 
         if (! $this->app->routesAreCached()) {
-            foreach (['application', 'document', 'institute'] as $parameter) {
+            foreach (['application', 'document', 'institute', 'membership'] as $parameter) {
                 Route::pattern($parameter, self::ULID);
             }
 
@@ -64,5 +66,16 @@ final class InstituteServiceProvider extends ServiceProvider
         RateLimiter::for('institute-application-drafts', fn (Request $request) => Limit::perHour(10)->by('institute-drafts:'.$user($request)));
 
         RateLimiter::for('institute-application-uploads', fn (Request $request) => Limit::perHour(30)->by('institute-uploads:'.$user($request)));
+
+        RateLimiter::for('institute-directory', fn (Request $request) => Limit::perMinute(60)->by('institute-directory:'.$request->ip()));
+
+        RateLimiter::for('instructor-registration', fn (Request $request) => Limit::perHour((int) config('vth.instructors.registrations_per_hour'))
+            ->by('instructor-registration:'.$request->ip()));
+
+        RateLimiter::for('instructor-applications', fn (Request $request) => Limit::perHour(10)->by('instructor-applications:'.$user($request)));
+
+        RateLimiter::for('instructor-accounts', fn (Request $request) => Limit::perHour(20)->by('instructor-accounts:'.$user($request)));
+
+        RateLimiter::for('instructor-credentials', fn (Request $request) => Limit::perHour(10)->by('instructor-credentials:'.$user($request)));
     }
 }
