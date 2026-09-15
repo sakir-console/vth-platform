@@ -193,10 +193,39 @@ Three new, additive migrations (2 tables + 1 catalog-data migration). They
 alter no existing table and backfill nothing: a missing feature-state row means
 the feature's declared default (all three enabled), so existing institutes
 keep their behaviour. They run on `vth_platform_test` through the test suites.
-**They have not run on `vth_platform`**; `migrate:status` there shows 24 run
-and exactly these 3 pending. Running them needs the separate owner migration
-checkpoint (migration list, SQL preview from `migrate --pretend`, risks,
-backup, command).
+**After the owner approved the migration list, catalog effects, SQL preview
+(`migrate --pretend`), risks and command and took a backup, `php artisan
+migrate` ran them on `vth_platform` as batch 5 without errors.** Preflight:
+resolved database `vth_platform`, clean working tree at `4b57c47`,
+`migrate:status` with 24 run and exactly these 3 pending.
+
+Read-only verification after the run:
+
+- `migrate:status`: all 27 migrations ran (batch 5 for these three).
+- `institute_feature_states` (0 rows): columns as proposed; restrict foreign
+  keys to `institutes` and `users` (changed by); unique
+  `institute_feature_states_unique` (institute_id, feature_key); CHECKs
+  `institute_feature_states_feature_check` (the three feature keys) and
+  `institute_feature_states_version_check` (`version >= 1`).
+- `membership_permission_grants` (0 rows): stored generated
+  `active_permission_id` (`case when revoked_at is null then permission_id
+  end`); unique `membership_permission_grants_active_unique` (membership_id,
+  active_permission_id); restrict foreign keys to `institute_memberships`,
+  `permissions` and `users` (granted by, revoked by).
+- Catalog: 5 roles, 30 permissions, 30 links; exactly four permissions and four
+  links added (`global_admin` → `platform.institute_features.view|manage`,
+  `institute_admin` → `institute.instructor_permissions.view|manage`), none
+  removed. Links by role: global_admin 7, institute_admin 19, instructor 1,
+  student 1, guardian 2. Permissions by scope: platform 7, institute 21,
+  account 2.
+- Feature defaults: no feature-state rows and no grants were created; every
+  existing institute resolves all three features as enabled.
+- Existing data unchanged: all other tables (users, identities, sessions,
+  login histories, tokens, platform and account role assignments, institutes,
+  memberships and roles, institute, instructor and student applications,
+  documents, histories, guardian links, audit logs) had identical row counts
+  and content hashes before and after; only `migrations`, `permissions` and
+  `role_permissions` gained the intended rows.
 
 | Order | Migration | Creates |
 | --- | --- | --- |

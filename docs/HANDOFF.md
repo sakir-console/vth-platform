@@ -42,20 +42,20 @@ this file does not repeat them. It contains no secrets.
   else 404; verified links only; no notes or reasons; `no-store`). The
   existing guardian-links list was not reused because it returns internal
   notes and has no per-student filter.
-- **Phase 1D-D Gate 2 (implemented, awaiting the migration checkpoint and
-  owner acceptance)**: institute feature control (Global Admin) and Instructor
-  permission delegation (Institute Admin), option A only. Effective
+- **Phase 1D-D Gate 2 (implemented and migrated; acceptance waits for the
+  owner's manual testing)**: institute feature control (Global Admin) and
+  Instructor permission delegation (Institute Admin), option A only. Effective
   permissions, feature gates, restricted review, concurrency and the Vue
   screens are in place; see `architecture.md` "Feature control and Instructor
-  delegation" and D-093…D-101. The three migrations have **not** run on
-  `vth_platform`.
+  delegation" and D-093…D-101. The three migrations ran on `vth_platform`
+  after owner approval and backup (batch 5, verified).
 - Git: branch `main`. Phase 1D-C commits: `0f46f32` (API), `d4b5d25` (tests),
   `4a6b1df` (error-code fix), `9c53327` (pages), `f284ce4` (page and browser
   tests), `68f1244` and `47831b4` (docs), `4c59d7f` (migration record),
   `f5cf720` and `3c01a20` (members-list follow-ups). Phase 1D-D: `2cff627`
   (effective permissions), `1661323` (feature control, applicant gates,
   delegation API), `0641b61` (Vue screens, `paused_permissions`, SHA-256
-  revision), then the docs commit.
+  revision), `4b57c47` (docs), then the migration record.
 - Git history must not be rewritten, squashed or amended.
 
 ## Governing decisions (preserve)
@@ -102,19 +102,20 @@ this file does not repeat them. It contains no secrets.
 
 ## Database state
 
-- `vth_platform`: all 24 migrations ran — Phase 1C (batch 1), 1D-A (batch 2),
+- `vth_platform`: all 27 migrations ran — Phase 1C (batch 1), 1D-A (batch 2),
   1D-B (batch 3) and 1D-C (batch 4: `account_role_assignments`,
   `student_applications`, `student_application_status_histories`,
   `guardian_student_links`, student/guardian access catalog), run after owner
   approval and backup and verified read-only (schema, CHECKs, generated
   unique indexes, catalog 5/26/26 with correct scopes, existing data unchanged
   by content hash; see `database-safety.md`). Fix-forward only.
-- Phase 1D-D: 3 migrations **pending on `vth_platform`**
-  (`2026_09_19_100001_create_institute_feature_states_table`,
-  `…100002_create_membership_permission_grants_table`,
-  `…100003_insert_feature_delegation_catalog`; catalog becomes 5/30/30).
-  `migrate:status` and `migrate --pretend` were read only. Run only after the
-  owner approves the migration checkpoint and takes a backup.
+- Phase 1D-D (batch 5: `institute_feature_states`,
+  `membership_permission_grants`, feature/delegation catalog) ran after owner
+  approval and backup and was verified read-only: schema, restrict foreign
+  keys, CHECKs, generated unique index, catalog 5/30/30 with exactly the four
+  intended permissions and links, no feature rows or grants created (all
+  three features resolve enabled), all other tables unchanged by count and
+  content hash (see `database-safety.md`).
 - The owner has real Global Admin, Institute Admin and instructor data from
   manual testing. **Do not assume the database is empty**; row counts are
   unknown. Never record or print credentials.
@@ -201,11 +202,9 @@ reviewed).
 
 ## Next
 
-1. Phase 1D-D migration checkpoint: the owner reviews the three migrations,
-   catalog effects, SQL preview and risks, takes a backup and approves
-   `php artisan migrate` on `vth_platform`; then verify read-only.
-2. Owner manual testing and acceptance of Phase 1D-D. Academic and content
-   work (Phase 2) stays out of scope until briefed.
+1. Owner manual testing and acceptance of Phase 1D-D (migration done). Do not
+   start the next phase; academic and content work (Phase 2) stays out of
+   scope until briefed.
 
 ## Working rules
 
