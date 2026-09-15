@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\SetRequestLocale;
+use App\Support\Api\ApiException;
 use App\Support\Api\ApiExceptionRenderer;
 use App\Support\Api\EncodeUnescapedUnicode;
 use Illuminate\Foundation\Application;
@@ -31,6 +32,9 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->append(SetRequestLocale::class);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
+        // Expected API outcomes (wrong password, rate limit, account status) are not errors to log.
+        $exceptions->dontReport([ApiException::class]);
+
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api', 'api/*') || $request->expectsJson(),
         );

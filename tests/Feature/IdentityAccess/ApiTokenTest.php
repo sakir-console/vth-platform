@@ -97,13 +97,43 @@ it('refuses to revoke "the current token" for a browser session', function () {
 it('keeps at most 10 tokens per user, dropping the least recently used', function () {
     $user = accountWith();
 
+    // Spaced out so the per-IP burst limit (10 per minute) is not reached.
     foreach (range(1, 12) as $index) {
         issueToken($this, device: "Device {$index}");
-        $this->travel(1)->seconds();
+        $this->travel(7)->seconds();
     }
 
     expect($user->tokens()->count())->toBe(10)
         ->and($user->tokens()->pluck('name')->all())->not->toContain('Device 1')->not->toContain('Device 2');
+});
+
+it('answers the per-IP token burst limit with 429 and the stable code', function () {
+    accountWith();
+
+    foreach (range(1, 10) as $index) {
+        issueToken($this, device: "Device {$index}");
+    }
+
+    $this->postJson('/api/v1/auth/tokens', [...signInPayload(), 'device_name' => 'One too many'])
+        ->assertStatus(429)
+        ->assertJsonPath('code', 'auth.too_many_attempts')
+        ->assertHeader('Retry-After');
+});
+
+it('answers the per-IP session sign-in burst limit with 429 and the stable code', function () {
+    config(['sanctum.stateful' => ['localhost']]);
+
+    foreach (range(1, 20) as $index) {
+        $this->withHeaders(browserHeaders())
+            ->postJson('/api/v1/auth/session', signInPayload(sprintf('0171%07d', $index), 'wrong password'))
+            ->assertStatus(422);
+    }
+
+    $this->withHeaders(browserHeaders())
+        ->postJson('/api/v1/auth/session', signInPayload('01719999999', 'wrong password'))
+        ->assertStatus(429)
+        ->assertJsonPath('code', 'auth.too_many_attempts')
+        ->assertHeader('Retry-After');
 });
 
 it('stops accepting a token after it expires', function () {

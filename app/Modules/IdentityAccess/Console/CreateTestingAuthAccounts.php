@@ -75,10 +75,14 @@ final class CreateTestingAuthAccounts extends Command
                 DB::table((string) config('session.table', 'sessions'))->where('user_id', $user->getKey())->delete();
 
                 foreach ($identifiers as $index => $identifier) {
-                    UserIdentity::query()->updateOrCreate(
-                        ['type' => $identifier->type, 'identifier' => $identifier->value],
-                        ['user_id' => $user->getKey(), 'is_primary' => $index === 0 || $identifier->type !== $identifiers[0]->type, 'verified_at' => null],
-                    );
+                    UserIdentity::query()
+                        ->firstOrNew(['type' => $identifier->type, 'identifier' => $identifier->value])
+                        ->forceFill([
+                            'user_id' => $user->getKey(),
+                            'is_primary' => $index === 0 || $identifier->type !== $identifiers[0]->type,
+                            'verified_at' => null,
+                        ])
+                        ->save();
 
                     $rateLimiter->clear($loginLimiter->identifierKey($identifier));
 

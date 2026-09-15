@@ -6,6 +6,7 @@ use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Database\RecordsNotFoundException;
+use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Session\TokenMismatchException;
@@ -35,7 +36,8 @@ final class ApiExceptionRenderer
 
     public function render(Throwable $exception, Request $request): ?JsonResponse
     {
-        if (! $this->shouldRender($request)) {
+        // A prepared response (for example a throttle response) is sent as it is.
+        if (! $this->shouldRender($request) || $exception instanceof HttpResponseException) {
             return null;
         }
 

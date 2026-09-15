@@ -1,14 +1,20 @@
 <?php
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
-use Illuminate\Support\Str;
 
 uses(RefreshDatabase::class);
 
 function tableNames(): array
 {
-    return collect(Schema::getTableListing())->map(fn (string $table) => Str::afterLast($table, '.'))->sort()->values()->all();
+    // The application user can see both of its databases; only the test database counts here.
+    return collect(Schema::getTables())
+        ->where('schema', DB::connection()->getDatabaseName())
+        ->pluck('name')
+        ->sort()
+        ->values()
+        ->all();
 }
 
 it('creates only the approved Phase 1C tables', function () {

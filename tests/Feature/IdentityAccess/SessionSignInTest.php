@@ -64,10 +64,11 @@ it('answers wrong passwords, unknown identifiers, inactive accounts and missing 
         signInPayload('01912345678'),
     ])->map(fn (array $payload) => $this->withHeaders(browserHeaders())->postJson('/api/v1/auth/session', $payload));
 
-    $responses->each(fn ($response) => $response->assertStatus(422)->assertExactJson([
-        'message' => trans('api.errors.auth_invalid_credentials', [], 'bn'),
-        'code' => 'auth.invalid_credentials',
-    ]));
+    $responses->each(fn ($response) => $response->assertStatus(422)->assertJsonPath('code', 'auth.invalid_credentials'));
+
+    // Byte-identical bodies with nothing beyond the message and code: no hint which case occurred.
+    expect($responses->map->getContent()->unique())->toHaveCount(1)
+        ->and(array_keys($responses->first()->json()))->toBe(['message', 'code']);
 
     $this->assertGuest('web');
 });
