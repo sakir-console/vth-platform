@@ -1,25 +1,40 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createMemoryHistory } from 'vue-router';
 
-import { createAppRouter, visualFixturesEnabled } from '..';
+import { createAppRouter } from '..';
 
 describe('router', () => {
     beforeEach(() => {
         // jsdom does not implement scrolling; scrollBehavior calls it on navigation.
         vi.stubGlobal('scrollTo', vi.fn());
-        document.head.querySelector('meta[name="vth-visual-fixtures"]')?.remove();
     });
 
-    it('serves the homepage and login page', async () => {
+    it('serves the public, sign-in and account pages with their metadata', async () => {
         const router = createAppRouter(createMemoryHistory());
 
-        await router.push('/');
-        expect(router.currentRoute.value.name).toBe('home');
-        expect(router.currentRoute.value.meta.metaKey).toBe('home');
+        for (const [path, name, metaKey] of [
+            ['/', 'home', 'home'],
+            ['/login', 'login', 'login'],
+            ['/staff/login', 'staff-login', 'staffLogin'],
+            ['/account', 'account', 'account'],
+            ['/account/password', 'account-password', 'accountPassword'],
+        ] as const) {
+            await router.push(path);
 
-        await router.push('/login');
-        expect(router.currentRoute.value.name).toBe('login');
-        expect(router.currentRoute.value.meta.metaKey).toBe('login');
+            expect(router.currentRoute.value.name).toBe(name);
+            expect(router.currentRoute.value.meta.metaKey).toBe(metaKey);
+        }
+    });
+
+    it('marks sign-in pages as guest-only and account pages as signed-in', () => {
+        const router = createAppRouter(createMemoryHistory());
+        const meta = (name: string) => router.getRoutes().find((route) => route.name === name)?.meta;
+
+        expect(meta('login')?.guestOnly).toBe(true);
+        expect(meta('staff-login')?.guestOnly).toBe(true);
+        expect(meta('account')?.requiresAuth).toBe(true);
+        expect(meta('account-password')).toMatchObject({ requiresAuth: true, allowWhilePasswordChangeRequired: true });
+        expect(meta('home')?.requiresAuth).toBeUndefined();
     });
 
     it('resolves unknown deep links to the not-found page', async () => {
@@ -31,32 +46,12 @@ describe('router', () => {
         expect(router.currentRoute.value.meta.metaKey).toBe('notFound');
     });
 
-    it('does not register visual fixtures unless the server enables them', async () => {
+    it('no longer has the retired OTP-era visual fixture route', async () => {
         const router = createAppRouter(createMemoryHistory());
 
+        await router.push('/__visual/login/otp');
+
         expect(router.hasRoute('visual-login')).toBe(false);
-
-        await router.push('/__visual/login/otp');
         expect(router.currentRoute.value.name).toBe('not-found');
-    });
-
-    it('registers the login visual fixture route when enabled', async () => {
-        const router = createAppRouter(createMemoryHistory(), { visualFixtures: true });
-
-        await router.push('/__visual/login/otp');
-
-        expect(router.currentRoute.value.name).toBe('visual-login');
-        expect(router.currentRoute.value.params.state).toBe('otp');
-    });
-
-    it('reads the fixture flag only from the server-rendered marker', () => {
-        expect(visualFixturesEnabled()).toBe(false);
-
-        const marker = document.createElement('meta');
-        marker.name = 'vth-visual-fixtures';
-        marker.content = 'enabled';
-        document.head.appendChild(marker);
-
-        expect(visualFixturesEnabled()).toBe(true);
     });
 });

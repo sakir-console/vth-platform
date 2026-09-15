@@ -71,6 +71,18 @@ export default defineConfig({
             testMatch: /(interactions|a11y|routes)\/.*\.spec\.ts/,
             use: { baseURL: CANDIDATE_URL },
         },
+        {
+            // Migrates vth_platform_test and resets the test-only accounts (guarded command).
+            name: 'auth-setup',
+            testMatch: /auth\/auth\.setup\.ts/,
+        },
+        {
+            // Full-stack password sign-in against the test database.
+            name: 'auth',
+            testMatch: /auth\/.*\.spec\.ts/,
+            dependencies: ['auth-setup'],
+            use: { baseURL: CANDIDATE_URL },
+        },
     ],
     webServer: [
         {
@@ -83,7 +95,14 @@ export default defineConfig({
             command: 'php artisan serve --host=127.0.0.1 --port=8010',
             url: `${CANDIDATE_URL}/up`,
             reuseExistingServer: false,
-            env: { APP_ENV: 'testing' },
+            // The candidate only ever uses the test database; sessions are stored there.
+            env: {
+                APP_ENV: 'testing',
+                DB_DATABASE: 'vth_platform_test',
+                DB_URL: '',
+                SESSION_DRIVER: 'database',
+                SANCTUM_STATEFUL_DOMAINS: '127.0.0.1:8010,localhost:8010',
+            },
             timeout: 60_000,
         },
     ],

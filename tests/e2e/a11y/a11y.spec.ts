@@ -1,6 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, type Page, test, type TestInfo } from '@playwright/test';
 
+import { mockAccount, mockAuthApi } from '../support/auth-mocks';
 import { routeGoogleFonts } from '../support/browser';
 
 /**
@@ -143,20 +144,65 @@ test.describe('accessibility', () => {
         expect(await violations(page, '#faq')).toEqual([]);
     });
 
-    for (const [name, url] of [
-        ['login phone step', '/login'],
-        ['OTP step fixture', '/__visual/login/otp'],
-        ['OTP error fixture', '/__visual/login/otp-error'],
-        ['profile picker fixture', '/__visual/login/profile'],
-        ['welcome fixture', '/__visual/login/welcome'],
-    ] as const) {
-        test(name, async ({ page }) => {
-            await page.goto(url);
-            await page.locator('.auth').waitFor();
+    /*
+     * Authentication pages: all WCAG rules including colour contrast. Functional
+     * text in the card (errors, notices, guidance, links) is not masked or
+     * exempted, in both themes.
+     */
+    const AUTH_STATES = [
+        { name: 'guardian sign-in', url: '/login', signedIn: false, account: mockAccount() },
+        { name: 'staff sign-in', url: '/staff/login', signedIn: false, account: mockAccount() },
+        { name: 'sign-in error', url: '/login', signedIn: false, account: mockAccount(), fail: true },
+        { name: 'account setup required', url: '/account', signedIn: true, account: mockAccount() },
+        {
+            name: 'required password change',
+            url: '/account/password',
+            signedIn: true,
+            account: mockAccount({ must_change_password: true }),
+        },
+    ];
 
-            expect(await violations(page)).toEqual([]);
-        });
+    for (const theme of ['light', 'dark'] as const) {
+        for (const state of AUTH_STATES) {
+            test(`${state.name} (${theme})`, async ({ page }) => {
+                await page.emulateMedia({ reducedMotion: 'reduce', colorScheme: theme });
+                await page.addInitScript((selected) => localStorage.setItem('vth-theme', selected), theme);
+                await mockAuthApi(page, {
+                    signedIn: state.signedIn,
+                    account: state.account,
+                    login: state.fail
+                        ? () => ({ status: 422, body: { message: 'x', code: 'auth.invalid_credentials' } })
+                        : undefined,
+                });
+
+                await page.goto(state.url);
+                await page.locator('.auth-step').waitFor();
+
+                if (state.fail) {
+                    await page.locator('input[name="identifier"]').fill('01712345678');
+                    await page.locator('input[name="password"]').fill('wrong password');
+                    await page.locator('button[type="submit"]').click();
+                    await page.getByRole('alert').first().waitFor();
+                }
+
+                expect(await violations(page)).toEqual([]);
+                expect(await contrastFailures(page, '.auth__card')).toEqual([]);
+            });
+        }
     }
+
+    test('an empty sign-in form shows accessible field errors', async ({ page }) => {
+        await mockAuthApi(page);
+        await page.goto('/login');
+        await page.locator('button[type="submit"]').click();
+
+        const identifier = page.locator('input[name="identifier"]');
+        await expect(identifier).toBeFocused();
+        await expect(identifier).toHaveAttribute('aria-invalid', 'true');
+
+        expect(await violations(page, '.auth__card')).toEqual([]);
+        expect(await contrastFailures(page, '.auth__card')).toEqual([]);
+    });
 
     for (const theme of ['light', 'dark'] as const) {
         test(`homepage adds no colour-contrast failures beyond the approved design (${theme})`, async ({
@@ -177,22 +223,6 @@ test.describe('accessibility', () => {
             await expectNoNewContrastFailures(testInfo, candidate, reference);
         });
     }
-
-    test('login error state adds no colour-contrast failures beyond the approved design', async ({
-        page,
-    }, testInfo) => {
-        await routeGoogleFonts(page);
-
-        await page.goto(`${REFERENCE_URL}/login.html`);
-        await page.locator('#formPhone button[type="submit"]').click();
-        const reference = await contrastFailures(page, '.auth__card');
-
-        await page.goto('/__visual/login/phone-error');
-        await page.locator('.auth').waitFor();
-        const candidate = await contrastFailures(page, '.auth__card');
-
-        await expectNoNewContrastFailures(testInfo, candidate, reference);
-    });
 
     test('the page language is declared and follows the language switch', async ({ page }) => {
         await page.goto('/');

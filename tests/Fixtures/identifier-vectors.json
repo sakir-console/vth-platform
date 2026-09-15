@@ -1,0 +1,39 @@
+{
+    "description": "Shared identifier normalisation vectors: [input, canonical] pairs and invalid inputs.",
+    "phone": {
+        "valid": [
+            ["01712345678", "+8801712345678"],
+            ["০১৭১২৩৪৫৬৭৮", "+8801712345678"],
+            ["+880 1712-345678", "+8801712345678"],
+            ["+৮৮০১৯১২৩৪৫৬৭৮", "+8801912345678"],
+            ["8801312345678", "+8801312345678"],
+            ["1812345678", "+8801812345678"],
+            [" 017 1234 5678 ", "+8801712345678"],
+            ["(017) 1234.5678", "+8801712345678"]
+        ],
+        "invalid": ["", "0171234567", "017123456789", "01212345678", "+12025550100", "01712a45678", "abc", "+880 01712345678"]
+    },
+    "email": {
+        "valid": [
+            ["Rahim@Example.COM", "rahim@example.com"],
+            ["  user.name+tag@gmail.com ", "user.name+tag@gmail.com"],
+            ["test@BÜCHER.de", "test@xn--bcher-kva.de"],
+            ["staff@test.vth.invalid", "staff@test.vth.invalid"]
+        ],
+        "invalid": ["no-at-sign", "a@b", "two@@example.com", "sp ace@example.com", "@example.com", "user@", "রহিম@example.com"]
+    },
+    "username": {
+        "valid": [
+            ["stest0001", "stest0001"],
+            ["S20260042", "s20260042"],
+            [" rahim.khan ", "rahim.khan"],
+            ["ab_c-d1", "ab_c-d1"]
+        ],
+        "invalid": ["abc", "1234567", "42", "_start", "end.", "double..dot", "admin", "রহিম", "a b c d", "abcdefghijklmnopqrstuvwxyz1234567", "s-"]
+    },
+    "masking": [
+        ["phone", "+8801712345678", "+880 17•• •••• 78"],
+        ["email", "rahim@example.com", "ra•••@e•••.com"],
+        ["username", "stest0001", "stest0001"]
+    ]
+}
