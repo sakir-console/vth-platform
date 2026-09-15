@@ -77,10 +77,11 @@ export function createFeatureApi(client: ApiClient) {
                     }),
                 ),
             ),
-        memberPermissions: (instituteId: string, membershipId: string) =>
+        memberPermissions: (instituteId: string, membershipId: string, signal?: AbortSignal) =>
             data(
                 client.get<DataResponse<MemberPermissions>>(
                     `institutes/${instituteId}/memberships/${membershipId}/permissions`,
+                    { signal },
                 ),
             ),
         /** Sends only the permissions to change; unlisted grants stay as they are. */

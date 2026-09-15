@@ -10,6 +10,7 @@ import StatusBadge from '@/components/panel/StatusBadge.vue';
 import { useInstituteApi } from '@/composables/useInstituteApi';
 import { useLoader } from '@/composables/useLoader';
 import { useAdminNav } from '@/composables/usePanelNav';
+import { vScrollRegion } from '@/directives/scrollRegion';
 import PanelLayout from '@/layouts/PanelLayout.vue';
 import { localizedName } from '@/utils/institutes';
 
@@ -27,12 +28,15 @@ function text(value: unknown): string {
     return typeof value === 'string' ? value : '';
 }
 
-const { data, loading, error, run } = useLoader(() =>
-    api.listInstitutes({
-        q: text(route.query.q) || undefined,
-        status: text(route.query.status) || undefined,
-        page: Number(text(route.query.page) || 1),
-    }),
+const { data, loading, error, run } = useLoader((signal) =>
+    api.listInstitutes(
+        {
+            q: text(route.query.q) || undefined,
+            status: text(route.query.status) || undefined,
+            page: Number(text(route.query.page) || 1),
+        },
+        signal,
+    ),
 );
 
 watch(
@@ -90,7 +94,7 @@ function go(page: number): void {
         <LoadState :loading="loading" :error="error" @retry="run">
             <template v-if="data">
                 <p v-if="data.data.length === 0" class="p-empty">{{ t('admin.institutes.empty') }}</p>
-                <div v-else class="data-table-wrap">
+                <div v-else v-scroll-region class="data-table-wrap">
                     <table class="data-table">
                         <caption class="sr-only">
                             {{

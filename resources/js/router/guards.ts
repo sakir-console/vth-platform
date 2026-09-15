@@ -1,7 +1,8 @@
 import type { Pinia } from 'pinia';
 import type { RouteLocationNormalized, RouteLocationRaw, Router } from 'vue-router';
 
-import { useAuthStore } from '@/stores/auth';
+import { FEATURE_KEYS } from '@/api/features';
+import { type AccessDenial, useAuthStore } from '@/stores/auth';
 
 const SIGN_IN_PATHS = ['/login', '/staff/login'];
 
@@ -23,7 +24,9 @@ export function safeRedirect(value: unknown): string | null {
     return candidate;
 }
 
-function hasContext(auth: ReturnType<typeof useAuthStore>, to: RouteLocationNormalized): boolean {
+type AuthStore = ReturnType<typeof useAuthStore>;
+
+function hasContext(auth: AuthStore, to: RouteLocationNormalized): boolean {
     if (to.meta.context === 'platform') {
         return auth.hasPlatformContext;
     }
@@ -37,6 +40,50 @@ function hasContext(auth: ReturnType<typeof useAuthStore>, to: RouteLocationNorm
     }
 
     return true;
+}
+
+/**
+ * Why a page was refused, from the account's current /me only. A reason is
+ * given only when /me confirms it; otherwise (for example an institute the
+ * account has no membership of) the reason is unknown, which reveals nothing.
+ */
+export function denialFor(auth: AuthStore, to: RouteLocationNormalized): AccessDenial {
+    if (to.meta.context === 'platform') {
+        return { reason: 'permission_denied' };
+    }
+
+    if (to.meta.context !== 'institute') {
+        return { reason: 'unknown' };
+    }
+
+    const instituteId = String(to.params.instituteId ?? '').toLowerCase();
+    const membership = (auth.user?.memberships ?? []).find(
+        (candidate) => candidate.institute.id.toLowerCase() === instituteId,
+    );
+
+    if (membership !== undefined && !membership.usable) {
+        return { reason: 'membership_inactive' };
+    }
+
+    const context = auth.instituteContexts.find((candidate) => candidate.institute_id.toLowerCase() === instituteId);
+
+    if (context === undefined || to.meta.permission === undefined) {
+        return { reason: 'unknown' };
+    }
+
+    if ((context.paused_permissions ?? []).includes(to.meta.permission)) {
+        const disabled = FEATURE_KEYS.filter((feature) => (context.disabled_features ?? []).includes(feature));
+
+        // Name the feature only when exactly one is off; otherwise the page cannot tell which one applies.
+        return { reason: 'feature_disabled', feature: disabled.length === 1 ? (disabled[0] ?? null) : null };
+    }
+
+    return { reason: 'permission_denied' };
+}
+
+/** Student and guardian pages send guests to /login; other panels to staff sign-in. */
+function guestSignIn(to: RouteLocationNormalized): 'login' | 'staff-login' {
+    return to.meta.audience !== 'learner' && to.meta.context ? 'staff-login' : 'login';
 }
 
 /**
@@ -60,7 +107,7 @@ export function installAuthGuards(router: Router, pinia?: Pinia): void {
         }
 
         if (to.meta.requiresAuth && auth.status !== 'authenticated') {
-            return { name: to.meta.context ? 'staff-login' : 'login', query: { redirect: to.fullPath } };
+            return { name: guestSignIn(to), query: { redirect: to.fullPath } };
         }
 
         if (to.meta.guestOnly && auth.status === 'authenticated') {
@@ -78,10 +125,13 @@ export function installAuthGuards(router: Router, pinia?: Pinia): void {
         }
 
         if (to.meta.requiresAuth && !hasContext(auth, to)) {
-            // Access may have changed since /me was read (for example an approval).
+            // Access may have changed since /me was read (an approval, a paused feature, a removed permission).
             await auth.bootstrap(true).catch(() => undefined);
 
             if (!hasContext(auth, to)) {
+                // The account page has no context requirement, so this can never redirect in a loop.
+                auth.denyAccess(denialFor(auth, to));
+
                 return { name: 'account' };
             }
         }

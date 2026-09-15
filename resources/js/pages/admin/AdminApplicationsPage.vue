@@ -13,6 +13,7 @@ import { useDateFormat } from '@/composables/useDateFormat';
 import { useInstituteApi } from '@/composables/useInstituteApi';
 import { useLoader } from '@/composables/useLoader';
 import { useAdminNav } from '@/composables/usePanelNav';
+import { vScrollRegion } from '@/directives/scrollRegion';
 import PanelLayout from '@/layouts/PanelLayout.vue';
 import { DIVISIONS, localizedName } from '@/utils/institutes';
 
@@ -31,15 +32,18 @@ function text(value: unknown): string {
     return typeof value === 'string' ? value : '';
 }
 
-const { data, loading, error, run } = useLoader(() =>
-    api.reviewQueue({
-        status: text(route.query.status) || 'under_review',
-        q: text(route.query.q) || undefined,
-        institute_type: text(route.query.institute_type) || undefined,
-        division: text(route.query.division) || undefined,
-        sort: text(route.query.sort) || undefined,
-        page: Number(text(route.query.page) || 1),
-    }),
+const { data, loading, error, run } = useLoader((signal) =>
+    api.reviewQueue(
+        {
+            status: text(route.query.status) || 'under_review',
+            q: text(route.query.q) || undefined,
+            institute_type: text(route.query.institute_type) || undefined,
+            division: text(route.query.division) || undefined,
+            sort: text(route.query.sort) || undefined,
+            page: Number(text(route.query.page) || 1),
+        },
+        signal,
+    ),
 );
 
 watch(
@@ -145,7 +149,7 @@ function name(application: ApplicationSummary): string {
         <LoadState :loading="loading" :error="error" @retry="run">
             <template v-if="data">
                 <p v-if="data.data.length === 0" class="p-empty">{{ t('admin.queue.empty') }}</p>
-                <div v-else class="data-table-wrap">
+                <div v-else v-scroll-region class="data-table-wrap">
                     <table class="data-table">
                         <caption class="sr-only">
                             {{

@@ -10,6 +10,7 @@ import { useDateFormat } from '@/composables/useDateFormat';
 import { useInstructorApi } from '@/composables/useInstructorApi';
 import { useLoader } from '@/composables/useLoader';
 import { useLocaleFormat } from '@/composables/useLocaleFormat';
+import { vScrollRegion } from '@/directives/scrollRegion';
 import PanelLayout from '@/layouts/PanelLayout.vue';
 import { useAuthStore } from '@/stores/auth';
 import { localizedName } from '@/utils/institutes';
@@ -35,6 +36,10 @@ onMounted(run);
 
 <template>
     <PanelLayout :title="t('instructors.list.title')" :lede="t('instructors.list.lede')">
+        <template #back>
+            <RouterLink class="panel-back" :to="{ name: 'account' }">{{ t('panel.common.backToAccount') }}</RouterLink>
+        </template>
+
         <template #actions>
             <RouterLink
                 v-if="applicant?.can_apply !== false"
@@ -51,7 +56,7 @@ onMounted(run);
         <LoadState :loading="loading" :error="error" @retry="run">
             <template v-if="data">
                 <p v-if="data.data.length === 0" class="p-empty">{{ t('instructors.list.empty') }}</p>
-                <div v-else class="data-table-wrap">
+                <div v-else v-scroll-region class="data-table-wrap">
                     <table class="data-table">
                         <caption class="sr-only">
                             {{

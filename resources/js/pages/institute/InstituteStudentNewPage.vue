@@ -6,7 +6,7 @@
  * kept only in this page's memory until its dialog closes. An existing
  * guardian account is invited instead and must accept; it never changes.
  */
-import { computed, nextTick, onBeforeUnmount, reactive, ref, shallowRef } from 'vue';
+import { computed, nextTick, onBeforeUnmount, reactive, ref, shallowRef, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { onBeforeRouteLeave, RouterLink, useRoute } from 'vue-router';
 
@@ -18,6 +18,7 @@ import PanelAlert from '@/components/panel/PanelAlert.vue';
 import TemporaryPasswordReveal from '@/components/panel/TemporaryPasswordReveal.vue';
 import { useGuardianApi } from '@/composables/useGuardianApi';
 import { useInstituteNav } from '@/composables/usePanelNav';
+import { useRouteScope } from '@/composables/useRouteScope';
 import PanelLayout from '@/layouts/PanelLayout.vue';
 import { useLocaleStore } from '@/stores/locale';
 import { errorMessageOf, fieldErrorsOf } from '@/utils/apiErrors';
@@ -48,12 +49,38 @@ const result = ref<{
 
 const reveal = computed(() => reveals.value[0] ?? null);
 
+const routeScope = useRouteScope('instituteId');
+
+function resetForm(): void {
+    studentName.value = '';
+    withGuardian.value = false;
+    Object.assign(guardian, emptyGuardianDraft());
+    currentPassword.value = '';
+    errors.value = {};
+    alert.value = '';
+    reveals.value = [];
+    result.value = null;
+}
+
+// Another institute or student in the same page: nothing typed or revealed for the previous one stays.
+watch(
+    routeScope,
+    (next) => {
+        if (next !== null) {
+            resetForm();
+        }
+    },
+    { flush: 'sync' },
+);
+
 async function focusFirstError(): Promise<void> {
     await nextTick();
     form.value?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
 }
 
 async function submit(): Promise<void> {
+    const startedFor = routeScope();
+    const stillCurrent = () => routeScope() === startedFor;
     alert.value = '';
     result.value = null;
     const local: Record<string, string> = withGuardian.value ? guardianDraftErrors(guardian, t) : {};
@@ -84,6 +111,9 @@ async function submit(): Promise<void> {
             locale: localeStore.locale,
             guardian: withGuardian.value ? guardianPayload(guardian) : null,
         });
+        if (!stillCurrent()) {
+            return;
+        }
         const name = created.membership.user.display_name ?? studentName.value.trim();
         const guardianName = guardian.display_name.trim();
 
@@ -102,6 +132,9 @@ async function submit(): Promise<void> {
         withGuardian.value = false;
         Object.assign(guardian, emptyGuardianDraft());
     } catch (failure) {
+        if (!stillCurrent()) {
+            return;
+        }
         const fieldErrors = fieldErrorsOf(failure);
 
         if (failure instanceof ApiError && failure.code === 'auth.current_password_incorrect') {

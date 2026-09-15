@@ -18,6 +18,7 @@ import { useDateFormat } from '@/composables/useDateFormat';
 import { useFeatureApi } from '@/composables/useFeatureApi';
 import { useLoader } from '@/composables/useLoader';
 import { useInstituteNav } from '@/composables/usePanelNav';
+import { useRouteScope } from '@/composables/useRouteScope';
 import PanelLayout from '@/layouts/PanelLayout.vue';
 import { errorMessageOf } from '@/utils/apiErrors';
 
@@ -30,7 +31,19 @@ const baseId = useId();
 const instituteId = computed(() => String(route.params.instituteId));
 const membershipId = computed(() => String(route.params.membershipId));
 const nav = useInstituteNav(instituteId);
-const { data, loading, error, run } = useLoader(() => api.memberPermissions(instituteId.value, membershipId.value));
+const { data, loading, error, run, sameScope } = useLoader(
+    (signal) => api.memberPermissions(instituteId.value, membershipId.value, signal),
+    {
+        scope: useRouteScope('instituteId', 'membershipId'),
+        reset: () => {
+            draft.value = {};
+            confirming.value = false;
+            dialogError.value = '';
+            alert.value = '';
+            notice.value = '';
+        },
+    },
+);
 
 const draft = ref<Record<string, boolean>>({});
 const confirming = ref(false);
@@ -117,6 +130,7 @@ function openConfirm(): void {
 }
 
 async function save(): Promise<void> {
+    const stillCurrent = sameScope();
     const current = data.value;
 
     if (current === null) {
@@ -127,16 +141,23 @@ async function save(): Promise<void> {
     dialogError.value = '';
 
     try {
-        data.value = await api.updateMemberPermissions(
+        const updated = await api.updateMemberPermissions(
             instituteId.value,
             membershipId.value,
             current.revision,
             changes.value,
         );
+        if (!stillCurrent()) {
+            return;
+        }
+        data.value = updated;
         confirming.value = false;
         noticeTone.value = 'success';
         notice.value = t('features.memberPermissions.saved');
     } catch (failure) {
+        if (!stillCurrent()) {
+            return;
+        }
         if (failure instanceof ApiError && failure.code === 'resource.conflict') {
             confirming.value = false;
             noticeTone.value = 'warning';

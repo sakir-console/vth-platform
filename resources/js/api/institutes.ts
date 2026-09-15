@@ -266,8 +266,8 @@ export function createInstituteApi(client: ApiClient) {
             data(
                 send(() => client.post<DataResponse<ApplicantApplication>>('institute-applications', { body: input })),
             ),
-        getApplication: (id: string) =>
-            data(client.get<DataResponse<ApplicantApplication>>(`institute-applications/${id}`)),
+        getApplication: (id: string, signal?: AbortSignal) =>
+            data(client.get<DataResponse<ApplicantApplication>>(`institute-applications/${id}`, { signal })),
         updateApplication: (id: string, version: number, input: Partial<ApplicationFields>) =>
             data(
                 send(() =>
@@ -310,10 +310,10 @@ export function createInstituteApi(client: ApiClient) {
             `/api/v1/institute-applications/${id}/documents/${documentId}/download`,
 
         // Global Admin
-        reviewQueue: (filters: ReviewQueueFilters) =>
-            client.get<Paginated<ApplicationSummary>>('admin/institute-applications', { query: filters }),
-        reviewApplication: (id: string) =>
-            data(client.get<DataResponse<ReviewerApplication>>(`admin/institute-applications/${id}`)),
+        reviewQueue: (filters: ReviewQueueFilters, signal?: AbortSignal) =>
+            client.get<Paginated<ApplicationSummary>>('admin/institute-applications', { query: filters, signal }),
+        reviewApplication: (id: string, signal?: AbortSignal) =>
+            data(client.get<DataResponse<ReviewerApplication>>(`admin/institute-applications/${id}`, { signal })),
         requestInformation: (id: string, version: number, message: string, internalNote: string | null) =>
             data(
                 send(() =>
@@ -344,18 +344,22 @@ export function createInstituteApi(client: ApiClient) {
             ),
         reviewerDocumentUrl: (id: string, documentId: string) =>
             `/api/v1/admin/institute-applications/${id}/documents/${documentId}/download`,
-        listInstitutes: (filters: ReviewQueueFilters) =>
-            client.get<Paginated<InstituteSummary>>('admin/institutes', { query: filters }),
-        getPlatformInstitute: (id: string) =>
-            data(client.get<DataResponse<PlatformInstitute>>(`admin/institutes/${id}`)),
+        listInstitutes: (filters: ReviewQueueFilters, signal?: AbortSignal) =>
+            client.get<Paginated<InstituteSummary>>('admin/institutes', { query: filters, signal }),
+        getPlatformInstitute: (id: string, signal?: AbortSignal) =>
+            data(client.get<DataResponse<PlatformInstitute>>(`admin/institutes/${id}`, { signal })),
 
         // Institute Admin (the institute is part of the path and re-authorised by the server)
-        getInstitute: (instituteId: string) =>
-            data(client.get<DataResponse<InstituteAdminView>>(`institutes/${instituteId}`)),
-        getMembers: (instituteId: string) =>
-            data(client.get<DataResponse<InstituteMember[]>>(`institutes/${instituteId}/memberships`)),
-        getInstituteApplication: (instituteId: string) =>
-            data(client.get<DataResponse<InstituteAdminApplication>>(`institutes/${instituteId}/application`)),
+        getInstitute: (instituteId: string, signal?: AbortSignal) =>
+            data(client.get<DataResponse<InstituteAdminView>>(`institutes/${instituteId}`, { signal })),
+        getMembers: (instituteId: string, signal?: AbortSignal) =>
+            data(client.get<DataResponse<InstituteMember[]>>(`institutes/${instituteId}/memberships`, { signal })),
+        getInstituteApplication: (instituteId: string, signal?: AbortSignal) =>
+            data(
+                client.get<DataResponse<InstituteAdminApplication>>(`institutes/${instituteId}/application`, {
+                    signal,
+                }),
+            ),
         completeSetup: (instituteId: string) =>
             data(send(() => client.post<DataResponse<InstituteAdminView>>(`institutes/${instituteId}/setup/complete`))),
     };

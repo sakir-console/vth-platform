@@ -24,6 +24,7 @@ import PanelAlert from '@/components/panel/PanelAlert.vue';
 import { useInstituteApi } from '@/composables/useInstituteApi';
 import { useLoader } from '@/composables/useLoader';
 import { useLocaleFormat } from '@/composables/useLocaleFormat';
+import { useRouteScope } from '@/composables/useRouteScope';
 import PanelLayout from '@/layouts/PanelLayout.vue';
 import { useAuthStore } from '@/stores/auth';
 import { errorMessageOf, fieldErrorsOf } from '@/utils/apiErrors';
@@ -36,7 +37,27 @@ const auth = useAuthStore();
 const api = useInstituteApi();
 
 const id = computed(() => String(route.params.applicationId));
-const { data: application, loading, error, run } = useLoader(() => api.getApplication(id.value));
+const {
+    data: application,
+    loading,
+    error,
+    run,
+    sameScope,
+} = useLoader((signal) => api.getApplication(id.value, signal), {
+    scope: useRouteScope('applicationId'),
+    reset: () => {
+        fields.value = emptyApplicationFields();
+        savedFields.value = '';
+        errors.value = {};
+        alert.value = '';
+        conflict.value = false;
+        notice.value = '';
+        uploadError.value = '';
+        declaration.value = false;
+        responseNote.value = '';
+    },
+    reload: load,
+});
 
 const fields = ref<ApplicationFields>(emptyApplicationFields());
 const savedFields = ref('');
@@ -94,6 +115,7 @@ async function load(): Promise<void> {
 }
 
 async function save(): Promise<void> {
+    const stillCurrent = sameScope();
     if (application.value === null) {
         return;
     }
@@ -105,10 +127,16 @@ async function save(): Promise<void> {
 
     try {
         const updated = await api.updateApplication(application.value.id, application.value.version, fields.value);
+        if (!stillCurrent()) {
+            return;
+        }
         application.value = updated;
         remember(updated.fields);
         notice.value = t('panel.common.saved');
     } catch (failure) {
+        if (!stillCurrent()) {
+            return;
+        }
         fail(failure);
     } finally {
         saving.value = false;
@@ -116,7 +144,11 @@ async function save(): Promise<void> {
 }
 
 async function refreshDocuments(): Promise<void> {
+    const stillCurrent = sameScope();
     const fresh = await api.getApplication(id.value);
+    if (!stillCurrent()) {
+        return;
+    }
 
     if (application.value !== null) {
         application.value = {
@@ -127,6 +159,7 @@ async function refreshDocuments(): Promise<void> {
 }
 
 async function upload(file: File): Promise<void> {
+    const stillCurrent = sameScope();
     if (application.value === null) {
         return;
     }
@@ -137,10 +170,16 @@ async function upload(file: File): Promise<void> {
 
     try {
         await api.uploadDocument(application.value.id, file);
+        if (!stillCurrent()) {
+            return;
+        }
         uploader.value?.reset();
         await refreshDocuments();
         notice.value = t('applications.documents.uploaded');
     } catch (failure) {
+        if (!stillCurrent()) {
+            return;
+        }
         uploadError.value = fieldErrorsOf(failure).file ?? errorMessageOf(failure, t);
     } finally {
         uploading.value = false;
@@ -148,6 +187,7 @@ async function upload(file: File): Promise<void> {
 }
 
 async function remove(document: ApplicationDocument): Promise<void> {
+    const stillCurrent = sameScope();
     if (application.value === null) {
         return;
     }
@@ -157,8 +197,14 @@ async function remove(document: ApplicationDocument): Promise<void> {
 
     try {
         await api.deleteDocument(application.value.id, document.id);
+        if (!stillCurrent()) {
+            return;
+        }
         await refreshDocuments();
     } catch (failure) {
+        if (!stillCurrent()) {
+            return;
+        }
         fail(failure);
     } finally {
         deletingId.value = null;
@@ -166,6 +212,7 @@ async function remove(document: ApplicationDocument): Promise<void> {
 }
 
 async function submit(): Promise<void> {
+    const stillCurrent = sameScope();
     if (application.value === null) {
         return;
     }
@@ -189,9 +236,15 @@ async function submit(): Promise<void> {
 
     try {
         await api.submitApplication(application.value.id, application.value.version, responseNote.value.trim() || null);
+        if (!stillCurrent()) {
+            return;
+        }
         await auth.bootstrap(true);
         await router.push({ name: 'application', params: { applicationId: application.value.id } });
     } catch (failure) {
+        if (!stillCurrent()) {
+            return;
+        }
         fail(failure);
     } finally {
         submitting.value = false;

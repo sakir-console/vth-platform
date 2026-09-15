@@ -19,6 +19,8 @@ declare module 'vue-router' {
         context?: 'platform' | 'institute';
         /** Institute permission the page needs, from GET /api/v1/me. Navigation only. */
         permission?: string;
+        /** Student and guardian pages sign in at /login, staff pages at /staff/login (used when signing out). */
+        audience?: 'learner' | 'staff';
     }
 }
 
@@ -70,25 +72,25 @@ export function createRoutes(): RouteRecordRaw[] {
             path: '/applications',
             name: 'applications',
             component: () => import('@/pages/applications/ApplicationListPage.vue'),
-            meta: { metaKey: 'applications', requiresAuth: true },
+            meta: { audience: 'staff', metaKey: 'applications', requiresAuth: true },
         },
         {
             path: '/applications/new',
             name: 'application-new',
             component: () => import('@/pages/applications/ApplicationNewPage.vue'),
-            meta: { metaKey: 'applications', requiresAuth: true },
+            meta: { audience: 'staff', metaKey: 'applications', requiresAuth: true },
         },
         {
             path: `/applications/:applicationId(${ULID})`,
             name: 'application',
             component: () => import('@/pages/applications/ApplicationDetailPage.vue'),
-            meta: { metaKey: 'applications', requiresAuth: true },
+            meta: { audience: 'staff', metaKey: 'applications', requiresAuth: true },
         },
         {
             path: `/applications/:applicationId(${ULID})/edit`,
             name: 'application-edit',
             component: () => import('@/pages/applications/ApplicationEditPage.vue'),
-            meta: { metaKey: 'applications', requiresAuth: true },
+            meta: { audience: 'staff', metaKey: 'applications', requiresAuth: true },
         },
         {
             path: '/admin',
@@ -99,31 +101,32 @@ export function createRoutes(): RouteRecordRaw[] {
             path: '/admin/applications',
             name: 'admin-applications',
             component: () => import('@/pages/admin/AdminApplicationsPage.vue'),
-            meta: { metaKey: 'adminPanel', requiresAuth: true, context: 'platform' },
+            meta: { audience: 'staff', metaKey: 'adminPanel', requiresAuth: true, context: 'platform' },
         },
         {
             path: `/admin/applications/:applicationId(${ULID})`,
             name: 'admin-application',
             component: () => import('@/pages/admin/AdminApplicationPage.vue'),
-            meta: { metaKey: 'adminPanel', requiresAuth: true, context: 'platform' },
+            meta: { audience: 'staff', metaKey: 'adminPanel', requiresAuth: true, context: 'platform' },
         },
         {
             path: '/admin/institutes',
             name: 'admin-institutes',
             component: () => import('@/pages/admin/AdminInstitutesPage.vue'),
-            meta: { metaKey: 'adminPanel', requiresAuth: true, context: 'platform' },
+            meta: { audience: 'staff', metaKey: 'adminPanel', requiresAuth: true, context: 'platform' },
         },
         {
             path: `/admin/institutes/:instituteId(${ULID})`,
             name: 'admin-institute',
             component: () => import('@/pages/admin/AdminInstitutePage.vue'),
-            meta: { metaKey: 'adminPanel', requiresAuth: true, context: 'platform' },
+            meta: { audience: 'staff', metaKey: 'adminPanel', requiresAuth: true, context: 'platform' },
         },
         {
             path: `/institute/:instituteId(${ULID})`,
             name: 'institute-overview',
             component: () => import('@/pages/institute/InstituteOverviewPage.vue'),
             meta: {
+                audience: 'staff',
                 metaKey: 'institutePanel',
                 requiresAuth: true,
                 context: 'institute',
@@ -135,6 +138,7 @@ export function createRoutes(): RouteRecordRaw[] {
             name: 'institute-member-permissions',
             component: () => import('@/pages/institute/InstituteMemberPermissionsPage.vue'),
             meta: {
+                audience: 'staff',
                 metaKey: 'institutePanel',
                 requiresAuth: true,
                 context: 'institute',
@@ -146,6 +150,7 @@ export function createRoutes(): RouteRecordRaw[] {
             name: 'institute-members',
             component: () => import('@/pages/institute/InstituteMembersPage.vue'),
             meta: {
+                audience: 'staff',
                 metaKey: 'institutePanel',
                 requiresAuth: true,
                 context: 'institute',
@@ -157,6 +162,7 @@ export function createRoutes(): RouteRecordRaw[] {
             name: 'institute-application',
             component: () => import('@/pages/institute/InstituteApplicationPage.vue'),
             meta: {
+                audience: 'staff',
                 metaKey: 'institutePanel',
                 requiresAuth: true,
                 context: 'institute',
@@ -168,6 +174,7 @@ export function createRoutes(): RouteRecordRaw[] {
             name: 'institute-instructor-applications',
             component: () => import('@/pages/institute/InstituteInstructorApplicationsPage.vue'),
             meta: {
+                audience: 'staff',
                 metaKey: 'institutePanel',
                 requiresAuth: true,
                 context: 'institute',
@@ -179,6 +186,7 @@ export function createRoutes(): RouteRecordRaw[] {
             name: 'institute-instructor-application',
             component: () => import('@/pages/institute/InstituteInstructorApplicationPage.vue'),
             meta: {
+                audience: 'staff',
                 metaKey: 'institutePanel',
                 requiresAuth: true,
                 context: 'institute',
@@ -190,6 +198,7 @@ export function createRoutes(): RouteRecordRaw[] {
             name: 'institute-instructor-new',
             component: () => import('@/pages/institute/InstituteInstructorNewPage.vue'),
             meta: {
+                audience: 'staff',
                 metaKey: 'institutePanel',
                 requiresAuth: true,
                 context: 'institute',
@@ -210,25 +219,26 @@ export function createRoutes(): RouteRecordRaw[] {
             path: '/instructor/applications',
             name: 'instructor-applications',
             component: () => import('@/pages/instructors/InstructorApplicationListPage.vue'),
-            meta: { metaKey: 'instructorApplications', requiresAuth: true },
+            meta: { audience: 'staff', metaKey: 'instructorApplications', requiresAuth: true },
         },
         {
             path: '/instructor/applications/new',
             name: 'instructor-application-new',
             component: () => import('@/pages/instructors/InstructorApplicationNewPage.vue'),
-            meta: { metaKey: 'instructorApplications', requiresAuth: true },
+            meta: { audience: 'staff', metaKey: 'instructorApplications', requiresAuth: true },
         },
         {
             path: `/instructor/applications/:applicationId(${ULID})`,
             name: 'instructor-application',
             component: () => import('@/pages/instructors/InstructorApplicationDetailPage.vue'),
-            meta: { metaKey: 'instructorApplications', requiresAuth: true },
+            meta: { audience: 'staff', metaKey: 'instructorApplications', requiresAuth: true },
         },
         {
             path: `/instructor/:instituteId(${ULID})`,
             name: 'instructor-workspace',
             component: () => import('@/pages/instructor/InstructorWorkspacePage.vue'),
             meta: {
+                audience: 'staff',
                 metaKey: 'instructorPanel',
                 requiresAuth: true,
                 context: 'institute',
@@ -240,6 +250,7 @@ export function createRoutes(): RouteRecordRaw[] {
             name: 'institute-student-applications',
             component: () => import('@/pages/institute/InstituteStudentApplicationsPage.vue'),
             meta: {
+                audience: 'staff',
                 metaKey: 'institutePanel',
                 requiresAuth: true,
                 context: 'institute',
@@ -251,6 +262,7 @@ export function createRoutes(): RouteRecordRaw[] {
             name: 'institute-student-application',
             component: () => import('@/pages/institute/InstituteStudentApplicationPage.vue'),
             meta: {
+                audience: 'staff',
                 metaKey: 'institutePanel',
                 requiresAuth: true,
                 context: 'institute',
@@ -262,6 +274,7 @@ export function createRoutes(): RouteRecordRaw[] {
             name: 'institute-guardian-links',
             component: () => import('@/pages/institute/InstituteGuardianLinksPage.vue'),
             meta: {
+                audience: 'staff',
                 metaKey: 'institutePanel',
                 requiresAuth: true,
                 context: 'institute',
@@ -273,6 +286,7 @@ export function createRoutes(): RouteRecordRaw[] {
             name: 'institute-student-new',
             component: () => import('@/pages/institute/InstituteStudentNewPage.vue'),
             meta: {
+                audience: 'staff',
                 metaKey: 'institutePanel',
                 requiresAuth: true,
                 context: 'institute',
@@ -284,6 +298,7 @@ export function createRoutes(): RouteRecordRaw[] {
             name: 'institute-student-guardian-new',
             component: () => import('@/pages/institute/InstituteStudentGuardianNewPage.vue'),
             meta: {
+                audience: 'staff',
                 metaKey: 'institutePanel',
                 requiresAuth: true,
                 context: 'institute',
@@ -305,37 +320,38 @@ export function createRoutes(): RouteRecordRaw[] {
             path: '/guardian',
             name: 'guardian',
             component: () => import('@/pages/guardian/GuardianDashboardPage.vue'),
-            meta: { metaKey: 'guardianPanel', requiresAuth: true },
+            meta: { audience: 'learner', metaKey: 'guardianPanel', requiresAuth: true },
         },
         {
             path: '/guardian/enrolments/new',
             name: 'guardian-enrolment-new',
             component: () => import('@/pages/guardian/GuardianEnrolmentNewPage.vue'),
-            meta: { metaKey: 'guardianPanel', requiresAuth: true },
+            meta: { audience: 'learner', metaKey: 'guardianPanel', requiresAuth: true },
         },
         {
             path: `/guardian/enrolments/:applicationId(${ULID})`,
             name: 'guardian-enrolment',
             component: () => import('@/pages/guardian/GuardianEnrolmentPage.vue'),
-            meta: { metaKey: 'guardianPanel', requiresAuth: true },
+            meta: { audience: 'learner', metaKey: 'guardianPanel', requiresAuth: true },
         },
         {
             path: '/guardian/links/new',
             name: 'guardian-link-new',
             component: () => import('@/pages/guardian/GuardianLinkNewPage.vue'),
-            meta: { metaKey: 'guardianPanel', requiresAuth: true },
+            meta: { audience: 'learner', metaKey: 'guardianPanel', requiresAuth: true },
         },
         {
             path: `/guardian/children/:studentId(${ULID})`,
             name: 'guardian-child',
             component: () => import('@/pages/guardian/GuardianChildPage.vue'),
-            meta: { metaKey: 'guardianPanel', requiresAuth: true },
+            meta: { audience: 'learner', metaKey: 'guardianPanel', requiresAuth: true },
         },
         {
             path: `/student/:instituteId(${ULID})`,
             name: 'student-workspace',
             component: () => import('@/pages/student/StudentWorkspacePage.vue'),
             meta: {
+                audience: 'learner',
                 metaKey: 'studentPanel',
                 requiresAuth: true,
                 context: 'institute',

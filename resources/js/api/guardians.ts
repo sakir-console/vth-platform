@@ -296,8 +296,8 @@ export function createGuardianApi(client: ApiClient) {
         },
         overview: () => data(client.get<DataResponse<GuardianOverview>>('guardian/overview')),
         apply: (input: StudentApplicationInput) => post<GuardianStudentApplication>('student-applications', input),
-        getApplication: (id: string) =>
-            data(client.get<DataResponse<GuardianStudentApplication>>(`student-applications/${id}`)),
+        getApplication: (id: string, signal?: AbortSignal) =>
+            data(client.get<DataResponse<GuardianStudentApplication>>(`student-applications/${id}`, { signal })),
         resubmit: (id: string, version: number, responseNote: string, studentDisplayName: string) =>
             post<GuardianStudentApplication>(`student-applications/${id}/resubmit`, {
                 version,
@@ -316,18 +316,20 @@ export function createGuardianApi(client: ApiClient) {
         requestLink: (input: GuardianLinkInput) => post<GuardianLink>('guardian-links', input),
         respondToLink: (id: string, response: GuardianLinkResponse, version: number) =>
             post<GuardianLink>(`guardian-links/${id}/${response}`, { version }),
-        getChild: (studentId: string) =>
-            data(client.get<DataResponse<GuardianChild>>(`guardian/children/${studentId}`)),
+        getChild: (studentId: string, signal?: AbortSignal) =>
+            data(client.get<DataResponse<GuardianChild>>(`guardian/children/${studentId}`, { signal })),
 
         // Institute Admin
-        applicationQueue: (instituteId: string, filters: Record<string, QueryValue>) =>
+        applicationQueue: (instituteId: string, filters: Record<string, QueryValue>, signal?: AbortSignal) =>
             client.get<Paginated<StudentApplicationSummary>>(`institutes/${instituteId}/student-applications`, {
                 query: filters,
+                signal,
             }),
-        reviewApplication: (instituteId: string, id: string) =>
+        reviewApplication: (instituteId: string, id: string, signal?: AbortSignal) =>
             data(
                 client.get<DataResponse<ReviewerStudentApplication>>(
                     `institutes/${instituteId}/student-applications/${id}`,
+                    { signal },
                 ),
             ),
         requestInformation: (
@@ -359,9 +361,10 @@ export function createGuardianApi(client: ApiClient) {
                 reason,
                 internal_note: internalNote,
             }),
-        linkQueue: (instituteId: string, filters: Record<string, QueryValue>) =>
+        linkQueue: (instituteId: string, filters: Record<string, QueryValue>, signal?: AbortSignal) =>
             client.get<Paginated<InstituteGuardianLink>>(`institutes/${instituteId}/guardian-links`, {
                 query: filters,
+                signal,
             }),
         decideLink: (
             instituteId: string,
@@ -408,8 +411,8 @@ export function createGuardianApi(client: ApiClient) {
             ),
 
         // Student
-        getStudentWorkspace: (instituteId: string) =>
-            data(client.get<DataResponse<StudentWorkspace>>(`institutes/${instituteId}/student-workspace`)),
+        getStudentWorkspace: (instituteId: string, signal?: AbortSignal) =>
+            data(client.get<DataResponse<StudentWorkspace>>(`institutes/${instituteId}/student-workspace`, { signal })),
     };
 }
 

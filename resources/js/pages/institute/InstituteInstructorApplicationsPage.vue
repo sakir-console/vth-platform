@@ -17,6 +17,8 @@ import { useDateFormat } from '@/composables/useDateFormat';
 import { useInstructorApi } from '@/composables/useInstructorApi';
 import { useLoader } from '@/composables/useLoader';
 import { useInstituteNav } from '@/composables/usePanelNav';
+import { useRouteScope } from '@/composables/useRouteScope';
+import { vScrollRegion } from '@/directives/scrollRegion';
 import PanelLayout from '@/layouts/PanelLayout.vue';
 import { useAuthStore } from '@/stores/auth';
 
@@ -37,12 +39,20 @@ function text(value: unknown): string {
     return typeof value === 'string' ? value : '';
 }
 
-const { data, loading, error, run } = useLoader(() =>
-    api.reviewQueue(id.value, {
-        status: text(route.query.status) || 'open',
-        q: text(route.query.q) || undefined,
-        page: Number(text(route.query.page) || 1),
-    }),
+const { data, loading, error, run } = useLoader(
+    (signal) =>
+        api.reviewQueue(
+            id.value,
+            {
+                status: text(route.query.status) || 'open',
+                q: text(route.query.q) || undefined,
+                page: Number(text(route.query.page) || 1),
+            },
+            signal,
+        ),
+    {
+        scope: useRouteScope('instituteId'),
+    },
 );
 
 watch(
@@ -114,7 +124,7 @@ function contacts(application: InstructorApplicationSummary): string {
         <LoadState :loading="loading" :error="error" @retry="run">
             <template v-if="data">
                 <p v-if="data.data.length === 0" class="p-empty">{{ t('instructors.review.empty') }}</p>
-                <div v-else class="data-table-wrap">
+                <div v-else v-scroll-region class="data-table-wrap">
                     <table class="data-table">
                         <caption class="sr-only">
                             {{

@@ -20,6 +20,7 @@ import { useInstituteApi } from '@/composables/useInstituteApi';
 import { useLoader } from '@/composables/useLoader';
 import { useLocaleFormat } from '@/composables/useLocaleFormat';
 import { useAdminNav } from '@/composables/usePanelNav';
+import { useRouteScope } from '@/composables/useRouteScope';
 import PanelLayout from '@/layouts/PanelLayout.vue';
 import { errorMessageOf, fieldErrorsOf } from '@/utils/apiErrors';
 import { localizedName } from '@/utils/institutes';
@@ -35,7 +36,20 @@ const api = useInstituteApi();
 const nav = useAdminNav();
 
 const id = computed(() => String(route.params.applicationId));
-const { data: application, loading, error, run } = useLoader(() => api.reviewApplication(id.value));
+const {
+    data: application,
+    loading,
+    error,
+    run,
+    sameScope,
+} = useLoader((signal) => api.reviewApplication(id.value, signal), {
+    scope: useRouteScope('applicationId'),
+    reset: () => {
+        decision.value = null;
+        dialogError.value = '';
+        approvedInstituteId.value = null;
+    },
+});
 
 const decision = ref<Decision | null>(null);
 const message = ref('');
@@ -94,6 +108,7 @@ function open(kind: Decision): void {
 }
 
 async function confirm(): Promise<void> {
+    const stillCurrent = sameScope();
     const current = application.value;
 
     if (current === null || decision.value === null) {
@@ -114,17 +129,31 @@ async function confirm(): Promise<void> {
 
     try {
         if (decision.value === 'request') {
-            application.value = await api.requestInformation(current.id, current.version, visible, note);
+            const updated = await api.requestInformation(current.id, current.version, visible, note);
+            if (!stillCurrent()) {
+                return;
+            }
+            application.value = updated;
         } else if (decision.value === 'reject') {
-            application.value = await api.reject(current.id, current.version, visible, note);
+            const updated = await api.reject(current.id, current.version, visible, note);
+            if (!stillCurrent()) {
+                return;
+            }
+            application.value = updated;
         } else {
             const result = await api.approve(current.id, current.version, applicantNote.value.trim() || null, note);
+            if (!stillCurrent()) {
+                return;
+            }
             application.value = result.application;
             approvedInstituteId.value = result.institute.id;
         }
 
         decision.value = null;
     } catch (failure) {
+        if (!stillCurrent()) {
+            return;
+        }
         dialogError.value = Object.values(fieldErrorsOf(failure))[0] ?? errorMessageOf(failure, t);
     } finally {
         busy.value = false;

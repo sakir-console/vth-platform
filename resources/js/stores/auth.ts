@@ -10,11 +10,20 @@ import {
     type MeContext,
     type PasswordChangeInput,
 } from '@/api/auth';
+import type { FeatureKey } from '@/api/features';
 import { isSupportedLocale } from '@/i18n';
 
 import { useLocaleStore } from './locale';
 
 export type AuthStatus = 'unknown' | 'guest' | 'authenticated';
+
+/**
+ * Why a page was refused, shown once on the account page. Only these codes
+ * exist; nothing is taken from the address bar.
+ */
+export type AccessDenial =
+    | { reason: 'feature_disabled'; feature: FeatureKey | null }
+    | { reason: 'membership_inactive' | 'permission_denied' | 'unknown' };
 
 let authApi: AuthApi = createAuthApi(api);
 
@@ -34,6 +43,7 @@ export const useAuthStore = defineStore('auth', () => {
     const user = ref<Me | null>(null);
     const status = ref<AuthStatus>('unknown');
     const notice = ref<'passwordChanged' | null>(null);
+    const accessDenial = ref<AccessDenial | null>(null);
     let pending: Promise<void> | null = null;
 
     const mustChangePassword = computed(() => user.value?.account.must_change_password ?? false);
@@ -70,9 +80,23 @@ export const useAuthStore = defineStore('auth', () => {
         return hasInstituteContext(instituteId) && (entry?.keys ?? []).includes(permission);
     }
 
+    function denyAccess(denial: AccessDenial): void {
+        accessDenial.value = denial;
+    }
+
+    /** Notices belong to the moment they were raised; the account page clears them when it is left. */
+    function clearNotices(): void {
+        notice.value = null;
+        accessDenial.value = null;
+    }
+
     function setUser(me: Me | null): void {
         user.value = me;
         status.value = me === null ? 'guest' : 'authenticated';
+
+        if (me === null) {
+            clearNotices();
+        }
 
         if (me !== null && isSupportedLocale(me.locale) && localeStore.locale !== me.locale) {
             localeStore.setLocale(me.locale);
@@ -159,6 +183,7 @@ export const useAuthStore = defineStore('auth', () => {
         user,
         status,
         notice,
+        accessDenial,
         mustChangePassword,
         needsAccountSetup,
         hasPlatformContext,
@@ -171,5 +196,7 @@ export const useAuthStore = defineStore('auth', () => {
         logout,
         changePassword,
         handleUnauthenticated,
+        denyAccess,
+        clearNotices,
     };
 });

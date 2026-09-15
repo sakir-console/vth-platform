@@ -18,6 +18,7 @@ import { useDateFormat } from '@/composables/useDateFormat';
 import { useInstructorApi } from '@/composables/useInstructorApi';
 import { useLoader } from '@/composables/useLoader';
 import { useLocaleFormat } from '@/composables/useLocaleFormat';
+import { useRouteScope } from '@/composables/useRouteScope';
 import PanelLayout from '@/layouts/PanelLayout.vue';
 import { useAuthStore } from '@/stores/auth';
 import { errorMessageOf, fieldErrorsOf } from '@/utils/apiErrors';
@@ -35,7 +36,24 @@ const auth = useAuthStore();
 const api = useInstructorApi();
 
 const id = computed(() => String(route.params.applicationId));
-const { data: application, loading, error, run } = useLoader(() => api.getApplication(id.value));
+const {
+    data: application,
+    loading,
+    error,
+    run,
+    sameScope,
+} = useLoader((signal) => api.getApplication(id.value, signal), {
+    scope: useRouteScope('applicationId'),
+    reset: () => {
+        responseNote.value = '';
+        declaration.value = false;
+        resubmitErrors.value = {};
+        resubmitAlert.value = '';
+        withdrawOpen.value = false;
+        withdrawReason.value = '';
+        withdrawError.value = '';
+    },
+});
 
 const responseNote = ref('');
 const designation = ref('');
@@ -61,6 +79,7 @@ watch(application, (value) => {
 });
 
 async function resubmit(): Promise<void> {
+    const stillCurrent = sameScope();
     const current = application.value;
 
     if (current === null) {
@@ -87,15 +106,22 @@ async function resubmit(): Promise<void> {
     resubmitting.value = true;
 
     try {
-        application.value = await api.resubmit(
+        const updated = await api.resubmit(
             current.id,
             current.version,
             responseNote.value.trim(),
             designation.value.trim() || null,
         );
+        if (!stillCurrent()) {
+            return;
+        }
+        application.value = updated;
         responseNote.value = '';
         declaration.value = false;
     } catch (failure) {
+        if (!stillCurrent()) {
+            return;
+        }
         resubmitErrors.value = fieldErrorsOf(failure);
         resubmitAlert.value = errorMessageOf(failure, t);
     } finally {
@@ -110,6 +136,7 @@ function openWithdraw(): void {
 }
 
 async function withdraw(): Promise<void> {
+    const stillCurrent = sameScope();
     if (application.value === null) {
         return;
     }
@@ -118,14 +145,21 @@ async function withdraw(): Promise<void> {
     withdrawError.value = '';
 
     try {
-        application.value = await api.withdraw(
+        const updated = await api.withdraw(
             application.value.id,
             application.value.version,
             withdrawReason.value.trim() || null,
         );
+        if (!stillCurrent()) {
+            return;
+        }
+        application.value = updated;
         withdrawOpen.value = false;
         await auth.bootstrap(true);
     } catch (failure) {
+        if (!stillCurrent()) {
+            return;
+        }
         withdrawError.value = errorMessageOf(failure, t);
     } finally {
         withdrawing.value = false;

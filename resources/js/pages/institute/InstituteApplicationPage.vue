@@ -12,6 +12,7 @@ import StatusBadge from '@/components/panel/StatusBadge.vue';
 import { useInstituteApi } from '@/composables/useInstituteApi';
 import { useLoader } from '@/composables/useLoader';
 import { useInstituteNav } from '@/composables/usePanelNav';
+import { useRouteScope } from '@/composables/useRouteScope';
 import PanelLayout from '@/layouts/PanelLayout.vue';
 
 const { t } = useI18n();
@@ -20,7 +21,14 @@ const api = useInstituteApi();
 
 const id = computed(() => String(route.params.instituteId));
 const nav = useInstituteNav(id);
-const { data: application, loading, error, run } = useLoader(() => api.getInstituteApplication(id.value));
+const {
+    data: application,
+    loading,
+    error,
+    run,
+} = useLoader((signal) => api.getInstituteApplication(id.value, signal), {
+    scope: useRouteScope('instituteId'),
+});
 
 onMounted(run);
 </script>

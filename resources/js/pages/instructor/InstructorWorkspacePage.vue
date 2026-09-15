@@ -16,6 +16,7 @@ import StatusBadge from '@/components/panel/StatusBadge.vue';
 import { useDateFormat } from '@/composables/useDateFormat';
 import { useInstructorApi } from '@/composables/useInstructorApi';
 import { useLoader } from '@/composables/useLoader';
+import { useRouteScope } from '@/composables/useRouteScope';
 import PanelLayout, { type PanelNavItem } from '@/layouts/PanelLayout.vue';
 import { useAuthStore } from '@/stores/auth';
 import { localizedName } from '@/utils/institutes';
@@ -28,7 +29,14 @@ const auth = useAuthStore();
 const api = useInstructorApi();
 
 const id = computed(() => String(route.params.instituteId));
-const { data: workspace, loading, error, run } = useLoader(() => api.getWorkspace(id.value));
+const {
+    data: workspace,
+    loading,
+    error,
+    run,
+} = useLoader((signal) => api.getWorkspace(id.value, signal), {
+    scope: useRouteScope('instituteId'),
+});
 
 /** Pages an Institute Admin delegated to this instructor, from the effective permissions in /me. */
 const tools = computed<PanelNavItem[]>(() => {
@@ -63,6 +71,10 @@ onMounted(run);
 
 <template>
     <PanelLayout :title="t('instructors.workspace.title')" :lede="t('instructors.workspace.lede')">
+        <template #back>
+            <RouterLink class="panel-back" :to="{ name: 'account' }">{{ t('panel.common.backToAccount') }}</RouterLink>
+        </template>
+
         <LoadState :loading="loading" :error="error" @retry="run">
             <template v-if="workspace">
                 <section

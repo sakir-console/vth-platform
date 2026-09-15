@@ -10,7 +10,9 @@
             "instructor": "{name} — instructor",
             "instructorApplications": "My instructor applications",
             "guardian": "Guardian panel",
-            "student": "{name} — student"
+            "student": "{name} — student",
+            "institute": "{name} — institute",
+            "toggle": "Workspaces ({count})"
         },
         "account": {
             "account": "My account",
@@ -41,7 +43,8 @@
             "pagination": "Change page",
             "view": "View",
             "required": "Required",
-            "optional": "Optional"
+            "optional": "Optional",
+            "backToAccount": "Back to my account"
         },
         "errors": {
             "loadFailed": "The information could not be loaded.",
@@ -49,7 +52,12 @@
             "forbidden": "You do not have permission to do this.",
             "conflict": "This information changed in the meantime. Please reload the page and try again.",
             "validation": "Some information is not valid. Please check the highlighted fields.",
-            "rateLimited": "Too many requests. Please try again shortly."
+            "rateLimited": "Too many requests. Please try again shortly.",
+            "featureDisabled": "A feature this page needs is turned off at this institute for now, so the page is paused.",
+            "membershipInactive": "Your membership of this institute, or the institute itself, is not active.",
+            "signedOut": "Your session has ended. Please sign in again to continue.",
+            "signInAgain": "Sign in again",
+            "toAccount": "Go to my account"
         },
         "status": {
             "application": {

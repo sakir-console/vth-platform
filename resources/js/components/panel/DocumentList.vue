@@ -7,6 +7,7 @@ import { useI18n } from 'vue-i18n';
 
 import type { ApplicationDocument } from '@/api/institutes';
 import { useDateFormat } from '@/composables/useDateFormat';
+import { vScrollRegion } from '@/directives/scrollRegion';
 
 withDefaults(
     defineProps<{
@@ -25,7 +26,7 @@ const { formatFileSize, formatDateTime } = useDateFormat();
 </script>
 
 <template>
-    <div v-if="documents.length" class="data-table-wrap">
+    <div v-if="documents.length" v-scroll-region class="data-table-wrap">
         <table class="data-table">
             <caption class="sr-only">
                 {{

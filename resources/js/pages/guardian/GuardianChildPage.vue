@@ -18,6 +18,7 @@ import { useGuardianApi } from '@/composables/useGuardianApi';
 import { useLoader } from '@/composables/useLoader';
 import { useLocaleFormat } from '@/composables/useLocaleFormat';
 import { useGuardianNav } from '@/composables/usePanelNav';
+import { useRouteScope } from '@/composables/useRouteScope';
 import PanelLayout from '@/layouts/PanelLayout.vue';
 import { useAuthStore } from '@/stores/auth';
 import { errorMessageOf } from '@/utils/apiErrors';
@@ -34,13 +35,26 @@ const api = useGuardianApi();
 const nav = useGuardianNav();
 
 const studentId = computed(() => String(route.params.studentId));
-const { data: child, loading, error, run } = useLoader(() => api.getChild(studentId.value));
+const {
+    data: child,
+    loading,
+    error,
+    run,
+    sameScope,
+} = useLoader((signal) => api.getChild(studentId.value, signal), {
+    scope: useRouteScope('studentId'),
+    reset: () => {
+        revokeOpen.value = false;
+        revokeError.value = '';
+    },
+});
 
 const revokeOpen = ref(false);
 const revoking = ref(false);
 const revokeError = ref('');
 
 async function revoke(): Promise<void> {
+    const stillCurrent = sameScope();
     if (child.value === null) {
         return;
     }
@@ -50,10 +64,16 @@ async function revoke(): Promise<void> {
 
     try {
         await api.respondToLink(child.value.link.id, 'revoke', child.value.link.version);
+        if (!stillCurrent()) {
+            return;
+        }
         revokeOpen.value = false;
         await auth.bootstrap(true).catch(() => undefined);
         await router.replace({ name: 'guardian' });
     } catch (failure) {
+        if (!stillCurrent()) {
+            return;
+        }
         revokeError.value = errorMessageOf(failure, t);
     } finally {
         revoking.value = false;

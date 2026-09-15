@@ -22,6 +22,7 @@ import { useGuardianApi } from '@/composables/useGuardianApi';
 import { useLoader } from '@/composables/useLoader';
 import { useLocaleFormat } from '@/composables/useLocaleFormat';
 import { useGuardianNav } from '@/composables/usePanelNav';
+import { useRouteScope } from '@/composables/useRouteScope';
 import PanelLayout from '@/layouts/PanelLayout.vue';
 import { useAuthStore } from '@/stores/auth';
 import { errorMessageOf, fieldErrorsOf } from '@/utils/apiErrors';
@@ -38,7 +39,28 @@ const api = useGuardianApi();
 const nav = useGuardianNav();
 
 const id = computed(() => String(route.params.applicationId));
-const { data: application, loading, error, run } = useLoader(() => api.getApplication(id.value));
+const {
+    data: application,
+    loading,
+    error,
+    run,
+    sameScope,
+} = useLoader((signal) => api.getApplication(id.value, signal), {
+    scope: useRouteScope('applicationId'),
+    reset: () => {
+        passwords.value = { current: '', password: '', confirmation: '' };
+        passwordErrors.value = {};
+        passwordAlert.value = '';
+        passwordSetFor.value = '';
+        responseNote.value = '';
+        declaration.value = false;
+        resubmitErrors.value = {};
+        resubmitAlert.value = '';
+        withdrawOpen.value = false;
+        withdrawReason.value = '';
+        withdrawError.value = '';
+    },
+});
 
 const passwords = ref({ current: '', password: '', confirmation: '' });
 const passwordErrors = ref<Record<string, string>>({});
@@ -64,6 +86,7 @@ watch(application, (value) => {
 });
 
 async function setPassword(): Promise<void> {
+    const stillCurrent = sameScope();
     const current = application.value;
 
     if (current === null) {
@@ -92,14 +115,21 @@ async function setPassword(): Promise<void> {
     settingPassword.value = true;
 
     try {
-        application.value = await api.setStudentPassword(
+        const updated = await api.setStudentPassword(
             current.id,
             passwords.value.current,
             passwords.value.password,
             passwords.value.confirmation,
         );
+        if (!stillCurrent()) {
+            return;
+        }
+        application.value = updated;
         passwordSetFor.value = application.value.student?.username ?? '';
     } catch (failure) {
+        if (!stillCurrent()) {
+            return;
+        }
         const fieldErrors = fieldErrorsOf(failure);
 
         if (failure instanceof ApiError && failure.code === 'auth.current_password_incorrect') {
@@ -115,6 +145,7 @@ async function setPassword(): Promise<void> {
 }
 
 async function resubmit(): Promise<void> {
+    const stillCurrent = sameScope();
     const current = application.value;
 
     if (current === null) {
@@ -145,15 +176,22 @@ async function resubmit(): Promise<void> {
     resubmitting.value = true;
 
     try {
-        application.value = await api.resubmit(
+        const updated = await api.resubmit(
             current.id,
             current.version,
             responseNote.value.trim(),
             childName.value.trim(),
         );
+        if (!stillCurrent()) {
+            return;
+        }
+        application.value = updated;
         responseNote.value = '';
         declaration.value = false;
     } catch (failure) {
+        if (!stillCurrent()) {
+            return;
+        }
         resubmitErrors.value = fieldErrorsOf(failure);
         resubmitAlert.value = errorMessageOf(failure, t);
     } finally {
@@ -168,6 +206,7 @@ function openWithdraw(): void {
 }
 
 async function withdraw(): Promise<void> {
+    const stillCurrent = sameScope();
     if (application.value === null) {
         return;
     }
@@ -176,14 +215,21 @@ async function withdraw(): Promise<void> {
     withdrawError.value = '';
 
     try {
-        application.value = await api.withdraw(
+        const updated = await api.withdraw(
             application.value.id,
             application.value.version,
             withdrawReason.value.trim() || null,
         );
+        if (!stillCurrent()) {
+            return;
+        }
+        application.value = updated;
         withdrawOpen.value = false;
         await auth.bootstrap(true);
     } catch (failure) {
+        if (!stillCurrent()) {
+            return;
+        }
         withdrawError.value = errorMessageOf(failure, t);
     } finally {
         withdrawing.value = false;

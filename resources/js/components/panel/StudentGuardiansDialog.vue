@@ -13,6 +13,7 @@ import type { StudentGuardians } from '@/api/guardians';
 import type { InstituteMember } from '@/api/institutes';
 import { useFocusTrap } from '@/composables/useFocusTrap';
 import { useGuardianApi } from '@/composables/useGuardianApi';
+import { vScrollRegion } from '@/directives/scrollRegion';
 
 import LoadState from './LoadState.vue';
 
@@ -107,7 +108,7 @@ function onKeydown(event: KeyboardEvent): void {
             <LoadState :loading="loading" :error="error" @retry="load">
                 <template v-if="result">
                     <p v-if="result.guardians.length === 0" class="p-empty">{{ t('guardians.members.empty') }}</p>
-                    <div v-else class="data-table-wrap">
+                    <div v-else v-scroll-region class="data-table-wrap">
                         <table class="data-table">
                             <caption class="sr-only">
                                 {{

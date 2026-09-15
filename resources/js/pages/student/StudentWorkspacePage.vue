@@ -14,6 +14,7 @@ import StatusBadge from '@/components/panel/StatusBadge.vue';
 import { useDateFormat } from '@/composables/useDateFormat';
 import { useGuardianApi } from '@/composables/useGuardianApi';
 import { useLoader } from '@/composables/useLoader';
+import { useRouteScope } from '@/composables/useRouteScope';
 import PanelLayout from '@/layouts/PanelLayout.vue';
 import { localizedName } from '@/utils/institutes';
 import { instituteLocation } from '@/utils/instructors';
@@ -24,13 +25,24 @@ const route = useRoute();
 const api = useGuardianApi();
 
 const id = computed(() => String(route.params.instituteId));
-const { data: workspace, loading, error, run } = useLoader(() => api.getStudentWorkspace(id.value));
+const {
+    data: workspace,
+    loading,
+    error,
+    run,
+} = useLoader((signal) => api.getStudentWorkspace(id.value, signal), {
+    scope: useRouteScope('instituteId'),
+});
 
 onMounted(run);
 </script>
 
 <template>
     <PanelLayout :title="t('guardians.student.title')" :lede="t('guardians.student.lede')">
+        <template #back>
+            <RouterLink class="panel-back" :to="{ name: 'account' }">{{ t('panel.common.backToAccount') }}</RouterLink>
+        </template>
+
         <LoadState :loading="loading" :error="error" @retry="run">
             <template v-if="workspace">
                 <section class="panel-card" aria-labelledby="student-institute">

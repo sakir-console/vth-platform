@@ -184,8 +184,8 @@ export function createInstructorApi(client: ApiClient) {
                     }),
                 ),
             ),
-        getApplication: (id: string) =>
-            data(client.get<DataResponse<ApplicantInstructorApplication>>(`instructor-applications/${id}`)),
+        getApplication: (id: string, signal?: AbortSignal) =>
+            data(client.get<DataResponse<ApplicantInstructorApplication>>(`instructor-applications/${id}`, { signal })),
         resubmit: (id: string, version: number, responseNote: string, designation: string | null) =>
             data(
                 send(() =>
@@ -210,14 +210,16 @@ export function createInstructorApi(client: ApiClient) {
             ),
 
         // Institute Admin
-        reviewQueue: (instituteId: string, filters: Record<string, QueryValue>) =>
+        reviewQueue: (instituteId: string, filters: Record<string, QueryValue>, signal?: AbortSignal) =>
             client.get<Paginated<InstructorApplicationSummary>>(`institutes/${instituteId}/instructor-applications`, {
                 query: filters,
+                signal,
             }),
-        reviewApplication: (instituteId: string, id: string) =>
+        reviewApplication: (instituteId: string, id: string, signal?: AbortSignal) =>
             data(
                 client.get<DataResponse<ReviewerInstructorApplication>>(
                     `institutes/${instituteId}/instructor-applications/${id}`,
+                    { signal },
                 ),
             ),
         requestInformation: (
@@ -282,8 +284,12 @@ export function createInstructorApi(client: ApiClient) {
             ),
 
         // Instructor
-        getWorkspace: (instituteId: string) =>
-            data(client.get<DataResponse<InstructorWorkspace>>(`institutes/${instituteId}/instructor-workspace`)),
+        getWorkspace: (instituteId: string, signal?: AbortSignal) =>
+            data(
+                client.get<DataResponse<InstructorWorkspace>>(`institutes/${instituteId}/instructor-workspace`, {
+                    signal,
+                }),
+            ),
     };
 }
 

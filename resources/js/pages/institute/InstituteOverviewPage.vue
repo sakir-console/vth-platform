@@ -15,6 +15,7 @@ import { useDateFormat } from '@/composables/useDateFormat';
 import { useInstituteApi } from '@/composables/useInstituteApi';
 import { useLoader } from '@/composables/useLoader';
 import { useInstituteNav } from '@/composables/usePanelNav';
+import { useRouteScope } from '@/composables/useRouteScope';
 import PanelLayout from '@/layouts/PanelLayout.vue';
 import { errorMessageOf } from '@/utils/apiErrors';
 import { localizedName, profileFields } from '@/utils/institutes';
@@ -26,7 +27,19 @@ const api = useInstituteApi();
 
 const id = computed(() => String(route.params.instituteId));
 const nav = useInstituteNav(id);
-const { data: institute, loading, error, run } = useLoader(() => api.getInstitute(id.value));
+const {
+    data: institute,
+    loading,
+    error,
+    run,
+    sameScope,
+} = useLoader((signal) => api.getInstitute(id.value, signal), {
+    scope: useRouteScope('instituteId'),
+    reset: () => {
+        alert.value = '';
+        notice.value = '';
+    },
+});
 
 const completing = ref(false);
 const alert = ref('');
@@ -43,13 +56,21 @@ const canComplete = computed(
 );
 
 async function complete(): Promise<void> {
+    const stillCurrent = sameScope();
     completing.value = true;
     alert.value = '';
 
     try {
-        institute.value = await api.completeSetup(id.value);
+        const updated = await api.completeSetup(id.value);
+        if (!stillCurrent()) {
+            return;
+        }
+        institute.value = updated;
         notice.value = t('institute.overview.complete');
     } catch (failure) {
+        if (!stillCurrent()) {
+            return;
+        }
         alert.value = errorMessageOf(failure, t);
     } finally {
         completing.value = false;

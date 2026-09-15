@@ -6,7 +6,7 @@
  * password confirms each attempt and is cleared afterwards. A phone or email
  * that already belongs to an account is refused: that person applies instead.
  */
-import { computed, nextTick, onBeforeUnmount, reactive, ref, shallowRef } from 'vue';
+import { computed, nextTick, onBeforeUnmount, reactive, ref, shallowRef, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { onBeforeRouteLeave, RouterLink, useRoute } from 'vue-router';
 
@@ -17,6 +17,7 @@ import PanelAlert from '@/components/panel/PanelAlert.vue';
 import TemporaryPasswordReveal from '@/components/panel/TemporaryPasswordReveal.vue';
 import { useInstructorApi } from '@/composables/useInstructorApi';
 import { useInstituteNav } from '@/composables/usePanelNav';
+import { useRouteScope } from '@/composables/useRouteScope';
 import PanelLayout from '@/layouts/PanelLayout.vue';
 import { useLocaleStore } from '@/stores/locale';
 import { errorMessageOf, fieldErrorsOf } from '@/utils/apiErrors';
@@ -62,12 +63,37 @@ const credentials = shallowRef<TemporaryCredentials | null>(null);
 const createdName = ref('');
 const created = ref(false);
 
+const routeScope = useRouteScope('instituteId');
+
+function resetForm(): void {
+    Object.assign(person, { display_name: '', phone: '', email: '', designation: '' });
+    currentPassword.value = '';
+    errors.value = {};
+    alert.value = '';
+    credentials.value = null;
+    createdName.value = '';
+    created.value = false;
+}
+
+// Another institute or student in the same page: nothing typed or revealed for the previous one stays.
+watch(
+    routeScope,
+    (next) => {
+        if (next !== null) {
+            resetForm();
+        }
+    },
+    { flush: 'sync' },
+);
+
 async function focusFirstError(): Promise<void> {
     await nextTick();
     form.value?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
 }
 
 async function submit(): Promise<void> {
+    const startedFor = routeScope();
+    const stillCurrent = () => routeScope() === startedFor;
     alert.value = '';
     created.value = false;
     const local: Record<string, string> = {};
@@ -100,11 +126,17 @@ async function submit(): Promise<void> {
             designation: person.designation.trim() || null,
             locale: localeStore.locale,
         });
+        if (!stillCurrent()) {
+            return;
+        }
 
         createdName.value = result.membership.user.display_name ?? person.display_name;
         Object.assign(person, { display_name: '', phone: '', email: '', designation: '' });
         credentials.value = result.credentials;
     } catch (failure) {
+        if (!stillCurrent()) {
+            return;
+        }
         const fieldErrors = fieldErrorsOf(failure);
 
         if (fieldErrors.identifier) {

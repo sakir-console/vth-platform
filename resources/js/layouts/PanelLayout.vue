@@ -1,20 +1,24 @@
 <script setup lang="ts">
 /**
  * Layout for institute registration and the signed-in panels. Workspace links
- * come from the contexts in GET /api/v1/me; they are navigation only.
+ * come from the contexts in GET /api/v1/me; they are navigation only. On small
+ * screens the workspace links sit behind a disclosure button so the page
+ * content stays in view.
  */
 import '@css/panel/panel.css';
 
-import { computed, ref } from 'vue';
+import { computed, nextTick, ref, useId, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { type RouteLocationRaw, RouterLink, useRouter } from 'vue-router';
+import { type RouteLocationRaw, RouterLink, useRoute, useRouter } from 'vue-router';
 
 import LanguageSwitcher from '@/components/ui/LanguageSwitcher.vue';
 import ResponsiveImage from '@/components/ui/ResponsiveImage.vue';
 import ThemeToggle from '@/components/ui/ThemeToggle.vue';
+import { useLocaleFormat } from '@/composables/useLocaleFormat';
 import { useAuthStore } from '@/stores/auth';
 import { offersGuardianPanel } from '@/utils/guardians';
 import { localizedName } from '@/utils/institutes';
+import { signInRouteFor } from '@/utils/signIn';
 
 export interface PanelNavItem {
     to: RouteLocationRaw;
@@ -32,9 +36,15 @@ withDefaults(
 );
 
 const { t, locale } = useI18n();
+const { formatNumber } = useLocaleFormat();
 const auth = useAuthStore();
+const route = useRoute();
 const router = useRouter();
 const loggingOut = ref(false);
+const menuOpen = ref(false);
+const menuToggle = ref<HTMLButtonElement | null>(null);
+const titleId = useId();
+const menuId = useId();
 
 const workspaces = computed<PanelNavItem[]>(() => {
     if (auth.user === null) {
@@ -54,7 +64,7 @@ const workspaces = computed<PanelNavItem[]>(() => {
 
             return [
                 ...(roles.includes('institute_admin')
-                    ? [{ to: { name: 'institute-overview', params }, label: name }]
+                    ? [{ to: { name: 'institute-overview', params }, label: t('panel.workspaces.institute', { name }) }]
                     : []),
                 ...(roles.includes('instructor')
                     ? [
@@ -78,12 +88,28 @@ const workspaces = computed<PanelNavItem[]>(() => {
     ];
 });
 
+watch(
+    () => route.fullPath,
+    () => {
+        menuOpen.value = false;
+    },
+);
+
+function closeMenu(): void {
+    if (menuOpen.value) {
+        menuOpen.value = false;
+        void nextTick(() => menuToggle.value?.focus());
+    }
+}
+
 async function logout(): Promise<void> {
     loggingOut.value = true;
+    // Chosen before signing out, while the page and the account are still known.
+    const destination = signInRouteFor(route, auth.user);
 
     try {
         await auth.logout();
-        await router.replace({ name: 'staff-login' });
+        await router.replace({ name: destination });
     } finally {
         loggingOut.value = false;
     }
@@ -95,12 +121,30 @@ async function logout(): Promise<void> {
 
     <div class="panel">
         <header class="panel-header">
-            <div class="panel-header__bar">
+            <div class="panel-header__bar" @keydown.esc="closeMenu">
                 <RouterLink class="panel-header__logo" to="/" :aria-label="t('panel.homeLink')">
                     <ResponsiveImage image="vth-logo" :alt="t('app.logoAlt')" sizes="84px" priority />
                 </RouterLink>
 
-                <nav v-if="workspaces.length" class="panel-header__workspaces" :aria-label="t('panel.contextsLabel')">
+                <button
+                    v-if="workspaces.length"
+                    ref="menuToggle"
+                    type="button"
+                    class="btn btn--ghost btn--sm panel-header__menu"
+                    :aria-expanded="menuOpen ? 'true' : 'false'"
+                    :aria-controls="menuId"
+                    @click="menuOpen = !menuOpen"
+                >
+                    {{ t('panel.workspaces.toggle', { count: formatNumber(workspaces.length) }) }}
+                </button>
+
+                <nav
+                    v-if="workspaces.length"
+                    :id="menuId"
+                    class="panel-header__workspaces"
+                    :class="{ 'is-open': menuOpen }"
+                    :aria-label="t('panel.contextsLabel')"
+                >
                     <RouterLink
                         v-for="item in workspaces"
                         :key="item.label"
@@ -141,10 +185,10 @@ async function logout(): Promise<void> {
                 </ul>
             </nav>
 
-            <main id="panel-main" class="panel-main" tabindex="-1">
+            <main id="panel-main" class="panel-main" tabindex="-1" :aria-labelledby="titleId">
                 <div class="panel-page-head">
                     <slot name="back" />
-                    <h1 class="panel-title">{{ title }}</h1>
+                    <h1 :id="titleId" class="panel-title">{{ title }}</h1>
                     <p v-if="lede" class="panel-lede">{{ lede }}</p>
                     <div v-if="$slots.actions" class="panel-page-head__actions"><slot name="actions" /></div>
                 </div>

@@ -6,17 +6,46 @@
  */
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { type RouteLocationRaw, RouterLink, useRouter } from 'vue-router';
+import { onBeforeRouteLeave, type RouteLocationRaw, RouterLink, useRoute, useRouter } from 'vue-router';
 
 import AuthAlert from '@/components/auth/AuthAlert.vue';
 import AuthLayout from '@/layouts/AuthLayout.vue';
 import { useAuthStore } from '@/stores/auth';
 import { offersGuardianPanel } from '@/utils/guardians';
 import { localizedName } from '@/utils/institutes';
+import { signInRouteFor } from '@/utils/signIn';
 
 const { t, locale } = useI18n();
+const route = useRoute();
 const router = useRouter();
 const auth = useAuthStore();
+
+/** Why the last page was refused; only the store's allow-listed reasons exist. */
+const denialMessage = computed(() => {
+    const denial = auth.accessDenial;
+
+    if (denial === null) {
+        return '';
+    }
+
+    if (denial.reason === 'feature_disabled') {
+        return denial.feature
+            ? t('auth.account.denied.featureDisabledNamed', { feature: t(`features.names.${denial.feature}`) })
+            : t('auth.account.denied.featureDisabled');
+    }
+
+    return t(
+        {
+            membership_inactive: 'auth.account.denied.membershipInactive',
+            permission_denied: 'auth.account.denied.permissionDenied',
+            unknown: 'auth.account.denied.unknown',
+        }[denial.reason],
+    );
+});
+
+onBeforeRouteLeave(() => {
+    auth.clearNotices();
+});
 
 const busy = ref(false);
 const failed = ref(false);
@@ -92,10 +121,12 @@ const inactiveMemberships = computed(() => (auth.user?.memberships ?? []).filter
 async function logout(): Promise<void> {
     busy.value = true;
     failed.value = false;
+    // Chosen before signing out, while the account is still known.
+    const destination = signInRouteFor(route, auth.user);
 
     try {
         await auth.logout();
-        await router.replace({ name: 'login' });
+        await router.replace({ name: destination });
     } catch {
         failed.value = true;
     } finally {
@@ -110,6 +141,12 @@ async function logout(): Promise<void> {
             <h2 class="auth-step__title">{{ t('auth.account.title') }}</h2>
             <p class="auth-step__sub">{{ greeting }}</p>
 
+            <AuthAlert
+                v-if="denialMessage"
+                tone="info"
+                :title="t('auth.account.denied.title')"
+                :message="denialMessage"
+            />
             <AuthAlert v-if="noticeMessage" tone="success" :message="noticeMessage" />
             <AuthAlert v-if="failed" :message="t('errors.unexpected')" />
 

@@ -42,20 +42,46 @@ this file does not repeat them. It contains no secrets.
   else 404; verified links only; no notes or reasons; `no-store`). The
   existing guardian-links list was not reused because it returns internal
   notes and has no per-student filter.
-- **Phase 1D-D Gate 2 (implemented and migrated; acceptance waits for the
-  owner's manual testing)**: institute feature control (Global Admin) and
-  Instructor permission delegation (Institute Admin), option A only. Effective
-  permissions, feature gates, restricted review, concurrency and the Vue
-  screens are in place; see `architecture.md` "Feature control and Instructor
-  delegation" and D-093…D-101. The three migrations ran on `vth_platform`
-  after owner approval and backup (batch 5, verified).
+- **Phase 1D-D** (institute feature control and Instructor permission
+  delegation, option A) is accepted after owner manual testing; its three
+  migrations ran on `vth_platform` as batch 5 (verified). See `architecture.md`
+  "Feature control and Instructor delegation" and D-093…D-101.
+- **Phase 1E (five-panel usability; implemented, awaiting owner acceptance;
+  no migration, no backend change)**:
+  - Route-scoped loading: `useLoader` aborts superseded requests and ignores
+    late answers, errors and loading changes; `useRouteScope` keys each page
+    to its institute, application, membership or student identifiers, clears
+    the previous record and page state at once, and action results are
+    applied only if the record is unchanged. Account-creation forms clear
+    drafts and temporary passwords when the institute or student changes.
+  - Refused pages: the guard refreshes `/me` once, then stores an
+    allow-listed reason (`feature_disabled` with the feature when exactly one
+    is off, `membership_inactive`, `permission_denied`, `unknown`) shown on
+    `/account` and cleared when that page is left. `/account` stays the
+    post-login landing page.
+  - `LoadState` actions by failure: retry only for network, 408, 429 and 5xx;
+    403/404 explain and link to the account (and refresh `/me`); 401/419 link
+    to sign-in.
+  - Sign-out goes to `/login` from student and guardian pages and
+    `/staff/login` from staff pages (route `meta.audience`); the account page
+    decides from the account's workspaces, captured before signing out.
+  - Focus moves to the labelled `main` after navigation between pages (not on
+    first load, query changes or with an open dialog). Under 640px the header
+    workspaces sit behind a disclosure button (Escape returns focus); section
+    links take one scrollable row; overflowing tables become focusable regions
+    named by their caption. Measured at 375px before the change: header 390px,
+    content starting at 685px for a multi-role account.
+  - The header labels the Institute Admin panel "{name} — প্রতিষ্ঠান"; the
+    applicant lists and the instructor and student panels link back to the
+    account.
 - Git: branch `main`. Phase 1D-C commits: `0f46f32` (API), `d4b5d25` (tests),
   `4a6b1df` (error-code fix), `9c53327` (pages), `f284ce4` (page and browser
   tests), `68f1244` and `47831b4` (docs), `4c59d7f` (migration record),
   `f5cf720` and `3c01a20` (members-list follow-ups). Phase 1D-D: `2cff627`
   (effective permissions), `1661323` (feature control, applicant gates,
   delegation API), `0641b61` (Vue screens, `paused_permissions`, SHA-256
-  revision), `4b57c47` (docs), then the migration record.
+  revision), `4b57c47` (docs), `1248762` (migration record). Phase 1E: one
+  commit after `1248762` (see `git log`).
 - Git history must not be rewritten, squashed or amended.
 
 ## Governing decisions (preserve)
@@ -128,7 +154,25 @@ this file does not repeat them. It contains no secrets.
   `migrate:reset`, `migrate:rollback`, `db:wipe`, seeders, test-account
   commands. If a migration fails part-way, stop and propose a fix-forward repair.
 
-## Latest automated results (end of Phase 1D-D Gate 2)
+## Latest automated results (Phase 1E, targeted)
+
+Vitest 177 passed (26 files; new `useLoader.spec.ts` for A → B with A
+answering last, late errors, an unauthorised B, reset and cancellation;
+`router/__tests__/panel-usability.spec.ts` for denial reasons without a
+redirect loop, refreshed `/me`, the account notice clearing, sign-in choice,
+logout destinations and focus rules; `panel-states.spec.ts` for `LoadState`
+actions, table regions, overview switching with a late answer and a refused
+record, and form clearing with a late temporary password) · type-check and
+Prettier clean · `npm run build` done for manual testing · Playwright `e2e`
+`interactions/panel-usability.spec.ts` 6 passed with a mocked API (375px
+disclosure, header ≤ 160px and content above 330px, keyboard-scrollable
+table, focus after navigation, A → B in a real browser, refusal and account
+notice, logout destinations; axe clean; the first run failed one test on a
+wrong assertion of mine, fixed and rerun) · homepage four-state smoke 4 passed.
+No PHP changed, so Pest was not rerun; the full `panels`/`e2e` matrix was not
+rerun.
+
+## Earlier: end of Phase 1D-D Gate 2
 
 Pest 719 passed (full suite; the first full run failed 1 of 719 because the
 architecture rules forbid `sha1` in the grant revision; fixed with SHA-256,
@@ -202,9 +246,8 @@ reviewed).
 
 ## Next
 
-1. Owner manual testing and acceptance of Phase 1D-D (migration done). Do not
-   start the next phase; academic and content work (Phase 2) stays out of
-   scope until briefed.
+1. Owner manual testing and acceptance of Phase 1E. Do not start Phase 2
+   (academic and content work) until the owner accepts Phase 1E and briefs it.
 
 ## Working rules
 

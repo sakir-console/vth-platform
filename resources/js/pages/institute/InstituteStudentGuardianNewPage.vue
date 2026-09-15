@@ -5,7 +5,7 @@
  * shown once; details of an existing account send an invitation the person
  * must accept, without changing that account.
  */
-import { computed, nextTick, onBeforeUnmount, reactive, ref, shallowRef } from 'vue';
+import { computed, nextTick, onBeforeUnmount, reactive, ref, shallowRef, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { onBeforeRouteLeave, RouterLink, useRoute } from 'vue-router';
 
@@ -17,6 +17,7 @@ import PanelAlert from '@/components/panel/PanelAlert.vue';
 import TemporaryPasswordReveal from '@/components/panel/TemporaryPasswordReveal.vue';
 import { useGuardianApi } from '@/composables/useGuardianApi';
 import { useInstituteNav } from '@/composables/usePanelNav';
+import { useRouteScope } from '@/composables/useRouteScope';
 import PanelLayout from '@/layouts/PanelLayout.vue';
 import { useLocaleStore } from '@/stores/locale';
 import { errorMessageOf, fieldErrorsOf } from '@/utils/apiErrors';
@@ -40,12 +41,36 @@ const busy = ref(false);
 const credentials = shallowRef<TemporaryCredentials | null>(null);
 const result = ref<{ name: string; state: 'created' | 'invited' } | null>(null);
 
+const routeScope = useRouteScope('instituteId', 'membershipId');
+
+function resetForm(): void {
+    Object.assign(guardian, emptyGuardianDraft());
+    currentPassword.value = '';
+    errors.value = {};
+    alert.value = '';
+    credentials.value = null;
+    result.value = null;
+}
+
+// Another institute or student in the same page: nothing typed or revealed for the previous one stays.
+watch(
+    routeScope,
+    (next) => {
+        if (next !== null) {
+            resetForm();
+        }
+    },
+    { flush: 'sync' },
+);
+
 async function focusFirstError(): Promise<void> {
     await nextTick();
     form.value?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
 }
 
 async function submit(): Promise<void> {
+    const startedFor = routeScope();
+    const stillCurrent = () => routeScope() === startedFor;
     alert.value = '';
     result.value = null;
     const local = guardianDraftErrors(guardian, t);
@@ -73,11 +98,17 @@ async function submit(): Promise<void> {
             localeStore.locale,
             guardianPayload(guardian),
         );
+        if (!stillCurrent()) {
+            return;
+        }
 
         result.value = { name: guardian.display_name.trim(), state: added.state };
         credentials.value = added.credentials;
         Object.assign(guardian, emptyGuardianDraft());
     } catch (failure) {
+        if (!stillCurrent()) {
+            return;
+        }
         const fieldErrors = fieldErrorsOf(failure);
 
         if (failure instanceof ApiError && failure.code === 'auth.current_password_incorrect') {

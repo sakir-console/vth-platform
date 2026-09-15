@@ -20,6 +20,8 @@ import { useGuardianApi } from '@/composables/useGuardianApi';
 import { useLoader } from '@/composables/useLoader';
 import { useLocaleFormat } from '@/composables/useLocaleFormat';
 import { useInstituteNav } from '@/composables/usePanelNav';
+import { useRouteScope } from '@/composables/useRouteScope';
+import { vScrollRegion } from '@/directives/scrollRegion';
 import PanelLayout from '@/layouts/PanelLayout.vue';
 import { errorMessageOf, fieldErrorsOf } from '@/utils/apiErrors';
 
@@ -60,12 +62,25 @@ function text(value: unknown): string {
     return typeof value === 'string' ? value : '';
 }
 
-const { data, loading, error, run } = useLoader(() =>
-    api.linkQueue(id.value, {
-        status: text(route.query.status) || 'pending',
-        q: text(route.query.q) || undefined,
-        page: Number(text(route.query.page) || 1),
-    }),
+const { data, loading, error, run, sameScope } = useLoader(
+    (signal) =>
+        api.linkQueue(
+            id.value,
+            {
+                status: text(route.query.status) || 'pending',
+                q: text(route.query.q) || undefined,
+                page: Number(text(route.query.page) || 1),
+            },
+            signal,
+        ),
+    {
+        scope: useRouteScope('instituteId'),
+        reset: () => {
+            target.value = null;
+            dialogError.value = '';
+            notice.value = '';
+        },
+    },
 );
 
 watch(
@@ -116,6 +131,7 @@ function open(link: InstituteGuardianLink, decision: InstituteLinkDecision): voi
 }
 
 async function confirm(): Promise<void> {
+    const stillCurrent = sameScope();
     const current = target.value;
 
     if (current === null) {
@@ -140,10 +156,16 @@ async function confirm(): Promise<void> {
             needsReason.value ? reason.value.trim() : null,
             needsReason.value ? internalNote.value.trim() || null : null,
         );
+        if (!stillCurrent()) {
+            return;
+        }
         target.value = null;
         notice.value = t('guardians.links.done');
         await run();
     } catch (failure) {
+        if (!stillCurrent()) {
+            return;
+        }
         dialogError.value = Object.values(fieldErrorsOf(failure))[0] ?? errorMessageOf(failure, t);
     } finally {
         busy.value = false;
@@ -187,7 +209,7 @@ async function confirm(): Promise<void> {
         <LoadState :loading="loading" :error="error" @retry="run">
             <template v-if="data">
                 <p v-if="data.data.length === 0" class="p-empty">{{ t('guardians.links.empty') }}</p>
-                <div v-else class="data-table-wrap">
+                <div v-else v-scroll-region class="data-table-wrap">
                     <table class="data-table">
                         <caption class="sr-only">
                             {{

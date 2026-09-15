@@ -6,6 +6,7 @@ import { RouterLink } from 'vue-router';
 import type { InstituteMember } from '@/api/institutes';
 import { useDateFormat } from '@/composables/useDateFormat';
 import { useLocaleFormat } from '@/composables/useLocaleFormat';
+import { vScrollRegion } from '@/directives/scrollRegion';
 
 import StatusBadge from './StatusBadge.vue';
 
@@ -66,7 +67,7 @@ function name(member: InstituteMember): string {
 </script>
 
 <template>
-    <div class="data-table-wrap">
+    <div v-scroll-region class="data-table-wrap">
         <table class="data-table">
             <caption class="sr-only">
                 {{

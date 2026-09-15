@@ -32,6 +32,7 @@
 }
 .panel-header__workspace:hover { background: var(--bg-muted); color: var(--text); }
 .panel-header__workspace.router-link-active { background: var(--brand-soft); color: var(--link-text); }
+.panel-header__menu { display: none; }
 .panel-header__tools { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-inline-start: auto; }
 
 /* ------------------------------------------------------------------ Body -- */
@@ -95,6 +96,7 @@
 
 /* ---------------------------------------------------------------- Tables -- */
 .data-table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--surface); }
+.data-table-wrap:focus-visible { outline: 2px solid var(--link-text); outline-offset: 2px; }
 .data-table { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); }
 .data-table th, .data-table td { padding: .75rem 1rem; text-align: start; vertical-align: top; border-top: 1px solid var(--line); }
 .data-table thead th { border-top: 0; background: var(--surface-2); font-size: var(--fs-xs); font-weight: 700; color: var(--text-2); }
@@ -181,7 +183,15 @@ textarea.p-field__control { min-height: 6rem; resize: vertical; }
 /* ------------------------------------------------------------ Responsive -- */
 @media (max-width: 900px) {
   .panel-body--with-nav { grid-template-columns: 1fr; }
-  .panel-nav { position: static; }
-  .panel-nav ul { display: flex; flex-wrap: wrap; }
+  .panel-nav { position: static; min-width: 0; }
+  /* One scrollable row of section links instead of a wrapped block above the content. */
+  .panel-nav ul { display: flex; flex-wrap: nowrap; overflow-x: auto; padding-bottom: .25rem; }
+  .panel-nav__link { white-space: nowrap; }
   .p-form__grid, .p-facts { grid-template-columns: 1fr; }
+}
+@media (max-width: 640px) {
+  .panel-header__menu { display: inline-flex; }
+  .panel-header__workspaces { display: none; order: 3; flex-basis: 100%; }
+  .panel-header__workspaces.is-open { display: flex; }
+  .panel-body { padding-top: var(--sp-5); }
 }

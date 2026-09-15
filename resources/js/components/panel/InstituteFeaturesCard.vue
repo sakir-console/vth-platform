@@ -13,6 +13,7 @@ import { useDateFormat } from '@/composables/useDateFormat';
 import { useFeatureApi } from '@/composables/useFeatureApi';
 import { useLoader } from '@/composables/useLoader';
 import { useLocaleFormat } from '@/composables/useLocaleFormat';
+import { vScrollRegion } from '@/directives/scrollRegion';
 import { errorMessageOf, fieldErrorsOf } from '@/utils/apiErrors';
 
 import ConfirmDialog from './ConfirmDialog.vue';
@@ -102,7 +103,7 @@ onMounted(run);
         <PanelAlert v-if="notice" :tone="noticeTone" :message="notice" />
 
         <LoadState :loading="loading" :error="error" @retry="run">
-            <div v-if="features" class="data-table-wrap">
+            <div v-if="features" v-scroll-region class="data-table-wrap">
                 <table class="data-table">
                     <caption class="sr-only">
                         {{

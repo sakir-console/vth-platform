@@ -19,6 +19,7 @@ import { useGuardianApi } from '@/composables/useGuardianApi';
 import { useLoader } from '@/composables/useLoader';
 import { useLocaleFormat } from '@/composables/useLocaleFormat';
 import { useGuardianNav } from '@/composables/usePanelNav';
+import { vScrollRegion } from '@/directives/scrollRegion';
 import PanelLayout from '@/layouts/PanelLayout.vue';
 import { useAuthStore } from '@/stores/auth';
 import { errorMessageOf } from '@/utils/apiErrors';
@@ -105,7 +106,7 @@ onMounted(run);
                     <p v-if="overview.children.length === 0" class="p-empty">
                         {{ t('guardians.dashboard.childrenEmpty') }}
                     </p>
-                    <div v-else class="data-table-wrap">
+                    <div v-else v-scroll-region class="data-table-wrap">
                         <table class="data-table">
                             <caption class="sr-only">
                                 {{
@@ -151,7 +152,7 @@ onMounted(run);
                     <h2 id="guardian-invitations" class="panel-card__title">
                         {{ t('guardians.dashboard.invitationsHeading') }}
                     </h2>
-                    <div class="data-table-wrap">
+                    <div v-scroll-region class="data-table-wrap">
                         <table class="data-table">
                             <caption class="sr-only">
                                 {{
@@ -225,7 +226,7 @@ onMounted(run);
                     <p v-if="overview.applications.length === 0" class="p-empty">
                         {{ t('guardians.dashboard.applicationsEmpty') }}
                     </p>
-                    <div v-else class="data-table-wrap">
+                    <div v-else v-scroll-region class="data-table-wrap">
                         <table class="data-table">
                             <caption class="sr-only">
                                 {{
@@ -272,7 +273,7 @@ onMounted(run);
                     <p v-if="overview.link_requests.length === 0" class="p-empty">
                         {{ t('guardians.dashboard.requestsEmpty') }}
                     </p>
-                    <div v-else class="data-table-wrap">
+                    <div v-else v-scroll-region class="data-table-wrap">
                         <table class="data-table">
                             <caption class="sr-only">
                                 {{

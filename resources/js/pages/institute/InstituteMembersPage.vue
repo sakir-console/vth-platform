@@ -21,6 +21,7 @@ import { useInstituteApi } from '@/composables/useInstituteApi';
 import { useInstructorApi } from '@/composables/useInstructorApi';
 import { useLoader } from '@/composables/useLoader';
 import { useInstituteNav } from '@/composables/usePanelNav';
+import { useRouteScope } from '@/composables/useRouteScope';
 import PanelLayout from '@/layouts/PanelLayout.vue';
 import { useAuthStore } from '@/stores/auth';
 import { errorMessageOf } from '@/utils/apiErrors';
@@ -39,7 +40,23 @@ const guardianInstituteId = computed(() =>
 const permissionsInstituteId = computed(() =>
     auth.hasInstitutePermission(id.value, 'institute.instructor_permissions.view') ? id.value : null,
 );
-const { data: members, loading, error, run } = useLoader(() => api.getMembers(id.value));
+const {
+    data: members,
+    loading,
+    error,
+    run,
+    sameScope,
+} = useLoader((signal) => api.getMembers(id.value, signal), {
+    scope: useRouteScope('instituteId'),
+    reset: () => {
+        target.value = null;
+        currentPassword.value = '';
+        reissueError.value = '';
+        credentials.value = null;
+        credentialsName.value = '';
+        guardiansOf.value = null;
+    },
+});
 
 const target = ref<InstituteMember | null>(null);
 const currentPassword = ref('');
@@ -61,6 +78,7 @@ function closeReissue(): void {
 }
 
 async function reissue(): Promise<void> {
+    const stillCurrent = sameScope();
     const member = target.value;
 
     if (member === null) {
@@ -78,10 +96,16 @@ async function reissue(): Promise<void> {
 
     try {
         const result = await instructorApi.reissueTemporaryPassword(id.value, member.id, currentPassword.value);
+        if (!stillCurrent()) {
+            return;
+        }
         credentialsName.value = member.user.display_name ?? t('institute.members.unnamed');
         target.value = null;
         credentials.value = result.credentials;
     } catch (failure) {
+        if (!stillCurrent()) {
+            return;
+        }
         reissueError.value = errorMessageOf(failure, t);
     } finally {
         currentPassword.value = '';

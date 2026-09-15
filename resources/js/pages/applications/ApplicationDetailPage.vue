@@ -14,6 +14,7 @@ import StatusBadge from '@/components/panel/StatusBadge.vue';
 import { useDateFormat } from '@/composables/useDateFormat';
 import { useInstituteApi } from '@/composables/useInstituteApi';
 import { useLoader } from '@/composables/useLoader';
+import { useRouteScope } from '@/composables/useRouteScope';
 import PanelLayout from '@/layouts/PanelLayout.vue';
 import { useAuthStore } from '@/stores/auth';
 import { errorMessageOf } from '@/utils/apiErrors';
@@ -27,7 +28,19 @@ const auth = useAuthStore();
 const api = useInstituteApi();
 
 const id = computed(() => String(route.params.applicationId));
-const { data: application, loading, error, run } = useLoader(() => api.getApplication(id.value));
+const {
+    data: application,
+    loading,
+    error,
+    run,
+    sameScope,
+} = useLoader((signal) => api.getApplication(id.value, signal), {
+    scope: useRouteScope('applicationId'),
+    reset: () => {
+        withdrawOpen.value = false;
+        withdrawError.value = '';
+    },
+});
 
 const withdrawOpen = ref(false);
 const withdrawReason = ref('');
@@ -51,6 +64,7 @@ function openWithdraw(): void {
 }
 
 async function withdraw(): Promise<void> {
+    const stillCurrent = sameScope();
     if (application.value === null) {
         return;
     }
@@ -59,14 +73,21 @@ async function withdraw(): Promise<void> {
     withdrawError.value = '';
 
     try {
-        application.value = await api.withdrawApplication(
+        const updated = await api.withdrawApplication(
             application.value.id,
             application.value.version,
             withdrawReason.value.trim() || null,
         );
+        if (!stillCurrent()) {
+            return;
+        }
+        application.value = updated;
         withdrawOpen.value = false;
         await auth.bootstrap(true);
     } catch (failure) {
+        if (!stillCurrent()) {
+            return;
+        }
         withdrawError.value = errorMessageOf(failure, t);
     } finally {
         withdrawing.value = false;
