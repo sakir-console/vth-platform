@@ -1,0 +1,67 @@
+<?php
+
+namespace App\Modules\Institute\Access;
+
+use App\Modules\IdentityAccess\Access\AccessContribution;
+use App\Modules\IdentityAccess\Access\ContributesAccountAccess;
+use App\Modules\IdentityAccess\Access\PermissionKey;
+use App\Modules\IdentityAccess\Enums\AccessScope;
+use App\Modules\IdentityAccess\Models\User;
+
+/**
+ * Adds institute memberships to /me. Every membership is listed with its
+ * status; only usable memberships produce roles, contexts and permissions.
+ */
+final class InstituteMembershipContributor implements ContributesAccountAccess
+{
+    public function __construct(private readonly InstituteAccess $access) {}
+
+    public function contribute(User $user): AccessContribution
+    {
+        $roles = $memberships = $contexts = $permissions = [];
+
+        foreach ($this->access->memberships($user) as $membership) {
+            $institute = $membership->institute;
+            $usable = $this->access->isUsable($user, $membership);
+            $roleKeys = $membership->roles->pluck('key')->sort()->values()->all();
+
+            $memberships[] = [
+                'id' => $membership->id,
+                'status' => $membership->status->value,
+                'usable' => $usable,
+                'institute' => [
+                    'id' => $institute->id,
+                    'name' => $institute->name,
+                    'name_en' => $institute->name_en,
+                    'status' => $institute->status->value,
+                ],
+                'roles' => $roleKeys,
+            ];
+
+            if (! $usable) {
+                continue;
+            }
+
+            foreach ($roleKeys as $key) {
+                $roles[] = ['key' => $key, 'scope' => AccessScope::Institute->value, 'institute_id' => $institute->id];
+            }
+
+            $contexts[] = [
+                'type' => AccessScope::Institute->value,
+                'key' => 'institute:'.$institute->id,
+                'institute_id' => $institute->id,
+                'membership_id' => $membership->id,
+                'institute_name' => $institute->name,
+                'institute_name_en' => $institute->name_en,
+            ];
+
+            $permissions[] = [
+                'scope' => AccessScope::Institute->value,
+                'institute_id' => $institute->id,
+                'keys' => array_map(fn (PermissionKey $permission) => $permission->value, $this->access->permissions($membership)),
+            ];
+        }
+
+        return new AccessContribution($roles, $memberships, $contexts, $permissions);
+    }
+}

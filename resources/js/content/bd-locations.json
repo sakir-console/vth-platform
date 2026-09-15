@@ -1,0 +1,59 @@
+{
+    "description": "Divisions and their districts (keys only; labels live in resources/js/i18n). Shared by the API validation and the web client. Upazila and union are free text in V1.",
+    "divisions": {
+        "barishal": ["barguna", "barishal", "bhola", "jhalokathi", "patuakhali", "pirojpur"],
+        "chattogram": [
+            "bandarban",
+            "brahmanbaria",
+            "chandpur",
+            "chattogram",
+            "coxs_bazar",
+            "cumilla",
+            "feni",
+            "khagrachhari",
+            "lakshmipur",
+            "noakhali",
+            "rangamati"
+        ],
+        "dhaka": [
+            "dhaka",
+            "faridpur",
+            "gazipur",
+            "gopalganj",
+            "kishoreganj",
+            "madaripur",
+            "manikganj",
+            "munshiganj",
+            "narayanganj",
+            "narsingdi",
+            "rajbari",
+            "shariatpur",
+            "tangail"
+        ],
+        "khulna": [
+            "bagerhat",
+            "chuadanga",
+            "jashore",
+            "jhenaidah",
+            "khulna",
+            "kushtia",
+            "magura",
+            "meherpur",
+            "narail",
+            "satkhira"
+        ],
+        "mymensingh": ["jamalpur", "mymensingh", "netrokona", "sherpur"],
+        "rajshahi": ["bogura", "chapainawabganj", "joypurhat", "naogaon", "natore", "pabna", "rajshahi", "sirajganj"],
+        "rangpur": [
+            "dinajpur",
+            "gaibandha",
+            "kurigram",
+            "lalmonirhat",
+            "nilphamari",
+            "panchagarh",
+            "rangpur",
+            "thakurgaon"
+        ],
+        "sylhet": ["habiganj", "moulvibazar", "sunamganj", "sylhet"]
+    }
+}

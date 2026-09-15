@@ -30,11 +30,24 @@ return [
 
     'disks' => [
 
+        // Not served: Laravel's signed /storage/{path} GET and PUT routes stay
+        // unregistered. Private files are only delivered by authorised controllers.
         'local' => [
             'driver' => 'local',
             'root' => storage_path('app/private'),
-            'serve' => true,
+            'serve' => false,
             'throw' => false,
+            'report' => false,
+        ],
+
+        // Institute application documents (Phase 1D-A): private, never served
+        // by URL, paths built from server ULIDs only.
+        'institute_documents' => [
+            'driver' => 'local',
+            // Browser tests point this at storage/playwright; never public.
+            'root' => env('VTH_INSTITUTE_DOCUMENTS_ROOT', storage_path('app/private/institute-documents')),
+            'visibility' => 'private',
+            'throw' => true,
             'report' => false,
         ],
 

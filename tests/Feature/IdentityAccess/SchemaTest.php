@@ -17,12 +17,16 @@ function tableNames(): array
         ->all();
 }
 
-it('creates only the approved Phase 1C tables', function () {
-    expect(tableNames())->toBe(['login_histories', 'migrations', 'personal_access_tokens', 'sessions', 'user_identities', 'users']);
+it('creates only the approved Phase 1C and 1D-A tables', function () {
+    expect(tableNames())->toBe([
+        'audit_logs', 'institute_application_documents', 'institute_application_status_histories', 'institute_applications',
+        'institute_membership_roles', 'institute_memberships', 'institutes', 'login_histories', 'migrations', 'permissions',
+        'personal_access_tokens', 'platform_role_assignments', 'role_permissions', 'roles', 'sessions', 'user_identities', 'users',
+    ]);
 });
 
-it('has no OTP, password-reset, cache, queue or role tables and no role column', function () {
-    foreach (['otp_challenges', 'password_reset_tokens', 'cache', 'cache_locks', 'jobs', 'job_batches', 'failed_jobs', 'roles', 'permissions'] as $table) {
+it('has no OTP, password-reset, cache or queue tables and no role column on users', function () {
+    foreach (['otp_challenges', 'password_reset_tokens', 'cache', 'cache_locks', 'jobs', 'job_batches', 'failed_jobs'] as $table) {
         expect(Schema::hasTable($table))->toBeFalse();
     }
 
