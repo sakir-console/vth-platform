@@ -1,3 +1,5 @@
+import { resolve } from 'node:path';
+
 import { defineConfig } from '@playwright/test';
 
 /**
@@ -83,6 +85,13 @@ export default defineConfig({
             dependencies: ['auth-setup'],
             use: { baseURL: CANDIDATE_URL },
         },
+        {
+            // Full-stack institute registration, review and both panels against the test database.
+            name: 'panels',
+            testMatch: /panels\/.*\.spec\.ts/,
+            dependencies: ['auth-setup'],
+            use: { baseURL: CANDIDATE_URL },
+        },
     ],
     webServer: [
         {
@@ -102,6 +111,9 @@ export default defineConfig({
                 DB_URL: '',
                 SESSION_DRIVER: 'database',
                 SANCTUM_STATEFUL_DOMAINS: '127.0.0.1:8010,localhost:8010',
+                // Repeated local runs register from the same address; uploads stay out of the application storage.
+                VTH_INSTITUTE_REGISTRATIONS_PER_HOUR: '1000',
+                VTH_INSTITUTE_DOCUMENTS_ROOT: resolve('storage/playwright/institute-documents'),
             },
             timeout: 60_000,
         },
