@@ -12,8 +12,8 @@ use Illuminate\Http\Response;
  */
 final class SpaShell
 {
-    /** Pages with server-rendered metadata (lang/{locale}/web.php → meta). */
-    public const PAGES = ['home', 'login', 'notFound'];
+    /** Pages with server-rendered metadata (lang/{locale}/web.php → meta), in file order. */
+    public const PAGES = ['home', 'login', 'staffLogin', 'account', 'accountPassword', 'notFound'];
 
     public function render(string $page, int $status = 200, bool $noindex = false): Response
     {
@@ -28,7 +28,6 @@ final class SpaShell
                 'siteName' => __('web.site_name', [], $locale),
                 'noindex' => $noindex,
             ],
-            'visualFixtures' => VisualFixtures::enabled(),
         ], $status);
     }
 }

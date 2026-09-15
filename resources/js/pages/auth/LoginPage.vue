@@ -1,25 +1,35 @@
 <script setup lang="ts">
 /**
- * The guardian sign-in page. Authentication is connected to the API in Phase
- * 1C: until then the page starts at the phone step, validates the number, and
- * explains that no code is sent. It never simulates success, shows profiles,
- * or creates a session.
+ * Guardian and student sign-in with a password. The Guardian / Student choice
+ * only shapes the identifier field; the server authenticates the identity and
+ * the account's access is resolved from server records, never from this form.
  */
 import { ref } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { RouterLink } from 'vue-router';
 
-import LoginSteps from '@/components/auth/LoginSteps.vue';
-import PhoneStep from '@/components/auth/PhoneStep.vue';
+import LoginForm from '@/components/auth/LoginForm.vue';
+import LoginModeTabs, { type LearnerAudience } from '@/components/auth/LoginModeTabs.vue';
 import AuthLayout from '@/layouts/AuthLayout.vue';
 
 const { t } = useI18n();
 
-const pending = ref(false);
+const audience = ref<LearnerAudience>('guardian');
 </script>
 
 <template>
     <AuthLayout>
-        <LoginSteps current="phone" />
-        <PhoneStep :notice="pending ? t('auth.phone.pending') : ''" @submit="pending = true" @edit="pending = false" />
+        <div class="auth-step is-active" data-page="login">
+            <h2 class="auth-step__title">{{ t('auth.login.title') }}</h2>
+            <p class="auth-step__sub">{{ t('auth.login.subtitle') }}</p>
+
+            <LoginModeTabs v-model="audience" />
+            <LoginForm :key="audience" :audience="audience" />
+
+            <p class="auth-step__note auth-step__note--center">
+                {{ t('auth.login.staffPrompt') }}
+                <RouterLink to="/staff/login">{{ t('auth.login.staffLink') }}</RouterLink>
+            </p>
+        </div>
     </AuthLayout>
 </template>

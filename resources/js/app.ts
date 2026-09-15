@@ -4,7 +4,8 @@ import { createWebHistory } from 'vue-router';
 
 import App from './App.vue';
 import { applyLocale, createAppI18n } from './i18n';
-import { createAppRouter, visualFixturesEnabled } from './router';
+import { createAppRouter } from './router';
+import { installAuthGuards } from './router/guards';
 import { useLocaleStore } from './stores/locale';
 
 const app = createApp(App);
@@ -21,7 +22,11 @@ watch(
     { immediate: true },
 );
 
+const router = createAppRouter(createWebHistory());
+
+installAuthGuards(router, pinia);
+
 app.use(i18n);
-app.use(createAppRouter(createWebHistory(), { visualFixtures: visualFixturesEnabled() }));
+app.use(router);
 
 app.mount('#app');

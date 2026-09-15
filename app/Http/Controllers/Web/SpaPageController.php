@@ -9,8 +9,8 @@ use Illuminate\Http\Response;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
- * Serves the Vue shell for known public routes and a real 404 for unknown
- * ones. API, Sanctum and asset paths never receive the HTML shell.
+ * Serves the Vue shell for known routes and a real 404 for unknown ones.
+ * API, Sanctum and asset paths never receive the HTML shell.
  */
 final class SpaPageController extends Controller
 {
@@ -26,9 +26,19 @@ final class SpaPageController extends Controller
         return $this->shell->render('login', noindex: true);
     }
 
-    public function visualLogin(): Response
+    public function staffLogin(): Response
     {
-        return $this->shell->render('login', noindex: true);
+        return $this->shell->render('staffLogin', noindex: true);
+    }
+
+    public function account(): Response
+    {
+        return $this->shell->render('account', noindex: true);
+    }
+
+    public function accountPassword(): Response
+    {
+        return $this->shell->render('accountPassword', noindex: true);
     }
 
     public function notFound(Request $request): Response

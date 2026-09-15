@@ -15,9 +15,6 @@
     <meta property="og:description" content="{{ $meta['description'] }}">
     <meta property="og:locale" content="{{ $meta['ogLocale'] }}">
     <meta property="og:url" content="{{ url()->current() }}">
-    @if ($visualFixtures)
-        <meta name="vth-visual-fixtures" content="enabled">
-    @endif
 
     {{-- Apply the stored or system theme before first paint (unchanged from the approved design). --}}
     <script>

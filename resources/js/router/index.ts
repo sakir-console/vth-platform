@@ -7,19 +7,20 @@ declare module 'vue-router' {
     interface RouteMeta {
         /** Translation group for the document title, description and Open Graph tags. */
         metaKey?: MetaKey;
+        /** Signed-in pages; guests are sent to /login. Navigation only: the API authorises every request. */
+        requiresAuth?: boolean;
+        /** Sign-in pages; signed-in accounts are sent to their account page. */
+        guestOnly?: boolean;
+        /** Reachable while the account must change its password. */
+        allowWhilePasswordChangeRequired?: boolean;
     }
 }
 
 /** Fixed header height plus breathing room; matches the design's scroll-padding-top. */
 const ANCHOR_OFFSET = 92;
 
-export interface AppRouterOptions {
-    /** Register the login visual-fixture route (local and testing servers only). */
-    visualFixtures?: boolean;
-}
-
-export function createRoutes({ visualFixtures = false }: AppRouterOptions = {}): RouteRecordRaw[] {
-    const routes: RouteRecordRaw[] = [
+export function createRoutes(): RouteRecordRaw[] {
+    return [
         {
             path: '/',
             name: 'home',
@@ -30,39 +31,39 @@ export function createRoutes({ visualFixtures = false }: AppRouterOptions = {}):
             path: '/login',
             name: 'login',
             component: () => import('@/pages/auth/LoginPage.vue'),
-            meta: { metaKey: 'login' },
+            meta: { metaKey: 'login', guestOnly: true },
+        },
+        {
+            path: '/staff/login',
+            name: 'staff-login',
+            component: () => import('@/pages/auth/StaffLoginPage.vue'),
+            meta: { metaKey: 'staffLogin', guestOnly: true },
+        },
+        {
+            path: '/account',
+            name: 'account',
+            component: () => import('@/pages/account/AccountPage.vue'),
+            meta: { metaKey: 'account', requiresAuth: true },
+        },
+        {
+            path: '/account/password',
+            name: 'account-password',
+            component: () => import('@/pages/account/ChangePasswordPage.vue'),
+            meta: { metaKey: 'accountPassword', requiresAuth: true, allowWhilePasswordChangeRequired: true },
+        },
+        {
+            path: '/:pathMatch(.*)*',
+            name: 'not-found',
+            component: () => import('@/pages/NotFoundPage.vue'),
+            meta: { metaKey: 'notFound' },
         },
     ];
-
-    if (visualFixtures) {
-        routes.push({
-            path: '/__visual/login/:state',
-            name: 'visual-login',
-            component: () => import('@/pages/auth/LoginFixturePage.vue'),
-            props: true,
-            meta: { metaKey: 'login' },
-        });
-    }
-
-    routes.push({
-        path: '/:pathMatch(.*)*',
-        name: 'not-found',
-        component: () => import('@/pages/NotFoundPage.vue'),
-        meta: { metaKey: 'notFound' },
-    });
-
-    return routes;
 }
 
-/** The server adds this marker only when APP_ENV is local or testing. */
-export function visualFixturesEnabled(target: Document = document): boolean {
-    return target.querySelector('meta[name="vth-visual-fixtures"]')?.getAttribute('content') === 'enabled';
-}
-
-export function createAppRouter(history: RouterHistory = createWebHistory(), options: AppRouterOptions = {}) {
+export function createAppRouter(history: RouterHistory = createWebHistory()) {
     return createRouter({
         history,
-        routes: createRoutes(options),
+        routes: createRoutes(),
         scrollBehavior(to, from, savedPosition) {
             if (savedPosition) {
                 return savedPosition;

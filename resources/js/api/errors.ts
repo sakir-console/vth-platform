@@ -33,15 +33,25 @@ export class ApiError extends Error {
     readonly status: number;
     readonly code: string;
     readonly fieldErrors: FieldErrors;
+    /** Extra machine-readable envelope fields, such as retry_after. */
+    readonly details: Record<string, unknown>;
     readonly reason: unknown;
 
-    constructor(status: number, code: string, message: string, fieldErrors: FieldErrors = {}, reason?: unknown) {
+    constructor(
+        status: number,
+        code: string,
+        message: string,
+        fieldErrors: FieldErrors = {},
+        reason?: unknown,
+        details: Record<string, unknown> = {},
+    ) {
         super(message);
         this.name = 'ApiError';
         this.status = status;
         this.code = code;
         this.fieldErrors = fieldErrors;
         this.reason = reason;
+        this.details = details;
     }
 
     get isNetworkError(): boolean {
@@ -50,7 +60,9 @@ export class ApiError extends Error {
 
     static fromResponse(status: number, payload: unknown): ApiError {
         if (isEnvelope(payload)) {
-            return new ApiError(status, payload.code, payload.message, payload.errors ?? {});
+            const { code, message, errors, ...details } = payload as ApiErrorEnvelope & Record<string, unknown>;
+
+            return new ApiError(status, code, message, errors ?? {}, undefined, details);
         }
 
         return new ApiError(status, CLIENT_ERROR_CODES.unexpectedResponse, '');
