@@ -5,7 +5,10 @@ use App\Modules\Academic\Http\Controllers\AcademicSessionController;
 use App\Modules\Academic\Http\Controllers\ClassSectionController;
 use App\Modules\Academic\Http\Controllers\ClassSubjectController;
 use App\Modules\Academic\Http\Controllers\EnrollmentController;
+use App\Modules\Academic\Http\Controllers\InstructorAssignmentController;
+use App\Modules\Academic\Http\Controllers\MyClassesController;
 use App\Modules\Academic\Http\Controllers\SessionClassController;
+use App\Modules\Academic\Http\Controllers\StudentAcademicController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -21,6 +24,11 @@ use Illuminate\Support\Facades\Route;
 */
 
 Route::middleware(['auth:sanctum', 'account.active', 'account.locale', 'password.current'])->group(function (): void {
+    // A guardian's verified child: the link decides the institute and the child.
+    Route::get('guardian/children/{student}/academic', [StudentAcademicController::class, 'child'])
+        ->middleware(['ability:guardian:read', 'guardian.child'])
+        ->name('guardian.children.academic.show');
+
     Route::prefix('admin')->name('admin.')->middleware('ability:platform:read')->group(function (): void {
         Route::get('academic-catalog', [AcademicCatalogController::class, 'platform'])->name('academic-catalog.show');
     });
@@ -36,6 +44,11 @@ Route::middleware(['auth:sanctum', 'account.active', 'account.locale', 'password
             Route::get('academic-sessions/{academicSession}/unenrolled-students', [EnrollmentController::class, 'unenrolled'])->name('academic-sessions.unenrolled-students.index');
             Route::get('enrollments/{enrollment}', [EnrollmentController::class, 'show'])->name('enrollments.show');
             Route::get('enrollments/{enrollment}/events', [EnrollmentController::class, 'events'])->name('enrollments.events.index');
+            Route::get('academic-sessions/{academicSession}/instructor-assignments', [InstructorAssignmentController::class, 'index'])->name('instructor-assignments.index');
+            Route::get('academic-sessions/{academicSession}/assignable-instructors', [InstructorAssignmentController::class, 'assignable'])->name('assignable-instructors.index');
+            Route::get('my-enrollment', [StudentAcademicController::class, 'own'])->name('my-enrollment.show');
+            Route::get('my-classes', [MyClassesController::class, 'index'])->name('my-classes.index');
+            Route::get('my-classes/{instructorAssignment}/students', [MyClassesController::class, 'students'])->name('my-classes.students.index');
         });
 
         Route::middleware('ability:institute:write')->group(function (): void {
@@ -55,6 +68,9 @@ Route::middleware(['auth:sanctum', 'account.active', 'account.locale', 'password
             Route::post('enrollments/{enrollment}/move', [EnrollmentController::class, 'move'])->name('enrollments.move');
             Route::post('enrollments/{enrollment}/end', [EnrollmentController::class, 'end'])->name('enrollments.end');
             Route::post('enrollments/{enrollment}/cancel', [EnrollmentController::class, 'cancel'])->name('enrollments.cancel');
+            Route::post('instructor-assignments', [InstructorAssignmentController::class, 'store'])->name('instructor-assignments.store');
+            Route::post('instructor-assignments/{instructorAssignment}/end', [InstructorAssignmentController::class, 'end'])->name('instructor-assignments.end');
+            Route::post('instructor-assignments/{instructorAssignment}/cancel', [InstructorAssignmentController::class, 'cancel'])->name('instructor-assignments.cancel');
         });
     });
 });

@@ -47,6 +47,12 @@ class InstructorAssignment extends Model
         return $this->belongsTo(ClassSection::class, 'class_section_id');
     }
 
+    /** @return BelongsTo<SessionClass, $this> */
+    public function sessionClass(): BelongsTo
+    {
+        return $this->belongsTo(SessionClass::class);
+    }
+
     /** @return BelongsTo<ClassSubject, $this> */
     public function classSubject(): BelongsTo
     {
