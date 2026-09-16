@@ -241,11 +241,12 @@ at most one table; recovery is fix-forward.
 
 Thirteen new migrations: **10 new tables**, 1 index added to an existing table,
 1 CHECK replacement on an existing table and 1 catalog-data migration. They
-have run repeatedly on `vth_platform_test` through the test suites.
-**They have not run on `vth_platform`.** They are presented at a separate
-migration checkpoint with `migrate:status`, a `migrate --pretend` SQL preview,
-the affected existing indexes and CHECKs, the catalog effect and the exact
-command, and they run only after the owner approves and takes a backup.
+have run repeatedly on `vth_platform_test` through the test suites. They were
+presented at a separate migration checkpoint with `migrate:status`, a
+`migrate --pretend` SQL preview, the affected existing indexes and CHECKs, the
+catalog effect, the risks and the exact command, and **ran on `vth_platform` as
+batch 6 after the owner approved them and took a fresh backup** (see the run
+record below).
 
 | Order | Migration | Creates or changes |
 | --- | --- | --- |
@@ -263,21 +264,75 @@ command, and they run only after the owner approves and takes a backup.
 | 12 | `2026_09_20_100012_create_instructor_assignments_table` | `instructor_assignments` (4 statuses; generated `live_membership_id` unique with (class_section_id, class_subject_id); composite foreign keys to the section scope, the class-subject scope and the membership) |
 | 13 | `2026_09_20_100013_insert_academic_catalog` | rows only: NCTB Class 3 with Bangla, English and Mathematics as compulsory; 8 permissions; role links (global_admin 1, institute_admin 6, instructor 1). Idempotent; `down()` removes only its own rows |
 
-Notes for the checkpoint:
+Notes:
 
 - Only two existing tables are touched, both additively:
   `institute_memberships` (one new unique index) and
   `institute_feature_states` (CHECK replaced). No existing column, index or row
   is dropped or rewritten, and nothing is backfilled.
 - Both `ALTER TABLE` statements take a metadata lock on their table for the
-  duration of the statement. Row counts of both tables are read and reported at
-  the checkpoint rather than assumed (correction C).
+  duration of the statement. **A small row count does not guarantee fast DDL
+  and does not eliminate metadata-lock waits**: the lock waits behind any open
+  transaction or long-running query touching that table, however few rows it
+  holds, and a waiting `ALTER` in turn blocks later statements. Row counts were
+  read rather than assumed (4 and 1 rows) and the statements still measured
+  **73 ms and 78 ms**, not sub-millisecond. Run such changes when the
+  application is quiet.
+- **A single migration can partially apply.** MySQL commits DDL implicitly and
+  each migration issues several statements (create table, then indexes, checks
+  and foreign keys), so a failure can leave one migration half applied — for
+  example a created table without its foreign keys. Recovery is fix-forward:
+  inspect what exists, then write a new migration that completes or corrects
+  it. Never roll back, drop or recreate a real table.
 - After the run the catalog has 5 roles, 38 permissions and 38 links.
-- One table is created per migration and MySQL DDL commits implicitly, so a
-  failure affects at most one migration; recovery is fix-forward.
 - No enrolment, session or assignment data is created by the migrations: an
   institute starts with no session, and `academics` resolves as enabled by
   default (D-104).
+
+### The Phase 2 run on `vth_platform` (batch 6)
+
+**After the owner approved the 13 migrations and took a fresh backup,
+`php artisan migrate` ran them on `vth_platform` without errors.** Prechecks
+matched: HEAD `0b84f64` on `main` with a clean working tree, resolved database
+`vth_platform`, 27 migrations run and exactly these 13 pending, and a baseline
+of row counts and per-table content hashes captured without exposing personal
+data.
+
+Read-only verification after the run:
+
+- `migrate:status`: **40 run, 0 pending.**
+- The 10 new tables exist with the approved constraints: 5 new stored generated
+  columns (`academic_sessions.active_institute_id`,
+  `student_enrollments.current_student_user_id`, `live_student_user_id`,
+  `live_roll_number`, `instructor_assignments.live_membership_id`), their unique
+  indexes (`…_current_unique`, `…_roll_unique` on (class_section_id,
+  live_roll_number), `…_session_student_unique`, `…_live_unique`,
+  `academic_sessions_active_unique`), and the composite foreign keys, including
+  `student_enrollments` and `instructor_assignments` →
+  `institute_memberships (id, institute_id, user_id)` and
+  `class_subjects → academic_level_subjects (academic_level_id, subject_id)`.
+- `institute_memberships_scope_unique` (id, institute_id, user_id) exists; the
+  pre-existing `institute_memberships_institute_id_user_id_unique` is intact.
+- `institute_feature_states_feature_key_check` lists the three original keys
+  plus `academics`; the old `institute_feature_states_feature_check` is gone
+  (count 0); `institute_feature_states_version_check` is intact.
+- Catalog: **5 roles, 38 permissions, 38 links** — global_admin 8,
+  institute_admin 25, instructor 2, student 1, guardian 2; by scope platform 8,
+  institute 28, account 2.
+- Catalog content: `nctb_class_3` (board `nctb`, level 3, active), subjects
+  `bangla`, `english`, `mathematics` (active), and all three mapped to Class 3
+  as compulsory.
+- Institute-owned academic tables are empty: `academic_sessions`,
+  `session_classes`, `class_sections`, `class_subjects`,
+  `student_enrollments`, `student_enrollment_events`,
+  `instructor_assignments` — 0 rows each.
+- Existing business data unchanged: **22 of the 25 pre-existing tables have
+  byte-identical content hashes**, including users, identities, sessions, login
+  histories, tokens, platform and account role assignments, institutes,
+  memberships and their roles, institute, instructor and student applications,
+  documents, status histories, guardian links, audit logs, feature states and
+  permission grants. The only changes are the three approved ones: `migrations`
+  27 → 40, `permissions` 30 → 38, `role_permissions` 30 → 38.
 
 ### First-migration preflight (used in Phase 1C)
 

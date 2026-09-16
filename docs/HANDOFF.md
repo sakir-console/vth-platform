@@ -25,8 +25,10 @@ this file does not repeat them. It contains no secrets.
   atomic activation with actionable conflicts, instructor subject assignments
   and rosters, and the student's and child's own class card. New `Academic`
   module; `academics` feature enabled by default. Decisions D-102…D-120.
-  **The 13 Phase 2 migrations have NOT run on `vth_platform`** — they are
-  presented at a separate checkpoint (see `database-safety.md`).
+  The 13 Phase 2 migrations **ran on `vth_platform` as batch 6** after owner
+  approval and a fresh backup, and were verified read-only (see
+  `database-safety.md`). Phase 2 acceptance waits for the owner's manual
+  testing.
 - **Phase 1D-C** (guardian registration and guardian-led
   enrolment, Institute Admin approval creating a passwordless student with a
   verified primary guardian link, one-time first password by the applying
@@ -154,13 +156,16 @@ this file does not repeat them. It contains no secrets.
   intended permissions and links, no feature rows or grants created (all
   three features resolve enabled), all other tables unchanged by count and
   content hash (see `database-safety.md`).
-- **Phase 2 (13 migrations) is pending on `vth_platform`**: 10 new academic
-  tables, one new unique index on `institute_memberships`, the widened
-  `institute_feature_states` feature CHECK and the academic catalog. They have
-  run only on `vth_platform_test`. Present the inventory, affected existing
-  indexes and CHECKs, catalog effect, `migrate --pretend` preview, table sizes
-  behind the two `ALTER TABLE` statements and the exact command, and wait for
-  the owner's approval and backup.
+- Phase 2 (batch 6: 10 new academic tables, the `institute_memberships`
+  composite unique index, the widened `institute_feature_states` feature CHECK
+  and the academic catalog) ran after owner approval and a fresh backup, and
+  was verified read-only: 40 migrations run and 0 pending, the approved
+  generated columns, unique indexes, CHECKs and composite foreign keys, catalog
+  5/38/38, Class 3 with three compulsory subjects, all seven institute-owned
+  academic tables empty, and 22 of 25 pre-existing tables byte-identical by
+  content hash (only `migrations`, `permissions` and `role_permissions`
+  changed). Fix-forward only; a single migration can partially apply, so
+  inspect before repairing (see `database-safety.md`).
 - The owner has real Global Admin, Institute Admin and instructor data from
   manual testing. **Do not assume the database is empty**; row counts are
   unknown. Never record or print credentials.
@@ -185,16 +190,22 @@ route guards) · type-check, Prettier and Pint clean · `npm run build` rerun
 last, so manual testing uses current assets · Playwright full matrix
 (`parity`, `e2e`, `panels`) **125 passed, 1 failed**.
 
-The one failure is `e2e › interactions/login.spec.ts › auth pages have no
-horizontal overflow`: `/account` at 375px measures 57px of overflow. It is
-**flaky and pre-existing**, not a Phase 2 regression — measured at 1 failure
-in 5 runs both on this commit and on `12402b0` (before any Phase 2 frontend
-work). The test reads `scrollWidth` as soon as `.auth-step` appears; once
-layout settles, `.auth`, `.auth__panel`, `.auth__card` and `.auth__brand` are
-all 375px or less with the 520px and 980px media queries matching, and the
-overflow is 0. A probe of the same sequence, which is slower per step, never
-reproduced it. The fix belongs to the test (wait for layout to settle before
-measuring) and is left for the owner to schedule, since it is outside Phase 2.
+**Browser result: 125 passed / 1 failed.** The failure is
+`e2e › interactions/login.spec.ts › auth pages have no horizontal overflow`:
+`/account` at 375px measures 57px of horizontal overflow
+(`aside.auth__brand` 432px against a 375px viewport).
+
+It is **intermittent and reproduced on both tested commits** — 1 failure in 5
+runs on this commit and 1 failure in 5 runs on `12402b0`, before any Phase 2
+frontend work existed — so it is not evidence of a Phase 2 regression.
+**Its cause is unresolved.** What is known: a probe replaying the same
+navigation sequence, which spends longer per step, measured overflow 0 with
+`.auth`, `.auth__panel`, `.auth__card` and `.auth__brand` all at 375px or less
+and both the 520px and 980px media queries matching. That points at a timing
+or layout-settling difference, but it has not been proven, so it must **not**
+be treated as test-only: a real intermittent layout fault on `/account` at
+narrow widths is still possible and needs investigation before Phase 2 is
+considered visually clean at 375px. Keep the trace when it recurs.
 
 Phase 2 has no Playwright spec of its own; the academic pages are covered by
 Vitest against a faked API, and the browser suites were run as regression.
@@ -273,10 +284,11 @@ reviewed).
 
 - Unexplained intermittent failure of `a11y › staff sign-in (light)` in one
   full `e2e` run (see results above); keep the trace if it recurs.
-- Flaky, pre-existing: `e2e › interactions/login.spec.ts › auth pages have no
-  horizontal overflow` fails on `/account` at 375px about 1 run in 5, on this
-  commit and on `12402b0` alike. It measures before layout settles; the
-  settled layout is correct. Fix belongs to the test, not the product.
+- **Unresolved, intermittent:** `e2e › interactions/login.spec.ts › auth pages
+  have no horizontal overflow` fails on `/account` at 375px about 1 run in 5,
+  on this commit and on `12402b0` alike (so not introduced by Phase 2). The
+  cause is not established — a real intermittent layout fault at narrow widths
+  has not been ruled out. Investigate before treating 375px as clean.
 - Per-member explicit denies and delegation beyond option A are not
   implemented (owner decision for this phase).
 - Deferred from Phase 2 by owner decision: bulk import of students and rolls
@@ -301,13 +313,11 @@ reviewed).
 
 ## Next
 
-1. The Phase 2 migration checkpoint: present the 13 migrations, the two
-   affected existing tables, the catalog effect, the `migrate --pretend`
-   preview, the metadata-lock risk with measured table sizes and the exact
-   command; wait for the owner's approval and backup before `php artisan
-   migrate`.
-2. Owner manual testing and acceptance of Phase 2. Do not start Phase 3
+1. Owner manual testing and acceptance of Phase 2 (academic flow, planned
+   enrolment, assignment access, session closure). Do not start Phase 3
    (curriculum and content) until the owner accepts Phase 2 and briefs it.
+2. Investigate the unresolved intermittent `/account` overflow at 375px before
+   treating narrow widths as clean.
 
 ## Working rules
 

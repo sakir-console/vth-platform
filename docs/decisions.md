@@ -193,7 +193,8 @@ Short records of decisions that shape the platform. Newest phase last.
 | Run the Global Admin bootstrap on the real database | Done by the owner |
 | Run the Phase 1D-B migrations on `vth_platform` | Done after owner approval and backup (batch 3, verified) |
 | Run the Phase 1D-C migrations on `vth_platform` | Done after owner approval and backup (batch 4, verified) |
-| Run the Phase 2 migrations on `vth_platform` | Pending: awaiting the owner's migration checkpoint (13 migrations, 10 new tables) |
+| Run the Phase 2 migrations on `vth_platform` | Done after owner approval and a fresh backup (batch 6, 13 migrations, verified read-only) |
+| Unresolved intermittent `/account` horizontal overflow at 375px (1 run in 5, present before Phase 2) | Investigate before treating narrow widths as clean |
 | Bulk import of students and rolls | Design only in Phase 2 (deferred) |
 | Cross-institute transfer workflow, class-teacher roles, teacher names on Student and Guardian cards | Deferred (D-105, D-106, D-108) |
 | Account recovery for forgotten chosen passwords | Separate slice (owner decision) |
