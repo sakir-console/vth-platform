@@ -46,12 +46,15 @@ enum RoleKey: string
                 PermissionKey::PlatformInstitutesView,
                 PermissionKey::PlatformInstituteFeaturesView,
                 PermissionKey::PlatformInstituteFeaturesManage,
+                PermissionKey::PlatformAcademicCatalogView,
             ],
             self::InstituteAdmin => self::instituteAdminPermissions(),
-            // Deny by default (O-8): only the instructor's own workspace;
-            // more only through explicit grants within delegable().
+            // Deny by default (O-8): the instructor's own workspace and the
+            // rosters of their own active assignments; more only through
+            // explicit grants within delegable().
             self::Instructor => [
                 PermissionKey::InstituteInstructorWorkspaceView,
+                PermissionKey::InstituteAssignedClassesView,
             ],
             self::Student => [
                 PermissionKey::InstituteStudentWorkspaceView,
@@ -94,6 +97,7 @@ enum RoleKey: string
             self::InstituteAdmin => self::instituteAdminPermissions(),
             self::Instructor => [
                 PermissionKey::InstituteInstructorWorkspaceView,
+                PermissionKey::InstituteAssignedClassesView,
                 PermissionKey::InstituteProfileView,
                 PermissionKey::InstituteInstructorApplicationsView,
                 PermissionKey::InstituteInstructorApplicationsRequestInformation,
@@ -133,6 +137,12 @@ enum RoleKey: string
             PermissionKey::InstituteGuardianAccountsCreate,
             PermissionKey::InstituteInstructorPermissionsView,
             PermissionKey::InstituteInstructorPermissionsManage,
+            PermissionKey::InstituteAcademicStructureView,
+            PermissionKey::InstituteAcademicStructureManage,
+            PermissionKey::InstituteEnrollmentsView,
+            PermissionKey::InstituteEnrollmentsManage,
+            PermissionKey::InstituteInstructorAssignmentsView,
+            PermissionKey::InstituteInstructorAssignmentsManage,
         ];
     }
 }

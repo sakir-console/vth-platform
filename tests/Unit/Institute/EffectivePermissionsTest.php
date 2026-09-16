@@ -28,7 +28,7 @@ it('never grants core permissions to Students or Instructors, even with grants a
 
     $access = EffectivePermissions::compute([role($role)], $forbidden, allFeatures());
 
-    expect($access->permissions)->toBe($role->baseline())
+    expect(array_map(fn ($p) => $p->value, $access->permissions))->toBe(collect($role->baseline())->map->value->sort()->values()->all())
         ->and(array_intersect(array_map(fn ($p) => $p->value, $access->permissions), array_map(fn ($p) => $p->value, $forbidden)))->toBe([]);
 })->with([RoleKey::Student, RoleKey::Instructor]);
 
@@ -58,6 +58,7 @@ it('adds only grants within the delegation ceiling', function () {
     );
 
     expect(array_map(fn ($p) => $p->value, $access->permissions))->toBe([
+        'institute.assigned_classes.view',
         'institute.instructor_applications.request_information',
         'institute.instructor_applications.view',
         'institute.instructor_workspace.view',
@@ -75,10 +76,10 @@ it('pauses permissions of disabled features and keeps core ones', function () {
     $access = EffectivePermissions::compute(
         [role(RoleKey::Instructor)],
         [PermissionKey::InstituteInstructorApplicationsView, PermissionKey::InstituteProfileView],
-        [FeatureKey::StudentOnboarding, FeatureKey::GuardianLinks],
+        [FeatureKey::StudentOnboarding, FeatureKey::GuardianLinks, FeatureKey::Academics],
     );
 
-    expect($access->permissions)->toBe([PermissionKey::InstituteInstructorWorkspaceView, PermissionKey::InstituteProfileView])
+    expect($access->permissions)->toBe([PermissionKey::InstituteAssignedClassesView, PermissionKey::InstituteInstructorWorkspaceView, PermissionKey::InstituteProfileView])
         ->and($access->paused)->toBe([PermissionKey::InstituteInstructorApplicationsView])
         ->and($access->disabledFeatures)->toBe([FeatureKey::InstructorOnboarding]);
 });
@@ -121,11 +122,12 @@ it('maps every institute permission to exactly one of core or a single feature',
     }
 });
 
-it('declares an explicit default for every feature and enables the three current ones', function () {
+it('declares an explicit default for every feature and enables the current ones', function () {
     expect(array_map(fn (FeatureKey $feature) => [$feature->value, $feature->defaultEnabled()], FeatureKey::cases()))->toBe([
         ['instructor_onboarding', true],
         ['student_onboarding', true],
         ['guardian_links', true],
+        ['academics', true],
     ]);
 });
 

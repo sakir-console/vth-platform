@@ -34,22 +34,25 @@ it('keeps the database catalog equal to the code catalog', function () {
         }
     }
 
-    expect(DB::table('permissions')->count())->toBe(30)
-        ->and(RoleKey::Instructor->baseline())->toBe([PermissionKey::InstituteInstructorWorkspaceView])
+    expect(DB::table('permissions')->count())->toBe(38)
+        ->and(RoleKey::Instructor->baseline())->toBe([PermissionKey::InstituteInstructorWorkspaceView, PermissionKey::InstituteAssignedClassesView])
         ->and(RoleKey::Student->baseline())->toBe([PermissionKey::InstituteStudentWorkspaceView])
         ->and(RoleKey::Guardian->scope()->value)->toBe('account')
         ->and(RoleKey::Guardian->baseline())->toBe([PermissionKey::GuardianWorkspaceView, PermissionKey::GuardianChildrenView]);
 });
 
 it('is idempotent when the catalog migrations run again', function () {
-    foreach (['2026_09_16_100006_insert_v1_access_catalog.php', '2026_09_17_100003_insert_instructor_access_catalog.php', '2026_09_18_100005_insert_student_guardian_access_catalog.php', '2026_09_19_100003_insert_feature_delegation_catalog.php'] as $file) {
+    foreach (['2026_09_16_100006_insert_v1_access_catalog.php', '2026_09_17_100003_insert_instructor_access_catalog.php', '2026_09_18_100005_insert_student_guardian_access_catalog.php', '2026_09_19_100003_insert_feature_delegation_catalog.php', '2026_09_20_100013_insert_academic_catalog.php'] as $file) {
         $migration = require database_path('migrations/'.$file);
         $migration->up();
     }
 
     expect(DB::table('roles')->count())->toBe(5)
-        ->and(DB::table('permissions')->count())->toBe(30)
-        ->and(DB::table('role_permissions')->count())->toBe(30);
+        ->and(DB::table('permissions')->count())->toBe(38)
+        ->and(DB::table('role_permissions')->count())->toBe(38)
+        ->and(DB::table('academic_levels')->count())->toBe(1)
+        ->and(DB::table('subjects')->count())->toBe(3)
+        ->and(DB::table('academic_level_subjects')->count())->toBe(3);
 });
 
 it('allows one active platform role assignment per user and role, keeping revoked history', function () {

@@ -18,6 +18,7 @@ enum PermissionKey: string
     case PlatformInstitutesView = 'platform.institutes.view';
     case PlatformInstituteFeaturesView = 'platform.institute_features.view';
     case PlatformInstituteFeaturesManage = 'platform.institute_features.manage';
+    case PlatformAcademicCatalogView = 'platform.academic_catalog.view';
     case InstituteProfileView = 'institute.profile.view';
     case InstituteMembershipsView = 'institute.memberships.view';
     case InstituteApplicationHistoryView = 'institute.application_history.view';
@@ -39,6 +40,14 @@ enum PermissionKey: string
     case InstituteStudentWorkspaceView = 'institute.student_workspace.view';
     case InstituteInstructorPermissionsView = 'institute.instructor_permissions.view';
     case InstituteInstructorPermissionsManage = 'institute.instructor_permissions.manage';
+    case InstituteAcademicStructureView = 'institute.academic_structure.view';
+    case InstituteAcademicStructureManage = 'institute.academic_structure.manage';
+    case InstituteEnrollmentsView = 'institute.enrollments.view';
+    case InstituteEnrollmentsManage = 'institute.enrollments.manage';
+    case InstituteInstructorAssignmentsView = 'institute.instructor_assignments.view';
+    case InstituteInstructorAssignmentsManage = 'institute.instructor_assignments.manage';
+    // Only rosters of the instructor's own active assignments in an active session.
+    case InstituteAssignedClassesView = 'institute.assigned_classes.view';
     case GuardianWorkspaceView = 'guardian.workspace.view';
     case GuardianChildrenView = 'guardian.children.view';
 

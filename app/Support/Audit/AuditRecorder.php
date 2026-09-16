@@ -16,8 +16,16 @@ final class AuditRecorder
 {
     /** @var list<string> */
     public const ALLOWED_PROPERTIES = [
+        'academic_level_id',
+        'academic_session_id',
         'application_id',
         'assignment_id',
+        'class_section_id',
+        'class_subject_id',
+        'enrollment_id',
+        'previous_enrollment_id',
+        'session_class_id',
+        'subject_id',
         'document_id',
         'environment',
         'feature',

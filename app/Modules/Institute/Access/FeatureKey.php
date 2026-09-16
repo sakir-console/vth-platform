@@ -14,6 +14,7 @@ enum FeatureKey: string
     case InstructorOnboarding = 'instructor_onboarding';
     case StudentOnboarding = 'student_onboarding';
     case GuardianLinks = 'guardian_links';
+    case Academics = 'academics';
 
     public function defaultEnabled(): bool
     {
@@ -21,6 +22,8 @@ enum FeatureKey: string
             self::InstructorOnboarding => true,
             self::StudentOnboarding => true,
             self::GuardianLinks => true,
+            // Phase 2 owner decision: on for existing and new institutes.
+            self::Academics => true,
         };
     }
 
@@ -48,6 +51,16 @@ enum FeatureKey: string
                 PermissionKey::InstituteGuardianLinksView,
                 PermissionKey::InstituteGuardianLinksDecide,
                 PermissionKey::InstituteGuardianAccountsCreate,
+            ],
+            // Students' and guardians' own enrollment reads are not gated (core workspace and child permissions).
+            self::Academics => [
+                PermissionKey::InstituteAcademicStructureView,
+                PermissionKey::InstituteAcademicStructureManage,
+                PermissionKey::InstituteEnrollmentsView,
+                PermissionKey::InstituteEnrollmentsManage,
+                PermissionKey::InstituteInstructorAssignmentsView,
+                PermissionKey::InstituteInstructorAssignmentsManage,
+                PermissionKey::InstituteAssignedClassesView,
             ],
         };
     }
