@@ -43,6 +43,9 @@ const tools = computed<PanelNavItem[]>(() => {
     const params = { instituteId: id.value };
 
     return [
+        ...(auth.hasInstitutePermission(id.value, 'institute.assigned_classes.view')
+            ? [{ to: { name: 'instructor-classes', params }, label: t('academics.nav.myClasses') }]
+            : []),
         ...(auth.hasInstitutePermission(id.value, 'institute.profile.view')
             ? [{ to: { name: 'institute-overview', params }, label: t('features.delegated.profile') }]
             : []),

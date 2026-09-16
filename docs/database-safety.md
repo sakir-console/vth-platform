@@ -237,6 +237,48 @@ After the run the catalog has 5 roles, 30 permissions and 30 links. One table
 is created per migration and MySQL DDL commits implicitly, so a failure affects
 at most one table; recovery is fix-forward.
 
+## Phase 2 migrations
+
+Thirteen new migrations: **10 new tables**, 1 index added to an existing table,
+1 CHECK replacement on an existing table and 1 catalog-data migration. They
+have run repeatedly on `vth_platform_test` through the test suites.
+**They have not run on `vth_platform`.** They are presented at a separate
+migration checkpoint with `migrate:status`, a `migrate --pretend` SQL preview,
+the affected existing indexes and CHECKs, the catalog effect and the exact
+command, and they run only after the owner approves and takes a backup.
+
+| Order | Migration | Creates or changes |
+| --- | --- | --- |
+| 1 | `2026_09_20_100001_create_academic_levels_table` | `academic_levels` (platform catalog; `key` unique, `board` and `status` CHECKs, `level_number` 1–12, unique (board, level_number)) |
+| 2 | `2026_09_20_100002_create_subjects_table` | `subjects` (platform catalog; `key` unique, `status` CHECK) |
+| 3 | `2026_09_20_100003_create_academic_level_subjects_table` | `academic_level_subjects` (which subject is offered at which level; unique (academic_level_id, subject_id), `is_compulsory`) |
+| 4 | `2026_09_20_100004_add_scope_unique_to_institute_memberships` | **existing table**: adds unique `institute_memberships_scope_unique` (id, institute_id, user_id). Additive; no column, row or existing index is changed (D-109) |
+| 5 | `2026_09_20_100005_widen_institute_feature_states_feature_check` | **existing table**: one `ALTER TABLE` that adds `institute_feature_states_feature_key_check` (the three existing keys plus `academics`) and drops `institute_feature_states_feature_check`. The wider CHECK is added before the narrower one is dropped, so the column is never unconstrained (D-115) |
+| 6 | `2026_09_20_100006_create_academic_sessions_table` | `academic_sessions` (status draft/active/closed; generated `active_institute_id` unique so one session is active per institute; unique (institute_id, name); scope key (id, institute_id); date and lifecycle CHECKs; `version`) |
+| 7 | `2026_09_20_100007_create_session_classes_table` | `session_classes` (composite foreign key (academic_session_id, institute_id); unique (academic_session_id, academic_level_id); scope keys) |
+| 8 | `2026_09_20_100008_create_class_sections_table` | `class_sections` (composite foreign key to the class scope; unique (session_class_id, name)) |
+| 9 | `2026_09_20_100009_create_class_subjects_table` | `class_subjects` (three composite foreign keys: class scope, class level, and the level–subject pair that proves the subject is offered; unique (session_class_id, subject_id)) |
+| 10 | `2026_09_20_100010_create_student_enrollments_table` | `student_enrollments` (7 statuses; generated `current_student_user_id` unique across VTH, `live_student_user_id` unique per session, `live_roll_number` unique per section; composite foreign keys to the section scope and to `institute_memberships (id, institute_id, user_id)`; status, ended, activated, roll-format and version CHECKs) |
+| 11 | `2026_09_20_100011_create_student_enrollment_events_table` | `student_enrollment_events` (append-only history: event, from/to status, from/to roll, related enrolment, actor, occurred at) |
+| 12 | `2026_09_20_100012_create_instructor_assignments_table` | `instructor_assignments` (4 statuses; generated `live_membership_id` unique with (class_section_id, class_subject_id); composite foreign keys to the section scope, the class-subject scope and the membership) |
+| 13 | `2026_09_20_100013_insert_academic_catalog` | rows only: NCTB Class 3 with Bangla, English and Mathematics as compulsory; 8 permissions; role links (global_admin 1, institute_admin 6, instructor 1). Idempotent; `down()` removes only its own rows |
+
+Notes for the checkpoint:
+
+- Only two existing tables are touched, both additively:
+  `institute_memberships` (one new unique index) and
+  `institute_feature_states` (CHECK replaced). No existing column, index or row
+  is dropped or rewritten, and nothing is backfilled.
+- Both `ALTER TABLE` statements take a metadata lock on their table for the
+  duration of the statement. Row counts of both tables are read and reported at
+  the checkpoint rather than assumed (correction C).
+- After the run the catalog has 5 roles, 38 permissions and 38 links.
+- One table is created per migration and MySQL DDL commits implicitly, so a
+  failure affects at most one migration; recovery is fix-forward.
+- No enrolment, session or assignment data is created by the migrations: an
+  institute starts with no session, and `academics` resolves as enabled by
+  default (D-104).
+
 ### First-migration preflight (used in Phase 1C)
 
 1. Code committed and working tree clean.

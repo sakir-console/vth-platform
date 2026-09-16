@@ -30,6 +30,17 @@ const ANCHOR_OFFSET = 92;
 /** Record identifiers are ULIDs; anything else is not found. */
 const ULID = '[0-9A-HJKMNP-TV-Za-hjkmnp-tv-z]{26}';
 
+/** Phase 2 academic pages: staff pages inside one institute, each behind its own permission. */
+function academicMeta(permission: string): RouteRecordRaw['meta'] {
+    return {
+        audience: 'staff',
+        metaKey: 'institutePanel',
+        requiresAuth: true,
+        context: 'institute',
+        permission,
+    };
+}
+
 export function createRoutes(): RouteRecordRaw[] {
     return [
         {
@@ -357,6 +368,60 @@ export function createRoutes(): RouteRecordRaw[] {
                 context: 'institute',
                 permission: 'institute.student_workspace.view',
             },
+        },
+        {
+            path: `/institute/:instituteId(${ULID})/academics`,
+            name: 'institute-academics',
+            component: () => import('@/pages/institute/AcademicSessionsPage.vue'),
+            meta: academicMeta('institute.academic_structure.view'),
+        },
+        {
+            path: `/institute/:instituteId(${ULID})/academics/sessions/:sessionId(${ULID})`,
+            name: 'institute-academic-session',
+            component: () => import('@/pages/institute/AcademicSessionPage.vue'),
+            meta: academicMeta('institute.academic_structure.view'),
+        },
+        {
+            path: `/institute/:instituteId(${ULID})/academics/classes/:sessionClassId(${ULID})`,
+            name: 'institute-academic-class',
+            component: () => import('@/pages/institute/AcademicClassPage.vue'),
+            meta: academicMeta('institute.academic_structure.view'),
+        },
+        {
+            path: `/institute/:instituteId(${ULID})/academics/sections/:sectionId(${ULID})`,
+            name: 'institute-academic-section',
+            component: () => import('@/pages/institute/AcademicSectionPage.vue'),
+            meta: academicMeta('institute.enrollments.view'),
+        },
+        {
+            path: `/institute/:instituteId(${ULID})/academics/enrollments/:enrollmentId(${ULID})`,
+            name: 'institute-academic-enrollment',
+            component: () => import('@/pages/institute/AcademicEnrollmentPage.vue'),
+            meta: academicMeta('institute.enrollments.view'),
+        },
+        {
+            path: `/institute/:instituteId(${ULID})/academics/sessions/:sessionId(${ULID})/unenrolled`,
+            name: 'institute-academic-unenrolled',
+            component: () => import('@/pages/institute/AcademicUnenrolledPage.vue'),
+            meta: academicMeta('institute.enrollments.view'),
+        },
+        {
+            path: `/institute/:instituteId(${ULID})/academics/sessions/:sessionId(${ULID})/assignments`,
+            name: 'institute-academic-assignments',
+            component: () => import('@/pages/institute/AcademicAssignmentsPage.vue'),
+            meta: academicMeta('institute.instructor_assignments.view'),
+        },
+        {
+            path: `/instructor/:instituteId(${ULID})/classes`,
+            name: 'instructor-classes',
+            component: () => import('@/pages/instructor/InstructorClassesPage.vue'),
+            meta: { ...academicMeta('institute.assigned_classes.view'), metaKey: 'instructorPanel' },
+        },
+        {
+            path: `/instructor/:instituteId(${ULID})/classes/:assignmentId(${ULID})`,
+            name: 'instructor-class-roster',
+            component: () => import('@/pages/instructor/InstructorClassRosterPage.vue'),
+            meta: { ...academicMeta('institute.assigned_classes.view'), metaKey: 'instructorPanel' },
         },
         {
             path: '/:pathMatch(.*)*',

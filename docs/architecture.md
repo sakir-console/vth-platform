@@ -510,7 +510,76 @@ link request and child page (credentials state, institute, link, remove link).
 Student: `/student/{institute}` (institute, own profile and username,
 membership, verified guardians by name and relationship). Institute Admin:
 student applications and review, guardian links, add a student, add a guardian
-from the members list. No academic data is shown or simulated.
+from the members list. Since Phase 2 the Student and child pages also show the
+student's real class, section, roll and subjects; nothing is simulated.
+
+## Academic structure and assignments (Phase 2)
+
+**Catalog.** `academic_levels` and `subjects` are platform data with
+`academic_level_subjects` recording which subject is offered at which level.
+Institutes choose from the catalog and cannot invent levels (D-120). Phase 2
+inserts NCTB Class 3 with Bangla, English and Mathematics as compulsory.
+
+**Structure.** An institute runs one `academic_session` at a time. A session
+holds `session_classes` (one per level), each with `class_sections` and
+`class_subjects`. A session is `draft`, `active` or `closed`; a generated
+`active_institute_id` with a unique index lets the database, not the
+application, enforce "one active session per institute" (D-110).
+
+**Preparing the next session.** Everything can be prepared in a draft session
+(D-107). Enrolments and assignments created there are `planned`: they reserve a
+roll number and a subject slot, but grant nothing. An instructor assigned in a
+draft session sees no roster until the session is activated.
+
+**One current enrolment.** `student_enrollments` carries three stored generated
+columns, each with a unique index: `current_student_user_id` (one *current*
+enrolment per student across VTH), `live_student_user_id` (one live enrolment
+per student per session) and `live_roll_number` (one live roll per section).
+A planned enrolment therefore does not consume the current slot, which is what
+lets a student be enrolled now and planned for next year at the same time
+(D-102). Roll numbers are optional, normalized and kept as strings so leading
+zeros survive (D-103).
+
+**Activation.** `ActivateAcademicSession` locks the session, then revalidates
+every planned enrolment and assignment: the student or instructor must still be
+an active member, and the student must not be currently enrolled anywhere. If
+anything fails, nothing changes and the API answers 422
+`academic_session.activation_conflicts` with up to 50 actionable entries and
+the total count (D-111). A conflict is reported, never resolved by ending
+another institute's enrolment, and the other institute is never named.
+
+**Closure.** Closing a session completes its active enrolments, cancels its
+planned ones and ends its live assignments. Closed sessions and ended records
+are immutable; later writes are refused with `academic_session.closed` or
+`…invalid_transition` (D-112).
+
+**Integrity in the database.** MySQL 8.4 requires a composite foreign key to
+reference a full unique key, which is used deliberately: a section's key chains
+to its class, session and institute, an assignment's section and class-subject
+must belong to the same session class, and enrolment and assignment rows carry
+a foreign key to `institute_memberships (id, institute_id, user_id)` proving
+the membership belongs to the recorded institute *and* user (D-109, D-114).
+Cross-institute and cross-class rows are rejected by the schema itself, which
+`AcademicSchemaTest` proves.
+
+**History.** `student_enrollment_events` is append-only and records every
+creation, roll change, activation, move, ending and cancellation with the
+previous and new value, the actor and the time (D-116). A detail response
+carries the latest 10 entries and the total; the full history is a separate
+paginated endpoint.
+
+**Instructor access.** `MyClassesController` re-resolves the assignment on every
+request against the active user, membership, institute, feature, session and
+assignment status, so a roster closes the moment an assignment ends (D-118).
+Rosters carry name, roll and status only. No other endpoint exposes students
+an instructor is not assigned to.
+
+**Concurrency.** Session activation and closure serialize against enrolment and
+assignment writes through the session row, following the extended lock order
+(D-119). Every write pins the record's `version`; a stale version answers 409
+`resource.conflict`. Roll races are settled by the unique index and reported as
+`enrollment.roll_taken`. `AcademicConcurrencyTest` proves these on a second
+connection with a one-second lock timeout.
 
 ## Documents (Phase 1D-A)
 

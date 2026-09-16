@@ -87,6 +87,31 @@ language means adding it in both places plus its translation files.
 - All sign-in, account, password-guidance and recovery text is in
   `locales/{bn,en}/auth.json`; the OTP-era keys were removed.
 
+## Phase 2 (implemented)
+
+- All academic interface text is in `locales/{bn,en}/academics.json`
+  (sessions, classes, sections, subjects, rosters, enrolment, assignments, the
+  instructor class list and the student/child card). Bangla is the default.
+- The 17 Phase 2 error codes have Bangla and English messages in
+  `lang/*/api.php`; academic field names for validation messages are in
+  `lang/{bn,en}/academics.php`.
+- **i18n keys never contain dots.** `vue-i18n` resolves a key by splitting it
+  on dots, so a literal key such as `"enrollment.current_elsewhere"` is
+  unreachable and renders as the raw key. Error and conflict codes are
+  therefore mapped to camelCase message keys through an explicit allow-list
+  with a generic fallback, so an unknown code from the API still reads as a
+  sentence (session activation conflicts).
+- Roll numbers accept Bengali digits and are normalized to ASCII before
+  validation (as phone numbers are); they are stored and displayed as strings
+  with `dir="ltr"` so leading zeros and ordering are preserved.
+- Institute-provided names (session names, section names) are shown as typed,
+  in either script. Catalog names (levels, subjects) carry a Bangla name and an
+  optional English name and follow the interface language through
+  `localizedName`.
+- The placeholder note "Class, lessons and progress are not available on VTH
+  yet." was removed from the child page and narrowed to lessons and progress on
+  the student page, now that the class is real.
+
 ## Content translations (Phase 3 direction)
 
 Curriculum, lesson content and questions get per-aggregate translation tables

@@ -13,9 +13,20 @@ this file does not repeat them. It contains no secrets.
 
 - Accepted: Phase 1A (foundation), 1B (design migration), 1C (password
   authentication), 1D-A (Global Admin, institute registration and approval,
-  both admin panels), 1D-B (instructor onboarding and panel) and **1D-C**
-  (accepted by the owner after manual testing and the members-list correction
-  below). Do not start the next phase until the owner approves it.
+  both admin panels), 1D-B (instructor onboarding and panel), 1D-C
+  (guardian-led enrolment and student/guardian panels), **1D-D** (institute
+  feature control and Instructor delegation) and **1E** (five-panel usability).
+  Do not start the next phase until the owner approves it.
+- **Phase 2 — academic structure and assignments: code complete, awaiting the
+  migration checkpoint and the owner's manual testing.** Academic sessions
+  (draft → active → closed, one active per institute), classes, sections and
+  subjects from a platform catalog, student enrolments with optional roll
+  numbers, planned enrolments and assignments prepared inside a draft session,
+  atomic activation with actionable conflicts, instructor subject assignments
+  and rosters, and the student's and child's own class card. New `Academic`
+  module; `academics` feature enabled by default. Decisions D-102…D-120.
+  **The 13 Phase 2 migrations have NOT run on `vth_platform`** — they are
+  presented at a separate checkpoint (see `database-safety.md`).
 - **Phase 1D-C** (guardian registration and guardian-led
   enrolment, Institute Admin approval creating a passwordless student with a
   verified primary guardian link, one-time first password by the applying
@@ -118,9 +129,10 @@ this file does not repeat them. It contains no secrets.
   institute registration, instructor and student/guardian onboarding,
   documents, audit, bootstrap, schedule
 - [`api-conventions.md`](api-conventions.md) — endpoints, abilities, error codes
-- [`decisions.md`](decisions.md) — owner answers and decisions (D-001…D-101, open items)
+- [`decisions.md`](decisions.md) — owner answers and decisions (D-001…D-120, open items)
 - [`database-safety.md`](database-safety.md) — rules, migration protocol,
-  Phase 1D-B, 1D-C and 1D-D migrations, fix-forward recovery, `CommittedTestData`
+  Phase 1D-B, 1D-C, 1D-D and Phase 2 migrations, fix-forward recovery,
+  `CommittedTestData`
 - [`localization.md`](localization.md), [`design-migration.md`](design-migration.md),
   [`english-copy-review.md`](english-copy-review.md)
 - Master product specification: not in the repository; the owner's phase
@@ -142,6 +154,13 @@ this file does not repeat them. It contains no secrets.
   intended permissions and links, no feature rows or grants created (all
   three features resolve enabled), all other tables unchanged by count and
   content hash (see `database-safety.md`).
+- **Phase 2 (13 migrations) is pending on `vth_platform`**: 10 new academic
+  tables, one new unique index on `institute_memberships`, the widened
+  `institute_feature_states` feature CHECK and the academic catalog. They have
+  run only on `vth_platform_test`. Present the inventory, affected existing
+  indexes and CHECKs, catalog effect, `migrate --pretend` preview, table sizes
+  behind the two `ALTER TABLE` statements and the exact command, and wait for
+  the owner's approval and backup.
 - The owner has real Global Admin, Institute Admin and instructor data from
   manual testing. **Do not assume the database is empty**; row counts are
   unknown. Never record or print credentials.
@@ -230,6 +249,12 @@ reviewed).
   full `e2e` run (see results above); keep the trace if it recurs.
 - Per-member explicit denies and delegation beyond option A are not
   implemented (owner decision for this phase).
+- Deferred from Phase 2 by owner decision: bulk import of students and rolls
+  (design only), cross-institute transfer, class-teacher roles, and teacher
+  names on the Student and Guardian cards.
+- Phase 2 has no Playwright spec of its own: the academic pages are covered by
+  Vitest against a faked API, and the browser suites were run as regression.
+  A browser pass needs seeded academic data in `vth_platform_test`.
 - Account recovery for forgotten chosen passwords (separate slice).
 - Sole Institute Admin who also teaches or applies as guardian at their own
   institute cannot be approved (self-review forbidden; deferred).
@@ -246,8 +271,13 @@ reviewed).
 
 ## Next
 
-1. Owner manual testing and acceptance of Phase 1E. Do not start Phase 2
-   (academic and content work) until the owner accepts Phase 1E and briefs it.
+1. The Phase 2 migration checkpoint: present the 13 migrations, the two
+   affected existing tables, the catalog effect, the `migrate --pretend`
+   preview, the metadata-lock risk with measured table sizes and the exact
+   command; wait for the owner's approval and backup before `php artisan
+   migrate`.
+2. Owner manual testing and acceptance of Phase 2. Do not start Phase 3
+   (curriculum and content) until the owner accepts Phase 2 and briefs it.
 
 ## Working rules
 

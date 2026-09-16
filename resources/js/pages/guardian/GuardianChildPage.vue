@@ -13,6 +13,7 @@ import ConfirmDialog from '@/components/panel/ConfirmDialog.vue';
 import LoadState from '@/components/panel/LoadState.vue';
 import PanelAlert from '@/components/panel/PanelAlert.vue';
 import StatusBadge from '@/components/panel/StatusBadge.vue';
+import StudentAcademicCard from '@/components/panel/StudentAcademicCard.vue';
 import { useDateFormat } from '@/composables/useDateFormat';
 import { useGuardianApi } from '@/composables/useGuardianApi';
 import { useLoader } from '@/composables/useLoader';
@@ -116,8 +117,14 @@ onMounted(run);
                             </dd>
                         </div>
                     </dl>
-                    <p class="p-note">{{ t('guardians.child.noAcademic') }}</p>
                 </section>
+
+                <StudentAcademicCard
+                    :student-id="studentId"
+                    heading-id="child-academic"
+                    :heading="t('academics.child.heading')"
+                    :empty-text="t('academics.child.none')"
+                />
 
                 <section class="panel-card" aria-labelledby="child-institute">
                     <h2 id="child-institute" class="panel-card__title">

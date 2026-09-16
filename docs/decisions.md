@@ -160,6 +160,30 @@ Short records of decisions that shape the platform. Newest phase last.
 | D-100 | A reviewer without `…decide` receives a restricted instructor-application resource (masked identities, no account status, existing membership, internal notes or history actors; `restricted: true`) and may not send an internal note | Owner correction 2 |
 | D-101 | `/me` institute contexts add `disabled_features` and `paused_permissions` (explanation only; `permissions` are already effective); Vue navigation and the instructor workspace follow the effective permissions | Paused operations are explained in the UI |
 
+## Phase 2 — Academic structure and assignments
+
+| ID | Decision | Reason |
+| --- | --- | --- |
+| D-102 | A student holds at most one **current** enrolment across VTH, enforced by a stored generated column and a unique index rather than by application code. A **planned** enrolment in a draft session does not consume that slot, so the next session can be prepared while the present one runs | Owner decision 1, correction A |
+| D-103 | Roll numbers are optional. A supplied value is normalized (Bengali digits to ASCII, uppercased, trimmed), stored as a string so leading zeros survive, and must match `^[0-9A-Z][0-9A-Z-]{0,15}$`. It is unique among the live (planned and active) enrolments of a section, so a planned enrolment reserves its roll from the moment it is created | Owner decision 2, correction A |
+| D-104 | `academics` is a feature key, enabled by default for existing and new institutes; it gates the seven institute academic permissions. Student and Guardian reads of their own records do not go through it, so a paused feature never hides a child's class from a parent | Owner decision 3 |
+| D-105 | Cross-institute transfer is deferred. Ending an enrolment as `transferred_out` records the fact only: no user, membership or guardian link is moved, recreated or granted elsewhere, and no enrolment in another institute is ended | Owner decision 4 |
+| D-106 | Instructor rosters carry student display name, roll number and enrolment status only. Teacher names on the Student and Guardian cards are deferred | Owner decision 5 |
+| D-107 | Classes, sections, subjects, enrolments and assignments may be prepared inside a draft session. Prepared records are `planned` and grant nothing until activation: an instructor assigned in a draft session sees no roster and no student | Owner decision 6, correction A |
+| D-108 | Class-teacher roles are deferred. Teaching is expressed as subject assignments: one instructor per subject of a section | Owner decision 7 |
+| D-109 | `institute_memberships` gains a composite unique key `(id, institute_id, user_id)` so academic rows can carry a foreign key proving that a membership belongs to the recorded institute and user | Owner decision 8 |
+| D-110 | Sessions default to 1 January – 31 December, accept any valid pair with `starts_on < ends_on`, and take a free-text name unique within the institute. One session is active per institute at a time, enforced by a generated `active_institute_id` unique index | Owner decision 9 |
+| D-111 | Activation is atomic. Every planned enrolment and assignment is revalidated under locks and either all activate or none do. Conflicts answer 422 `academic_session.activation_conflicts` with at most 50 entries ({`type`, `id`, `code`}) plus the total count, so the list stays actionable; the session is not changed. A student enrolled elsewhere is reported, never resolved by ending another institute's enrolment, and the other institute is never named | Owner correction A |
+| D-112 | Enrolment lifecycle: `planned` → `active` (activation) or `cancelled`; `active` → `moved`, `withdrawn`, `transferred_out` or `completed`. Closing a session completes its active enrolments, cancels its planned ones and ends its live assignments. Closed sessions, and ended or cancelled records, are immutable | Owner corrections A and D |
+| D-113 | Ten new tables (not nine): `academic_levels`, `subjects`, `academic_level_subjects`, `academic_sessions`, `session_classes`, `class_sections`, `class_subjects`, `student_enrollments`, `student_enrollment_events`, `instructor_assignments` | Owner correction B |
+| D-114 | Integrity is enforced by composite foreign keys, not by application checks: a membership must belong to the recorded student or instructor user, a section to its recorded class and session, and an assignment's section and class-subject to the same session class. Redundant scope columns exist only where a composite key consumes them, and every composite foreign key has an explicit parent index | Owner correction B |
+| D-115 | The `institute_feature_states` feature CHECK is widened by a new migration, never by editing an applied one. The broader CHECK (including `academics`) is added before the narrower one is dropped, so the column is never unconstrained | Owner correction C |
+| D-116 | Roll changes and moves preserve the previous value: `student_enrollment_events` is append-only and records `from_roll_number`/`to_roll_number` and `from_status`/`to_status` with actor and time. Returned histories are bounded (10 entries on a detail, with a total) and the full history is a paginated endpoint | Owner correction D |
+| D-117 | Read and detail endpoints exist for every page (session, class, section, enrolment, roster, assignments) and classes, sections and subjects can be archived. Archiving is refused while any live enrolment or assignment uses the record | Owner correction D |
+| D-118 | Every Instructor roster request rechecks the active user, membership, institute, feature, session and assignment, so access ends the moment an assignment ends. Students not assigned to the instructor are not reachable through any list or detail endpoint | Owner correction E |
+| D-119 | Lock order extended to: users → institute_applications → documents → institutes → institute_feature_states → instructor_applications → student_applications → academic_sessions → session_classes → class_sections → class_subjects → institute_memberships (ascending id) → membership_permission_grants → student_enrollments → instructor_assignments → guardian_student_links → account_role_assignments. Session activation and closure serialize against enrolment and assignment writes through the session row | Owner correction E |
+| D-120 | The academic catalog (NCTB levels and subjects) is platform data, not institute data. Phase 2 inserts Class 3 with Bangla, English and Mathematics as compulsory subjects; institutes choose from it and cannot invent levels | Curriculum alignment stays central |
+
 ## Open items recorded at the end of Phase 1A
 
 | Item | Phase to resolve |
@@ -169,6 +193,9 @@ Short records of decisions that shape the platform. Newest phase last.
 | Run the Global Admin bootstrap on the real database | Done by the owner |
 | Run the Phase 1D-B migrations on `vth_platform` | Done after owner approval and backup (batch 3, verified) |
 | Run the Phase 1D-C migrations on `vth_platform` | Done after owner approval and backup (batch 4, verified) |
+| Run the Phase 2 migrations on `vth_platform` | Pending: awaiting the owner's migration checkpoint (13 migrations, 10 new tables) |
+| Bulk import of students and rolls | Design only in Phase 2 (deferred) |
+| Cross-institute transfer workflow, class-teacher roles, teacher names on Student and Guardian cards | Deferred (D-105, D-106, D-108) |
 | Account recovery for forgotten chosen passwords | Separate slice (owner decision) |
 | Sole Institute Admin who also teaches cannot be approved (self-approval forbidden) | Deferred (owner decision) |
 | Membership suspension and reinstatement, removing the Instructor role, feature delegation | Deferred (later phase) |

@@ -11,6 +11,7 @@ import { RouterLink, useRoute } from 'vue-router';
 
 import LoadState from '@/components/panel/LoadState.vue';
 import StatusBadge from '@/components/panel/StatusBadge.vue';
+import StudentAcademicCard from '@/components/panel/StudentAcademicCard.vue';
 import { useDateFormat } from '@/composables/useDateFormat';
 import { useGuardianApi } from '@/composables/useGuardianApi';
 import { useLoader } from '@/composables/useLoader';
@@ -107,6 +108,13 @@ onMounted(run);
                         </div>
                     </dl>
                 </section>
+
+                <StudentAcademicCard
+                    :institute-id="id"
+                    heading-id="student-academic"
+                    :heading="t('academics.student.heading')"
+                    :empty-text="t('academics.student.none')"
+                />
 
                 <section class="panel-card" aria-labelledby="student-guardians">
                     <h2 id="student-guardians" class="panel-card__title">

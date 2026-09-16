@@ -300,6 +300,87 @@ the restricted instructor-application resource (`restricted: true`).
 | GET | `/institutes/{institute}/memberships/{membership}/permissions` | `institute:read` | `institute.instructor_permissions.view`; `membership`, `self`, `eligible`, `can_manage`, `revision`, `permissions` (each delegable key: `feature`, `feature_enabled`, `granted`, `effective`, `granted_at`, `granted_by`) |
 | PATCH | `/institutes/{institute}/memberships/{membership}/permissions` | `institute:write` | `institute.instructor_permissions.manage`; `revision` (64 hex, SHA-256), `changes` {key: bool} (1–3 keys). Only listed keys change; stale revision → 409 with `revision`; granting needs the feature on and the permission in the granter's own effective set; audited per grant and revocation |
 
+## Endpoints (Phase 2)
+
+Academic endpoints live in the `Academic` module and are gated by the
+`academics` feature (D-104), so an authorised permission whose feature is off
+answers 403 `institute.feature_disabled`. Every write runs in
+`ConcurrentTransaction` and rechecks the actor's account, membership,
+institute, feature and permission under locks
+(`InstituteAuthority::recheck`) before it applies. Writes against a closed
+session, or an ended or cancelled record, are refused rather than ignored
+(D-112). A student's and a guardian's own reads do not pass through the
+feature gate.
+
+### Global Admin
+
+| Method | Path | Ability | Permission |
+| --- | --- | --- | --- |
+| GET | `/admin/academic-catalog` | `platform:read` | `platform.academic_catalog.view`; levels with their subjects |
+
+### Institute — reads
+
+| Method | Path | Ability | Permission |
+| --- | --- | --- | --- |
+| GET | `/institutes/{institute}/academic-catalog` | `institute:read` | `institute.academic_structure.view` |
+| GET | `/institutes/{institute}/academic-sessions` | `institute:read` | `institute.academic_structure.view`; paginated |
+| GET | `/institutes/{institute}/academic-sessions/{session}` | `institute:read` | `institute.academic_structure.view`; classes with sections and subjects, live counts and `allowed_actions` |
+| GET | `/institutes/{institute}/session-classes/{class}` | `institute:read` | `institute.academic_structure.view`; sections, subjects and the subjects still available at that level |
+| GET | `/institutes/{institute}/class-sections/{section}` | `institute:read` | `institute.academic_structure.view` |
+| GET | `/institutes/{institute}/class-sections/{section}/enrollments` | `institute:read` | `institute.enrollments.view`; `status` = `live` (default) or `ended`; paginated roster |
+| GET | `/institutes/{institute}/academic-sessions/{session}/unenrolled-students` | `institute:read` | `institute.enrollments.view`; active students with no live enrolment in the session; `current_enrollment` = `none` \| `this_institute` \| `elsewhere` (the other institute is never named) |
+| GET | `/institutes/{institute}/enrollments/{enrollment}` | `institute:read` | `institute.enrollments.view`; detail with the latest 10 history entries and the total |
+| GET | `/institutes/{institute}/enrollments/{enrollment}/events` | `institute:read` | `institute.enrollments.view`; the full history, paginated |
+| GET | `/institutes/{institute}/academic-sessions/{session}/instructor-assignments` | `institute:read` | `institute.instructor_assignments.view`; `status` = `live` \| `ended` |
+| GET | `/institutes/{institute}/academic-sessions/{session}/assignable-instructors` | `institute:read` | `institute.instructor_assignments.view` |
+
+### Institute — writes
+
+| Method | Path | Ability | Permission |
+| --- | --- | --- | --- |
+| POST | `/institutes/{institute}/academic-sessions` | `institute:write` | `institute.academic_structure.manage`; `name`, `starts_on`, `ends_on` (defaults 1 Jan – 31 Dec, D-110) |
+| PATCH | `/institutes/{institute}/academic-sessions/{session}` | `institute:write` | `institute.academic_structure.manage`; pinned `version`; draft sessions only |
+| POST | `/institutes/{institute}/academic-sessions/{session}/activate` | `institute:write` | `institute.academic_structure.manage`; atomic; 422 `academic_session.activation_conflicts` with `conflicts` (≤ 50) and `conflict_count`; 422 `academic_session.active_exists` when another session is active |
+| POST | `/institutes/{institute}/academic-sessions/{session}/close` | `institute:write` | `institute.academic_structure.manage`; completes active enrolments, cancels planned ones, ends live assignments; irreversible |
+| POST | `/institutes/{institute}/academic-sessions/{session}/classes` | `institute:write` | `institute.academic_structure.manage`; `academic_level_id` from the catalog |
+| POST | `/institutes/{institute}/session-classes/{class}/sections` | `institute:write` | `institute.academic_structure.manage`; `name` unique within the class |
+| POST | `/institutes/{institute}/session-classes/{class}/subjects` | `institute:write` | `institute.academic_structure.manage`; 422 `academic_structure.subject_not_offered` when the subject is not offered at that level |
+| PATCH | `/institutes/{institute}/class-sections/{section}` | `institute:write` | `institute.academic_structure.manage`; rename, pinned `version` |
+| POST | `/institutes/{institute}/session-classes/{class}/archive`, `/class-sections/{section}/archive`, `/class-subjects/{subject}/archive` | `institute:write` | `institute.academic_structure.manage`; pinned `version`; 422 `academic_structure.in_use` while a live enrolment or assignment uses it (D-117) |
+| POST | `/institutes/{institute}/enrollments` | `institute:write` | `institute.enrollments.manage`; `membership_id`, `class_section_id`, `roll_number` (optional). Planned in a draft session, active in the active one (D-102) |
+| PATCH | `/institutes/{institute}/enrollments/{enrollment}` | `institute:write` | `institute.enrollments.manage`; roll change, pinned `version`; previous value kept in the history (D-116) |
+| POST | `/institutes/{institute}/enrollments/{enrollment}/move` | `institute:write` | `institute.enrollments.manage`; closes the enrolment as `moved` and creates the new one, linked both ways |
+| POST | `/institutes/{institute}/enrollments/{enrollment}/end` | `institute:write` | `institute.enrollments.manage`; `status` = `withdrawn` \| `transferred_out`, `reason` (10–500). Records the fact only (D-105) |
+| POST | `/institutes/{institute}/enrollments/{enrollment}/cancel` | `institute:write` | `institute.enrollments.manage`; planned enrolments only; frees the roll |
+| POST | `/institutes/{institute}/instructor-assignments` | `institute:write` | `institute.instructor_assignments.manage`; `membership_id`, `class_section_id`, `class_subject_id`; one instructor per subject of a section |
+| POST | `/institutes/{institute}/instructor-assignments/{assignment}/end` | `institute:write` | `institute.instructor_assignments.manage`; optional `reason`; the roster closes on the instructor's next request (D-118) |
+| POST | `/institutes/{institute}/instructor-assignments/{assignment}/cancel` | `institute:write` | `institute.instructor_assignments.manage`; planned assignments only |
+
+### Instructor, Student and Guardian
+
+| Method | Path | Ability | Permission |
+| --- | --- | --- | --- |
+| GET | `/institutes/{institute}/my-classes` | `institute:read` | `institute.assigned_classes.view`; the active session's own assignments with student counts |
+| GET | `/institutes/{institute}/my-classes/{assignment}/students` | `institute:read` | `institute.assigned_classes.view`; name, roll and status only (D-106); the assignment is re-resolved on every request |
+| GET | `/institutes/{institute}/my-enrollment` | `institute:read` | `institute.student_workspace.view`; the student's own class, section, roll, session and subjects, with bounded history |
+| GET | `/guardian/children/{student}/academic` | `guardian:read` | `guardian.children.view` through a verified link (`guardian.child` middleware); the same card for the child |
+
+### Error codes added in Phase 2
+
+`academic_session.active_exists`, `academic_session.invalid_transition`,
+`academic_session.closed`, `academic_session.activation_conflicts`,
+`academic_structure.duplicate`, `academic_structure.in_use`,
+`academic_structure.archived`, `academic_structure.mismatch`,
+`academic_structure.subject_not_offered`,
+`enrollment.student_already_enrolled`, `enrollment.current_elsewhere`,
+`enrollment.roll_taken`, `enrollment.student_ineligible`,
+`enrollment.invalid_transition`, `instructor_assignment.duplicate`,
+`instructor_assignment.instructor_ineligible`,
+`instructor_assignment.invalid_transition` — 17 codes, each with a Bangla and
+an English message. Clients branch on the code; a client that renders a code
+it does not know must fall back to a readable sentence rather than print the
+code (the session page keeps an allow-list with a generic fallback).
+
 ## CORS
 
 The SPA is same-origin and native apps are not subject to CORS, so no

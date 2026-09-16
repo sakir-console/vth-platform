@@ -74,6 +74,10 @@ it('serves institute registration and the panels as noindex shell pages', functi
     'link request' => ['/guardian/links/new', 'guardianPanel'],
     'child' => ['/guardian/children/01jabcdefghjkmnpqrstvwxyz0', 'guardianPanel'],
     'student panel' => ['/student/01jabcdefghjkmnpqrstvwxyz0', 'studentPanel'],
+    'academic sessions' => ['/institute/01jabcdefghjkmnpqrstvwxyz0/academics', 'institutePanel'],
+    'academic session' => ['/institute/01jabcdefghjkmnpqrstvwxyz0/academics/sessions/01jabcdefghjkmnpqrstvwxyz1', 'institutePanel'],
+    'academic section' => ['/institute/01jabcdefghjkmnpqrstvwxyz0/academics/sections/01jabcdefghjkmnpqrstvwxyz2', 'institutePanel'],
+    'instructor classes' => ['/instructor/01jabcdefghjkmnpqrstvwxyz0/classes', 'instructorPanel'],
     'instructor permissions' => ['/institute/01jabcdefghjkmnpqrstvwxyz0/memberships/01jabcdefghjkmnpqrstvwxyz1/permissions', 'institutePanel'],
 ]);
 

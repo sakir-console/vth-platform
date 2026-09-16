@@ -1,5 +1,6 @@
 import { createI18n } from 'vue-i18n';
 
+import bnAcademics from './locales/bn/academics.json';
 import bnAdmin from './locales/bn/admin.json';
 import bnApplications from './locales/bn/applications.json';
 import bnAuth from './locales/bn/auth.json';
@@ -11,6 +12,7 @@ import bnInstitute from './locales/bn/institute.json';
 import bnInstructors from './locales/bn/instructors.json';
 import bnMeta from './locales/bn/meta.json';
 import bnPanel from './locales/bn/panel.json';
+import enAcademics from './locales/en/academics.json';
 import enAdmin from './locales/en/admin.json';
 import enApplications from './locales/en/applications.json';
 import enAuth from './locales/en/auth.json';
@@ -51,6 +53,7 @@ const bn = {
     ...bnInstructors,
     ...bnGuardians,
     ...bnFeatures,
+    ...bnAcademics,
 };
 const en = {
     ...enCommon,
@@ -64,6 +67,7 @@ const en = {
     ...enInstructors,
     ...enGuardians,
     ...enFeatures,
+    ...enAcademics,
 };
 
 export type MessageSchema = typeof bn;

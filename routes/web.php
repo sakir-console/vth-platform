@@ -31,7 +31,7 @@ Route::withoutMiddleware($stateless)->group(function () {
     // Institute registration and the panels (Phase 1D-A). Record IDs must be ULIDs; anything else is a real 404.
     $section = fn (string $uri, string $page, string $name) => Route::get($uri, [SpaPageController::class, 'section'])
         ->defaults('page', $page)
-        ->whereUlid(['application', 'institute', 'membership', 'student'])
+        ->whereUlid(['application', 'institute', 'membership', 'student', 'session', 'class', 'section', 'enrollment', 'assignment'])
         ->name($name);
 
     $section('/institutes/register', 'instituteRegistration', 'institutes.register');
@@ -66,6 +66,16 @@ Route::withoutMiddleware($stateless)->group(function () {
     $section('/institute/{institute}/memberships/{membership}/guardians/new', 'institutePanel', 'institute.memberships.guardians.new');
     // Instructor permission delegation (Phase 1D-D).
     $section('/institute/{institute}/memberships/{membership}/permissions', 'institutePanel', 'institute.memberships.permissions');
+    // Academic sessions, classes, sections, enrolments and teaching assignments (Phase 2).
+    $section('/institute/{institute}/academics', 'institutePanel', 'institute.academics.index');
+    $section('/institute/{institute}/academics/sessions/{session}', 'institutePanel', 'institute.academics.sessions.show');
+    $section('/institute/{institute}/academics/sessions/{session}/unenrolled', 'institutePanel', 'institute.academics.sessions.unenrolled');
+    $section('/institute/{institute}/academics/sessions/{session}/assignments', 'institutePanel', 'institute.academics.sessions.assignments');
+    $section('/institute/{institute}/academics/classes/{class}', 'institutePanel', 'institute.academics.classes.show');
+    $section('/institute/{institute}/academics/sections/{section}', 'institutePanel', 'institute.academics.sections.show');
+    $section('/institute/{institute}/academics/enrollments/{enrollment}', 'institutePanel', 'institute.academics.enrollments.show');
+    $section('/instructor/{institute}/classes', 'instructorPanel', 'instructor.classes.index');
+    $section('/instructor/{institute}/classes/{assignment}', 'instructorPanel', 'instructor.classes.show');
     $section('/guardians/register', 'guardianRegistration', 'guardians.register');
     $section('/guardian', 'guardianPanel', 'guardian.overview');
     $section('/guardian/enrolments/new', 'guardianPanel', 'guardian.enrolments.new');

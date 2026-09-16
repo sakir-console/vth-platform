@@ -36,6 +36,9 @@ export function useInstituteNav(instituteId: MaybeRefOrGetter<string>) {
             ...(auth.hasInstitutePermission(id, 'institute.application_history.view')
                 ? [{ to: { name: 'institute-application', params }, label: t('institute.nav.application') }]
                 : []),
+            ...(auth.hasInstitutePermission(id, 'institute.academic_structure.view')
+                ? [{ to: { name: 'institute-academics', params }, label: t('academics.nav.sessions') }]
+                : []),
             ...(auth.hasInstitutePermission(id, 'institute.instructor_applications.view')
                 ? [
                       {

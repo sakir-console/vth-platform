@@ -168,7 +168,6 @@
             "no": "No",
             "verifiedAt": "Verified on",
             "guardians": "Verified guardians",
-            "noAcademic": "Class, lessons and progress are not available on VTH yet.",
             "revoke": "Remove my link",
             "revokeTitle": "Remove your link to this child?",
             "revokeText": "You will no longer see this child’s information. The child’s account and institute membership do not change. To be linked again, the institute has to verify you again.",
@@ -191,7 +190,7 @@
             "since": "Member since",
             "guardiansHeading": "Your guardians",
             "guardiansEmpty": "No verified guardian yet.",
-            "noAcademic": "Class, lessons and progress are not available on VTH yet."
+            "noAcademic": "Lessons and progress are not available on VTH yet."
         },
         "review": {
             "navApplications": "Student applications",
