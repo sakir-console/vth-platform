@@ -173,7 +173,33 @@ this file does not repeat them. It contains no secrets.
   `migrate:reset`, `migrate:rollback`, `db:wipe`, seeders, test-account
   commands. If a migration fails part-way, stop and propose a fix-forward repair.
 
-## Latest automated results (Phase 1E, targeted)
+## Latest automated results (Phase 2)
+
+Pest **794 passed** (full suite, 3554 assertions; 37 Academic tests covering
+schema constraints, structure, enrolment, assignments, the student card and
+concurrency on a second connection) · Vitest **185 passed** (27 files; new
+`pages/institute/__tests__/academics.spec.ts` for activation conflicts that
+change nothing, a roll change pinned to the version with a reload after 409,
+enrolling an existing student, the student and child card, and the academic
+route guards) · type-check, Prettier and Pint clean · `npm run build` rerun
+last, so manual testing uses current assets · Playwright full matrix
+(`parity`, `e2e`, `panels`) **125 passed, 1 failed**.
+
+The one failure is `e2e › interactions/login.spec.ts › auth pages have no
+horizontal overflow`: `/account` at 375px measures 57px of overflow. It is
+**flaky and pre-existing**, not a Phase 2 regression — measured at 1 failure
+in 5 runs both on this commit and on `12402b0` (before any Phase 2 frontend
+work). The test reads `scrollWidth` as soon as `.auth-step` appears; once
+layout settles, `.auth`, `.auth__panel`, `.auth__card` and `.auth__brand` are
+all 375px or less with the 520px and 980px media queries matching, and the
+overflow is 0. A probe of the same sequence, which is slower per step, never
+reproduced it. The fix belongs to the test (wait for layout to settle before
+measuring) and is left for the owner to schedule, since it is outside Phase 2.
+
+Phase 2 has no Playwright spec of its own; the academic pages are covered by
+Vitest against a faked API, and the browser suites were run as regression.
+
+## Earlier: Phase 1E (targeted)
 
 Vitest 177 passed (26 files; new `useLoader.spec.ts` for A → B with A
 answering last, late errors, an unauthorised B, reset and cancellation;
@@ -247,6 +273,10 @@ reviewed).
 
 - Unexplained intermittent failure of `a11y › staff sign-in (light)` in one
   full `e2e` run (see results above); keep the trace if it recurs.
+- Flaky, pre-existing: `e2e › interactions/login.spec.ts › auth pages have no
+  horizontal overflow` fails on `/account` at 375px about 1 run in 5, on this
+  commit and on `12402b0` alike. It measures before layout settles; the
+  settled layout is correct. Fix belongs to the test, not the product.
 - Per-member explicit denies and delegation beyond option A are not
   implemented (owner decision for this phase).
 - Deferred from Phase 2 by owner decision: bulk import of students and rolls
