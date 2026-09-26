@@ -2,9 +2,14 @@ import type { ApiClient, DataResponse } from './client';
 import { withCsrfRetry } from './csrf';
 import type { InstituteMember } from './institutes';
 
-export type FeatureKey = 'instructor_onboarding' | 'student_onboarding' | 'guardian_links';
+export type FeatureKey = 'instructor_onboarding' | 'student_onboarding' | 'guardian_links' | 'academics';
 
-export const FEATURE_KEYS: readonly FeatureKey[] = ['instructor_onboarding', 'student_onboarding', 'guardian_links'];
+export const FEATURE_KEYS: readonly FeatureKey[] = [
+    'instructor_onboarding',
+    'student_onboarding',
+    'guardian_links',
+    'academics',
+];
 
 /** A feature setting as Global Admins see it; `version` is 0 before the first change. */
 export interface PlatformFeature {
