@@ -207,8 +207,19 @@ be treated as test-only: a real intermittent layout fault on `/account` at
 narrow widths is still possible and needs investigation before Phase 2 is
 considered visually clean at 375px. Keep the trace when it recurs.
 
-Phase 2 has no Playwright spec of its own; the academic pages are covered by
-Vitest against a faked API, and the browser suites were run as regression.
+Phase 2 full-stack browser test (added after the migration):
+`tests/e2e/panels/academic-structure.spec.ts`, 10 passed (setup + 9 steps)
+against `vth_platform_test`, with axe on every academic page. It builds a fresh
+institute, instructor, four students and a verified guardian through the API,
+then drives sessions, classes, sections, subjects, enrolment with normalised
+rolls and history, draft assignments granting nothing, activation, the roster,
+ending an assignment, a planned enrolment in session B while the student stays
+in session A, and closure. Screenshots (22 views at 1440 and 375 px) are in
+`storage/playwright/screenshots/phase-2/index.html` (gitignored). It found and
+fixed four product defects: the enrolment date was labelled as status, adding a
+class announced "Archived", a planned enrolment was listed as an earlier one on
+the student and child card (the API now returns it as `upcoming`), and a closed
+session still offered enrolment buttons.
 
 ## Earlier: Phase 1E (targeted)
 
@@ -294,9 +305,8 @@ reviewed).
 - Deferred from Phase 2 by owner decision: bulk import of students and rolls
   (design only), cross-institute transfer, class-teacher roles, and teacher
   names on the Student and Guardian cards.
-- Phase 2 has no Playwright spec of its own: the academic pages are covered by
-  Vitest against a faked API, and the browser suites were run as regression.
-  A browser pass needs seeded academic data in `vth_platform_test`.
+- The Phase 2 browser test cannot show the "enrolled elsewhere" hint (it needs
+  a second institute); Vitest covers it.
 - Account recovery for forgotten chosen passwords (separate slice).
 - Sole Institute Admin who also teaches or applies as guardian at their own
   institute cannot be approved (self-review forbidden; deferred).

@@ -130,6 +130,7 @@
             "cancelTitle": "Cancel this planned enrolment?",
             "cancelText": "The planned enrolment is cancelled and its roll number is freed.",
             "cancelled": "The planned enrolment has been cancelled.",
+            "enrolledOn": "Enrolled on",
             "history": "History",
             "historyMore": "Showing the latest {shown} of {total} entries."
         },
@@ -150,7 +151,8 @@
             "enrol": "Enrol",
             "enrolTitle": "Enrol {name}",
             "enrolled": "{name} has been enrolled.",
-            "chooseSection": "Section"
+            "chooseSection": "Section",
+            "closed": "This session is closed. Its enrolments can no longer change."
         },
         "assignments": {
             "title": "Teaching assignments",
@@ -206,6 +208,8 @@
             "roll": "Roll",
             "session": "Session",
             "subjects": "Subjects",
+            "upcoming": "Upcoming enrolment",
+            "startsOn": "starts {date}",
             "history": "Earlier enrolments",
             "historyMore": "Showing the latest {shown} of {total}."
         },

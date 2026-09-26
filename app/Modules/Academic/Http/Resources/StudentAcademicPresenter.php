@@ -9,8 +9,10 @@ use App\Modules\Academic\Models\StudentEnrollment;
 
 /**
  * One student's own academic details at one institute: the current
- * enrollment with its class, section and subjects, and a bounded history of
- * earlier enrollments at the same institute. Guardians see exactly this for
+ * enrollment with its class, section and subjects, planned enrollments in a
+ * session that has not started yet, and a bounded history of earlier
+ * enrollments at the same institute. A planned enrollment is upcoming, never
+ * history: it has not happened yet. Guardians see exactly this for
  * a child they have a verified link to, at that link's institute only —
  * never another institute's records, other students or teacher names.
  */
@@ -32,7 +34,13 @@ final class StudentAcademicPresenter
             ->get();
 
         $current = $enrollments->firstWhere('status', EnrollmentStatus::Active);
-        $history = $enrollments->reject(fn (StudentEnrollment $enrollment) => $enrollment->is($current))->values();
+        $upcoming = $enrollments
+            ->filter(fn (StudentEnrollment $enrollment) => $enrollment->status === EnrollmentStatus::Planned)
+            ->sortBy(fn (StudentEnrollment $enrollment) => $enrollment->session->starts_on)
+            ->values();
+        $history = $enrollments
+            ->reject(fn (StudentEnrollment $enrollment) => $enrollment->is($current) || $enrollment->status === EnrollmentStatus::Planned)
+            ->values();
 
         return [
             'current' => $current === null ? null : [
@@ -47,6 +55,7 @@ final class StudentAcademicPresenter
                     ->values()
                     ->all(),
             ],
+            'upcoming' => $upcoming->take(self::MAX_HISTORY)->map(fn (StudentEnrollment $enrollment) => self::summary($enrollment))->all(),
             'history' => $history->take(self::MAX_HISTORY)->map(fn (StudentEnrollment $enrollment) => self::summary($enrollment))->all(),
             'history_total' => $history->count(),
         ];

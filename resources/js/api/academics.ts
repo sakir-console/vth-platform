@@ -188,6 +188,8 @@ export interface EnrollmentSummary {
 /** A student's own academic details, and what a guardian sees for a verified child. */
 export interface StudentAcademic {
     current: (EnrollmentSummary & { subjects: Subject[] }) | null;
+    /** Planned enrolments in a session that has not started; never part of the history. */
+    upcoming: EnrollmentSummary[];
     history: EnrollmentSummary[];
     history_total: number;
 }

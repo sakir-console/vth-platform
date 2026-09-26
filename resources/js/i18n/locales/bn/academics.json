@@ -130,6 +130,7 @@
             "cancelTitle": "পরিকল্পিত ভর্তিটি বাতিল করবেন?",
             "cancelText": "পরিকল্পিত ভর্তি বাতিল হবে এবং রোল নম্বরটি খালি হবে।",
             "cancelled": "পরিকল্পিত ভর্তি বাতিল হয়েছে।",
+            "enrolledOn": "ভর্তির তারিখ",
             "history": "ইতিহাস",
             "historyMore": "{total}টির মধ্যে সর্বশেষ {shown}টি দেখানো হচ্ছে।"
         },
@@ -150,7 +151,8 @@
             "enrol": "ভর্তি করুন",
             "enrolTitle": "{name}-কে ভর্তি করুন",
             "enrolled": "{name} ভর্তি হয়েছে।",
-            "chooseSection": "শাখা"
+            "chooseSection": "শাখা",
+            "closed": "এই সেশনটি বন্ধ। এর ভর্তি আর বদলানো যায় না।"
         },
         "assignments": {
             "title": "শিক্ষকের দায়িত্ব",
@@ -206,6 +208,8 @@
             "roll": "রোল",
             "session": "সেশন",
             "subjects": "বিষয়",
+            "upcoming": "আসন্ন ভর্তি",
+            "startsOn": "শুরু {date}",
             "history": "আগের ভর্তি",
             "historyMore": "{total}টির মধ্যে সর্বশেষ {shown}টি দেখানো হচ্ছে।"
         },

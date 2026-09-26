@@ -4,12 +4,12 @@ VTH (Virtual Tutorial Home) is a curriculum-aligned digital tutor for primary
 students in Bangladesh, starting with NCTB Class 3. This document describes the
 technical shape of the platform and is updated at the end of every phase.
 
-**Current phase:** 1D-D — institute feature control and Instructor permission
-delegation (implemented; migration of `vth_platform` awaits a separate owner
-checkpoint). Phases 1A (foundation), 1B (design migration, see
-`docs/design-migration.md`), 1C (password authentication), 1D-A (Global Admin,
-institute registration and approval), 1D-B (instructors) and 1D-C (students
-and guardians) are accepted.
+**Current phase:** 2 — academic structure and assignments (implemented,
+migrated on `vth_platform` as batch 6, awaiting the owner's acceptance).
+Phases 1A (foundation), 1B (design migration, see `docs/design-migration.md`),
+1C (password authentication), 1D-A (Global Admin, institute registration and
+approval), 1D-B (instructors), 1D-C (students and guardians), 1D-D (feature
+control and delegation) and 1E (panel usability) are accepted.
 
 ## System overview
 

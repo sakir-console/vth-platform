@@ -362,7 +362,7 @@ feature gate.
 | --- | --- | --- | --- |
 | GET | `/institutes/{institute}/my-classes` | `institute:read` | `institute.assigned_classes.view`; the active session's own assignments with student counts |
 | GET | `/institutes/{institute}/my-classes/{assignment}/students` | `institute:read` | `institute.assigned_classes.view`; name, roll and status only (D-106); the assignment is re-resolved on every request |
-| GET | `/institutes/{institute}/my-enrollment` | `institute:read` | `institute.student_workspace.view`; the student's own class, section, roll, session and subjects, with bounded history |
+| GET | `/institutes/{institute}/my-enrollment` | `institute:read` | `institute.student_workspace.view`; the student's own class, section, roll, session and subjects; `upcoming` lists planned enrolments in a session that has not started (never part of the history); bounded `history` of earlier enrolments |
 | GET | `/guardian/children/{student}/academic` | `guardian:read` | `guardian.children.view` through a verified link (`guardian.child` middleware); the same card for the child |
 
 ### Error codes added in Phase 2

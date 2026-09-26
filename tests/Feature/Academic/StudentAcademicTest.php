@@ -48,6 +48,25 @@ it('shows a student their own current enrollment with its subjects and bounded h
         ->assertJsonPath('data.history_total', 1);
 });
 
+it('lists a planned enrollment as upcoming, never as history', function () {
+    [$institute, $admin, $student] = enrolledStudent();
+    $next = academicSessionFor($institute, $admin, ['name' => '২০২৮', 'starts_on' => '2028-01-01', 'ends_on' => '2028-12-31']);
+    $nextSection = sectionFor(sessionClassFor($next, $admin), $admin);
+    $planned = enrollmentFor($nextSection, membershipOf($student, $institute), $admin, ['status' => EnrollmentStatus::Planned, 'roll_number' => '001']);
+    actAs($this, $student);
+
+    $this->getJson(institutePath($institute, '/my-enrollment'))
+        ->assertOk()
+        ->assertJsonPath('data.current.status', 'active')
+        ->assertJsonPath('data.current.roll_number', '007')
+        ->assertJsonCount(1, 'data.upcoming')
+        ->assertJsonPath('data.upcoming.0.enrollment_id', $planned->id)
+        ->assertJsonPath('data.upcoming.0.status', 'planned')
+        ->assertJsonPath('data.upcoming.0.session.name', '২০২৮')
+        ->assertJsonPath('data.history', [])
+        ->assertJsonPath('data.history_total', 0);
+});
+
 it('keeps a student’s own enrollment readable while the academics feature is paused for staff', function () {
     [$institute, $admin, $student] = enrolledStudent();
     setFeature($institute, FeatureKey::Academics, false, globalAdmin('features@example.com'));

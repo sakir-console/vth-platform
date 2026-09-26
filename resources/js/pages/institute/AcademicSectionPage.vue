@@ -190,7 +190,9 @@ onMounted(() => {
         </template>
 
         <template v-if="section.data.value" #actions>
+            <!-- A closed session or an archived section takes no new enrolments; the API refuses them too. -->
             <RouterLink
+                v-if="section.data.value.session.status !== 'closed' && section.data.value.status === 'active'"
                 class="btn btn--brand"
                 :to="{
                     name: 'institute-academic-unenrolled',

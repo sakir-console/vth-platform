@@ -54,6 +54,9 @@ const {
     },
 );
 
+/** A closed session takes no new enrolments; the list stays readable. */
+const closed = computed(() => students.value?.meta.session.status === 'closed');
+
 const sections = ref<{ id: string; label: string }[]>([]);
 const target = ref<UnenrolledStudent | null>(null);
 const sectionId = ref('');
@@ -164,6 +167,7 @@ onMounted(run);
 
         <LoadState :loading="loading" :error="error" @retry="run">
             <template v-if="students">
+                <PanelAlert v-if="closed" tone="info" :message="t('academics.unenrolled.closed')" />
                 <p v-if="students.data.length === 0" class="p-empty">{{ t('academics.unenrolled.empty') }}</p>
                 <template v-else>
                     <div v-scroll-region class="data-table-wrap">
@@ -178,7 +182,7 @@ onMounted(run);
                                     <th scope="col">{{ t('academics.unenrolled.columns.student') }}</th>
                                     <th scope="col">{{ t('academics.unenrolled.columns.username') }}</th>
                                     <th scope="col">{{ t('academics.unenrolled.columns.current') }}</th>
-                                    <th scope="col">{{ t('academics.roster.columns.actions') }}</th>
+                                    <th v-if="!closed" scope="col">{{ t('academics.roster.columns.actions') }}</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -194,7 +198,7 @@ onMounted(run);
                                                   : t('academics.unenrolled.currentNone')
                                         }}
                                     </td>
-                                    <td>
+                                    <td v-if="!closed">
                                         <button type="button" class="btn btn--ghost btn--sm" @click="open(student)">
                                             {{ t('academics.unenrolled.enrol') }}
                                         </button>

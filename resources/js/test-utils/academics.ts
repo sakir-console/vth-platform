@@ -178,6 +178,7 @@ export function makeStudentAcademic(overrides: Partial<StudentAcademic> = {}): S
             section: { id: SECTION_ID, name: 'ক' },
             subjects: [BANGLA],
         },
+        upcoming: [],
         history: [],
         history_total: 0,
         ...overrides,

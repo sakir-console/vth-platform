@@ -302,3 +302,90 @@ describe('academic route guards', () => {
         expect(router.currentRoute.value.name).toBe('institute-academic-assignments');
     });
 });
+
+describe('planned and closed academic states', () => {
+    beforeEach(() => {
+        vi.stubGlobal('scrollTo', vi.fn());
+        setAcademicApi(null);
+        document.body.innerHTML = '';
+    });
+
+    it('shows a planned enrolment as upcoming, not as an earlier enrolment', async () => {
+        const planned = {
+            ...makeStudentAcademic().current!,
+            enrollment_id: ENROLLMENT_ID,
+            status: 'planned' as const,
+            roll_number: '001',
+            session: makeSessionSummary({ name: '২০২৮', starts_on: '2028-01-01', status: 'draft' }),
+        };
+        setAcademicApi(
+            fakeAcademicApi({ myEnrollment: vi.fn().mockResolvedValue(makeStudentAcademic({ upcoming: [planned] })) }),
+        );
+        const { wrapper } = mountWithApp(StudentAcademicCard, {
+            locale: 'en',
+            props: { instituteId: INSTITUTE_ID, headingId: 'student-academic', heading: 'My class', emptyText: 'None' },
+        });
+        await settle();
+
+        expect(wrapper.text()).toContain('Upcoming enrolment');
+        expect(wrapper.text()).toContain('২০২৮');
+        expect(wrapper.text()).toContain('Planned');
+        expect(wrapper.text()).toContain('001');
+        expect(wrapper.text()).not.toContain('Earlier enrolments');
+    });
+
+    it('lists students of a closed session without offering to enrol them', async () => {
+        setAcademicApi(
+            fakeAcademicApi({
+                unenrolledStudents: vi.fn().mockResolvedValue(
+                    makePage(
+                        [
+                            {
+                                membership_id: MEMBERSHIP_ID,
+                                student: {
+                                    id: '01JACADEMYSTDNT00000000001',
+                                    display_name: 'রাফি',
+                                    username: 'stestrafi',
+                                },
+                                current_enrollment: 'none' as const,
+                            },
+                        ],
+                        { session: makeSessionSummary({ status: 'closed' }) },
+                    ),
+                ),
+            }),
+        );
+        const { wrapper, router, pinia } = mountWithApp(Root, { locale: 'en', attachTo: document.body });
+        signIn(pinia);
+        await router.push(`/institute/${INSTITUTE_ID}/academics/sessions/${SESSION_ID}/unenrolled`);
+        await settle();
+
+        expect(wrapper.text()).toContain('This session is closed');
+        expect(wrapper.text()).toContain('রাফি');
+        expect(wrapper.findAll('button').some((button) => button.text() === 'Enrol')).toBe(false);
+        wrapper.unmount();
+    });
+
+    it('offers no new enrolment on a section of a closed session', async () => {
+        setAcademicApi(
+            fakeAcademicApi({
+                section: vi
+                    .fn()
+                    .mockResolvedValue(makeSectionDetail({ session: makeSessionSummary({ status: 'closed' }) })),
+                roster: vi.fn().mockResolvedValue(
+                    makePage([], {
+                        section: { id: SECTION_ID, name: 'ক', status: 'active' as const },
+                        session: makeSessionSummary({ status: 'closed' }),
+                    }),
+                ),
+            }),
+        );
+        const { wrapper, router, pinia } = mountWithApp(Root, { locale: 'en', attachTo: document.body });
+        signIn(pinia);
+        await router.push(`/institute/${INSTITUTE_ID}/academics/sections/${SECTION_ID}`);
+        await settle();
+
+        expect(wrapper.findAll('a').some((link) => link.text() === 'Enrol students')).toBe(false);
+        wrapper.unmount();
+    });
+});

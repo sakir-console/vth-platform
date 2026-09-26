@@ -85,6 +85,27 @@ const level = computed(() => {
                     </p>
                 </template>
 
+                <template v-if="data.upcoming.length">
+                    <h3 class="p-field__label">{{ t('academics.student.upcoming') }}</h3>
+                    <ul class="p-timeline">
+                        <li v-for="entry in data.upcoming" :key="entry.enrollment_id">
+                            <p class="p-timeline__head">
+                                {{ entry.session.name }} ·
+                                {{ localizedName(locale, entry.class.level.name, entry.class.level.name_en) }} ·
+                                {{ entry.section.name }}
+                                <span class="status-badge status-badge--info">{{
+                                    t(`academics.status.${entry.status}`)
+                                }}</span>
+                            </p>
+                            <p class="p-timeline__time">
+                                {{ t('academics.student.roll') }}:
+                                <span dir="ltr">{{ entry.roll_number ?? t('academics.roster.noRoll') }}</span>
+                                · {{ t('academics.student.startsOn', { date: formatDate(entry.session.starts_on) }) }}
+                            </p>
+                        </li>
+                    </ul>
+                </template>
+
                 <template v-if="data.history.length">
                     <h3 class="p-field__label">{{ t('academics.student.history') }}</h3>
                     <ul class="p-timeline">

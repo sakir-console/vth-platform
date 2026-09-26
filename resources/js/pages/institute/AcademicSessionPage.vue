@@ -137,7 +137,7 @@ async function confirm(): Promise<void> {
                 ? 'academics.session.activated'
                 : dialog.value === 'close'
                   ? 'academics.session.closed'
-                  : 'academics.class.archived',
+                  : 'panel.common.saved',
         );
         dialog.value = null;
         await run();

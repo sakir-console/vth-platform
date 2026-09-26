@@ -88,7 +88,7 @@ onMounted(run);
                             <dd dir="ltr">{{ enrollment.student.username }}</dd>
                         </div>
                         <div>
-                            <dt>{{ t('academics.roster.columns.status') }}</dt>
+                            <dt>{{ t('academics.roster.enrolledOn') }}</dt>
                             <dd>{{ formatDate(enrollment.enrolled_on) }}</dd>
                         </div>
                     </dl>
