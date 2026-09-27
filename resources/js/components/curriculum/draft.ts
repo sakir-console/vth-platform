@@ -1,0 +1,315 @@
+/**
+ * The editable copy of a curriculum document. Numbers are kept as the text
+ * the author typed (Bengali digits allowed) and converted only when the
+ * document is sent. Topic links and prerequisites point at concepts by a
+ * local id, so renaming a concept key or removing a concept never leaves a
+ * dangling reference.
+ */
+import type {
+    CurriculumDocumentInput,
+    CurriculumVersionDetail,
+    ExerciseNode,
+    TopicNode,
+    VersionConcept,
+} from '@/api/curriculum';
+import type { ConceptRole, LocalizedText, SectionTerm, TopicConceptRelation } from '@/api/contentTypes';
+import { toLatinDigits } from '@/utils/digits';
+
+export interface DraftText {
+    bn: string;
+    en: string;
+}
+export interface DraftExercise {
+    uid: string;
+    id: string | null;
+    page_number: string;
+    label: string;
+}
+export interface DraftTopicConcept {
+    uid: string;
+    concept: string; // the concept's uid
+    relation: TopicConceptRelation;
+}
+export interface DraftTopic {
+    uid: string;
+    id: string | null;
+    page_start: string;
+    page_end: string;
+    title: DraftText;
+    exercises: DraftExercise[];
+    concepts: DraftTopicConcept[];
+}
+export interface DraftChapter {
+    uid: string;
+    id: string | null;
+    number: string;
+    page_start: string;
+    page_end: string;
+    title: DraftText;
+    topics: DraftTopic[];
+}
+export interface DraftConcept {
+    uid: string;
+    key: string;
+    role: ConceptRole;
+    level_number: string;
+    name: DraftText;
+    description: DraftText;
+}
+export interface DraftEdge {
+    uid: string;
+    concept: string; // uid
+    requires: string; // uid
+}
+export interface CurriculumDraft {
+    textbook_edition: string;
+    section_term: SectionTerm;
+    page_count: string;
+    textbook_title: DraftText;
+    chapters: DraftChapter[];
+    concepts: DraftConcept[];
+    prerequisites: DraftEdge[];
+}
+
+let counter = 0;
+
+/** A local id for list keys and references; never sent to the API. */
+export function uid(): string {
+    counter += 1;
+
+    return `d${counter}`;
+}
+
+const text = (value: LocalizedText | null | undefined): DraftText => ({ bn: value?.bn ?? '', en: value?.en ?? '' });
+const numberText = (value: number | null): string => (value === null ? '' : String(value));
+
+export function emptyTopic(): DraftTopic {
+    return { uid: uid(), id: null, page_start: '', page_end: '', title: text(null), exercises: [], concepts: [] };
+}
+
+export function emptyChapter(number: number): DraftChapter {
+    return {
+        uid: uid(),
+        id: null,
+        number: String(number),
+        page_start: '',
+        page_end: '',
+        title: text(null),
+        topics: [],
+    };
+}
+
+export function emptyExercise(): DraftExercise {
+    return { uid: uid(), id: null, page_number: '', label: '' };
+}
+
+export function emptyConcept(): DraftConcept {
+    return { uid: uid(), key: '', role: 'taught', level_number: '', name: text(null), description: text(null) };
+}
+
+export function draftFromVersion(version: CurriculumVersionDetail): CurriculumDraft {
+    const concepts = [...version.concepts]
+        .sort((a, b) => a.position - b.position)
+        .map((concept: VersionConcept) => ({
+            uid: uid(),
+            key: concept.key,
+            role: concept.role,
+            level_number: numberText(concept.level_number),
+            name: text(concept.name),
+            description: text(concept.description),
+        }));
+    const byKey = new Map(concepts.map((concept) => [concept.key, concept.uid]));
+    const exercise = (node: ExerciseNode): DraftExercise => ({
+        uid: uid(),
+        id: node.id,
+        page_number: String(node.page_number),
+        label: node.label,
+    });
+    const topic = (node: TopicNode): DraftTopic => ({
+        uid: uid(),
+        id: node.id,
+        page_start: numberText(node.page_start),
+        page_end: numberText(node.page_end),
+        title: text(node.title),
+        exercises: [...node.exercises].sort((a, b) => a.position - b.position).map(exercise),
+        concepts: node.concepts.map((link) => ({
+            uid: uid(),
+            concept: byKey.get(link.key) ?? '',
+            relation: link.relation,
+        })),
+    });
+
+    return {
+        textbook_edition: version.textbook_edition,
+        section_term: version.section_term,
+        page_count: numberText(version.page_count),
+        textbook_title: text(version.textbook_title),
+        chapters: [...version.chapters]
+            .sort((a, b) => a.number - b.number)
+            .map((chapter) => ({
+                uid: uid(),
+                id: chapter.id,
+                number: String(chapter.number),
+                page_start: numberText(chapter.page_start),
+                page_end: numberText(chapter.page_end),
+                title: text(chapter.title),
+                topics: [...chapter.topics].sort((a, b) => a.position - b.position).map(topic),
+            })),
+        concepts,
+        prerequisites: version.prerequisites.map((edge) => ({
+            uid: uid(),
+            concept: byKey.get(edge.concept) ?? '',
+            requires: byKey.get(edge.requires) ?? '',
+        })),
+    };
+}
+
+/**
+ * A number typed with Latin or Bengali digits; empty text is null. Text
+ * that is not a whole number is refused by `numberErrors` before the
+ * document is sent, so it never reaches the API as a guess.
+ */
+export function parseNumber(value: string): number | null {
+    const normalised = toLatinDigits(value.trim());
+
+    return /^\d{1,4}$/.test(normalised) ? Number(normalised) : null;
+}
+
+function isNumberText(value: string): boolean {
+    const normalised = toLatinDigits(value.trim());
+
+    return normalised === '' || /^\d{1,4}$/.test(normalised);
+}
+
+const localized = (value: DraftText): LocalizedText => ({
+    bn: value.bn.trim() === '' ? null : value.bn.trim(),
+    en: value.en.trim() === '' ? null : value.en.trim(),
+});
+
+/** The document as PUT /document expects it, in the order shown. */
+export function documentInput(draft: CurriculumDraft, version: number): CurriculumDocumentInput {
+    const keyOf = new Map(draft.concepts.map((concept) => [concept.uid, concept.key.trim()]));
+
+    return {
+        version,
+        textbook_edition: draft.textbook_edition.trim(),
+        section_term: draft.section_term,
+        page_count: parseNumber(draft.page_count),
+        textbook_title: localized(draft.textbook_title),
+        chapters: draft.chapters.map((chapter) => ({
+            id: chapter.id,
+            number: parseNumber(chapter.number) ?? 0,
+            page_start: parseNumber(chapter.page_start),
+            page_end: parseNumber(chapter.page_end),
+            title: localized(chapter.title),
+            topics: chapter.topics.map((topic) => ({
+                id: topic.id,
+                page_start: parseNumber(topic.page_start),
+                page_end: parseNumber(topic.page_end),
+                title: localized(topic.title),
+                exercises: topic.exercises.map((exercise) => ({
+                    id: exercise.id,
+                    page_number: parseNumber(exercise.page_number) ?? 0,
+                    label: toLatinDigits(exercise.label.trim()),
+                })),
+                concepts: topic.concepts.map((link) => ({
+                    key: keyOf.get(link.concept) ?? '',
+                    relation: link.relation,
+                })),
+            })),
+        })),
+        concepts: draft.concepts.map((concept) => ({
+            key: concept.key.trim(),
+            role: concept.role,
+            level_number: concept.role === 'foundation' ? parseNumber(concept.level_number) : null,
+            name: localized(concept.name),
+            description: localized(concept.description),
+        })),
+        prerequisites: draft.prerequisites.map((edge) => ({
+            concept: keyOf.get(edge.concept) ?? '',
+            requires: keyOf.get(edge.requires) ?? '',
+        })),
+    };
+}
+
+/** What the saved document looks like, for unsaved-change detection. */
+export function fingerprint(draft: CurriculumDraft): string {
+    return JSON.stringify(documentInput(draft, 0));
+}
+
+/**
+ * Number fields the author typed that are not whole numbers, by their API
+ * path, so they are refused before the document is sent.
+ */
+export function numberErrors(draft: CurriculumDraft, message: string): Record<string, string> {
+    const errors: Record<string, string> = {};
+    const check = (path: string, value: string) => {
+        if (!isNumberText(value)) {
+            errors[path] = message;
+        }
+    };
+
+    check('page_count', draft.page_count);
+    draft.chapters.forEach((chapter, c) => {
+        check(`chapters.${c}.number`, chapter.number);
+        check(`chapters.${c}.page_start`, chapter.page_start);
+        check(`chapters.${c}.page_end`, chapter.page_end);
+        chapter.topics.forEach((topic, m) => {
+            check(`chapters.${c}.topics.${m}.page_start`, topic.page_start);
+            check(`chapters.${c}.topics.${m}.page_end`, topic.page_end);
+            topic.exercises.forEach((exercise, k) =>
+                check(`chapters.${c}.topics.${m}.exercises.${k}.page_number`, exercise.page_number),
+            );
+        });
+    });
+    draft.concepts.forEach((concept, n) => {
+        if (concept.role === 'foundation') {
+            check(`concepts.${n}.level_number`, concept.level_number);
+        }
+    });
+
+    return errors;
+}
+
+/** Moves an item one place; returns its new index, or null when it cannot move. */
+export function move<T>(list: T[], index: number, delta: -1 | 1): number | null {
+    const target = index + delta;
+
+    if (index < 0 || index >= list.length || target < 0 || target >= list.length) {
+        return null;
+    }
+
+    const [item] = list.splice(index, 1);
+
+    if (item === undefined) {
+        return null;
+    }
+
+    list.splice(target, 0, item);
+
+    return target;
+}
+
+/** Removes a concept together with every topic link and prerequisite that names it. */
+export function removeConcept(draft: CurriculumDraft, conceptUid: string): void {
+    draft.concepts = draft.concepts.filter((concept) => concept.uid !== conceptUid);
+    draft.chapters.forEach((chapter) =>
+        chapter.topics.forEach((topic) => {
+            topic.concepts = topic.concepts.filter((link) => link.concept !== conceptUid);
+        }),
+    );
+    draft.prerequisites = draft.prerequisites.filter(
+        (edge) => edge.concept !== conceptUid && edge.requires !== conceptUid,
+    );
+}
+
+/** A concept's name in the interface language, else its key. */
+export function conceptName(concept: DraftConcept | undefined, locale: string): string {
+    if (concept === undefined) {
+        return '';
+    }
+
+    const name = locale === 'en' ? concept.name.en || concept.name.bn : concept.name.bn || concept.name.en;
+
+    return name.trim() || concept.key;
+}

@@ -1,0 +1,43 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
+
+/**
+ * Phase 3 (T22): the append-only history of a lesson version, with the same
+ * four-eyes key as curriculum version events. Withdrawal needs a reason;
+ * messages and reasons never enter the audit log.
+ */
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('content_version_events', function (Blueprint $table) {
+            $table->ulid('id')->primary();
+            $table->ulid('content_version_id');
+            $table->ulid('version_author_user_id');
+            $table->string('event', 24);
+            $table->string('from_status', 16)->nullable();
+            $table->string('to_status', 16)->nullable();
+            $table->foreignUlid('actor_user_id')->constrained('users')->restrictOnDelete();
+            $table->string('message', 2000)->nullable();
+            $table->timestamp('occurred_at', 6)->useCurrent();
+
+            $table->index(['content_version_id', 'version_author_user_id'], 'content_version_events_version_fk_index');
+            $table->foreign(['content_version_id', 'version_author_user_id'], 'content_version_events_version_fk')
+                ->references(['id', 'author_user_id'])->on('content_versions')->restrictOnDelete();
+            $table->index(['content_version_id', 'occurred_at', 'id'], 'content_version_events_timeline_index');
+        });
+
+        DB::statement("alter table `content_version_events` add constraint `content_version_events_event_check` check (`event` in ('created', 'submitted', 'changes_requested', 'published', 'superseded', 'withdrawn', 'discarded'))");
+        DB::statement("alter table `content_version_events` add constraint `content_version_events_four_eyes_check` check (`event` not in ('changes_requested', 'published') or `actor_user_id` <> `version_author_user_id`)");
+        DB::statement("alter table `content_version_events` add constraint `content_version_events_message_check` check ((`event` not in ('changes_requested', 'withdrawn') or `message` is not null) and (`event` <> 'discarded' or `actor_user_id` = `version_author_user_id` or `message` is not null))");
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('content_version_events');
+    }
+};

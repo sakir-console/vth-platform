@@ -1,0 +1,123 @@
+<script setup lang="ts">
+/**
+ * The whole curriculum document of a draft: textbook details, outline,
+ * concepts and prerequisites, saved together as one document (D-131).
+ * Server errors arrive by their document path and are shown at the field.
+ */
+import '@css/panel/studio.css';
+
+import { computed } from 'vue';
+import { useI18n } from 'vue-i18n';
+
+import type { SectionTerm } from '@/api/contentTypes';
+import PanelAlert from '@/components/panel/PanelAlert.vue';
+import { useLocaleFormat } from '@/composables/useLocaleFormat';
+
+import ConceptTableEditor from './ConceptTableEditor.vue';
+import type { CurriculumDraft } from './draft';
+import DraftInput from './DraftInput.vue';
+import OutlineEditor from './OutlineEditor.vue';
+import PrerequisiteTable from './PrerequisiteTable.vue';
+
+const props = withDefaults(
+    defineProps<{
+        draft: CurriculumDraft;
+        errors?: Record<string, string>;
+        cycle?: string[] | null;
+        saving?: boolean;
+        dirty?: boolean;
+    }>(),
+    { errors: () => ({}), cycle: null, saving: false, dirty: false },
+);
+const emit = defineEmits<{ save: [] }>();
+
+const TERMS: readonly SectionTerm[] = ['chapter', 'unit', 'lesson'];
+
+const { t } = useI18n();
+const { formatNumber } = useLocaleFormat();
+
+const errorCount = computed(() => Object.keys(props.errors).length);
+</script>
+
+<template>
+    <form class="studio-editor" novalidate data-testid="curriculum-editor" @submit.prevent="emit('save')">
+        <PanelAlert
+            v-if="errorCount > 0"
+            :message="t('curriculum.editor.errorSummary', { count: formatNumber(errorCount) })"
+        />
+
+        <section class="panel-card studio-editor-section" aria-labelledby="textbook-title">
+            <h2 id="textbook-title" class="panel-card__title">{{ t('curriculum.editor.textbook') }}</h2>
+            <div class="studio-grid">
+                <DraftInput
+                    v-model="draft.textbook_edition"
+                    :label="t('curriculum.fields.edition')"
+                    :hint="t('curriculum.fields.editionHint')"
+                    name="textbook_edition"
+                    :maxlength="40"
+                    :error="errors.textbook_edition"
+                />
+                <div class="p-field">
+                    <label class="p-field__label" for="curriculum-section-term">{{
+                        t('curriculum.fields.sectionTerm')
+                    }}</label>
+                    <select
+                        id="curriculum-section-term"
+                        v-model="draft.section_term"
+                        class="p-field__control"
+                        name="section_term"
+                        aria-describedby="curriculum-section-term-error"
+                    >
+                        <option v-for="term in TERMS" :key="term" :value="term">
+                            {{ t(`curriculum.sectionTermNames.${term}`) }}
+                        </option>
+                    </select>
+                    <span id="curriculum-section-term-error" class="p-field__error">{{ errors.section_term }}</span>
+                </div>
+                <DraftInput
+                    v-model="draft.page_count"
+                    :label="t('curriculum.fields.pageCount')"
+                    name="page_count"
+                    numeric
+                    optional
+                    :error="errors.page_count"
+                />
+                <DraftInput
+                    v-model="draft.textbook_title.bn"
+                    :label="t('curriculum.fields.textbookTitleBn')"
+                    name="textbook_title_bn"
+                    :maxlength="150"
+                    :error="errors['textbook_title.bn']"
+                />
+                <DraftInput
+                    v-model="draft.textbook_title.en"
+                    :label="t('curriculum.fields.textbookTitleEn')"
+                    name="textbook_title_en"
+                    lang="en"
+                    optional
+                    :maxlength="150"
+                    :error="errors['textbook_title.en']"
+                />
+            </div>
+        </section>
+
+        <OutlineEditor :draft="draft" :errors="errors" />
+        <ConceptTableEditor :draft="draft" :errors="errors" />
+        <PrerequisiteTable :draft="draft" :errors="errors" :cycle="cycle" />
+
+        <div class="studio-savebar">
+            <p class="p-note" role="status">
+                {{ dirty ? t('curriculum.editor.unsaved') : t('curriculum.editor.allSaved') }}
+            </p>
+            <button
+                type="submit"
+                class="btn btn--brand"
+                :disabled="saving"
+                :aria-busy="saving ? 'true' : undefined"
+                data-testid="save-document"
+            >
+                {{ saving ? t('panel.common.saving') : t('studio.actions.save') }}
+            </button>
+        </div>
+    </form>
+</template>

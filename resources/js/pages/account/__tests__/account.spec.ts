@@ -8,6 +8,15 @@ import { mountWithApp } from '@/test-utils/mount';
 import AccountPage from '../AccountPage.vue';
 import ChangePasswordPage from '../ChangePasswordPage.vue';
 
+const GLOBAL_ADMIN_KEYS = [
+    'platform.institute_applications.view',
+    'platform.institutes.view',
+    'platform.curriculum.view',
+    'platform.content.view',
+    'platform.content_staff.view',
+    'platform.content_staff.manage',
+];
+
 async function signIn(me = makeMe()) {
     const api = fakeAuthApi({ me: vi.fn().mockResolvedValue(me) });
     setAuthApi(api);
@@ -66,6 +75,7 @@ describe('AccountPage', () => {
                     max_open_applications: 3,
                     can_create_application: true,
                 },
+                permissions: [{ scope: 'platform', keys: GLOBAL_ADMIN_KEYS }],
             }),
         );
         await flushPromises();
@@ -75,6 +85,47 @@ describe('AccountPage', () => {
         expect(wrapper.text()).toContain('আমার আবেদন');
         expect(wrapper.text()).toContain('পুরোনো বিদ্যালয়-এ আপনার সদস্যপদ বা প্রতিষ্ঠানটি এখন চালু নেই।');
         expect(wrapper.text()).not.toContain('অ্যাকাউন্ট সেটআপ বাকি');
+    });
+
+    it('links a Global Admin to /admin with the Global Admin label', async () => {
+        const { wrapper } = mountWithApp(AccountPage);
+        await signIn(
+            makeMe({
+                contexts: [{ type: 'platform', key: 'platform' }],
+                permissions: [{ scope: 'platform', keys: GLOBAL_ADMIN_KEYS }],
+            }),
+        );
+        await flushPromises();
+
+        const link = wrapper.findAll('a').find((anchor) => anchor.text() === 'গ্লোবাল অ্যাডমিন প্যানেল');
+        expect(link?.attributes('href')).toBe('/admin');
+        expect(wrapper.text()).not.toContain('পাঠ্যক্রম ও পাঠের প্যানেল');
+    });
+
+    it('links content staff to /admin with the curriculum and lessons label', async () => {
+        const { wrapper } = mountWithApp(AccountPage, { locale: 'en' });
+        await signIn(
+            makeMe({
+                locale: 'en',
+                contexts: [{ type: 'platform', key: 'platform' }],
+                permissions: [
+                    {
+                        scope: 'platform',
+                        keys: [
+                            'platform.curriculum.view',
+                            'platform.curriculum.author',
+                            'platform.content.view',
+                            'platform.content.author',
+                        ],
+                    },
+                ],
+            }),
+        );
+        await flushPromises();
+
+        const link = wrapper.findAll('a').find((anchor) => anchor.text() === 'Curriculum and lessons panel');
+        expect(link?.attributes('href')).toBe('/admin');
+        expect(wrapper.text()).not.toContain('Global Admin panel');
     });
 
     it('signs out and returns to the sign-in page', async () => {

@@ -7,6 +7,7 @@
         "workspaces": {
             "applications": "My applications",
             "platform": "Global Admin",
+            "content": "Curriculum and lessons",
             "instructor": "{name} — instructor",
             "instructorApplications": "My instructor applications",
             "guardian": "Guardian panel",

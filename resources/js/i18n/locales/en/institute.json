@@ -4,7 +4,8 @@
         "nav": {
             "overview": "Overview",
             "members": "Members and roles",
-            "application": "Registration application"
+            "application": "Registration application",
+            "library": "Lesson library"
         },
         "overview": {
             "title": "Institute overview",

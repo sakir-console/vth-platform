@@ -2,13 +2,15 @@ import type { ApiClient, DataResponse } from './client';
 import { withCsrfRetry } from './csrf';
 import type { InstituteMember } from './institutes';
 
-export type FeatureKey = 'instructor_onboarding' | 'student_onboarding' | 'guardian_links' | 'academics';
+export type FeatureKey =
+    'instructor_onboarding' | 'student_onboarding' | 'guardian_links' | 'academics' | 'content_library';
 
 export const FEATURE_KEYS: readonly FeatureKey[] = [
     'instructor_onboarding',
     'student_onboarding',
     'guardian_links',
     'academics',
+    'content_library',
 ];
 
 /** A feature setting as Global Admins see it; `version` is 0 before the first change. */

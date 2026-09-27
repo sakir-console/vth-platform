@@ -33,7 +33,7 @@ it('keeps every existing role’s permissions unchanged while all features keep 
     actAs($this, $admin);
     expect(institutePermissionKeys($this, $institute))->toBe(collect(RoleKey::InstituteAdmin->baseline())->map->value->sort()->values()->all());
     actAs($this, $teacher);
-    expect(institutePermissionKeys($this, $institute))->toBe(['institute.assigned_classes.view', 'institute.instructor_workspace.view']);
+    expect(institutePermissionKeys($this, $institute))->toBe(['institute.assigned_classes.view', 'institute.assigned_content.view', 'institute.instructor_workspace.view']);
     actAs($this, $student);
     expect(institutePermissionKeys($this, $institute))->toBe(['institute.student_workspace.view']);
 });
@@ -108,7 +108,7 @@ it('makes a delegated grant effective at once for sessions and tokens, and remov
     $grant = grantPermission($membership, PermissionKey::InstituteInstructorApplicationsView, $admin);
 
     $this->getJson(institutePath($institute, '/instructor-applications'))->assertOk();
-    expect(institutePermissionKeys($this, $institute))->toBe(['institute.assigned_classes.view', 'institute.instructor_applications.view', 'institute.instructor_workspace.view']);
+    expect(institutePermissionKeys($this, $institute))->toBe(['institute.assigned_classes.view', 'institute.assigned_content.view', 'institute.instructor_applications.view', 'institute.instructor_workspace.view']);
 
     $token = issueTokenFor($this, '01977777777', ['institute:read']);
     app('auth')->forgetGuards();

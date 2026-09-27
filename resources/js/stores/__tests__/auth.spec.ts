@@ -13,6 +13,50 @@ describe('auth store', () => {
         window.sessionStorage.clear();
     });
 
+    it('reads platform permissions from /me and checks them as any-of', async () => {
+        setAuthApi(
+            fakeAuthApi({
+                me: vi.fn().mockResolvedValue(
+                    makeMe({
+                        contexts: [{ type: 'platform', key: 'platform' }],
+                        permissions: [
+                            { scope: 'platform', keys: ['platform.curriculum.view', 'platform.curriculum.review'] },
+                            { scope: 'institute', institute_id: '01JABCDEFGHJKMNPQRSTVWXYZ1', keys: ['platform.x'] },
+                        ],
+                    }),
+                ),
+            }),
+        );
+        const auth = useAuthStore();
+
+        await auth.bootstrap();
+
+        expect(auth.platformPermissions).toEqual(['platform.curriculum.view', 'platform.curriculum.review']);
+        expect(auth.hasPlatformPermission('platform.curriculum.review')).toBe(true);
+        expect(auth.hasPlatformPermission(['platform.content.review', 'platform.curriculum.review'])).toBe(true);
+        expect(auth.hasPlatformPermission(['platform.content.review', 'platform.content.author'])).toBe(false);
+        expect(auth.hasPlatformPermission('platform.institute_applications.view')).toBe(false);
+        // Keys listed under an institute never count as platform permissions.
+        expect(auth.hasPlatformPermission('platform.x')).toBe(false);
+    });
+
+    it('grants no platform permission without a platform context', async () => {
+        setAuthApi(
+            fakeAuthApi({
+                me: vi
+                    .fn()
+                    .mockResolvedValue(
+                        makeMe({ permissions: [{ scope: 'platform', keys: ['platform.curriculum.view'] }] }),
+                    ),
+            }),
+        );
+        const auth = useAuthStore();
+
+        await auth.bootstrap();
+
+        expect(auth.hasPlatformPermission('platform.curriculum.view')).toBe(false);
+    });
+
     it('treats 401 from /me as a guest', async () => {
         setAuthApi(fakeAuthApi());
         const auth = useAuthStore();

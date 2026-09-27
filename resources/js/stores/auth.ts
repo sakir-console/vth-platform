@@ -63,6 +63,20 @@ export const useAuthStore = defineStore('auth', () => {
         ),
     );
 
+    /** Platform permission keys from /me. Navigation hints only; the API authorises every request. */
+    const platformPermissions = computed<string[]>(() =>
+        (user.value?.permissions ?? [])
+            .filter((permissions) => permissions.scope === 'platform')
+            .flatMap((permissions) => permissions.keys),
+    );
+
+    /** Whether a platform context holds any of the given permissions. */
+    function hasPlatformPermission(key: string | string[]): boolean {
+        const wanted = Array.isArray(key) ? key : [key];
+
+        return hasPlatformContext.value && wanted.some((candidate) => platformPermissions.value.includes(candidate));
+    }
+
     function hasInstituteContext(instituteId: string): boolean {
         return instituteContexts.value.some(
             (context) => context.institute_id.toLowerCase() === instituteId.toLowerCase(),
@@ -187,6 +201,8 @@ export const useAuthStore = defineStore('auth', () => {
         mustChangePassword,
         needsAccountSetup,
         hasPlatformContext,
+        platformPermissions,
+        hasPlatformPermission,
         hasGuardianContext,
         instituteContexts,
         hasInstituteContext,

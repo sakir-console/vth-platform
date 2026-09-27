@@ -116,6 +116,10 @@ export default defineConfig({
                 VTH_INSTRUCTOR_REGISTRATIONS_PER_HOUR: '1000',
                 VTH_GUARDIAN_REGISTRATIONS_PER_HOUR: '1000',
                 VTH_INSTITUTE_DOCUMENTS_ROOT: resolve('storage/playwright/institute-documents'),
+                // The fixture content staff keep their ids across runs, so their limiters would carry over.
+                VTH_CONTENT_MEDIA_ROOT: resolve('storage/playwright/content-media'),
+                VTH_CONTENT_STAFF_ACCOUNTS_PER_HOUR: '1000',
+                VTH_CONTENT_MEDIA_UPLOADS_PER_HOUR: '1000',
             },
             timeout: 60_000,
         },

@@ -27,3 +27,6 @@ Schedule::command('model:prune', ['--model' => [LoginHistory::class]])->daily()-
 
 // Abandoned document uploads, unreferenced files and files of old withdrawn drafts.
 Schedule::command('vth:institute-documents:clean')->hourly()->withoutOverlapping();
+
+// Abandoned content media uploads and unreferenced content media files (Phase 3).
+Schedule::command('vth:content-media:clean')->hourly()->withoutOverlapping();

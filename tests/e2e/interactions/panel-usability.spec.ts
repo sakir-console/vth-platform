@@ -57,6 +57,8 @@ function multiRoleAccount() {
             { type: 'guardian', key: 'guardian' },
         ],
         permissions: [
+            // A Global Admin: the workspace link keeps its Global Admin label and /admin opens the review queue.
+            { scope: 'platform', keys: ['platform.institute_applications.view', 'platform.institutes.view'] },
             { scope: 'institute', institute_id: INSTITUTE_A, keys: ADMIN_KEYS },
             {
                 scope: 'institute',
@@ -273,6 +275,8 @@ test.describe('panel navigation and states', () => {
         expect(await violations(page)).toEqual([]);
 
         await page.getByRole('link', { name: 'গ্লোবাল অ্যাডমিন প্যানেল' }).click();
+        // The link opens /admin, which sends a Global Admin to the first page they may open.
+        await expect(page).toHaveURL(/\/admin\/applications$/);
         await page.getByRole('link', { name: 'আমার অ্যাকাউন্ট' }).click();
         await expect(page).toHaveURL(/\/account$/);
         await expect(page.getByText('পাতাটি খোলা যায়নি')).toHaveCount(0);

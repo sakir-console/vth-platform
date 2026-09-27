@@ -56,6 +56,27 @@
             "must_change_password": true,
             "temporary_password_expired": true,
             "identities": [{ "type": "phone", "value": "01700000005" }]
+        },
+        {
+            "key": "content_author",
+            "display_name": "Test Content Author (test only)",
+            "status": "active",
+            "platform_roles": ["content_author"],
+            "identities": [{ "type": "email", "value": "content.author@test.vth.invalid" }]
+        },
+        {
+            "key": "content_reviewer",
+            "display_name": "Test Content Reviewer (test only)",
+            "status": "active",
+            "platform_roles": ["content_reviewer"],
+            "identities": [{ "type": "email", "value": "content.reviewer@test.vth.invalid" }]
+        },
+        {
+            "key": "content_dual",
+            "display_name": "Test Content Author and Reviewer (test only)",
+            "status": "active",
+            "platform_roles": ["content_author", "content_reviewer"],
+            "identities": [{ "type": "email", "value": "content.dual@test.vth.invalid" }]
         }
     ]
 }

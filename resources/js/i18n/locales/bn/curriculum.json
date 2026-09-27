@@ -1,0 +1,187 @@
+{
+    "curriculum": {
+        "sectionTerms": {
+            "chapter": "অধ্যায় {number}",
+            "unit": "ইউনিট {number}",
+            "lesson": "পাঠ {number}"
+        },
+        "sectionTermNames": {
+            "chapter": "অধ্যায়",
+            "unit": "ইউনিট",
+            "lesson": "পাঠ"
+        },
+        "relations": {
+            "introduces": "নতুন শেখায়",
+            "practises": "অনুশীলন করায়"
+        },
+        "roles": {
+            "taught": "এই শ্রেণিতে শেখানো",
+            "foundation": "ভিত্তি ধারণা"
+        },
+        "versionNumber": "সংস্করণ {number}",
+        "fields": {
+            "titleBn": "শিরোনাম (বাংলা)",
+            "titleEn": "শিরোনাম (ইংরেজি)",
+            "edition": "পাঠ্যবইয়ের সংস্করণ",
+            "editionHint": "যেমন: ২০২৫ সংস্করণ। সর্বোচ্চ ৪০ অক্ষর।",
+            "sectionTerm": "অংশের নাম",
+            "pageCount": "মোট পৃষ্ঠা",
+            "textbookTitleBn": "পাঠ্যবইয়ের নাম (বাংলা)",
+            "textbookTitleEn": "পাঠ্যবইয়ের নাম (ইংরেজি)",
+            "required": "এই তথ্যটি দিন।",
+            "number": "একটি পূর্ণসংখ্যা লিখুন (বাংলা বা ইংরেজি অঙ্কে)।"
+        },
+        "list": {
+            "title": "পাঠ্যক্রম",
+            "lede": "প্রতিটি শ্রেণি ও বিষয়ের পাঠ্যবই কাঠামো, ধারণা ও তাদের সংস্করণ।",
+            "filterClass": "শ্রেণি",
+            "empty": "কোনো শ্রেণি ও বিষয় পাওয়া যায়নি।",
+            "columns": {
+                "offering": "বিষয় ও শ্রেণি",
+                "current": "প্রকাশিত সংস্করণ",
+                "open": "চলমান সংস্করণ",
+                "actions": "কাজ"
+            },
+            "nonePublished": "এখনো প্রকাশিত হয়নি",
+            "start": "পাঠ্যক্রম শুরু করুন",
+            "startFor": "{name}-এর পাঠ্যক্রম শুরু করুন",
+            "open": "খুলুন",
+            "openFor": "{name}-এর পাঠ্যক্রম খুলুন"
+        },
+        "detail": {
+            "loading": "পাঠ্যক্রম",
+            "title": "{subject} — {class}",
+            "back": "সব পাঠ্যক্রমে ফিরুন",
+            "versions": "সংস্করণ",
+            "noVersions": "এখনো কোনো সংস্করণ নেই। নতুন সংস্করণ শুরু করুন।",
+            "columns": {
+                "version": "সংস্করণ",
+                "textbook": "পাঠ্যবই",
+                "status": "অবস্থা",
+                "author": "লেখক",
+                "dates": "তারিখ"
+            },
+            "current": "বর্তমান",
+            "yours": "আপনার লেখা",
+            "publishedOn": "প্রকাশ: {date}",
+            "submittedOn": "জমা: {date}"
+        },
+        "newVersion": {
+            "title": "নতুন সংস্করণ",
+            "text": "প্রকাশিত সংস্করণ থাকলে তার অধ্যায়, বিষয়, প্রশ্ন ও ধারণা নতুন খসড়ায় কপি হবে।",
+            "termHint": "খালি রাখলে বর্তমান সংস্করণের নাম, না থাকলে অধ্যায়।",
+            "termDefault": "বর্তমান সংস্করণের মতো"
+        },
+        "version": {
+            "loading": "পাঠ্যক্রমের সংস্করণ",
+            "title": "{subject} — {class}: সংস্করণ {number}",
+            "back": "পাঠ্যক্রমে ফিরুন",
+            "facts": "সংস্করণের তথ্য",
+            "submittedAt": "জমা দেওয়া হয়েছে",
+            "publishedAt": "প্রকাশিত হয়েছে",
+            "saved": "পাঠ্যক্রমটি সংরক্ষণ করা হয়েছে।",
+            "submitted": "সংস্করণটি পর্যালোচনার জন্য জমা দেওয়া হয়েছে।",
+            "changesRequested": "পরিবর্তন চাওয়া হয়েছে; সংস্করণটি লেখকের কাছে ফিরে গেছে।",
+            "published": "সংস্করণটি প্রকাশ করা হয়েছে।",
+            "discarded": "সংস্করণটি বাতিল করা হয়েছে।"
+        },
+        "editor": {
+            "textbook": "পাঠ্যবই",
+            "errorSummary": "{count}টি ঘরে সমস্যা আছে। চিহ্নিত ঘরগুলো ঠিক করে আবার সংরক্ষণ করুন।",
+            "unsaved": "সংরক্ষণ না করা পরিবর্তন আছে।",
+            "allSaved": "সব পরিবর্তন সংরক্ষিত।"
+        },
+        "outline": {
+            "title": "অধ্যায় ও বিষয়",
+            "lede": "পাঠ্যবইয়ের অধ্যায়, প্রতিটি অধ্যায়ের বিষয়, প্রশ্ন ও ধারণা। ক্রম বদলাতে ওপরে বা নিচে সরান।",
+            "empty": "এখনো কোনো অধ্যায় নেই।",
+            "chapterLegend": "{name} ({position}/{total})",
+            "topicLegend": "বিষয় {position}/{total}",
+            "topicNumber": "বিষয় {number}",
+            "number": "নম্বর",
+            "pageStart": "শুরুর পৃষ্ঠা",
+            "pageEnd": "শেষ পৃষ্ঠা",
+            "moveUp": "ওপরে সরান",
+            "moveDown": "নিচে সরান",
+            "moveUpNamed": "{name} ওপরে সরান",
+            "moveDownNamed": "{name} নিচে সরান",
+            "remove": "সরিয়ে দিন",
+            "removeNamed": "{name} সরিয়ে দিন",
+            "removeTopic": "বিষয়টি সরিয়ে দিন",
+            "moved": "{name} এখন {total}টির মধ্যে {position} নম্বরে।",
+            "removed": "{name} সরিয়ে দেওয়া হয়েছে।",
+            "chapterAdded": "{name} যোগ করা হয়েছে।",
+            "topicAdded": "বিষয় {position} যোগ করা হয়েছে।",
+            "addChapter": "নতুন {term} যোগ করুন",
+            "addTopic": "বিষয় যোগ করুন",
+            "exercises": "পাঠ্যবইয়ের প্রশ্ন",
+            "noExercises": "কোনো প্রশ্ন যুক্ত নেই।",
+            "exercisePage": "পৃষ্ঠা",
+            "exerciseLabel": "প্রশ্নের নম্বর",
+            "addExercise": "প্রশ্ন যোগ করুন",
+            "removeExercise": "প্রশ্ন {position} সরিয়ে দিন",
+            "concepts": "ধারণা",
+            "concept": "ধারণা",
+            "relation": "সম্পর্ক",
+            "addLink": "ধারণা যুক্ত করুন",
+            "removeLink": "ধারণার সংযোগ {position} সরিয়ে দিন",
+            "addConceptsFirst": "আগে নিচের ধারণার তালিকায় ধারণা যোগ করুন।"
+        },
+        "concepts": {
+            "title": "ধারণা",
+            "lede": "এই শ্রেণিতে শেখানো ধারণা এবং আগের শ্রেণির ভিত্তি ধারণা। কী একবার ঠিক হলে বিষয়ের সব সংস্করণে একই থাকে।",
+            "empty": "এখনো কোনো ধারণা নেই।",
+            "legend": "{name} ({position}/{total})",
+            "number": "ধারণা {number}",
+            "key": "কী",
+            "keyHint": "ইংরেজি ছোট হাতের অক্ষর, অঙ্ক ও _ (যেমন multiplication_facts)।",
+            "role": "ধরন",
+            "level": "ভিত্তি ধারণার শ্রেণি",
+            "levelHint": "১ থেকে ১২।",
+            "nameBn": "নাম (বাংলা)",
+            "nameEn": "নাম (ইংরেজি)",
+            "descriptionBn": "বর্ণনা (বাংলা)",
+            "descriptionEn": "বর্ণনা (ইংরেজি)",
+            "add": "ধারণা যোগ করুন",
+            "added": "ধারণা {position} যোগ করা হয়েছে।",
+            "removed": "{name} এবং এর সংযোগগুলো সরিয়ে দেওয়া হয়েছে।"
+        },
+        "prerequisites": {
+            "title": "পূর্বশর্ত",
+            "lede": "কোন ধারণা শেখার আগে কোন ধারণা জানা দরকার।",
+            "empty": "এখনো কোনো পূর্বশর্ত নেই।",
+            "needTwo": "পূর্বশর্ত যোগ করতে অন্তত দুটি ধারণা দরকার।",
+            "concept": "ধারণা",
+            "requires": "যা আগে জানা দরকার",
+            "actions": "কাজ",
+            "conceptOf": "পূর্বশর্ত {position}: ধারণা",
+            "requiresOf": "পূর্বশর্ত {position}: যা আগে জানা দরকার",
+            "removeNamed": "“{concept}”-এর পূর্বশর্ত “{requires}” সরিয়ে দিন",
+            "add": "পূর্বশর্ত যোগ করুন",
+            "added": "পূর্বশর্ত {position} যোগ করা হয়েছে।",
+            "removed": "পূর্বশর্ত {position} সরিয়ে দেওয়া হয়েছে।",
+            "edge": "{concept} শেখার আগে {requires} জানা দরকার",
+            "cycleTitle": "পূর্বশর্তে চক্র",
+            "cycle": "এই পূর্বশর্তগুলো একটি চক্র তৈরি করেছে: {path}। চক্রটি ভাঙতে একটি পূর্বশর্ত সরিয়ে দিন।"
+        },
+        "view": {
+            "missing": "দেওয়া হয়নি",
+            "noPages": "পৃষ্ঠা দেওয়া হয়নি",
+            "level": "শ্রেণি {level}"
+        },
+        "coverage": {
+            "title": "পাঠের কভারেজ",
+            "lede": "বর্তমান সংস্করণের প্রতিটি বিষয় ও ধারণার জন্য প্রকাশিত ও তৈরি হতে থাকা পাঠ।",
+            "noVersion": "প্রকাশিত সংস্করণ না থাকায় কভারেজ দেখানোর কিছু নেই।",
+            "version": "সংস্করণ {number} ({edition})",
+            "topicsCaption": "বিষয় অনুযায়ী পাঠ",
+            "conceptsCaption": "ধারণা অনুযায়ী পাঠ",
+            "topic": "বিষয়",
+            "concept": "ধারণা",
+            "lessons": "পাঠ",
+            "none": "কোনো পাঠ নেই",
+            "published": "প্রকাশিত: {variants}",
+            "outdated": "পুরনো সংস্করণের ওপর তৈরি"
+        }
+    }
+}

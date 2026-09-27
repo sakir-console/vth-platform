@@ -3,8 +3,14 @@
         "navLabel": "Global Admin",
         "nav": {
             "applications": "Application review",
-            "institutes": "Registered institutes"
+            "institutes": "Registered institutes",
+            "contentStaff": "Content staff",
+            "curricula": "Curricula",
+            "contents": "Lessons",
+            "media": "Images and audio",
+            "review": "Review queue"
         },
+        "navLabelContent": "Curriculum and lessons",
         "queue": {
             "title": "Institute applications",
             "lede": "Review submitted applications. Drafts are not shown here.",

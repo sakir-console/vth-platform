@@ -7,6 +7,7 @@
         "workspaces": {
             "applications": "আমার আবেদন",
             "platform": "গ্লোবাল অ্যাডমিন",
+            "content": "পাঠ্যক্রম ও পাঠ",
             "instructor": "{name} — শিক্ষক",
             "instructorApplications": "আমার শিক্ষক-আবেদন",
             "guardian": "অভিভাবক প্যানেল",

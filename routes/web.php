@@ -31,7 +31,7 @@ Route::withoutMiddleware($stateless)->group(function () {
     // Institute registration and the panels (Phase 1D-A). Record IDs must be ULIDs; anything else is a real 404.
     $section = fn (string $uri, string $page, string $name) => Route::get($uri, [SpaPageController::class, 'section'])
         ->defaults('page', $page)
-        ->whereUlid(['application', 'institute', 'membership', 'student', 'session', 'class', 'section', 'enrollment', 'assignment'])
+        ->whereUlid(['application', 'institute', 'membership', 'student', 'session', 'class', 'section', 'enrollment', 'assignment', 'curriculum', 'curriculumVersion', 'content', 'contentVersion', 'classSubject'])
         ->name($name);
 
     $section('/institutes/register', 'instituteRegistration', 'institutes.register');
@@ -76,6 +76,22 @@ Route::withoutMiddleware($stateless)->group(function () {
     $section('/institute/{institute}/academics/enrollments/{enrollment}', 'institutePanel', 'institute.academics.enrollments.show');
     $section('/instructor/{institute}/classes', 'instructorPanel', 'instructor.classes.index');
     $section('/instructor/{institute}/classes/{assignment}', 'instructorPanel', 'instructor.classes.show');
+    // Content staff, curriculum and lesson studio, and the institute lesson library (Phase 3).
+    $section('/admin/content-staff', 'adminPanel', 'admin.content-staff');
+    $section('/admin/curricula', 'contentPanel', 'admin.curricula.index');
+    $section('/admin/curricula/{curriculum}', 'contentPanel', 'admin.curricula.show');
+    $section('/admin/curriculum-versions/{curriculumVersion}', 'contentPanel', 'admin.curriculum-versions.show');
+    $section('/admin/contents', 'contentPanel', 'admin.contents.index');
+    $section('/admin/contents/new', 'contentPanel', 'admin.contents.new');
+    $section('/admin/content-versions/{contentVersion}', 'contentPanel', 'admin.content-versions.show');
+    $section('/admin/content-versions/{contentVersion}/preview', 'contentPanel', 'admin.content-versions.preview');
+    $section('/admin/media', 'contentPanel', 'admin.media');
+    $section('/admin/review', 'contentPanel', 'admin.review');
+    $section('/institute/{institute}/library', 'institutePanel', 'institute.library.index');
+    $section('/institute/{institute}/library/{classSubject}', 'institutePanel', 'institute.library.show');
+    $section('/institute/{institute}/library/{classSubject}/lessons/{content}', 'institutePanel', 'institute.library.lessons.show');
+    $section('/instructor/{institute}/classes/{assignment}/curriculum', 'instructorPanel', 'instructor.classes.curriculum');
+    $section('/instructor/{institute}/classes/{assignment}/lessons/{content}', 'instructorPanel', 'instructor.classes.lessons.show');
     $section('/guardians/register', 'guardianRegistration', 'guardians.register');
     $section('/guardian', 'guardianPanel', 'guardian.overview');
     $section('/guardian/enrolments/new', 'guardianPanel', 'guardian.enrolments.new');

@@ -1,48 +1,33 @@
-import { createRouter, createWebHistory, type RouterHistory, type RouteRecordRaw } from 'vue-router';
+import { createRouter, createWebHistory, type Router, type RouterHistory, type RouteRecordRaw } from 'vue-router';
 
-import type { MetaKey } from '@/composables/useDocumentMeta';
 import { prefersReducedMotion } from '@/composables/useReducedMotion';
+import { useAuthStore } from '@/stores/auth';
+import { firstPlatformRoute } from '@/utils/platform';
 
-declare module 'vue-router' {
-    interface RouteMeta {
-        /** Translation group for the document title, description and Open Graph tags. */
-        metaKey?: MetaKey;
-        /** Signed-in pages; guests are sent to /login. Navigation only: the API authorises every request. */
-        requiresAuth?: boolean;
-        /** Sign-in pages; signed-in accounts are sent to their account page. */
-        guestOnly?: boolean;
-        /** Where a signed-in account goes instead of a guest-only page. */
-        authenticatedRedirect?: string;
-        /** Reachable while the account must change its password. */
-        allowWhilePasswordChangeRequired?: boolean;
-        /** Context the page belongs to, taken from GET /api/v1/me. Navigation only. */
-        context?: 'platform' | 'institute';
-        /** Institute permission the page needs, from GET /api/v1/me. Navigation only. */
-        permission?: string;
-        /** Student and guardian pages sign in at /login, staff pages at /staff/login (used when signing out). */
-        audience?: 'learner' | 'staff';
-    }
-}
+import { instituteMeta, platformMeta, ULID } from './meta';
 
 /** Fixed header height plus breathing room; matches the design's scroll-padding-top. */
 const ANCHOR_OFFSET = 92;
 
-/** Record identifiers are ULIDs; anything else is not found. */
-const ULID = '[0-9A-HJKMNP-TV-Za-hjkmnp-tv-z]{26}';
+/**
+ * Route areas (router/areas/*.ts) each export their routes, so later slices
+ * add pages without editing this file (D-144). Sorted by file path, so the
+ * order never depends on how the bundler lists them.
+ */
+const areaModules = import.meta.glob<{ routes: RouteRecordRaw[] }>('./areas/*.ts', { eager: true });
 
-/** Phase 2 academic pages: staff pages inside one institute, each behind its own permission. */
-function academicMeta(permission: string): RouteRecordRaw['meta'] {
-    return {
-        audience: 'staff',
-        metaKey: 'institutePanel',
-        requiresAuth: true,
-        context: 'institute',
-        permission,
-    };
+function areaRoutes(): RouteRecordRaw[] {
+    return Object.keys(areaModules)
+        .sort()
+        .flatMap((path) => areaModules[path]?.routes ?? []);
 }
 
-export function createRoutes(): RouteRecordRaw[] {
-    return [
+/**
+ * Every page of the application. `hasRoute` tells /admin which pages this
+ * build registers; by default it looks in the routes returned here.
+ */
+export function createRoutes(hasRoute?: (name: string) => boolean): RouteRecordRaw[] {
+    const routes: RouteRecordRaw[] = [
         {
             path: '/',
             name: 'home',
@@ -104,33 +89,37 @@ export function createRoutes(): RouteRecordRaw[] {
             meta: { audience: 'staff', metaKey: 'applications', requiresAuth: true },
         },
         {
+            // Sends platform staff to the first page they may open (D-143).
             path: '/admin',
             name: 'admin',
-            redirect: { name: 'admin-applications' },
+            component: { render: () => null },
+            meta: { audience: 'staff', metaKey: 'adminPanel', requiresAuth: true, context: 'platform' },
+            beforeEnter: () =>
+                firstPlatformRoute(useAuthStore(), hasRoute ?? ((name) => routes.some((route) => route.name === name))),
         },
         {
             path: '/admin/applications',
             name: 'admin-applications',
             component: () => import('@/pages/admin/AdminApplicationsPage.vue'),
-            meta: { audience: 'staff', metaKey: 'adminPanel', requiresAuth: true, context: 'platform' },
+            meta: platformMeta('platform.institute_applications.view', 'adminPanel'),
         },
         {
             path: `/admin/applications/:applicationId(${ULID})`,
             name: 'admin-application',
             component: () => import('@/pages/admin/AdminApplicationPage.vue'),
-            meta: { audience: 'staff', metaKey: 'adminPanel', requiresAuth: true, context: 'platform' },
+            meta: platformMeta('platform.institute_applications.view', 'adminPanel'),
         },
         {
             path: '/admin/institutes',
             name: 'admin-institutes',
             component: () => import('@/pages/admin/AdminInstitutesPage.vue'),
-            meta: { audience: 'staff', metaKey: 'adminPanel', requiresAuth: true, context: 'platform' },
+            meta: platformMeta('platform.institutes.view', 'adminPanel'),
         },
         {
             path: `/admin/institutes/:instituteId(${ULID})`,
             name: 'admin-institute',
             component: () => import('@/pages/admin/AdminInstitutePage.vue'),
-            meta: { audience: 'staff', metaKey: 'adminPanel', requiresAuth: true, context: 'platform' },
+            meta: platformMeta('platform.institutes.view', 'adminPanel'),
         },
         {
             path: `/institute/:instituteId(${ULID})`,
@@ -373,56 +362,57 @@ export function createRoutes(): RouteRecordRaw[] {
             path: `/institute/:instituteId(${ULID})/academics`,
             name: 'institute-academics',
             component: () => import('@/pages/institute/AcademicSessionsPage.vue'),
-            meta: academicMeta('institute.academic_structure.view'),
+            meta: instituteMeta('institute.academic_structure.view', 'institutePanel'),
         },
         {
             path: `/institute/:instituteId(${ULID})/academics/sessions/:sessionId(${ULID})`,
             name: 'institute-academic-session',
             component: () => import('@/pages/institute/AcademicSessionPage.vue'),
-            meta: academicMeta('institute.academic_structure.view'),
+            meta: instituteMeta('institute.academic_structure.view', 'institutePanel'),
         },
         {
             path: `/institute/:instituteId(${ULID})/academics/classes/:sessionClassId(${ULID})`,
             name: 'institute-academic-class',
             component: () => import('@/pages/institute/AcademicClassPage.vue'),
-            meta: academicMeta('institute.academic_structure.view'),
+            meta: instituteMeta('institute.academic_structure.view', 'institutePanel'),
         },
         {
             path: `/institute/:instituteId(${ULID})/academics/sections/:sectionId(${ULID})`,
             name: 'institute-academic-section',
             component: () => import('@/pages/institute/AcademicSectionPage.vue'),
-            meta: academicMeta('institute.enrollments.view'),
+            meta: instituteMeta('institute.enrollments.view', 'institutePanel'),
         },
         {
             path: `/institute/:instituteId(${ULID})/academics/enrollments/:enrollmentId(${ULID})`,
             name: 'institute-academic-enrollment',
             component: () => import('@/pages/institute/AcademicEnrollmentPage.vue'),
-            meta: academicMeta('institute.enrollments.view'),
+            meta: instituteMeta('institute.enrollments.view', 'institutePanel'),
         },
         {
             path: `/institute/:instituteId(${ULID})/academics/sessions/:sessionId(${ULID})/unenrolled`,
             name: 'institute-academic-unenrolled',
             component: () => import('@/pages/institute/AcademicUnenrolledPage.vue'),
-            meta: academicMeta('institute.enrollments.view'),
+            meta: instituteMeta('institute.enrollments.view', 'institutePanel'),
         },
         {
             path: `/institute/:instituteId(${ULID})/academics/sessions/:sessionId(${ULID})/assignments`,
             name: 'institute-academic-assignments',
             component: () => import('@/pages/institute/AcademicAssignmentsPage.vue'),
-            meta: academicMeta('institute.instructor_assignments.view'),
+            meta: instituteMeta('institute.instructor_assignments.view', 'institutePanel'),
         },
         {
             path: `/instructor/:instituteId(${ULID})/classes`,
             name: 'instructor-classes',
             component: () => import('@/pages/instructor/InstructorClassesPage.vue'),
-            meta: { ...academicMeta('institute.assigned_classes.view'), metaKey: 'instructorPanel' },
+            meta: instituteMeta('institute.assigned_classes.view', 'instructorPanel'),
         },
         {
             path: `/instructor/:instituteId(${ULID})/classes/:assignmentId(${ULID})`,
             name: 'instructor-class-roster',
             component: () => import('@/pages/instructor/InstructorClassRosterPage.vue'),
-            meta: { ...academicMeta('institute.assigned_classes.view'), metaKey: 'instructorPanel' },
+            meta: instituteMeta('institute.assigned_classes.view', 'instructorPanel'),
         },
+        ...areaRoutes(),
         {
             path: '/:pathMatch(.*)*',
             name: 'not-found',
@@ -430,12 +420,14 @@ export function createRoutes(): RouteRecordRaw[] {
             meta: { metaKey: 'notFound' },
         },
     ];
+
+    return routes;
 }
 
 export function createAppRouter(history: RouterHistory = createWebHistory()) {
-    return createRouter({
+    const router: Router = createRouter({
         history,
-        routes: createRoutes(),
+        routes: createRoutes((name) => router.hasRoute(name)),
         scrollBehavior(to, from, savedPosition) {
             if (savedPosition) {
                 return savedPosition;
@@ -448,4 +440,6 @@ export function createAppRouter(history: RouterHistory = createWebHistory()) {
             return to.path === from.path ? false : { top: 0 };
         },
     });
+
+    return router;
 }

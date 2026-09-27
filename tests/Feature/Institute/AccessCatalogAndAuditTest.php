@@ -20,7 +20,7 @@ uses(RefreshDatabase::class);
 it('keeps the database catalog equal to the code catalog', function () {
     $roles = Role::query()->with('permissions')->orderBy('key')->get();
 
-    expect($roles->pluck('key')->all())->toBe(['global_admin', 'guardian', 'institute_admin', 'instructor', 'student']);
+    expect($roles->pluck('key')->all())->toBe(['content_author', 'content_reviewer', 'global_admin', 'guardian', 'institute_admin', 'instructor', 'student']);
 
     foreach (RoleKey::cases() as $role) {
         $stored = $roles->firstWhere('key', $role->value);
@@ -34,22 +34,22 @@ it('keeps the database catalog equal to the code catalog', function () {
         }
     }
 
-    expect(DB::table('permissions')->count())->toBe(38)
-        ->and(RoleKey::Instructor->baseline())->toBe([PermissionKey::InstituteInstructorWorkspaceView, PermissionKey::InstituteAssignedClassesView])
+    expect(DB::table('permissions')->count())->toBe(48)
+        ->and(RoleKey::Instructor->baseline())->toBe([PermissionKey::InstituteInstructorWorkspaceView, PermissionKey::InstituteAssignedClassesView, PermissionKey::InstituteAssignedContentView])
         ->and(RoleKey::Student->baseline())->toBe([PermissionKey::InstituteStudentWorkspaceView])
         ->and(RoleKey::Guardian->scope()->value)->toBe('account')
         ->and(RoleKey::Guardian->baseline())->toBe([PermissionKey::GuardianWorkspaceView, PermissionKey::GuardianChildrenView]);
 });
 
 it('is idempotent when the catalog migrations run again', function () {
-    foreach (['2026_09_16_100006_insert_v1_access_catalog.php', '2026_09_17_100003_insert_instructor_access_catalog.php', '2026_09_18_100005_insert_student_guardian_access_catalog.php', '2026_09_19_100003_insert_feature_delegation_catalog.php', '2026_09_20_100013_insert_academic_catalog.php'] as $file) {
+    foreach (['2026_09_16_100006_insert_v1_access_catalog.php', '2026_09_17_100003_insert_instructor_access_catalog.php', '2026_09_18_100005_insert_student_guardian_access_catalog.php', '2026_09_19_100003_insert_feature_delegation_catalog.php', '2026_09_20_100013_insert_academic_catalog.php', '2026_09_27_100024_insert_curriculum_content_access_catalog.php'] as $file) {
         $migration = require database_path('migrations/'.$file);
         $migration->up();
     }
 
-    expect(DB::table('roles')->count())->toBe(5)
-        ->and(DB::table('permissions')->count())->toBe(38)
-        ->and(DB::table('role_permissions')->count())->toBe(38)
+    expect(DB::table('roles')->count())->toBe(7)
+        ->and(DB::table('permissions')->count())->toBe(48)
+        ->and(DB::table('role_permissions')->count())->toBe(52)
         ->and(DB::table('academic_levels')->count())->toBe(1)
         ->and(DB::table('subjects')->count())->toBe(3)
         ->and(DB::table('academic_level_subjects')->count())->toBe(3);
@@ -95,6 +95,30 @@ it('refuses audit properties outside the allow-list', function () {
         ->toThrow(InvalidArgumentException::class);
 
     expect(AuditLog::query()->count())->toBe(0);
+});
+
+it('accepts the Phase 3 curriculum and content identifiers in audit records and still refuses unknown keys', function () {
+    $keys = ['block_count', 'chapter_id', 'concept_id', 'content_id', 'content_version_id', 'curriculum_id', 'curriculum_version_id', 'kind', 'locales', 'media_id', 'reason_code', 'topic_id', 'variant'];
+
+    $log = app(AuditRecorder::class)->record('test.event', null, 'content_version', null, array_fill_keys($keys, 'x'));
+
+    expect(array_keys($log->refresh()->properties))->toEqualCanonicalizing($keys)
+        ->and(fn () => app(AuditRecorder::class)->record('test.event', null, 'content_version', null, ['title' => 'x']))->toThrow(InvalidArgumentException::class)
+        ->and(fn () => app(AuditRecorder::class)->record('test.event', null, 'content_version', null, ['message' => 'x']))->toThrow(InvalidArgumentException::class)
+        ->and(AuditLog::query()->count())->toBe(1);
+});
+
+it('splits the Phase 3 catalog into 16 platform, 30 institute and 2 account permissions and 52 links', function () {
+    expect(DB::table('permissions')->where('scope', 'platform')->count())->toBe(16)
+        ->and(DB::table('permissions')->where('scope', 'institute')->count())->toBe(30)
+        ->and(DB::table('permissions')->where('scope', 'account')->count())->toBe(2)
+        ->and(DB::table('role_permissions')->count())->toBe(52)
+        ->and(RoleKey::ContentAuthor->ceiling())->toBe(RoleKey::ContentAuthor->baseline())
+        ->and(RoleKey::ContentReviewer->ceiling())->toBe(RoleKey::ContentReviewer->baseline())
+        ->and(RoleKey::ContentAuthor->delegable())->toBe([])
+        ->and(RoleKey::ContentReviewer->delegable())->toBe([])
+        ->and(count(RoleKey::GlobalAdmin->baseline()))->toBe(12)
+        ->and(count(RoleKey::InstituteAdmin->baseline()))->toBe(26);
 });
 
 it('keeps credentials, contact details, notes and filenames out of audit records', function () {

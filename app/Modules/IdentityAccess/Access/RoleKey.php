@@ -18,6 +18,8 @@ use App\Modules\IdentityAccess\Enums\AccessScope;
 enum RoleKey: string
 {
     case GlobalAdmin = 'global_admin';
+    case ContentAuthor = 'content_author';
+    case ContentReviewer = 'content_reviewer';
     case InstituteAdmin = 'institute_admin';
     case Instructor = 'instructor';
     case Student = 'student';
@@ -26,10 +28,22 @@ enum RoleKey: string
     public function scope(): AccessScope
     {
         return match ($this) {
-            self::GlobalAdmin => AccessScope::Platform,
+            self::GlobalAdmin, self::ContentAuthor, self::ContentReviewer => AccessScope::Platform,
             self::InstituteAdmin, self::Instructor, self::Student => AccessScope::Institute,
             self::Guardian => AccessScope::Account,
         };
+    }
+
+    /**
+     * The platform roles held by content staff (Phase 3). An account holding
+     * one of them is created as a dedicated staff account and never holds
+     * `global_admin`.
+     *
+     * @return list<self>
+     */
+    public static function contentRoles(): array
+    {
+        return [self::ContentAuthor, self::ContentReviewer];
     }
 
     /**
@@ -47,14 +61,32 @@ enum RoleKey: string
                 PermissionKey::PlatformInstituteFeaturesView,
                 PermissionKey::PlatformInstituteFeaturesManage,
                 PermissionKey::PlatformAcademicCatalogView,
+                // Phase 3 (D-123): read-only oversight and staff management; no authoring or review.
+                PermissionKey::PlatformCurriculumView,
+                PermissionKey::PlatformContentView,
+                PermissionKey::PlatformContentStaffView,
+                PermissionKey::PlatformContentStaffManage,
+            ],
+            self::ContentAuthor => [
+                PermissionKey::PlatformCurriculumView,
+                PermissionKey::PlatformCurriculumAuthor,
+                PermissionKey::PlatformContentView,
+                PermissionKey::PlatformContentAuthor,
+            ],
+            self::ContentReviewer => [
+                PermissionKey::PlatformCurriculumView,
+                PermissionKey::PlatformCurriculumReview,
+                PermissionKey::PlatformContentView,
+                PermissionKey::PlatformContentReview,
             ],
             self::InstituteAdmin => self::instituteAdminPermissions(),
             // Deny by default (O-8): the instructor's own workspace and the
-            // rosters of their own active assignments; more only through
-            // explicit grants within delegable().
+            // rosters and published lessons of their own active assignments;
+            // more only through explicit grants within delegable().
             self::Instructor => [
                 PermissionKey::InstituteInstructorWorkspaceView,
                 PermissionKey::InstituteAssignedClassesView,
+                PermissionKey::InstituteAssignedContentView,
             ],
             self::Student => [
                 PermissionKey::InstituteStudentWorkspaceView,
@@ -83,7 +115,7 @@ enum RoleKey: string
                 PermissionKey::InstituteInstructorApplicationsView,
                 PermissionKey::InstituteInstructorApplicationsRequestInformation,
             ],
-            self::GlobalAdmin, self::InstituteAdmin, self::Student, self::Guardian => [],
+            self::GlobalAdmin, self::ContentAuthor, self::ContentReviewer, self::InstituteAdmin, self::Student, self::Guardian => [],
         };
     }
 
@@ -93,11 +125,12 @@ enum RoleKey: string
     public function ceiling(): array
     {
         return match ($this) {
-            self::GlobalAdmin => $this->baseline(),
+            self::GlobalAdmin, self::ContentAuthor, self::ContentReviewer => $this->baseline(),
             self::InstituteAdmin => self::instituteAdminPermissions(),
             self::Instructor => [
                 PermissionKey::InstituteInstructorWorkspaceView,
                 PermissionKey::InstituteAssignedClassesView,
+                PermissionKey::InstituteAssignedContentView,
                 PermissionKey::InstituteProfileView,
                 PermissionKey::InstituteInstructorApplicationsView,
                 PermissionKey::InstituteInstructorApplicationsRequestInformation,
@@ -143,6 +176,7 @@ enum RoleKey: string
             PermissionKey::InstituteEnrollmentsManage,
             PermissionKey::InstituteInstructorAssignmentsView,
             PermissionKey::InstituteInstructorAssignmentsManage,
+            PermissionKey::InstituteContentLibraryView,
         ];
     }
 }

@@ -34,7 +34,7 @@ it('describes several institutes and several roles with permissions per institut
         ->toBe([$first->id => ['institute_admin', 'instructor'], $second->id => ['instructor']])
         ->and(collect($me->json('data.memberships'))->mapWithKeys(fn (array $membership) => [$membership['institute']['id'] => $membership['usable']])->all())
         ->toBe([$first->id => true, $second->id => true, $third->id => false])
-        ->and($permissions[$second->id]['keys'])->toBe(['institute.assigned_classes.view', 'institute.instructor_workspace.view'])
+        ->and($permissions[$second->id]['keys'])->toBe(['institute.assigned_classes.view', 'institute.assigned_content.view', 'institute.instructor_workspace.view'])
         ->and($permissions[$first->id]['keys'])->toContain('institute.instructor_workspace.view', 'institute.instructor_applications.decide')
         ->and($me->json('data.default_context'))->toBe('institute:'.$first->id);
 

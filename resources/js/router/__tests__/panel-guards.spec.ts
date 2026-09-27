@@ -65,7 +65,14 @@ describe('panel route guards (navigation only)', () => {
     });
 
     it('opens the Global Admin panel for a platform context', async () => {
-        const { router } = setup(makeMe({ contexts: [{ type: 'platform', key: 'platform' }] }));
+        const { router } = setup(
+            makeMe({
+                contexts: [{ type: 'platform', key: 'platform' }],
+                permissions: [
+                    { scope: 'platform', keys: ['platform.institute_applications.view', 'platform.institutes.view'] },
+                ],
+            }),
+        );
 
         await router.push('/admin');
 

@@ -1,16 +1,40 @@
 import { computed, type MaybeRefOrGetter, toValue } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { useRouter } from 'vue-router';
 
 import type { PanelNavItem } from '@/layouts/PanelLayout.vue';
 import { useAuthStore } from '@/stores/auth';
 
+/** Platform pages in the order of D-143, each with the platform permissions (any of) it needs. */
+const ADMIN_NAV: readonly { name: string; permission: string | string[]; label: string }[] = [
+    { name: 'admin-applications', permission: 'platform.institute_applications.view', label: 'admin.nav.applications' },
+    { name: 'admin-institutes', permission: 'platform.institutes.view', label: 'admin.nav.institutes' },
+    { name: 'admin-content-staff', permission: 'platform.content_staff.view', label: 'admin.nav.contentStaff' },
+    { name: 'admin-curricula', permission: 'platform.curriculum.view', label: 'admin.nav.curricula' },
+    { name: 'admin-contents', permission: 'platform.content.view', label: 'admin.nav.contents' },
+    { name: 'admin-media', permission: 'platform.content.view', label: 'admin.nav.media' },
+    {
+        name: 'admin-review',
+        permission: ['platform.curriculum.review', 'platform.content.review'],
+        label: 'admin.nav.review',
+    },
+];
+
+/**
+ * Platform pages, each shown only when this build registers it and /me grants
+ * one of its permissions, so content staff see only their own pages.
+ * Navigation only; the API authorises every request.
+ */
 export function useAdminNav() {
     const { t } = useI18n();
+    const auth = useAuthStore();
+    const router = useRouter();
 
-    return computed<PanelNavItem[]>(() => [
-        { to: { name: 'admin-applications' }, label: t('admin.nav.applications') },
-        { to: { name: 'admin-institutes' }, label: t('admin.nav.institutes') },
-    ]);
+    return computed<PanelNavItem[]>(() =>
+        ADMIN_NAV.filter((item) => router.hasRoute(item.name) && auth.hasPlatformPermission(item.permission)).map(
+            (item) => ({ to: { name: item.name }, label: t(item.label) }),
+        ),
+    );
 }
 
 /**
@@ -21,6 +45,7 @@ export function useAdminNav() {
 export function useInstituteNav(instituteId: MaybeRefOrGetter<string>) {
     const { t } = useI18n();
     const auth = useAuthStore();
+    const router = useRouter();
 
     return computed<PanelNavItem[]>(() => {
         const id = toValue(instituteId);
@@ -63,6 +88,12 @@ export function useInstituteNav(instituteId: MaybeRefOrGetter<string>) {
                 : []),
             ...(auth.hasInstitutePermission(id, 'institute.student_accounts.create')
                 ? [{ to: { name: 'institute-student-new', params }, label: t('guardians.review.navAddStudent') }]
+                : []),
+            // The library reads the institute's classes, so it needs both features (§4.2).
+            ...(router.hasRoute('institute-library') &&
+            auth.hasInstitutePermission(id, 'institute.content_library.view') &&
+            auth.hasInstitutePermission(id, 'institute.academic_structure.view')
+                ? [{ to: { name: 'institute-library', params }, label: t('institute.nav.library') }]
                 : []),
         ];
     });

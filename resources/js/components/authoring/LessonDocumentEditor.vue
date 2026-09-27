@@ -1,0 +1,225 @@
+<script setup lang="ts">
+/**
+ * The whole document of a lesson draft: its details, its place in the
+ * curriculum and its blocks in every way of explaining, saved together as one
+ * document. Server errors arrive by document path; each is shown at its
+ * field, and the summary at the top lists them all with a button that opens
+ * the right tab and moves focus to the field.
+ */
+import '@css/panel/authoring.css';
+
+import { computed, nextTick, provide, ref, useId, watch } from 'vue';
+import { useI18n } from 'vue-i18n';
+
+import type { MediaAsset } from '@/api/content';
+import type { ContentAnchor, ContentKind, Variant } from '@/api/contentTypes';
+import { VARIANTS } from '@/api/contentTypes';
+import type { CurriculumVersionDetail } from '@/api/curriculum';
+import PanelAlert from '@/components/panel/PanelAlert.vue';
+import { useLocaleFormat } from '@/composables/useLocaleFormat';
+
+import AnchorPicker from './AnchorPicker.vue';
+import type { LessonDraft } from './draft';
+import TextField from './fields/TextField.vue';
+import { createMediaIndex, MEDIA_INDEX } from './media';
+import { describePath } from './paths';
+import VariantEditorTabs from './VariantEditorTabs.vue';
+
+const props = withDefaults(
+    defineProps<{
+        draft: LessonDraft;
+        kind: ContentKind;
+        anchor: ContentAnchor;
+        outline: CurriculumVersionDetail | null;
+        media?: MediaAsset[];
+        errors?: Record<string, string>;
+        saving?: boolean;
+        dirty?: boolean;
+    }>(),
+    { media: () => [], errors: () => ({}), saving: false, dirty: false },
+);
+const emit = defineEmits<{ save: [] }>();
+
+const { t } = useI18n();
+const { formatInteger } = useLocaleFormat();
+const summaryId = useId();
+const form = ref<HTMLFormElement | null>(null);
+const selected = ref<Variant>('primary');
+
+const index = createMediaIndex(props.media);
+provide(MEDIA_INDEX, index);
+watch(
+    () => props.media,
+    (assets) => assets.forEach((asset) => index.set(asset.id, asset)),
+);
+
+const summary = computed(() =>
+    Object.entries(props.errors).map(([path, message]) => ({
+        path,
+        message,
+        where: describePath(path, t, formatInteger),
+    })),
+);
+
+/** Opens the tab the path belongs to and focuses its control, or the nearest enclosing part. */
+async function goTo(path: string): Promise<void> {
+    const parts = path.split('.');
+
+    if (parts[0] === 'variants' && VARIANTS.includes(parts[1] as Variant)) {
+        selected.value = parts[1] as Variant;
+    }
+
+    await nextTick();
+
+    for (let length = parts.length; length > 0; length--) {
+        const element = form.value?.querySelector<HTMLElement>(`[data-path="${parts.slice(0, length).join('.')}"]`);
+
+        if (element) {
+            const target = element.matches('input, select, textarea, button')
+                ? element
+                : element.querySelector<HTMLElement>('input, select, textarea, button');
+            element.scrollIntoView?.({ block: 'center' });
+            target?.focus();
+
+            return;
+        }
+    }
+}
+
+/** After a refused save, the summary takes focus so the author hears what to fix. */
+watch(
+    () => props.errors,
+    async (errors) => {
+        if (Object.keys(errors).length > 0) {
+            await nextTick();
+            document.getElementById(summaryId)?.focus();
+        }
+    },
+);
+</script>
+
+<template>
+    <form ref="form" class="authoring-editor" novalidate data-testid="lesson-editor" @submit.prevent="emit('save')">
+        <div v-if="summary.length" :id="summaryId" class="authoring-summary" tabindex="-1" data-testid="error-summary">
+            <PanelAlert :message="t('authoring.editor.errorSummary', { count: formatInteger(summary.length) })">
+                <ul class="authoring-summary__list">
+                    <li v-for="entry in summary" :key="entry.path">
+                        <button
+                            type="button"
+                            class="authoring-summary__link"
+                            :data-target="entry.path"
+                            @click="goTo(entry.path)"
+                        >
+                            {{ entry.where }}: {{ entry.message }}
+                        </button>
+                    </li>
+                </ul>
+            </PanelAlert>
+        </div>
+
+        <section class="panel-card" aria-labelledby="lesson-details-title">
+            <h2 id="lesson-details-title" class="panel-card__title">{{ t('authoring.editor.details') }}</h2>
+            <div class="authoring-grid">
+                <TextField
+                    v-model="draft.title.bn"
+                    :label="t('authoring.fields.titleBn')"
+                    path="title.bn"
+                    :errors="errors"
+                    lang="bn"
+                    :maxlength="150"
+                />
+                <TextField
+                    v-model="draft.title.en"
+                    :label="t('authoring.fields.titleEn')"
+                    path="title.en"
+                    :errors="errors"
+                    lang="en"
+                    :maxlength="150"
+                    optional
+                />
+                <TextField
+                    v-model="draft.summary.bn"
+                    :label="t('authoring.fields.summaryBn')"
+                    path="summary.bn"
+                    :errors="errors"
+                    lang="bn"
+                    :maxlength="300"
+                    optional
+                    multiline
+                />
+                <TextField
+                    v-model="draft.summary.en"
+                    :label="t('authoring.fields.summaryEn')"
+                    path="summary.en"
+                    :errors="errors"
+                    lang="en"
+                    :maxlength="300"
+                    optional
+                    multiline
+                />
+                <TextField
+                    v-model="draft.page_start"
+                    :label="t('authoring.fields.pageStart')"
+                    path="page_start"
+                    :errors="errors"
+                    numeric
+                    optional
+                />
+                <TextField
+                    v-model="draft.page_end"
+                    :label="t('authoring.fields.pageEnd')"
+                    path="page_end"
+                    :errors="errors"
+                    numeric
+                    optional
+                />
+                <TextField
+                    v-model="draft.estimated_minutes"
+                    :label="t('authoring.fields.minutes')"
+                    :hint="
+                        kind === 'refresher'
+                            ? t('authoring.fields.minutesHintRefresher')
+                            : t('authoring.fields.minutesHint')
+                    "
+                    path="estimated_minutes"
+                    :errors="errors"
+                    numeric
+                    :optional="kind !== 'refresher'"
+                />
+            </div>
+        </section>
+
+        <section class="panel-card" aria-labelledby="lesson-place-title">
+            <h2 id="lesson-place-title" class="panel-card__title">{{ t('authoring.editor.place') }}</h2>
+            <AnchorPicker
+                v-model:topic="draft.curriculum_topic_id"
+                v-model:exercise="draft.curriculum_exercise_id"
+                v-model:concepts="draft.learning_concept_ids"
+                :outline="outline"
+                :anchor="anchor"
+                :errors="errors"
+            />
+        </section>
+
+        <section class="panel-card" aria-labelledby="lesson-variants-title">
+            <h2 id="lesson-variants-title" class="panel-card__title">{{ t('authoring.editor.variants') }}</h2>
+            <p class="panel-card__lede">{{ t('authoring.editor.variantsLede') }}</p>
+            <VariantEditorTabs v-model="selected" :variants="draft.variants" :kind="kind" :errors="errors" />
+        </section>
+
+        <div class="authoring-savebar">
+            <p class="p-note" role="status">
+                {{ dirty ? t('authoring.editor.unsaved') : t('authoring.editor.allSaved') }}
+            </p>
+            <button
+                type="submit"
+                class="btn btn--brand"
+                :disabled="saving"
+                :aria-busy="saving ? 'true' : undefined"
+                data-testid="save-document"
+            >
+                {{ saving ? t('panel.common.saving') : t('studio.actions.save') }}
+            </button>
+        </div>
+    </form>
+</template>

@@ -63,13 +63,13 @@ it('creates an active membership and the Instructor role in one step and leaves 
     actAs($this, $teacher)->getJson('/api/v1/me')
         ->assertOk()
         ->assertJsonPath('data.contexts.0.roles', ['instructor'])
-        ->assertJsonPath('data.permissions.0.keys', ['institute.assigned_classes.view', 'institute.instructor_workspace.view']);
+        ->assertJsonPath('data.permissions.0.keys', ['institute.assigned_classes.view', 'institute.assigned_content.view', 'institute.instructor_workspace.view']);
 
     $this->getJson(institutePath($institute, '/instructor-workspace'))
         ->assertOk()
         ->assertJsonPath('data.institute.id', $institute->id)
         ->assertJsonPath('data.membership.roles', ['instructor'])
-        ->assertJsonPath('data.membership.permissions', ['institute.assigned_classes.view', 'institute.instructor_workspace.view'])
+        ->assertJsonPath('data.membership.permissions', ['institute.assigned_classes.view', 'institute.assigned_content.view', 'institute.instructor_workspace.view'])
         ->assertJsonPath('data.profile.identities', [['type' => 'phone', 'value' => '+880 19•• •••• 55', 'verified' => false]])
         ->assertJsonPath('data.professional.designation', 'সহকারী শিক্ষক')
         ->assertJsonPath('data.approval.status', 'approved')

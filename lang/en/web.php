@@ -52,6 +52,10 @@ return [
             'title' => 'Global Admin — VTH',
             'description' => 'Review institute applications and see registered institutes.',
         ],
+        'contentPanel' => [
+            'title' => 'Curriculum and lessons — VTH',
+            'description' => 'Build, review and publish textbook structure, concepts and lessons.',
+        ],
         'institutePanel' => [
             'title' => 'Institute panel — VTH',
             'description' => 'See your institute\'s details, members and setup.',

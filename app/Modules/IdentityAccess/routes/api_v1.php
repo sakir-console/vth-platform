@@ -1,5 +1,6 @@
 <?php
 
+use App\Modules\IdentityAccess\Http\Controllers\ContentStaffController;
 use App\Modules\IdentityAccess\Http\Controllers\CurrentTokenController;
 use App\Modules\IdentityAccess\Http\Controllers\MeController;
 use App\Modules\IdentityAccess\Http\Controllers\PasswordController;
@@ -41,3 +42,22 @@ Route::middleware(['auth:sanctum', 'account.active', 'account.locale'])->group(f
         Route::delete('auth/tokens/{token}', [TokenController::class, 'destroy'])->whereNumber('token')->name('auth.tokens.destroy');
     });
 });
+
+// Global Admin: content-staff accounts (Phase 3). Explicit platform permissions,
+// checked by the Form Requests and re-checked inside each writer's transaction.
+Route::middleware(['auth:sanctum', 'account.active', 'account.locale', 'password.current'])
+    ->prefix('admin')
+    ->name('admin.')
+    ->group(function (): void {
+        Route::get('content-staff', [ContentStaffController::class, 'index'])
+            ->middleware('ability:platform:read')
+            ->name('content-staff.index');
+
+        Route::post('content-staff', [ContentStaffController::class, 'store'])
+            ->middleware(['ability:platform:write', 'throttle:content-staff-accounts'])
+            ->name('content-staff.store');
+
+        Route::patch('content-staff/{staffUser}', [ContentStaffController::class, 'update'])
+            ->middleware('ability:platform:write')
+            ->name('content-staff.update');
+    });

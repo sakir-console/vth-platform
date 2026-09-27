@@ -59,6 +59,7 @@ it('adds only grants within the delegation ceiling', function () {
 
     expect(array_map(fn ($p) => $p->value, $access->permissions))->toBe([
         'institute.assigned_classes.view',
+        'institute.assigned_content.view',
         'institute.instructor_applications.request_information',
         'institute.instructor_applications.view',
         'institute.instructor_workspace.view',
@@ -76,10 +77,10 @@ it('pauses permissions of disabled features and keeps core ones', function () {
     $access = EffectivePermissions::compute(
         [role(RoleKey::Instructor)],
         [PermissionKey::InstituteInstructorApplicationsView, PermissionKey::InstituteProfileView],
-        [FeatureKey::StudentOnboarding, FeatureKey::GuardianLinks, FeatureKey::Academics],
+        [FeatureKey::StudentOnboarding, FeatureKey::GuardianLinks, FeatureKey::Academics, FeatureKey::ContentLibrary],
     );
 
-    expect($access->permissions)->toBe([PermissionKey::InstituteAssignedClassesView, PermissionKey::InstituteInstructorWorkspaceView, PermissionKey::InstituteProfileView])
+    expect($access->permissions)->toBe([PermissionKey::InstituteAssignedClassesView, PermissionKey::InstituteAssignedContentView, PermissionKey::InstituteInstructorWorkspaceView, PermissionKey::InstituteProfileView])
         ->and($access->paused)->toBe([PermissionKey::InstituteInstructorApplicationsView])
         ->and($access->disabledFeatures)->toBe([FeatureKey::InstructorOnboarding]);
 });
@@ -108,7 +109,7 @@ it('unions role-authorised sets, so removing an Instructor grant keeps access an
 
 it('ignores platform and account roles', function (RoleKey $role) {
     expect(EffectivePermissions::compute([role($role)], [], allFeatures())->permissions)->toBe([]);
-})->with([RoleKey::GlobalAdmin, RoleKey::Guardian]);
+})->with([RoleKey::GlobalAdmin, RoleKey::ContentAuthor, RoleKey::ContentReviewer, RoleKey::Guardian]);
 
 it('maps every institute permission to exactly one of core or a single feature', function () {
     foreach (PermissionKey::cases() as $permission) {
@@ -128,7 +129,23 @@ it('declares an explicit default for every feature and enables the current ones'
         ['student_onboarding', true],
         ['guardian_links', true],
         ['academics', true],
+        ['content_library', true],
     ]);
+});
+
+it('maps each Phase 3 institute permission to exactly the content library feature', function () {
+    foreach ([PermissionKey::InstituteContentLibraryView, PermissionKey::InstituteAssignedContentView] as $permission) {
+        $features = array_values(array_filter(FeatureKey::cases(), fn (FeatureKey $feature) => in_array($permission, $feature->permissions(), true)));
+
+        expect($features)->toBe([FeatureKey::ContentLibrary], $permission->value)
+            ->and(InstitutePermissionMap::isCore($permission))->toBeFalse()
+            ->and(RoleKey::InstituteAdmin->delegable())->not->toContain($permission)
+            ->and(RoleKey::Instructor->delegable())->not->toContain($permission);
+    }
+
+    expect(RoleKey::InstituteAdmin->baseline())->toContain(PermissionKey::InstituteContentLibraryView)
+        ->and(RoleKey::Instructor->baseline())->toContain(PermissionKey::InstituteAssignedContentView)
+        ->and(RoleKey::Instructor->ceiling())->toContain(PermissionKey::InstituteAssignedContentView);
 });
 
 it('keeps defaults and delegable permissions inside each role ceiling and delegates only option A', function () {

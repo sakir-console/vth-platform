@@ -1,0 +1,74 @@
+{
+    "staff": {
+        "title": "Content staff",
+        "lede": "Create dedicated staff accounts for writing and reviewing curricula and lessons, and set their roles.",
+        "add": "Add a staff member",
+        "unnamed": "Unnamed account",
+        "roles": {
+            "content_author": "Content author",
+            "content_reviewer": "Content reviewer"
+        },
+        "roleHints": {
+            "content_author": "Writes drafts of curricula and lessons and submits them for review.",
+            "content_reviewer": "Reviews and publishes versions written by others."
+        },
+        "accountStatus": {
+            "pending": "Pending",
+            "active": "Active",
+            "suspended": "Suspended",
+            "inactive": "Inactive"
+        },
+        "awaitingFirstSignIn": "Awaiting first sign-in",
+        "filters": {
+            "status": "Role status",
+            "active": "Has an active role",
+            "revoked": "No active role",
+            "search": "Name"
+        },
+        "columns": {
+            "name": "Name",
+            "email": "Email",
+            "roles": "Roles",
+            "status": "Account",
+            "created": "Created",
+            "actions": "Actions"
+        },
+        "grantedOn": "since {date}",
+        "noRoles": "No active role",
+        "empty": "No staff members match this filter.",
+        "form": {
+            "title": "New content staff account",
+            "note": "This always creates a new account; an existing account cannot be made staff here. An email that already belongs to an account is refused.",
+            "displayName": "Full name",
+            "email": "Email",
+            "emailHint": "The staff member signs in with this email.",
+            "roles": "Roles",
+            "rolesRequired": "Choose at least one role.",
+            "locale": "Account language",
+            "locales": {
+                "bn": "বাংলা",
+                "en": "English"
+            },
+            "currentPassword": "Your current password",
+            "currentPasswordHint": "Enter your own password to confirm.",
+            "passwordRequired": "Enter your current password.",
+            "submit": "Create account",
+            "submitting": "Creating…",
+            "cancel": "Cancel"
+        },
+        "created": "The account for {name} has been created. They must change the password at first sign-in.",
+        "change": {
+            "button": "Change roles",
+            "buttonFor": "Change roles — {name}",
+            "title": "Roles of {name}",
+            "text": "Keep ticked the roles they should hold. Removing the last active role ends all of their sign-ins at once.",
+            "save": "Save",
+            "noChanges": "You have not changed any role.",
+            "saved": "The roles of {name} have been updated.",
+            "conflict": "The roles of this staff member changed in the meantime. The list has been reloaded; check it and try again."
+        },
+        "errors": {
+            "targetIneligible": "The roles of this account cannot be changed here."
+        }
+    }
+}

@@ -3,19 +3,16 @@
 namespace App\Modules\Academic\Http\Controllers;
 
 use App\Http\Controllers\Controller;
-use App\Modules\Academic\Enums\AcademicRecordStatus;
-use App\Modules\Academic\Enums\AcademicSessionStatus;
 use App\Modules\Academic\Enums\EnrollmentStatus;
-use App\Modules\Academic\Enums\InstructorAssignmentStatus;
 use App\Modules\Academic\Http\Requests\MyClassRosterRequest;
 use App\Modules\Academic\Http\Resources\AcademicPage;
 use App\Modules\Academic\Http\Resources\AcademicPresenter;
 use App\Modules\Academic\Http\Resources\InstructorAssignmentPresenter;
 use App\Modules\Academic\Models\InstructorAssignment;
 use App\Modules\Academic\Models\StudentEnrollment;
+use App\Modules\Academic\Support\InstructorClassScope;
 use App\Modules\IdentityAccess\Access\PermissionKey;
 use App\Modules\Institute\Access\CurrentInstitute;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -34,7 +31,7 @@ final class MyClassesController extends Controller
     {
         $context->authorize(PermissionKey::InstituteAssignedClassesView);
 
-        $assignments = $this->assignments($context)
+        $assignments = InstructorClassScope::activeAssignments($context)
             ->with(['section', 'sessionClass.level', 'classSubject.subject', 'session'])
             ->get();
 
@@ -59,7 +56,7 @@ final class MyClassesController extends Controller
 
     public function students(MyClassRosterRequest $request, CurrentInstitute $context): JsonResponse
     {
-        $assignment = $this->assignments($context)
+        $assignment = InstructorClassScope::activeAssignments($context)
             ->whereKey((string) $request->route('instructorAssignment'))
             ->with(['section', 'sessionClass.level', 'classSubject.subject'])
             ->first() ?? throw new NotFoundHttpException;
@@ -82,21 +79,5 @@ final class MyClassesController extends Controller
                 'subject' => AcademicPresenter::subject($assignment->classSubject->subject),
             ],
         );
-    }
-
-    /**
-     * Active assignments of this membership in the institute's active session.
-     *
-     * @return Builder<InstructorAssignment>
-     */
-    private function assignments(CurrentInstitute $context): Builder
-    {
-        return InstructorAssignment::query()
-            ->where('institute_id', $context->institute->id)
-            ->where('membership_id', $context->membership->id)
-            ->where('status', InstructorAssignmentStatus::Active)
-            ->whereHas('session', fn (Builder $session) => $session->where('status', AcademicSessionStatus::Active))
-            ->whereHas('section', fn (Builder $section) => $section->where('status', AcademicRecordStatus::Active))
-            ->whereHas('classSubject', fn (Builder $subject) => $subject->where('status', AcademicRecordStatus::Active));
     }
 }

@@ -53,8 +53,16 @@ const workspaces = computed<PanelNavItem[]>(() => {
 
     return [
         { to: { name: 'applications' }, label: t('panel.workspaces.applications') },
+        // /admin opens the first platform page the account may use; content staff see their own label.
         ...(auth.hasPlatformContext
-            ? [{ to: { name: 'admin-applications' }, label: t('panel.workspaces.platform') }]
+            ? [
+                  {
+                      to: { name: 'admin' },
+                      label: auth.hasPlatformPermission('platform.institute_applications.view')
+                          ? t('panel.workspaces.platform')
+                          : t('panel.workspaces.content'),
+                  },
+              ]
             : []),
         // One link per institute and role, so a person who both administers and teaches sees both panels.
         ...auth.instituteContexts.flatMap((context) => {

@@ -1,0 +1,98 @@
+{
+    "lessons": {
+        "variants": {
+            "primary": "মূল ব্যাখ্যা",
+            "simpler_words": "আরও সহজ কথায়",
+            "drawing": "ছবি এঁকে",
+            "real_life": "বাস্তব উদাহরণে",
+            "small_steps": "ছোট ছোট ধাপে"
+        },
+        "kinds": {
+            "lesson": "পাঠ",
+            "refresher": "ঝালাই"
+        },
+        "languages": {
+            "bn": "বাংলা",
+            "en": "ইংরেজি"
+        },
+        "textbook": {
+            "label": "পাঠ্যবইয়ে",
+            "exercise": "পৃষ্ঠা {page} · প্রশ্ন {label}",
+            "page": "পৃষ্ঠা {page}",
+            "pages": "পৃষ্ঠা {start}–{end}"
+        },
+        "page": {
+            "title": "পাঠ"
+        },
+        "view": {
+            "variantsLabel": "ব্যাখ্যার ধরন",
+            "concepts": "ধারণা",
+            "minutes": "আনুমানিক {count} মিনিট",
+            "empty": "এই পাঠে এখনো কিছু লেখা নেই।",
+            "localeNotice": "এই পাঠটি {language} ভাষায় দেখানো হচ্ছে, কারণ আপনার বেছে নেওয়া ভাষায় এটি এখনো পুরোপুরি নেই।"
+        },
+        "blocks": {
+            "example": "উদাহরণ",
+            "solution": "সমাধানের ধাপ",
+            "answer": "উত্তর",
+            "audio": "পাঠের অডিও",
+            "transcript": "অডিওর লিখিত রূপ দেখুন",
+            "tones": {
+                "tip": "কৌশল",
+                "remember": "মনে রাখুন",
+                "real_life": "বাস্তব জীবনে",
+                "careful": "সাবধান"
+            }
+        },
+        "search": {
+            "label": "পাঠ্যবইয়ের পৃষ্ঠা",
+            "hint": "পৃষ্ঠা নম্বর লিখুন (১ থেকে ৯৯৯)। বাংলা বা ইংরেজি অঙ্ক, দুটোই চলবে।",
+            "submit": "পৃষ্ঠা খুঁজুন",
+            "clear": "সব পৃষ্ঠা দেখুন",
+            "invalid": "১ থেকে ৯৯৯-এর মধ্যে একটি পৃষ্ঠা নম্বর লিখুন।",
+            "showing": "পৃষ্ঠা {page}-এর বিষয়, প্রশ্ন ও পাঠ দেখানো হচ্ছে।",
+            "none": "পৃষ্ঠা {page}-এ কোনো বিষয়, প্রশ্ন বা পাঠ পাওয়া যায়নি।"
+        },
+        "library": {
+            "title": "পাঠের লাইব্রেরি",
+            "lede": "আপনার প্রতিষ্ঠানের শ্রেণির বিষয়গুলোর প্রকাশিত পাঠ্যক্রম ও পাঠ।",
+            "empty": "খসড়া বা চলতি সেশনে এখনো কোনো শ্রেণির বিষয় নেই।",
+            "columns": {
+                "subject": "বিষয়",
+                "class": "শ্রেণি",
+                "session": "সেশন",
+                "textbook": "পাঠ্যবই",
+                "lessons": "পাঠ"
+            },
+            "sessionStatus": {
+                "draft": "খসড়া সেশন",
+                "active": "চলতি সেশন"
+            },
+            "edition": "সংস্করণ: {edition}",
+            "published": "প্রকাশিত: {date}",
+            "noCurriculumShort": "এখনো প্রকাশিত হয়নি",
+            "noCurriculum": "এই বিষয়ের কোনো প্রকাশিত পাঠ্যক্রম এখনো নেই।",
+            "lessonCount": "{count}টি পাঠ",
+            "variantCount": "{count}টি ব্যাখ্যা",
+            "noLessons": "এখানে এখনো কোনো প্রকাশিত পাঠ নেই।",
+            "exercises": "পাঠ্যবইয়ের প্রশ্ন",
+            "relations": {
+                "introduces": "নতুন ধারণা",
+                "practises": "অনুশীলন"
+            },
+            "conceptLessons": "ধারণাভিত্তিক পাঠ",
+            "foundation": "ভিত্তি ধারণা",
+            "foundationLevel": "ভিত্তি ধারণা (শ্রেণি {level})",
+            "subjectLoading": "পাঠ্যক্রম",
+            "subjectTitle": "{subject} — {class}",
+            "sectionTitle": "{subject} — {class}, শাখা {section}",
+            "subjectLede": "অধ্যায়, বিষয়, পাঠ্যবইয়ের প্রশ্ন ও প্রকাশিত পাঠ।",
+            "facts": "পাঠ্যক্রমের তথ্য",
+            "back": "পাঠের লাইব্রেরিতে ফিরুন",
+            "backToClasses": "আমার শ্রেণিতে ফিরুন",
+            "backToSubject": "পাঠ্যক্রমে ফিরুন",
+            "openCurriculum": "পাঠ্যক্রম",
+            "openCurriculumFor": "{subject}, শাখা {section}-এর পাঠ্যক্রম"
+        }
+    }
+}

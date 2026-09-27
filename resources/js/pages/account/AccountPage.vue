@@ -63,8 +63,16 @@ const links = computed<{ to: RouteLocationRaw; label: string }[]>(() => {
     const instructorApplicant = auth.user?.instructor_applicant;
 
     return [
+        // /admin opens the first platform page the account may use; content staff see their own label.
         ...(auth.hasPlatformContext
-            ? [{ to: { name: 'admin-applications' }, label: t('auth.account.links.platform') }]
+            ? [
+                  {
+                      to: { name: 'admin' },
+                      label: auth.hasPlatformPermission('platform.institute_applications.view')
+                          ? t('auth.account.links.platform')
+                          : t('auth.account.links.content'),
+                  },
+              ]
             : []),
         ...auth.instituteContexts.flatMap((context) => {
             const name = localizedName(locale.value, context.institute_name, context.institute_name_en);

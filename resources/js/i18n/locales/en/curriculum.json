@@ -1,0 +1,187 @@
+{
+    "curriculum": {
+        "sectionTerms": {
+            "chapter": "Chapter {number}",
+            "unit": "Unit {number}",
+            "lesson": "Lesson {number}"
+        },
+        "sectionTermNames": {
+            "chapter": "chapter",
+            "unit": "unit",
+            "lesson": "lesson"
+        },
+        "relations": {
+            "introduces": "introduces",
+            "practises": "practises"
+        },
+        "roles": {
+            "taught": "Taught in this class",
+            "foundation": "Foundation concept"
+        },
+        "versionNumber": "Version {number}",
+        "fields": {
+            "titleBn": "Title (Bangla)",
+            "titleEn": "Title (English)",
+            "edition": "Textbook edition",
+            "editionHint": "For example: 2025 edition. At most 40 characters.",
+            "sectionTerm": "Section name",
+            "pageCount": "Total pages",
+            "textbookTitleBn": "Textbook title (Bangla)",
+            "textbookTitleEn": "Textbook title (English)",
+            "required": "Please fill this in.",
+            "number": "Enter a whole number (Bangla or English digits)."
+        },
+        "list": {
+            "title": "Curricula",
+            "lede": "Textbook structure, concepts and their versions for every class and subject.",
+            "filterClass": "Class",
+            "empty": "No class and subject was found.",
+            "columns": {
+                "offering": "Subject and class",
+                "current": "Published version",
+                "open": "Open version",
+                "actions": "Actions"
+            },
+            "nonePublished": "Not published yet",
+            "start": "Start curriculum",
+            "startFor": "Start the curriculum for {name}",
+            "open": "Open",
+            "openFor": "Open the curriculum for {name}"
+        },
+        "detail": {
+            "loading": "Curriculum",
+            "title": "{subject} — {class}",
+            "back": "Back to all curricula",
+            "versions": "Versions",
+            "noVersions": "There is no version yet. Start a new version.",
+            "columns": {
+                "version": "Version",
+                "textbook": "Textbook",
+                "status": "Status",
+                "author": "Author",
+                "dates": "Dates"
+            },
+            "current": "Current",
+            "yours": "Written by you",
+            "publishedOn": "Published: {date}",
+            "submittedOn": "Submitted: {date}"
+        },
+        "newVersion": {
+            "title": "New version",
+            "text": "If there is a published version, its chapters, topics, problems and concepts are copied into the new draft.",
+            "termHint": "Leave empty to keep the current version's name, or chapter if there is none.",
+            "termDefault": "As in the current version"
+        },
+        "version": {
+            "loading": "Curriculum version",
+            "title": "{subject} — {class}: version {number}",
+            "back": "Back to the curriculum",
+            "facts": "Version details",
+            "submittedAt": "Submitted",
+            "publishedAt": "Published",
+            "saved": "The curriculum has been saved.",
+            "submitted": "The version has been submitted for review.",
+            "changesRequested": "Changes were requested; the version has gone back to its author.",
+            "published": "The version has been published.",
+            "discarded": "The version has been discarded."
+        },
+        "editor": {
+            "textbook": "Textbook",
+            "errorSummary": "{count} fields have problems. Fix the highlighted fields and save again.",
+            "unsaved": "There are unsaved changes.",
+            "allSaved": "All changes are saved."
+        },
+        "outline": {
+            "title": "Chapters and topics",
+            "lede": "The textbook's chapters, each chapter's topics, problems and concepts. Move rows up or down to change the order.",
+            "empty": "There are no chapters yet.",
+            "chapterLegend": "{name} ({position} of {total})",
+            "topicLegend": "Topic {position} of {total}",
+            "topicNumber": "Topic {number}",
+            "number": "Number",
+            "pageStart": "First page",
+            "pageEnd": "Last page",
+            "moveUp": "Move up",
+            "moveDown": "Move down",
+            "moveUpNamed": "Move {name} up",
+            "moveDownNamed": "Move {name} down",
+            "remove": "Remove",
+            "removeNamed": "Remove {name}",
+            "removeTopic": "Remove topic",
+            "moved": "{name} is now at position {position} of {total}.",
+            "removed": "{name} has been removed.",
+            "chapterAdded": "{name} has been added.",
+            "topicAdded": "Topic {position} has been added.",
+            "addChapter": "Add a {term}",
+            "addTopic": "Add a topic",
+            "exercises": "Textbook problems",
+            "noExercises": "No problem is linked.",
+            "exercisePage": "Page",
+            "exerciseLabel": "Problem number",
+            "addExercise": "Add a problem",
+            "removeExercise": "Remove problem {position}",
+            "concepts": "Concepts",
+            "concept": "Concept",
+            "relation": "Relation",
+            "addLink": "Link a concept",
+            "removeLink": "Remove concept link {position}",
+            "addConceptsFirst": "Add concepts to the concept list below first."
+        },
+        "concepts": {
+            "title": "Concepts",
+            "lede": "Concepts taught in this class and foundation concepts from earlier classes. A key stays the same across every version of the subject.",
+            "empty": "There are no concepts yet.",
+            "legend": "{name} ({position} of {total})",
+            "number": "Concept {number}",
+            "key": "Key",
+            "keyHint": "Lowercase English letters, digits and _ (for example multiplication_facts).",
+            "role": "Role",
+            "level": "Class of the foundation concept",
+            "levelHint": "1 to 12.",
+            "nameBn": "Name (Bangla)",
+            "nameEn": "Name (English)",
+            "descriptionBn": "Description (Bangla)",
+            "descriptionEn": "Description (English)",
+            "add": "Add a concept",
+            "added": "Concept {position} has been added.",
+            "removed": "{name} and its links have been removed."
+        },
+        "prerequisites": {
+            "title": "Prerequisites",
+            "lede": "Which concept must be known before learning another.",
+            "empty": "There are no prerequisites yet.",
+            "needTwo": "At least two concepts are needed to add a prerequisite.",
+            "concept": "Concept",
+            "requires": "Must know first",
+            "actions": "Actions",
+            "conceptOf": "Prerequisite {position}: concept",
+            "requiresOf": "Prerequisite {position}: must know first",
+            "removeNamed": "Remove the prerequisite “{requires}” of “{concept}”",
+            "add": "Add a prerequisite",
+            "added": "Prerequisite {position} has been added.",
+            "removed": "Prerequisite {position} has been removed.",
+            "edge": "{requires} must be known before {concept}",
+            "cycleTitle": "Prerequisite cycle",
+            "cycle": "These prerequisites form a cycle: {path}. Remove one prerequisite to break it."
+        },
+        "view": {
+            "missing": "Not given",
+            "noPages": "No pages given",
+            "level": "Class {level}"
+        },
+        "coverage": {
+            "title": "Lesson coverage",
+            "lede": "Published and in-progress lessons for every topic and concept of the current version.",
+            "noVersion": "There is no published version, so there is no coverage to show.",
+            "version": "Version {number} ({edition})",
+            "topicsCaption": "Lessons by topic",
+            "conceptsCaption": "Lessons by concept",
+            "topic": "Topic",
+            "concept": "Concept",
+            "lessons": "Lessons",
+            "none": "No lesson",
+            "published": "Published: {variants}",
+            "outdated": "based on an older version"
+        }
+    }
+}

@@ -52,6 +52,7 @@ it('describes platform and institute roles, contexts and scoped permissions in /
                 'institute.academic_structure.manage',
                 'institute.academic_structure.view',
                 'institute.application_history.view',
+                'institute.content_library.view',
                 'institute.enrollments.manage',
                 'institute.enrollments.view',
                 'institute.guardian_accounts.create',

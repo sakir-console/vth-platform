@@ -79,11 +79,33 @@ it('serves institute registration and the panels as noindex shell pages', functi
     'academic section' => ['/institute/01jabcdefghjkmnpqrstvwxyz0/academics/sections/01jabcdefghjkmnpqrstvwxyz2', 'institutePanel'],
     'instructor classes' => ['/instructor/01jabcdefghjkmnpqrstvwxyz0/classes', 'instructorPanel'],
     'instructor permissions' => ['/institute/01jabcdefghjkmnpqrstvwxyz0/memberships/01jabcdefghjkmnpqrstvwxyz1/permissions', 'institutePanel'],
+    'content staff' => ['/admin/content-staff', 'adminPanel'],
+    'curricula' => ['/admin/curricula', 'contentPanel'],
+    'curriculum' => ['/admin/curricula/01jabcdefghjkmnpqrstvwxyz0', 'contentPanel'],
+    'curriculum version' => ['/admin/curriculum-versions/01jabcdefghjkmnpqrstvwxyz0', 'contentPanel'],
+    'contents' => ['/admin/contents', 'contentPanel'],
+    'new content' => ['/admin/contents/new', 'contentPanel'],
+    'content version' => ['/admin/content-versions/01jabcdefghjkmnpqrstvwxyz0', 'contentPanel'],
+    'content preview' => ['/admin/content-versions/01jabcdefghjkmnpqrstvwxyz0/preview', 'contentPanel'],
+    'media library' => ['/admin/media', 'contentPanel'],
+    'review queue for content' => ['/admin/review', 'contentPanel'],
+    'institute library' => ['/institute/01jabcdefghjkmnpqrstvwxyz0/library', 'institutePanel'],
+    'library subject' => ['/institute/01jabcdefghjkmnpqrstvwxyz0/library/01jabcdefghjkmnpqrstvwxyz1', 'institutePanel'],
+    'library lesson' => ['/institute/01jabcdefghjkmnpqrstvwxyz0/library/01jabcdefghjkmnpqrstvwxyz1/lessons/01jabcdefghjkmnpqrstvwxyz2', 'institutePanel'],
+    'instructor class curriculum' => ['/instructor/01jabcdefghjkmnpqrstvwxyz0/classes/01jabcdefghjkmnpqrstvwxyz1/curriculum', 'instructorPanel'],
+    'instructor class lesson' => ['/instructor/01jabcdefghjkmnpqrstvwxyz0/classes/01jabcdefghjkmnpqrstvwxyz1/lessons/01jabcdefghjkmnpqrstvwxyz2', 'instructorPanel'],
 ]);
 
 it('answers 404 for panel addresses with malformed record identifiers', function (string $uri) {
     $this->get($uri)->assertNotFound()->assertSee(e(trans('web.meta.notFound.title', [], 'bn')), false);
-})->with(['/applications/not-a-ulid', '/admin/applications/123', '/institute/../admin']);
+})->with([
+    '/applications/not-a-ulid',
+    '/admin/applications/123',
+    '/institute/../admin',
+    '/admin/curricula/123',
+    '/admin/content-versions/x/preview',
+    '/institute/01jabcdefghjkmnpqrstvwxyz0/library/not-a-ulid',
+]);
 
 it('applies the stored theme before first paint', function () {
     $this->get('/')->assertSee("localStorage.getItem('vth-theme')", false);

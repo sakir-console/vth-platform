@@ -1,0 +1,143 @@
+{
+    "studio": {
+        "statuses": {
+            "draft": "Draft",
+            "in_review": "In review",
+            "published": "Published",
+            "superseded": "Superseded",
+            "withdrawn": "Withdrawn",
+            "discarded": "Discarded",
+            "unknown": "Unknown status"
+        },
+        "actions": {
+            "save": "Save",
+            "submit": "Submit for review",
+            "requestChanges": "Request changes",
+            "publish": "Publish",
+            "withdraw": "Withdraw",
+            "discard": "Discard",
+            "newVersion": "New version"
+        },
+        "ownVersion": "You wrote this version, so another reviewer must review and publish it.",
+        "saveFirst": "Save your changes before submitting.",
+        "unnamed": "Unnamed account",
+        "changedElsewhere": "This version changed elsewhere after you opened the page, so your action was not carried out. Reload to see its current state.",
+        "leaveUnsaved": "You have unsaved changes. Leave this page anyway?",
+        "workflow": {
+            "title": "Review workflow",
+            "noActions": "There is no action for you on this version right now."
+        },
+        "dialogs": {
+            "submit": {
+                "title": "Submit for review?",
+                "text": "Once submitted, the version cannot be changed unless a reviewer requests changes."
+            },
+            "requestChanges": {
+                "title": "Request changes?",
+                "text": "The version goes back to its author as a draft. Describe what needs to change."
+            },
+            "publish": {
+                "title": "Publish?",
+                "text": "Once published, the version cannot be changed, and the previously published version is superseded.",
+                "impact": "Publishing this version removes {count} published lessons from their place in the curriculum.",
+                "noImpact": "Publishing this version removes no published lesson from its place."
+            },
+            "withdraw": {
+                "title": "Withdraw?",
+                "text": "The lesson disappears from every library at once. Give the reason."
+            },
+            "discard": {
+                "title": "Discard?",
+                "text": "A discarded version cannot be restored, but its history is kept."
+            },
+            "newVersion": {
+                "title": "Start a new version?",
+                "text": "A new draft is created from the latest version."
+            },
+            "message": "What needs to change",
+            "reason": "Reason",
+            "lengthHint": "10 to 2000 characters.",
+            "messageLength": "Describe what needs to change in 10 to 2000 characters.",
+            "reasonLength": "Give the reason in 10 to 2000 characters."
+        },
+        "problemsTitle": "Fix {count} problems before submitting",
+        "problemsMore": "There are {count} more problems.",
+        "problems": {
+            "textbookTitleMissing": "The textbook has no Bangla title.",
+            "noChapters": "There are no chapters.",
+            "chapterTitleMissing": "A chapter has no Bangla title.",
+            "chapterPagesMissing": "A chapter has no page numbers.",
+            "chapterWithoutTopics": "A chapter has no topics.",
+            "topicTitleMissing": "A topic has no Bangla title.",
+            "topicPagesMissing": "A topic has no page numbers.",
+            "topicOutsideChapter": "A topic's pages lie outside its chapter's pages.",
+            "topicWithoutConcepts": "A topic is not linked to any concept.",
+            "exerciseOutsideTopic": "A problem's page lies outside its topic's pages.",
+            "pagesBeyondPageCount": "A page number is beyond the textbook's page count.",
+            "noTaughtConcepts": "No concept is taught in this class.",
+            "conceptNameMissing": "A concept has no Bangla name.",
+            "taughtConceptNotIntroduced": "A taught concept is not introduced by any topic.",
+            "foundationLevelMissing": "A foundation concept has no class level.",
+            "englishIncomplete": "The English text is incomplete: once there is any English, every required text needs English too.",
+            "titleMissing": "The lesson has no Bangla title.",
+            "conceptsRequired": "Choose at least one concept.",
+            "pagesOutsideTopic": "The lesson's pages lie outside its topic's pages, or the problem's page lies outside the lesson's pages.",
+            "primaryVariantEmpty": "The main explanation is empty.",
+            "primaryVariantNotExplaining": "The main explanation needs at least one paragraph, steps block or example.",
+            "variantRequirementUnmet": "A way of explaining is missing the part it requires.",
+            "blockTextMissing": "A block has no text.",
+            "altMissing": "An image has no alternative text.",
+            "transcriptMissing": "An audio block has no transcript.",
+            "audioMissing": "An audio block has no audio.",
+            "refresherVariantsNotAllowed": "A refresher can only have the main explanation.",
+            "refresherTooLong": "The refresher has too many blocks.",
+            "refresherMinutesRequired": "A refresher needs a time of 1 to 5 minutes.",
+            "curriculumOutdated": "The lesson is based on an older curriculum version. Save it once.",
+            "unknown": "A problem needs to be fixed."
+        },
+        "errors": {
+            "curriculumDuplicate": "A curriculum for this class and subject already exists.",
+            "curriculumVersionOpenExists": "This curriculum already has a draft or a version in review.",
+            "curriculumVersionInvalidTransition": "This action is not possible in the version's current status.",
+            "curriculumVersionAuthorOnly": "Only the author of this version can change or submit it.",
+            "curriculumVersionSelfReviewForbidden": "You cannot review or publish a version you wrote.",
+            "curriculumVersionIncomplete": "Fix the listed problems before submitting.",
+            "curriculumVersionPrerequisiteCycle": "These prerequisites form a cycle; a concept cannot depend on itself.",
+            "curriculumVersionDocumentChanged": "The version changed after it was submitted, so it was not published. Request changes and have it submitted again.",
+            "curriculumVersionNoPublished": "This curriculum has no published version yet.",
+            "contentVersionOpenExists": "This lesson already has a draft or a version in review.",
+            "contentVersionInvalidTransition": "This action is not possible in the lesson version's current status.",
+            "contentVersionAuthorOnly": "Only the author of this version can change or submit it.",
+            "contentVersionSelfReviewForbidden": "You cannot review or publish a lesson version you wrote.",
+            "contentVersionIncomplete": "Fix the listed problems before submitting.",
+            "contentVersionCurriculumOutdated": "The lesson is based on an older curriculum version. The author must save it once and submit it again.",
+            "contentVersionAnchorUnavailable": "The chosen topic or problem is not in the current curriculum version. Please choose again.",
+            "contentVersionDocumentChanged": "The lesson changed after it was submitted, so it was not published.",
+            "mediaUnavailable": "The chosen image or audio is not available or is the wrong kind.",
+            "mediaStorageFailed": "The file could not be stored. Please try again.",
+            "academicStructureSubjectNotOffered": "This subject is not offered in this class.",
+            "resourceConflict": "This information changed after you opened the page. Reload and try again."
+        },
+        "review": {
+            "changesRequested": "A reviewer requested changes",
+            "discarded": "This version was discarded",
+            "withdrawn": "This lesson was withdrawn",
+            "by": "{name} · {date}"
+        },
+        "events": {
+            "created": "Created",
+            "submitted": "Submitted for review",
+            "changes_requested": "Changes requested",
+            "published": "Published",
+            "superseded": "Superseded",
+            "discarded": "Discarded",
+            "withdrawn": "Withdrawn",
+            "unknown": "Other event"
+        },
+        "history": {
+            "title": "History",
+            "empty": "No events yet.",
+            "showAll": "Show the full history ({count} events)"
+        }
+    }
+}

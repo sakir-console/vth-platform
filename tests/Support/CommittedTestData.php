@@ -10,7 +10,9 @@ use Illuminate\Support\Facades\DB;
  * For tests whose data must be committed so that a second database
  * connection can see and lock it (concurrency tests). Instead of wrapping the
  * test in a transaction, every data table is emptied before and after each
- * test; the migrations table and the access catalog are kept.
+ * test; the migrations table, the access catalog and the academic catalog
+ * (academic_levels, subjects, academic_level_subjects) are kept, so tests
+ * that use this trait never insert catalog rows.
  *
  * Tests\TestCase refuses this trait unless the connection is the dedicated
  * test database, exactly like RefreshDatabase.
@@ -23,6 +25,30 @@ trait CommittedTestData
      * @var list<string>
      */
     private const COMMITTED_DATA_TABLES = [
+        // Phase 3 curriculum and content (both source_version_id columns are
+        // nulled first, because the versions refer to each other).
+        'content_version_events',
+        'content_block_translations',
+        'content_blocks',
+        'content_version_concepts',
+        'content_version_translations',
+        'content_versions',
+        'contents',
+        'media_assets',
+        'curriculum_version_events',
+        'curriculum_concept_prerequisites',
+        'curriculum_topic_concepts',
+        'curriculum_version_concept_translations',
+        'curriculum_version_concepts',
+        'learning_concepts',
+        'curriculum_exercises',
+        'curriculum_topic_translations',
+        'curriculum_topics',
+        'curriculum_chapter_translations',
+        'curriculum_chapters',
+        'curriculum_version_translations',
+        'curriculum_versions',
+        'curricula',
         'audit_logs',
         'login_histories',
         'personal_access_tokens',
@@ -71,6 +97,9 @@ trait CommittedTestData
 
     private function emptyCommittedTestData(): void
     {
+        DB::table('content_versions')->whereNotNull('source_version_id')->update(['source_version_id' => null]);
+        DB::table('curriculum_versions')->whereNotNull('source_version_id')->update(['source_version_id' => null]);
+
         foreach (self::COMMITTED_DATA_TABLES as $table) {
             DB::table($table)->delete();
         }

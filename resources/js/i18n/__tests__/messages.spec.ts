@@ -2,6 +2,22 @@ import { describe, expect, it } from 'vitest';
 
 import { applyLocale, createAppI18n, DEFAULT_LOCALE, LOCALE_TAGS, messages, SUPPORTED_LOCALES } from '..';
 
+/** Every namespace file, as the application registers them (D-144). */
+const FILES = import.meta.glob<Record<string, unknown>>('../locales/*/*.json', { eager: true, import: 'default' });
+
+function filesOf(locale: string): [string, Record<string, unknown>][] {
+    return Object.entries(FILES)
+        .filter(([path]) => path.startsWith(`../locales/${locale}/`))
+        .map(([path, tree]): [string, Record<string, unknown>] => [path.split('/').pop() ?? path, tree])
+        .sort(([a], [b]) => a.localeCompare(b));
+}
+
+function keySegments(tree: object): string[] {
+    return Object.entries(tree).flatMap(([key, value]) =>
+        typeof value === 'object' && value !== null ? [key, ...keySegments(value as object)] : [key],
+    );
+}
+
 function flatten(tree: object, prefix = ''): string[] {
     return Object.entries(tree).flatMap(([key, value]) => {
         const path = prefix === '' ? key : `${prefix}.${key}`;
@@ -80,5 +96,37 @@ describe('i18n', () => {
 
         expect(i18n.global.locale.value).toBe('en');
         expect(document.documentElement.lang).toBe('en');
+    });
+
+    describe.each(SUPPORTED_LOCALES)('namespace files (%s)', (locale) => {
+        it('give every file its own top-level keys, so the merge never overwrites a namespace', () => {
+            const keys = filesOf(locale).flatMap(([, tree]) => Object.keys(tree));
+
+            expect(filesOf(locale).length).toBeGreaterThan(0);
+            expect(new Set(keys).size).toBe(keys.length);
+            expect(Object.keys(messages[locale])).toEqual(expect.arrayContaining(keys));
+        });
+
+        it('name each namespace after its file, except common.json', () => {
+            const misnamed = filesOf(locale)
+                .filter(([file]) => file !== 'common.json')
+                .filter(
+                    ([file, tree]) =>
+                        JSON.stringify(Object.keys(tree)) !== JSON.stringify([file.replace(/\.json$/, '')]),
+                )
+                .map(([file]) => file);
+
+            expect(misnamed).toEqual([]);
+        });
+
+        it('never use a dot inside a key', () => {
+            const dotted = filesOf(locale).flatMap(([, tree]) => keySegments(tree).filter((key) => key.includes('.')));
+
+            expect(dotted).toEqual([]);
+        });
+    });
+
+    it('has the same namespace files in Bangla and English', () => {
+        expect(filesOf('en').map(([file]) => file)).toEqual(filesOf('bn').map(([file]) => file));
     });
 });

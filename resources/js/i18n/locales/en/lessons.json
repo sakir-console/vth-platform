@@ -1,0 +1,98 @@
+{
+    "lessons": {
+        "variants": {
+            "primary": "Main explanation",
+            "simpler_words": "In simpler words",
+            "drawing": "With drawings",
+            "real_life": "With real-life examples",
+            "small_steps": "In small steps"
+        },
+        "kinds": {
+            "lesson": "Lesson",
+            "refresher": "Refresher"
+        },
+        "languages": {
+            "bn": "Bangla",
+            "en": "English"
+        },
+        "textbook": {
+            "label": "In the textbook",
+            "exercise": "Page {page} · Problem {label}",
+            "page": "Page {page}",
+            "pages": "Pages {start}–{end}"
+        },
+        "page": {
+            "title": "Lesson"
+        },
+        "view": {
+            "variantsLabel": "Ways of explaining",
+            "concepts": "Concepts",
+            "minutes": "About {count} minutes",
+            "empty": "This lesson has no content yet.",
+            "localeNotice": "This lesson is shown in {language} because it is not yet complete in your chosen language."
+        },
+        "blocks": {
+            "example": "Example",
+            "solution": "Solution steps",
+            "answer": "Answer",
+            "audio": "Lesson audio",
+            "transcript": "Show the audio transcript",
+            "tones": {
+                "tip": "Tip",
+                "remember": "Remember",
+                "real_life": "In real life",
+                "careful": "Careful"
+            }
+        },
+        "search": {
+            "label": "Textbook page",
+            "hint": "Enter a page number (1 to 999). Bangla or English digits both work.",
+            "submit": "Find page",
+            "clear": "Show all pages",
+            "invalid": "Enter a page number between 1 and 999.",
+            "showing": "Showing the topics, problems and lessons on page {page}.",
+            "none": "No topic, problem or lesson was found on page {page}."
+        },
+        "library": {
+            "title": "Lesson library",
+            "lede": "Published curricula and lessons for your institute's class subjects.",
+            "empty": "There is no class subject in a draft or active session yet.",
+            "columns": {
+                "subject": "Subject",
+                "class": "Class",
+                "session": "Session",
+                "textbook": "Textbook",
+                "lessons": "Lessons"
+            },
+            "sessionStatus": {
+                "draft": "Draft session",
+                "active": "Active session"
+            },
+            "edition": "Edition: {edition}",
+            "published": "Published: {date}",
+            "noCurriculumShort": "Not published yet",
+            "noCurriculum": "There is no published curriculum for this subject yet.",
+            "lessonCount": "{count} lessons",
+            "variantCount": "{count} explanations",
+            "noLessons": "No published lesson here yet.",
+            "exercises": "Textbook problems",
+            "relations": {
+                "introduces": "new concept",
+                "practises": "practice"
+            },
+            "conceptLessons": "Concept lessons",
+            "foundation": "Foundation concept",
+            "foundationLevel": "Foundation concept (Class {level})",
+            "subjectLoading": "Curriculum",
+            "subjectTitle": "{subject} — {class}",
+            "sectionTitle": "{subject} — {class}, section {section}",
+            "subjectLede": "Chapters, topics, textbook problems and published lessons.",
+            "facts": "Curriculum details",
+            "back": "Back to the lesson library",
+            "backToClasses": "Back to my classes",
+            "backToSubject": "Back to the curriculum",
+            "openCurriculum": "Curriculum",
+            "openCurriculumFor": "Curriculum for {subject}, section {section}"
+        }
+    }
+}

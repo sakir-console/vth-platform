@@ -19,6 +19,15 @@ enum PermissionKey: string
     case PlatformInstituteFeaturesView = 'platform.institute_features.view';
     case PlatformInstituteFeaturesManage = 'platform.institute_features.manage';
     case PlatformAcademicCatalogView = 'platform.academic_catalog.view';
+    // Phase 3: curriculum and content are platform data written only by content staff.
+    case PlatformCurriculumView = 'platform.curriculum.view';
+    case PlatformCurriculumAuthor = 'platform.curriculum.author';
+    case PlatformCurriculumReview = 'platform.curriculum.review';
+    case PlatformContentView = 'platform.content.view';
+    case PlatformContentAuthor = 'platform.content.author';
+    case PlatformContentReview = 'platform.content.review';
+    case PlatformContentStaffView = 'platform.content_staff.view';
+    case PlatformContentStaffManage = 'platform.content_staff.manage';
     case InstituteProfileView = 'institute.profile.view';
     case InstituteMembershipsView = 'institute.memberships.view';
     case InstituteApplicationHistoryView = 'institute.application_history.view';
@@ -48,6 +57,10 @@ enum PermissionKey: string
     case InstituteInstructorAssignmentsManage = 'institute.instructor_assignments.manage';
     // Only rosters of the instructor's own active assignments in an active session.
     case InstituteAssignedClassesView = 'institute.assigned_classes.view';
+    // Published curricula and lessons of the institute's classes (Institute Admin).
+    case InstituteContentLibraryView = 'institute.content_library.view';
+    // Published curricula and lessons of the instructor's own active assignments only.
+    case InstituteAssignedContentView = 'institute.assigned_content.view';
     case GuardianWorkspaceView = 'guardian.workspace.view';
     case GuardianChildrenView = 'guardian.children.view';
 

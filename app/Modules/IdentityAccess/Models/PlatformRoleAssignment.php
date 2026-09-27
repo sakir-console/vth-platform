@@ -44,6 +44,12 @@ class PlatformRoleAssignment extends Model
         return $this->belongsTo(User::class);
     }
 
+    /** @return BelongsTo<User, $this> */
+    public function grantedBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'granted_by_user_id');
+    }
+
     /**
      * @param  Builder<self>  $query
      */

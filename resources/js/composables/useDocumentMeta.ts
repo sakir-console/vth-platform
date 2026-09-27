@@ -13,6 +13,7 @@ export type MetaKey =
     | 'instituteRegistration'
     | 'applications'
     | 'adminPanel'
+    | 'contentPanel'
     | 'institutePanel'
     | 'instructorRegistration'
     | 'instructorApplications'

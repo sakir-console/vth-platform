@@ -22,9 +22,13 @@ it('creates the deterministic test-only accounts without printing secrets', func
 
     $globalAdmin = UserIdentity::query()->where('identifier', 'global.admin@test.vth.invalid')->firstOrFail()->user;
 
-    expect(User::query()->count())->toBe(8)
+    expect(User::query()->count())->toBe(11)
         ->and(UserIdentity::query()->whereNotNull('verified_at')->count())->toBe(0)
         ->and(app(PlatformAccess::class)->roles($globalAdmin))->toBe([RoleKey::GlobalAdmin]);
+
+    foreach (['content.author@test.vth.invalid' => [RoleKey::ContentAuthor], 'content.reviewer@test.vth.invalid' => [RoleKey::ContentReviewer], 'content.dual@test.vth.invalid' => [RoleKey::ContentAuthor, RoleKey::ContentReviewer]] as $email => $roles) {
+        expect(app(PlatformAccess::class)->roles(UserIdentity::query()->where('identifier', $email)->firstOrFail()->user))->toBe($roles);
+    }
 
     $this->postJson('/api/v1/auth/tokens', ['identifier' => '01700000001', 'password' => fixturePassword(), 'device_name' => 'Test'])
         ->assertCreated();
@@ -41,8 +45,8 @@ it('is idempotent and resets accounts to their fixture state', function () {
 
     $guardian->refresh();
 
-    expect(User::query()->count())->toBe(8)
-        ->and(PlatformRoleAssignment::query()->count())->toBe(1)
+    expect(User::query()->count())->toBe(11)
+        ->and(PlatformRoleAssignment::query()->count())->toBe(5)
         ->and($guardian->status->value)->toBe('active')
         ->and($guardian->tokens()->count())->toBe(0);
 

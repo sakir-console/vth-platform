@@ -128,4 +128,44 @@ return [
         'temporary_password_ttl_hours' => 72,
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Curriculum and content (Phase 3)
+    |--------------------------------------------------------------------------
+    |
+    | Limits of the whole-document saves (checked before validation rules are
+    | built), of the private media library and of the Studio endpoints. Every
+    | limiter is keyed by the user id. The two env() overrides exist only so
+    | that repeated local browser-test runs do not hit 429.
+    |
+    */
+
+    'curriculum' => ['max_chapters' => 30, 'max_topics_per_chapter' => 50, 'max_topics' => 400, 'max_exercises_per_topic' => 60,
+        'max_exercises' => 1000, 'max_concepts' => 200, 'max_topic_concepts' => 20, 'max_prerequisites' => 400,
+        'max_document_bytes' => 4 * 1024 * 1024],
+    'content' => ['max_blocks_per_variant' => 40, 'max_blocks' => 120, 'max_concepts' => 10, 'refresher_max_blocks' => 12,
+        'refresher_max_minutes' => 5, 'max_document_bytes' => 4 * 1024 * 1024,
+        'media' => ['disk' => 'content_media', 'image_max_bytes' => 5 * 1024 * 1024, 'image_max_side' => 4096,
+            'image_min_side' => 16, 'image_max_pixels' => 16777216, 'image_output_max_side' => 1600, 'image_output_max_bytes' => 3 * 1024 * 1024,
+            'jpeg_quality' => 82, 'audio_max_bytes' => 4 * 1024 * 1024, 'audio_min_frames' => 10,
+            'uploads_per_hour' => (int) env('VTH_CONTENT_MEDIA_UPLOADS_PER_HOUR', 60), 'streams_per_minute' => 600,
+            'max_total_bytes' => 20 * 1024 * 1024 * 1024,
+            'stale_upload_minutes' => 60, 'orphan_file_hours' => 24]],
+    'studio' => ['document_max_depth' => 10, 'document_max_entries' => 50000, 'document_max_other_entries' => 20,
+        'documents_per_minute' => 60, 'transitions_per_minute' => 30],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Content staff (Phase 3)
+    |--------------------------------------------------------------------------
+    |
+    | Dedicated platform staff accounts created by a Global Admin with a
+    | temporary password that must be changed at first sign-in within this
+    | many hours.
+    |
+    */
+
+    'content_staff' => ['temporary_password_ttl_hours' => 72,
+        'accounts_per_hour' => (int) env('VTH_CONTENT_STAFF_ACCOUNTS_PER_HOUR', 20)],
+
 ];

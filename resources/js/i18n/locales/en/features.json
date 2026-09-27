@@ -4,13 +4,15 @@
             "instructor_onboarding": "Instructor onboarding",
             "student_onboarding": "Student enrolment",
             "guardian_links": "Guardian links",
-            "academics": "Academic structure"
+            "academics": "Academic structure",
+            "content_library": "Lesson library"
         },
         "descriptions": {
             "instructor_onboarding": "Instructor applications, review, instructor accounts and temporary passwords.",
             "student_onboarding": "Enrolment applications, review, student accounts and temporary passwords.",
             "guardian_links": "Guardian link requests, verification and guardian accounts.",
-            "academics": "Academic sessions, classes, sections, subjects, enrolments and teaching assignments. Students and guardians keep seeing their own class."
+            "academics": "Academic sessions, classes, sections, subjects, enrolments and teaching assignments. Students and guardians keep seeing their own class.",
+            "content_library": "Published curricula and lessons for Institute Admins, and for instructors in their own classes."
         },
         "permissions": {
             "profile_view": "View the institute profile",

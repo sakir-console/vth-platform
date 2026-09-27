@@ -14,14 +14,20 @@ import { useLoader } from '@/composables/useLoader';
 import { useLocaleFormat } from '@/composables/useLocaleFormat';
 import { useRouteScope } from '@/composables/useRouteScope';
 import PanelLayout from '@/layouts/PanelLayout.vue';
+import { useAuthStore } from '@/stores/auth';
 import { localizedName } from '@/utils/institutes';
 
 const { t, locale } = useI18n();
 const { formatNumber } = useLocaleFormat();
 const route = useRoute();
 const api = useAcademicApi();
+const auth = useAuthStore();
 
 const instituteId = computed(() => String(route.params.instituteId));
+/** The lesson library for a class needs both the academics and the content library features (§9.3). */
+const canViewCurriculum = computed(() =>
+    auth.hasInstitutePermission(instituteId.value, 'institute.assigned_content.view'),
+);
 const { data, loading, error, run } = useLoader(() => api.myClasses(instituteId.value), {
     scope: useRouteScope('instituteId'),
 });
@@ -71,6 +77,21 @@ onMounted(run);
                                 params: { instituteId, assignmentId: entry.assignment_id },
                             }"
                             >{{ t('academics.myClasses.openRoster') }}</RouterLink
+                        >
+                        <RouterLink
+                            v-if="canViewCurriculum"
+                            class="btn btn--ghost btn--sm"
+                            :to="{
+                                name: 'instructor-class-curriculum',
+                                params: { instituteId, assignmentId: entry.assignment_id },
+                            }"
+                            :aria-label="
+                                t('lessons.library.openCurriculumFor', {
+                                    subject: localizedName(locale, entry.subject.name, entry.subject.name_en),
+                                    section: entry.section.name,
+                                })
+                            "
+                            >{{ t('lessons.library.openCurriculum') }}</RouterLink
                         >
                     </div>
                 </section>

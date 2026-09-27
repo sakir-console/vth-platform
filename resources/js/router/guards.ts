@@ -28,7 +28,9 @@ type AuthStore = ReturnType<typeof useAuthStore>;
 
 function hasContext(auth: AuthStore, to: RouteLocationNormalized): boolean {
     if (to.meta.context === 'platform') {
-        return auth.hasPlatformContext;
+        return to.meta.platformPermission !== undefined
+            ? auth.hasPlatformPermission(to.meta.platformPermission)
+            : auth.hasPlatformContext;
     }
 
     if (to.meta.context === 'institute') {

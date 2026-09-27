@@ -15,16 +15,22 @@ import { useLoader } from '@/composables/useLoader';
 import { useRouteScope } from '@/composables/useRouteScope';
 import { vScrollRegion } from '@/directives/scrollRegion';
 import PanelLayout from '@/layouts/PanelLayout.vue';
+import { useAuthStore } from '@/stores/auth';
 import { localizedName } from '@/utils/institutes';
 
 const { t, locale } = useI18n();
 const route = useRoute();
 const router = useRouter();
 const api = useAcademicApi();
+const auth = useAuthStore();
 
 const instituteId = computed(() => String(route.params.instituteId));
 const assignmentId = computed(() => String(route.params.assignmentId));
 const page = computed(() => Number(route.query.page ?? 1));
+/** The lesson library for a class needs both the academics and the content library features (§9.3). */
+const canViewCurriculum = computed(() =>
+    auth.hasInstitutePermission(instituteId.value, 'institute.assigned_content.view'),
+);
 
 const { data, loading, error, run } = useLoader(
     () => api.myClassStudents(instituteId.value, assignmentId.value, { page: page.value }),
@@ -56,6 +62,14 @@ onMounted(run);
             <RouterLink class="panel-back" :to="{ name: 'instructor-classes', params: { instituteId } }">{{
                 t('academics.myClasses.rosterBack')
             }}</RouterLink>
+        </template>
+
+        <template v-if="canViewCurriculum" #actions>
+            <RouterLink
+                class="btn btn--ghost btn--sm"
+                :to="{ name: 'instructor-class-curriculum', params: { instituteId, assignmentId } }"
+                >{{ t('lessons.library.openCurriculum') }}</RouterLink
+            >
         </template>
 
         <LoadState :loading="loading" :error="error" @retry="run">

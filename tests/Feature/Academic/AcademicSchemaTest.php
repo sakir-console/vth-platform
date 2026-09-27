@@ -48,7 +48,7 @@ it('inserts NCTB Class 3 with Bangla, English and Mathematics as compulsory subj
 
 it('declares the parent keys the composite foreign keys rely on', function () {
     $unique = collect(DB::select(
-        "select distinct index_name as name from information_schema.statistics where table_schema = database() and non_unique = 0 and index_name like '%scope_unique'",
+        "select distinct index_name as name from information_schema.statistics where table_schema = database() and non_unique = 0 and index_name like '%scope_unique' and table_name in ('academic_sessions', 'session_classes', 'class_sections', 'class_subjects', 'institute_memberships')",
     ))->pluck('name')->sort()->values()->all();
 
     expect($unique)->toBe([

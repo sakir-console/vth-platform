@@ -15,6 +15,7 @@ enum FeatureKey: string
     case StudentOnboarding = 'student_onboarding';
     case GuardianLinks = 'guardian_links';
     case Academics = 'academics';
+    case ContentLibrary = 'content_library';
 
     public function defaultEnabled(): bool
     {
@@ -24,6 +25,8 @@ enum FeatureKey: string
             self::GuardianLinks => true,
             // Phase 2 owner decision: on for existing and new institutes.
             self::Academics => true,
+            // Phase 3 owner decision
+            self::ContentLibrary => true,
         };
     }
 
@@ -61,6 +64,11 @@ enum FeatureKey: string
                 PermissionKey::InstituteInstructorAssignmentsView,
                 PermissionKey::InstituteInstructorAssignmentsManage,
                 PermissionKey::InstituteAssignedClassesView,
+            ],
+            // The library reads the institute's classes, so its routes also require `academics`.
+            self::ContentLibrary => [
+                PermissionKey::InstituteContentLibraryView,
+                PermissionKey::InstituteAssignedContentView,
             ],
         };
     }

@@ -31,10 +31,13 @@ use Symfony\Component\HttpFoundation\Response;
 /**
  * Identity and authentication: users, sign-in identifiers, password sessions,
  * API tokens and the current-user API (Phase 1C); platform roles, permission
- * catalog and account access description (Phase 1D-A).
+ * catalog and account access description (Phase 1D-A); content-staff
+ * accounts (Phase 3).
  */
 final class IdentityAccessServiceProvider extends ServiceProvider
 {
+    private const ULID = '[0-7][0-9A-HJKMNP-TV-Za-hjkmnp-tv-z]{25}';
+
     public function register(): void
     {
         $this->app->tag([PlatformAccessContributor::class], AccountAccess::TAG);
@@ -55,6 +58,9 @@ final class IdentityAccessServiceProvider extends ServiceProvider
         $this->configureRateLimiting();
 
         if (! $this->app->routesAreCached()) {
+            // Global patterns are copied into a route when it is defined, so they come first.
+            Route::pattern('staffUser', self::ULID);
+
             Route::middleware('api')
                 ->prefix('api/v1')
                 ->name('api.v1.')
@@ -112,5 +118,9 @@ final class IdentityAccessServiceProvider extends ServiceProvider
             Limit::perMinute(10)->by('token-burst:'.$request->ip())->response($throttled),
             Limit::perMinutes(15, 100)->by('sign-in:'.$request->ip())->response($throttled),
         ]);
+
+        // Content-staff account creation (Phase 3), per Global Admin.
+        RateLimiter::for('content-staff-accounts', fn (Request $request) => Limit::perHour((int) config('vth.content_staff.accounts_per_hour'))
+            ->by('content-staff-accounts:'.$request->user()?->getAuthIdentifier()));
     }
 }

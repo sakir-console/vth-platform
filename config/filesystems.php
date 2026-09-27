@@ -51,6 +51,21 @@ return [
             'report' => false,
         ],
 
+        // Curriculum and content media (Phase 3): a private image and audio
+        // library, never served by URL, paths built from server ULIDs only.
+        // Symbolic links are skipped when listing, never followed. Each
+        // environment needs its own root; browser tests point it at
+        // storage/playwright.
+        'content_media' => [
+            'driver' => 'local',
+            'root' => env('VTH_CONTENT_MEDIA_ROOT', storage_path('app/private/content-media')),
+            'visibility' => 'private',
+            'serve' => false,
+            'throw' => true,
+            'report' => false,
+            'links' => 'skip',
+        ],
+
         'public' => [
             'driver' => 'local',
             'root' => storage_path('app/public'),

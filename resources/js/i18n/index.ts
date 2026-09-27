@@ -1,29 +1,4 @@
-import { createI18n } from 'vue-i18n';
-
-import bnAcademics from './locales/bn/academics.json';
-import bnAdmin from './locales/bn/admin.json';
-import bnApplications from './locales/bn/applications.json';
-import bnAuth from './locales/bn/auth.json';
-import bnCommon from './locales/bn/common.json';
-import bnFeatures from './locales/bn/features.json';
-import bnGuardians from './locales/bn/guardians.json';
-import bnHome from './locales/bn/home.json';
-import bnInstitute from './locales/bn/institute.json';
-import bnInstructors from './locales/bn/instructors.json';
-import bnMeta from './locales/bn/meta.json';
-import bnPanel from './locales/bn/panel.json';
-import enAcademics from './locales/en/academics.json';
-import enAdmin from './locales/en/admin.json';
-import enApplications from './locales/en/applications.json';
-import enAuth from './locales/en/auth.json';
-import enCommon from './locales/en/common.json';
-import enFeatures from './locales/en/features.json';
-import enGuardians from './locales/en/guardians.json';
-import enHome from './locales/en/home.json';
-import enInstitute from './locales/en/institute.json';
-import enInstructors from './locales/en/instructors.json';
-import enMeta from './locales/en/meta.json';
-import enPanel from './locales/en/panel.json';
+import { createI18n, type LocaleMessageValue, type VueMessageType } from 'vue-i18n';
 
 /**
  * Bangla is the source language: every key must exist in the bn files.
@@ -41,38 +16,26 @@ export const LOCALE_TAGS: Record<AppLocale, { intl: string; openGraph: string }>
     en: { intl: 'en-BD', openGraph: 'en_GB' },
 };
 
-const bn = {
-    ...bnCommon,
-    ...bnHome,
-    ...bnAuth,
-    ...bnMeta,
-    ...bnPanel,
-    ...bnApplications,
-    ...bnAdmin,
-    ...bnInstitute,
-    ...bnInstructors,
-    ...bnGuardians,
-    ...bnFeatures,
-    ...bnAcademics,
-};
-const en = {
-    ...enCommon,
-    ...enHome,
-    ...enAuth,
-    ...enMeta,
-    ...enPanel,
-    ...enApplications,
-    ...enAdmin,
-    ...enInstitute,
-    ...enInstructors,
-    ...enGuardians,
-    ...enFeatures,
-    ...enAcademics,
-};
+type MessageTree = Record<string, LocaleMessageValue<VueMessageType>>;
 
-export type MessageSchema = typeof bn;
+/**
+ * Every locales/<locale>/*.json file is a namespace, registered by glob so new
+ * namespaces need no edit here (D-144). Files are merged in sorted filename
+ * order; each owns distinct top-level keys (checked in messages.spec.ts), so
+ * the shallow merge never overwrites one namespace with another.
+ */
+function merge(files: Record<string, MessageTree>): MessageTree {
+    return Object.keys(files)
+        .sort()
+        .reduce<MessageTree>((tree, path) => ({ ...tree, ...files[path] }), {});
+}
 
-export const messages: Record<AppLocale, Partial<MessageSchema>> = { bn, en };
+const bn = merge(import.meta.glob<MessageTree>('./locales/bn/*.json', { eager: true, import: 'default' }));
+const en = merge(import.meta.glob<MessageTree>('./locales/en/*.json', { eager: true, import: 'default' }));
+
+export type MessageSchema = MessageTree;
+
+export const messages: Record<AppLocale, MessageSchema> = { bn, en };
 
 export function isSupportedLocale(value: unknown): value is AppLocale {
     return typeof value === 'string' && (SUPPORTED_LOCALES as readonly string[]).includes(value);
