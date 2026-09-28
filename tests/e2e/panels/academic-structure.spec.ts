@@ -13,7 +13,7 @@ import {
     staffSignIn,
     violations,
 } from '../support/full-stack';
-import { capture, resetPhase, writeIndex } from '../support/screenshots';
+import { capture, overflowProblems, resetPhase, writeIndex } from '../support/screenshots';
 
 /**
  * Full-stack Phase 2 against vth_platform_test: academic sessions, classes,
@@ -59,8 +59,10 @@ let sectionAPath = '';
 let rosterPath = '';
 let assignmentId = '';
 
-function shot(page: Page, name: string, title: string, role: string) {
-    return capture(page, { phase: PHASE, name, title, role });
+/** Captures the page and fails when it scrolls horizontally at 1440 or 375 px. */
+async function shot(page: Page, name: string, title: string, role: string) {
+    const measurements = await capture(page, { phase: PHASE, name, title, role });
+    expect(overflowProblems(measurements), `horizontal overflow on "${name}"`).toEqual([]);
 }
 
 async function expectAccessible(page: Page) {

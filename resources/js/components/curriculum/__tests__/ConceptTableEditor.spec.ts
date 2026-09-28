@@ -84,4 +84,19 @@ describe('ConceptTableEditor', () => {
         expect(key.attributes('dir')).toBe('ltr');
         expect(wrapper.text()).toContain('The key format is invalid.');
     });
+
+    it('keeps keyboard focus on a moved concept and moves it to Add after a removal', async () => {
+        const { wrapper } = setup();
+        const focused = () => document.activeElement as HTMLElement | null;
+
+        await wrapper.get('button[aria-label="Move নামতা up"]').trigger('click');
+        await flushPromises();
+        // নামতা is now first, so its Move up is disabled and focus is on its Move down.
+        expect(focused()?.getAttribute('aria-label')).toBe('Move নামতা down');
+
+        await wrapper.get('button[aria-label="Remove গুণ"]').trigger('click');
+        await flushPromises();
+        expect(focused()?.textContent?.trim()).toBe('Add a concept');
+        wrapper.unmount();
+    });
 });

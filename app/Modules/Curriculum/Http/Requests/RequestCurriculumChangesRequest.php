@@ -3,15 +3,26 @@
 namespace App\Modules\Curriculum\Http\Requests;
 
 use App\Modules\IdentityAccess\Access\PermissionKey;
+use App\Support\Text\CleansPlainTextInput;
 
 /**
  * A reviewer sends a version in review back to its author with a message.
  */
 final class RequestCurriculumChangesRequest extends CurriculumVersionPinRequest
 {
+    use CleansPlainTextInput;
+
     protected function permission(): PermissionKey
     {
         return PermissionKey::PlatformCurriculumReview;
+    }
+
+    /**
+     * @return list<string>
+     */
+    protected function plainTextFields(): array
+    {
+        return ['message'];
     }
 
     /**

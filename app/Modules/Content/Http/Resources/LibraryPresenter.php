@@ -72,23 +72,31 @@ final class LibraryPresenter
      */
     public static function row(array $classSubject, ?Curriculum $curriculum, ?CurriculumVersion $current, string $requestedLocale, LessonPlacement $placement): array
     {
+        return ['class_subject' => $classSubject, 'curriculum' => self::rowCurriculum($curriculum, $current, $requestedLocale, $placement)];
+    }
+
+    /**
+     * The `curriculum` part of a LibraryClassSubjectRow. It depends only on
+     * the curriculum, so a list computes it once per curriculum.
+     *
+     * @return array<string, mixed>|null
+     */
+    public static function rowCurriculum(?Curriculum $curriculum, ?CurriculumVersion $current, string $requestedLocale, LessonPlacement $placement): ?array
+    {
         if ($curriculum === null || $current === null) {
-            return ['class_subject' => $classSubject, 'curriculum' => null];
+            return null;
         }
 
         $outline = CurriculumOutline::load($current);
         $locale = LocaleResolver::curriculum($outline, $requestedLocale)['locale'];
 
         return [
-            'class_subject' => $classSubject,
-            'curriculum' => [
-                'curriculum_id' => $curriculum->id,
-                'version_id' => $current->id,
-                'textbook_title' => LocaleResolver::pick($outline['textbook_title'], $locale) ?? '',
-                'textbook_edition' => $current->textbook_edition,
-                'published_at' => $current->published_at?->toIso8601String(),
-                'lesson_count' => count($placement->placedContentIds($curriculum->id, $current->id)),
-            ],
+            'curriculum_id' => $curriculum->id,
+            'version_id' => $current->id,
+            'textbook_title' => LocaleResolver::pick($outline['textbook_title'], $locale) ?? '',
+            'textbook_edition' => $current->textbook_edition,
+            'published_at' => $current->published_at?->toIso8601String(),
+            'lesson_count' => count($placement->placedContentIds($curriculum->id, $current->id)),
         ];
     }
 
@@ -158,6 +166,7 @@ final class LibraryPresenter
             ->with('content')
             ->get()
             ->keyBy('id');
+        $summarize = self::summarizer($versions, $current, $requestedLocale);
 
         $exercises = [];
         $concepts = [];
@@ -182,7 +191,7 @@ final class LibraryPresenter
             if ($version !== null) {
                 $exercise = $row->exercise_id === null ? null : ($exercises[$row->exercise_id] ?? null);
                 $lessonsByTopic[$row->topic_id][] = [
-                    'summary' => self::summary($version, $current, $exercise, $requestedLocale),
+                    'summary' => $summarize($version, $exercise),
                     'sort' => [$exercise === null ? 0 : 1, $exercise['page_number'] ?? 0, $exercise['position'] ?? 0, $version->published_at?->getTimestamp() ?? 0, $version->content_id],
                 ];
             }
@@ -226,7 +235,7 @@ final class LibraryPresenter
             'published_at' => $current->published_at?->toIso8601String(),
             'locale' => $locale,
             'chapters' => $chapters,
-            'concept_lessons' => $page === null ? self::conceptGroups($outline['concepts'], $conceptRows, $versions, $current, $locale, $requestedLocale) : [],
+            'concept_lessons' => $page === null ? self::conceptGroups($outline['concepts'], $conceptRows, $versions, $locale, $summarize) : [],
         ];
     }
 
@@ -287,9 +296,10 @@ final class LibraryPresenter
      * @param  list<array<string, mixed>>  $concepts
      * @param  Collection<int, object>  $rows
      * @param  Collection<string, ContentVersion>  $versions
+     * @param  Closure(ContentVersion, array<string, mixed>|null): array<string, mixed>  $summarize
      * @return list<array<string, mixed>>
      */
-    private static function conceptGroups(array $concepts, Collection $rows, Collection $versions, CurriculumVersion $current, string $locale, string $requestedLocale): array
+    private static function conceptGroups(array $concepts, Collection $rows, Collection $versions, string $locale, Closure $summarize): array
     {
         $byConcept = [];
 
@@ -298,7 +308,7 @@ final class LibraryPresenter
 
             if ($version !== null) {
                 $byConcept[$row->learning_concept_id][] = [
-                    'summary' => self::summary($version, $current, null, $requestedLocale),
+                    'summary' => $summarize($version, null),
                     'sort' => [$version->published_at?->getTimestamp() ?? 0, $version->content_id],
                 ];
             }
@@ -328,36 +338,65 @@ final class LibraryPresenter
     }
 
     /**
+     * Builds LibraryLessonSummary entries for the placed versions: the titles
+     * and variants of every version are read in two queries, and each
+     * lesson's language is resolved once, however many topics or concepts
+     * it is placed under.
+     *
+     * @param  Collection<string, ContentVersion>  $versions
+     * @return Closure(ContentVersion, array<string, mixed>|null): array<string, mixed>
+     */
+    private static function summarizer(Collection $versions, CurriculumVersion $current, string $requestedLocale): Closure
+    {
+        $ids = array_map('strval', $versions->keys()->all());
+        $titles = ContentPresenter::titles($ids);
+        $variants = ContentPresenter::variantsOf($ids);
+        $locales = [];
+
+        return function (ContentVersion $version, ?array $exercise) use ($current, $requestedLocale, $titles, $variants, &$locales): array {
+            $title = $titles[$version->id] ?? ['bn' => null, 'en' => null];
+            $locales[$version->id] ??= self::lessonLocale($version, $title, $requestedLocale);
+
+            return self::summary($version, $current, $exercise, $title, $locales[$version->id], $variants[$version->id] ?? []);
+        };
+    }
+
+    /**
      * A LibraryLessonSummary: the lesson's own pages only when it is pinned
      * to the current version, and the current version's exercise.
      *
      * @param  array<string, mixed>|null  $exercise  a CurriculumOutline exercise of the current version
+     * @param  array{bn: string|null, en: string|null}  $title
+     * @param  list<string>  $variants
      * @return array<string, mixed>
      */
-    private static function summary(ContentVersion $version, CurriculumVersion $current, ?array $exercise, string $requestedLocale): array
+    private static function summary(ContentVersion $version, CurriculumVersion $current, ?array $exercise, array $title, string $lessonLocale, array $variants): array
     {
         $pinned = $version->curriculum_version_id === $current->id;
-        $title = ContentPresenter::title($version->id);
 
         return [
             'content_id' => $version->content_id,
             'kind' => $version->content->kind->value,
-            'title' => LocaleResolver::pick($title, self::lessonLocale($version, $requestedLocale)) ?? '',
+            'title' => LocaleResolver::pick($title, $lessonLocale) ?? '',
             'page_start' => $pinned ? $version->page_start : null,
             'page_end' => $pinned ? $version->page_end : null,
             'exercise' => $exercise === null ? null : ['id' => $exercise['id'], 'page_number' => $exercise['page_number'], 'label' => $exercise['label']],
-            'variants' => ContentPresenter::variants($version->id),
+            'variants' => $variants,
             'estimated_minutes' => $version->estimated_minutes,
         ];
     }
 
     /**
      * The language the lesson itself is delivered in (§5.10): Bangla unless
-     * English is requested and the version is complete in it.
+     * English is requested and the version is complete in it. A version
+     * without an English title is never complete in English, so its blocks
+     * are not loaded.
+     *
+     * @param  array{bn: string|null, en: string|null}  $title
      */
-    private static function lessonLocale(ContentVersion $version, string $requestedLocale): string
+    private static function lessonLocale(ContentVersion $version, array $title, string $requestedLocale): string
     {
-        if ($requestedLocale !== 'en') {
+        if ($requestedLocale !== 'en' || $title['en'] === null) {
             return LocaleResolver::FALLBACK;
         }
 

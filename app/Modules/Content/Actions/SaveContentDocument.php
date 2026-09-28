@@ -54,7 +54,7 @@ final class SaveContentDocument
             ContentLocks::assertVersion($version, $expectedVersion);
 
             $existing = DB::table('content_blocks')->where('content_version_id', $version->id)->get(['id', 'type'])->pluck('type', 'id')->all();
-            $current = AnchorMapper::current($version->curriculum_id) ?? throw new RefusedRequest(ApiErrorCode::CurriculumVersionNoPublished, 422);
+            $current = AnchorMapper::current($version->curriculum_id, lock: true) ?? throw new RefusedRequest(ApiErrorCode::CurriculumVersionNoPublished, 422);
             $chosenTopic = $this->validate($version, $document, $existing, $current->id);
             $this->assertMedia($document);
 

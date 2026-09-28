@@ -8,7 +8,7 @@
  */
 import '@css/panel/authoring.css';
 
-import { computed, nextTick, provide, ref, useId, watch } from 'vue';
+import { computed, nextTick, provide, ref, shallowRef, useId, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 
 import type { MediaAsset } from '@/api/content';
@@ -17,6 +17,7 @@ import { VARIANTS } from '@/api/contentTypes';
 import type { CurriculumVersionDetail } from '@/api/curriculum';
 import PanelAlert from '@/components/panel/PanelAlert.vue';
 import { useLocaleFormat } from '@/composables/useLocaleFormat';
+import { type AnchoredError, anchorErrors, placeErrors } from '@/utils/errorAnchors';
 
 import AnchorPicker from './AnchorPicker.vue';
 import type { LessonDraft } from './draft';
@@ -53,8 +54,25 @@ watch(
     (assets) => assets.forEach((asset) => index.set(asset.id, asset)),
 );
 
+/*
+ * Server errors address blocks by index. They are anchored to the blocks
+ * when they arrive and shown at the blocks' current positions, so an error
+ * follows its block when blocks are moved, added or removed (and goes away
+ * with a removed block).
+ */
+const PATHS = { transparent: ['translations'] } as const;
+const anchored = shallowRef<AnchoredError[]>([]);
+watch(
+    () => props.errors,
+    (errors) => {
+        anchored.value = anchorErrors(errors, props.draft, PATHS);
+    },
+    { immediate: true, flush: 'sync' },
+);
+const fieldErrors = computed(() => placeErrors(anchored.value, props.draft, PATHS));
+
 const summary = computed(() =>
-    Object.entries(props.errors).map(([path, message]) => ({
+    Object.entries(fieldErrors.value).map(([path, message]) => ({
         path,
         message,
         where: describePath(path, t, formatInteger),
@@ -99,7 +117,13 @@ watch(
 </script>
 
 <template>
-    <form ref="form" class="authoring-editor" novalidate data-testid="lesson-editor" @submit.prevent="emit('save')">
+    <form
+        ref="form"
+        class="authoring-editor"
+        novalidate
+        data-testid="lesson-editor"
+        @submit.prevent.self="emit('save')"
+    >
         <div v-if="summary.length" :id="summaryId" class="authoring-summary" tabindex="-1" data-testid="error-summary">
             <PanelAlert :message="t('authoring.editor.errorSummary', { count: formatInteger(summary.length) })">
                 <ul class="authoring-summary__list">
@@ -124,7 +148,7 @@ watch(
                     v-model="draft.title.bn"
                     :label="t('authoring.fields.titleBn')"
                     path="title.bn"
-                    :errors="errors"
+                    :errors="fieldErrors"
                     lang="bn"
                     :maxlength="150"
                 />
@@ -132,7 +156,7 @@ watch(
                     v-model="draft.title.en"
                     :label="t('authoring.fields.titleEn')"
                     path="title.en"
-                    :errors="errors"
+                    :errors="fieldErrors"
                     lang="en"
                     :maxlength="150"
                     optional
@@ -141,7 +165,7 @@ watch(
                     v-model="draft.summary.bn"
                     :label="t('authoring.fields.summaryBn')"
                     path="summary.bn"
-                    :errors="errors"
+                    :errors="fieldErrors"
                     lang="bn"
                     :maxlength="300"
                     optional
@@ -151,7 +175,7 @@ watch(
                     v-model="draft.summary.en"
                     :label="t('authoring.fields.summaryEn')"
                     path="summary.en"
-                    :errors="errors"
+                    :errors="fieldErrors"
                     lang="en"
                     :maxlength="300"
                     optional
@@ -161,7 +185,7 @@ watch(
                     v-model="draft.page_start"
                     :label="t('authoring.fields.pageStart')"
                     path="page_start"
-                    :errors="errors"
+                    :errors="fieldErrors"
                     numeric
                     optional
                 />
@@ -169,7 +193,7 @@ watch(
                     v-model="draft.page_end"
                     :label="t('authoring.fields.pageEnd')"
                     path="page_end"
-                    :errors="errors"
+                    :errors="fieldErrors"
                     numeric
                     optional
                 />
@@ -182,7 +206,7 @@ watch(
                             : t('authoring.fields.minutesHint')
                     "
                     path="estimated_minutes"
-                    :errors="errors"
+                    :errors="fieldErrors"
                     numeric
                     :optional="kind !== 'refresher'"
                 />
@@ -197,14 +221,14 @@ watch(
                 v-model:concepts="draft.learning_concept_ids"
                 :outline="outline"
                 :anchor="anchor"
-                :errors="errors"
+                :errors="fieldErrors"
             />
         </section>
 
         <section class="panel-card" aria-labelledby="lesson-variants-title">
             <h2 id="lesson-variants-title" class="panel-card__title">{{ t('authoring.editor.variants') }}</h2>
             <p class="panel-card__lede">{{ t('authoring.editor.variantsLede') }}</p>
-            <VariantEditorTabs v-model="selected" :variants="draft.variants" :kind="kind" :errors="errors" />
+            <VariantEditorTabs v-model="selected" :variants="draft.variants" :kind="kind" :errors="fieldErrors" />
         </section>
 
         <div class="authoring-savebar">

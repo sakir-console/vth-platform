@@ -283,3 +283,22 @@
 .account-facts dd { text-align: right; font-weight: 600; color: var(--text); }
 .account-facts__meta { display: block; font-size: var(--fs-xs); font-weight: 500; color: var(--text-muted); }
 .account-actions { display: grid; gap: var(--sp-3); margin-top: var(--sp-6); }
+
+/* ------------------------------------------- Narrow-width overflow guard -- */
+/*
+ * Root cause of the intermittent /account overflow at 375px: `.btn` never
+ * wraps, so a long account link ("<institute> — প্রতিষ্ঠানের প্যানেল",
+ * "অভিভাবক হিসেবে সন্তানের আবেদন করুন") set the min-content width of the
+ * single-column auth grid, and every row, the brand aside included, grew past
+ * the viewport. With Hind Siliguri loaded the default labels just fitted; in
+ * the wider fallback font (before the web font swaps in) they did not.
+ * Account buttons now wrap (same height on one line: padding is traded for
+ * line-height), long identifiers break, and the single grid track may not
+ * grow past the viewport.
+ */
+.account-actions .btn { white-space: normal; line-height: 1.3; padding-block: .675rem; }
+.account-facts dt { flex: none; }
+.account-facts dd { min-width: 0; overflow-wrap: anywhere; }
+@media (max-width: 980px) {
+  .auth { grid-template-columns: minmax(0, 1fr); }
+}

@@ -27,9 +27,11 @@ language means adding it in both places plus its translation files.
   `locales/{bn,en}/common.json` (app, a11y, theme, language, stores, social,
   notFound, errors), `home.json`, `auth.json`, `meta.json`, `panel.json`,
   `applications.json`, `admin.json`, `institute.json`, (Phase 1D-B)
-  `instructors.json`, (Phase 1D-C) `guardians.json` and (Phase 1D-D)
+  `instructors.json`, (Phase 1D-C) `guardians.json`, (Phase 1D-D)
   `features.json` (feature names, feature control, paused notices, Instructor
-  permissions and delegated tools). Backend instructor
+  permissions and delegated tools), (Phase 2) `academics.json` and (Phase 3)
+  `studio.json`, `curriculum.json`, `authoring.json`, `lessons.json` and
+  `staff.json`, all registered by glob. Backend instructor
   and guardian messages live in `lang/{bn,en}/instructors.php` and
   `lang/{bn,en}/guardians.php`. The student panel addresses the child
   informally (তুমি); guardian and admin pages use আপনি.
@@ -112,11 +114,44 @@ language means adding it in both places plus its translation files.
   yet." was removed from the child page and narrowed to lessons and progress on
   the student page, now that the class is real.
 
-## Content translations (Phase 3 direction)
+## Phase 3 (implemented)
 
-Curriculum, lesson content and questions get per-aggregate translation tables
-keyed by `(parent_id, locale)` with Bangla required and used as the fallback.
-Business records are never duplicated per language.
+- **Namespaces.** New interface namespaces in `locales/{bn,en}/`: `studio`
+  (shared studio chrome: statuses, workflow, history, problems, errors),
+  `curriculum` (curriculum pages, outline and concept editors, section terms),
+  `authoring` (lesson list, editor, blocks, media picker and uploader),
+  `lessons` (the delivered lesson and the institute library) and `staff`
+  (content-staff accounts); `features.json` gains `content_library`. Backend
+  messages: `lang/{bn,en}/curriculum.php`, `content.php`, `media.php` and
+  `content_staff.php` (field names and validation messages), and the 20 new
+  error codes in `api.php`. Staff wording uses আপনি.
+- **Glob registration (D-144).** `i18n/index.ts` registers every
+  `locales/<locale>/*.json` file by glob (`import.meta.glob`), so a new
+  namespace needs no edit to a shared file. The parity tests still require
+  every English key to exist in Bangla with identical placeholders.
+- **Content translations.** Curriculum and lesson text is stored in
+  per-aggregate translation tables keyed by `(parent_id, locale)` (textbook,
+  chapter and topic titles, concept names and descriptions, lesson titles and
+  summaries, block bodies). Business records are never duplicated per language.
+  Bangla is required at submit and is the fallback. English is all-or-nothing
+  per version: once any English exists, everything Bangla requires needs
+  English too, including English narration for every audio block (D-137).
+- **Delivery language.** The library and the preview deliver a lesson in the
+  request language only when the version is complete in it, otherwise in
+  Bangla, and the curriculum tree resolves its language independently. Author
+  text carries its own `lang` (the lesson article, curriculum titles, concept
+  names, lesson titles in the library); interface labels inside the lesson and
+  the tree (kind, "Chapter 4", "Example", "Answer", tab names, "Transcript")
+  keep the interface language, so a screen reader reads each part in its own
+  language. A notice explains when a lesson is shown in another language than
+  the interface.
+- **Plain text.** Author text is plain text only and is cleaned before storage
+  and before validation: NFC, CRLF → LF, control characters (except LF) and
+  bidi embedding, override and isolate controls removed, trimmed. Bengali
+  digits are accepted in page numbers, levels and exercise labels and stored as
+  Latin digits; exercise labels keep their own script otherwise.
+- Staff views always return both languages (`{bn, en}`) so authors see what
+  is missing.
 
 ## Known limitations
 

@@ -10,6 +10,7 @@
 
 require_once __DIR__.'/../../Helpers/ContentApi.php';
 
+use App\Modules\Content\Actions\UploadMediaAsset;
 use App\Modules\Content\Enums\MediaKind;
 use App\Modules\Content\Enums\MediaStatus;
 use App\Modules\Content\Models\ContentBlock;
@@ -273,4 +274,98 @@ it('applies only the first of two lesson saves sent with the same version', func
         ContentBlock::query()->where('content_version_id', $draft['id'])->orderBy('id')->pluck('lineage_id')->all(),
     ])->toBe($counts)
         ->and(ContentVersion::query()->findOrFail($draft['id'])->version)->toBe($first['version']);
+});
+
+it('sees a curriculum publish that commits after the snapshot of a lesson publish or submit', function () {
+    require_once __DIR__.'/../../Helpers/Race.php';
+
+    $inReview = lessonInReviewVia($this, $this->author, $this->outline);
+    $draft = lessonDraftVia($this, $this->author, $this->outline, ['curriculum_topic_id' => $this->outline['topics'][1]->id]);
+    $draft = saveLessonVia($this, $draft['id'], lessonDocument($draft))->assertOk()->json('data');
+    $next = null;
+
+    // The reviewer's publish of the curriculum commits after the lesson
+    // publish took its snapshot (the authority re-check), as it would
+    // while the lesson publish waits for the curricula lock.
+    afterFirstQuery('/role_permissions/', function () use (&$next) {
+        $race = contentRace();
+        $next = racePublishCurriculum($race, $this->outline, $this->author->id, $this->reviewer->id);
+        $race->commit();
+    });
+
+    actAs($this, $this->reviewer);
+    $this->postJson(lessonPath($inReview['id'], 'publish'), ['version' => $inReview['version']])
+        ->assertStatus(409)
+        ->assertJsonPath('code', 'content_version.curriculum_outdated')
+        ->assertJsonPath('current_curriculum_version_id', $next);
+
+    expect(ContentVersion::query()->findOrFail($inReview['id'])->status->value)->toBe('in_review')
+        ->and(DB::table('content_version_events')->where('content_version_id', $inReview['id'])->where('event', 'published')->exists())->toBeFalse();
+
+    // The draft still pinned to the superseded version cannot be submitted.
+    actAs($this, $this->author);
+    $refused = $this->postJson(lessonPath($draft['id'], 'submit'), ['version' => $draft['version']])
+        ->assertUnprocessable()
+        ->assertJsonPath('code', 'content_version.incomplete')
+        ->json();
+
+    expect(lessonProblemCodes($refused))->toContain('curriculum_outdated')
+        ->and(ContentVersion::query()->findOrFail($draft['id'])->status->value)->toBe('draft');
+});
+
+it('answers open_exists when a competing new version commits after the snapshot', function () {
+    require_once __DIR__.'/../../Helpers/Race.php';
+
+    $published = publishedLessonVia($this, $this->author, $this->reviewer, $this->outline);
+    $row = DB::table('content_versions')->where('id', $published['id'])->first();
+    $raceId = newUlid();
+
+    // The first request inserts its draft and commits while the second
+    // waits for the lesson row, after the second took its snapshot.
+    afterFirstQuery('/role_permissions/', function () use ($row, $raceId) {
+        $race = contentRace();
+        $race->table('contents')->where('id', $row->content_id)->lockForUpdate()->first();
+        $race->table('content_versions')->insert([
+            'id' => $raceId, 'content_id' => $row->content_id, 'curriculum_id' => $row->curriculum_id, 'anchor' => $row->anchor,
+            'curriculum_version_id' => $row->curriculum_version_id, 'curriculum_topic_id' => $row->curriculum_topic_id,
+            'curriculum_exercise_id' => $row->curriculum_exercise_id, 'version_number' => 2, 'status' => 'draft',
+            'author_user_id' => $this->author->id, 'source_version_id' => $row->id, 'version' => 1, 'created_at' => now(), 'updated_at' => now(),
+        ]);
+        $race->commit();
+    });
+
+    actAs($this, $this->author);
+    $this->postJson("/api/v1/admin/contents/{$published['content_id']}/versions", [])
+        ->assertUnprocessable()
+        ->assertJsonPath('code', 'content_version.open_exists')
+        ->assertJsonPath('open_version_id', $raceId);
+
+    expect(ContentVersion::query()->where('content_id', $published['content_id'])->count())->toBe(2);
+});
+
+it('serialises media reservations so the library size is never exceeded', function () {
+    config(['vth.content.media.max_total_bytes' => 1_000_000]);
+    $lock = UploadMediaAsset::quotaLockName();
+    $upload = fn () => $this->post('/api/v1/admin/media', ['file' => UploadedFile::fake()->createWithContent('quota.png', pngBytes()), 'label' => 'পরীক্ষার ছবি'], ['Accept' => 'application/json']);
+
+    // Another upload holds the reservation lock: this one waits and gives up.
+    $race = DB::connection('race');
+    expect((int) $race->selectOne('select get_lock(?, 0) as acquired', [$lock])->acquired)->toBe(1);
+
+    actAs($this, $this->author);
+    $upload()->assertStatus(409)->assertJsonPath('code', 'resource.conflict');
+
+    // It reserves the rest of the library and releases the lock.
+    $race->table('media_assets')->insert([
+        'id' => newUlid(), 'kind' => 'image', 'status' => MediaStatus::Uploading->value, 'disk' => 'content_media', 'storage_path' => 'image/'.newUlid(),
+        'mime_type' => 'image/webp', 'size_bytes' => 1_000_000, 'sha256' => str_repeat('a', 64),
+        'source_sha256' => str_repeat('b', 64), 'width' => 1, 'height' => 1, 'label' => 'সম্পূর্ণ', 'uploaded_by_user_id' => $this->author->id,
+        'created_at' => now(), 'updated_at' => now(),
+    ]);
+    $race->selectOne('select release_lock(?) as released', [$lock]);
+
+    $upload()->assertStatus(503)->assertJsonPath('code', 'media.storage_failed');
+
+    expect(MediaAsset::query()->count())->toBe(1)
+        ->and((int) DB::selectOne('select is_free_lock(?) as free', [$lock])->free)->toBe(1);
 });

@@ -12,6 +12,8 @@
 [data-theme="dark"] .panel {
   --danger-text: #ff8c8c; --success-text: #6ee7a0; --warning-text: #ffd27a;
   --info-text: #d9b8f5; --link-text: #d9b8f5;
+  /* Native controls the tokens cannot reach (the <audio> player, select pop-ups, scrollbars) follow the theme. */
+  color-scheme: dark;
 }
 
 /* ---------------------------------------------------------------- Header -- */
@@ -100,7 +102,13 @@
 .data-table { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); }
 .data-table th, .data-table td { padding: .75rem 1rem; text-align: start; vertical-align: top; border-top: 1px solid var(--line); }
 .data-table thead th { border-top: 0; background: var(--surface-2); font-size: var(--fs-xs); font-weight: 700; color: var(--text-2); }
-.data-table a { color: var(--link-text); font-weight: 700; overflow-wrap: anywhere; }
+/*
+ * Links inside tables take the link colour, but never a button-link: `.btn--brand` (0,1,0)
+ * would otherwise lose its white label to this selector. Words wrap only when a single
+ * word cannot fit the column (break-word leaves the min-content width alone, so Bangla
+ * words such as "বাংলা" are never split); the scroll wrapper absorbs very long identifiers.
+ */
+.data-table a:not(.btn) { color: var(--link-text); font-weight: 700; overflow-wrap: break-word; }
 .data-table__meta { display: block; font-size: var(--fs-xs); color: var(--text-muted); }
 .data-table__nowrap { white-space: nowrap; }
 
@@ -122,6 +130,21 @@ textarea.p-field__control { min-height: 6rem; resize: vertical; }
 .p-field__hint { font-size: var(--fs-xs); line-height: 1.6; color: var(--text-muted); }
 .p-field__error { font-size: var(--fs-xs); font-weight: 600; color: var(--danger-text); }
 .p-field__error:empty { display: none; }
+/* File control (FileInput.vue): the native input is visually hidden but keeps focus and its label. */
+.p-file {
+  position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .75rem;
+  min-width: 0; padding: .45rem .55rem;
+  border: 1.5px solid var(--line-strong); border-radius: var(--r-md); background: var(--surface);
+}
+.p-file__input {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; opacity: 0;
+}
+.p-file:has(.p-file__input:focus-visible) { outline: 2px solid var(--link-text); outline-offset: 1px; border-color: var(--brand); }
+.p-file.is-invalid { border-color: var(--danger-text); }
+.p-file__button { flex: none; }
+.p-file__name { min-width: 0; font-size: var(--fs-sm); font-weight: 600; color: var(--text); overflow-wrap: break-word; }
+.p-file__name.is-empty { font-weight: 500; color: var(--text-muted); }
 .p-choice { display: flex; flex-wrap: wrap; gap: .5rem var(--sp-5); margin: 0; padding: 0; border: 0; }
 .p-choice legend { width: 100%; margin-bottom: .35rem; padding: 0; font-size: var(--fs-sm); font-weight: 700; color: var(--text-2); }
 .p-choice label, .p-check { display: inline-flex; align-items: flex-start; gap: .55rem; font-size: var(--fs-sm); line-height: 1.6; }

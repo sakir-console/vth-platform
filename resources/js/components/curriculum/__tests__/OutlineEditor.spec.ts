@@ -121,4 +121,37 @@ describe('OutlineEditor', () => {
         const errorId = field.attributes('aria-describedby')!.split(' ').at(-1)!;
         expect(wrapper.get(`#${errorId}`).text()).toBe('The Bangla title is required.');
     });
+
+    it('keeps keyboard focus on the moved row and moves it to the Add button after a removal', async () => {
+        const { wrapper } = setup();
+        const focused = () => document.activeElement as HTMLElement | null;
+
+        await wrapper
+            .findAll('button')
+            .find((candidate) => candidate.text() === 'Add a chapter')!
+            .trigger('click');
+        await flushPromises();
+
+        const up = wrapper.get('button[aria-label="Move Chapter 5 up"]');
+        (up.element as HTMLButtonElement).focus();
+        await up.trigger('click');
+        await flushPromises();
+        // Chapter 5 is now first: its Move up is disabled, so focus is on its Move down.
+        expect(focused()?.getAttribute('aria-label')).toBe('Move Chapter 5 down');
+
+        const topicDown = wrapper.get('button[aria-label="Move পরীক্ষামূলক বিষয় ১ down"]');
+        await topicDown.trigger('click');
+        await flushPromises();
+        expect(focused()?.getAttribute('aria-label')).toBe('Move পরীক্ষামূলক বিষয় ১ up');
+
+        await wrapper.get('button[aria-label="Remove পরীক্ষামূলক বিষয় ১"]').trigger('click');
+        await flushPromises();
+        expect(focused()?.textContent?.trim()).toBe('Add a topic');
+        expect(focused()?.closest('fieldset')?.querySelector('legend')?.textContent).toContain('Chapter 4');
+
+        await wrapper.get('button[aria-label="Remove Chapter 4"]').trigger('click');
+        await flushPromises();
+        expect(focused()?.textContent?.trim()).toBe('Add a chapter');
+        wrapper.unmount();
+    });
 });

@@ -188,3 +188,31 @@ it('waits for a registry key another transaction is inserting, then reuses it', 
         ->and(AuditLog::query()->where('event', 'learning_concept.created')->where('subject_id', $raceId)->exists())->toBeFalse()
         ->and(AuditLog::query()->where('event', 'learning_concept.created')->count())->toBe(3);
 });
+
+it('reuses a registry key another transaction commits after the save took its snapshot', function () {
+    require_once __DIR__.'/../../Helpers/Race.php';
+
+    $draft = draftVia($this, $this->author);
+    $document = sampleDocument($draft['version']);
+    $document['concepts'][] = ['key' => 'test_late_key', 'role' => 'taught', 'level_number' => null, 'name' => ['bn' => 'দেরিতে আসা ধারণা', 'en' => null], 'description' => ['bn' => null, 'en' => null]];
+    $document['chapters'][0]['topics'][1]['concepts'][] = ['key' => 'test_late_key', 'relation' => 'introduces'];
+    $raceId = newUlid();
+
+    // The other transaction commits the key right after this save looked
+    // the keys up, so the save's INSERT IGNORE skips it as a duplicate.
+    afterFirstQuery('/from `learning_concepts`/', function () use ($raceId) {
+        $race = curriculumRace();
+        $race->table('learning_concepts')->insert([
+            'id' => $raceId, 'subject_id' => subjectId('mathematics'), 'key' => 'test_late_key', 'created_by_user_id' => $this->reviewer->id, 'created_at' => now(), 'updated_at' => now(),
+        ]);
+        $race->commit();
+    });
+
+    actAs($this, $this->author);
+    $saved = saveVia($this, $draft['id'], $document)->assertOk()->json('data');
+
+    expect(collect($saved['concepts'])->firstWhere('key', 'test_late_key')['learning_concept_id'])->toBe($raceId)
+        ->and(LearningConcept::query()->where('key', 'test_late_key')->count())->toBe(1)
+        ->and(AuditLog::query()->where('event', 'learning_concept.created')->where('subject_id', $raceId)->exists())->toBeFalse()
+        ->and(AuditLog::query()->where('event', 'learning_concept.created')->count())->toBe(3);
+});

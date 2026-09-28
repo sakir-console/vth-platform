@@ -33,6 +33,8 @@
             "no": "No",
             "notProvided": "Not provided",
             "choose": "Choose",
+            "chooseFile": "Choose a file",
+            "noFileChosen": "No file chosen",
             "search": "Search",
             "applyFilters": "Apply filters",
             "resetFilters": "Clear filters",

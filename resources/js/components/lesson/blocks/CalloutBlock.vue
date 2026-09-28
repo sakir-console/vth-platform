@@ -6,12 +6,12 @@ import type { DeliveredBlock } from '@/api/library';
 
 defineProps<{ block: Extract<DeliveredBlock, { type: 'callout' }> }>();
 
-const { t } = useI18n();
+const { t, locale } = useI18n();
 </script>
 
 <template>
     <div class="lesson-callout" :class="`lesson-callout--${block.tone}`" role="note">
-        <p class="lesson-callout__tone">{{ t(`lessons.blocks.tones.${block.tone}`) }}</p>
+        <p class="lesson-callout__tone" :lang="locale">{{ t(`lessons.blocks.tones.${block.tone}`) }}</p>
         <p class="lesson-text">{{ block.text }}</p>
     </div>
 </template>

@@ -100,5 +100,5 @@
   display: grid; gap: .2rem; min-width: 0; padding: .65rem .85rem;
   border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface);
 }
-.library-lesson a { color: var(--link-text); font-weight: 700; overflow-wrap: anywhere; }
-.library-lesson a:hover { text-decoration: underline; }
+.library-lesson a:not(.btn) { color: var(--link-text); font-weight: 700; overflow-wrap: break-word; }
+.library-lesson a:not(.btn):hover { text-decoration: underline; }

@@ -381,6 +381,102 @@ an English message. Clients branch on the code; a client that renders a code
 it does not know must fall back to a readable sentence rather than print the
 code (the session page keeps an allow-list with a generic fallback).
 
+## Endpoints (Phase 3)
+
+Staff endpoints live under `/admin` and use `platform:read` / `platform:write`
+(no new ability, D-126); the institute library uses `institute:read` with the
+`institute.member` middleware and needs both `academics` and `content_library`
+(403 `institute.feature_disabled` when either is paused). Every writer runs in
+`ConcurrentTransaction`, re-checks the actor with `PlatformAuthority` and
+follows the Phase 3 lock order. Routes are named
+`api.v1.<area>.<resource>.<action>`; record parameters that are not ULIDs
+answer 404. Refusals follow a fixed precedence: middleware (401, ability 403),
+Form Request (403 `auth.forbidden`, then 422), then in the Action authority
+403, missing 404, ownership 403, status 409 `…invalid_transition` + `status`,
+`version` 409 `resource.conflict` + `version`, database validation 422, domain
+refusals.
+
+Lists (`content-staff`, `contents`, `media`, `…/events`, `learning-concepts`)
+use `PageResponse` (`data`, `links`, `meta` without `path` or `links`),
+`page` ≥ 1 and `per_page` 1–50 (default 20). Plain-text fields are cleaned
+(control and bidi characters removed, NFC, trimmed) before they are validated,
+so a length rule counts what is stored and a text made only of such characters
+is refused on its field.
+
+### Content staff (Global Admin)
+
+| Method | Path | Ability | Permission |
+| --- | --- | --- | --- |
+| GET | `/admin/content-staff` | `platform:read` | `platform.content_staff.view`; `status` = `active` (default) \| `revoked` \| `all`, `q` |
+| POST | `/admin/content-staff` | `platform:write` | `platform.content_staff.manage`; `current_password`, `display_name`, `email`, `roles` (1–2 of `content_author`, `content_reviewer`), `locale`; 201 with the temporary password once and `Cache-Control: no-store`; throttle `content-staff-accounts` |
+| PATCH | `/admin/content-staff/{staffUser}` | `platform:write` | `platform.content_staff.manage`; `current_password`, `revision` (SHA-256), `changes` (role → boolean); 409 `resource.conflict` + `revision`; 422 `platform_role.target_ineligible` for every ineligible target |
+
+### Curricula (content staff; Global Admin reads)
+
+| Method | Path | Ability | Permission |
+| --- | --- | --- | --- |
+| GET | `/admin/curricula` | `platform:read` | `platform.curriculum.view`; every catalog offering with its curriculum and allowed actions |
+| POST | `/admin/curricula` | `platform:write` | `platform.curriculum.author`; `academic_level_id`, `subject_id`; 422 `curriculum.duplicate` + `curriculum_id` |
+| GET | `/admin/curricula/{curriculum}` | `platform:read` | `platform.curriculum.view` |
+| POST | `/admin/curricula/{curriculum}/versions` | `platform:write` | `platform.curriculum.author`; `textbook_edition`, `textbook_title`, `section_term`; 422 `curriculum_version.open_exists` + `open_version_id` |
+| GET | `/admin/curriculum-versions/{curriculumVersion}` | `platform:read` | `platform.curriculum.view`; the outline, concepts, prerequisites, problems, latest 10 events and `allowed_actions` |
+| PUT | `/admin/curriculum-versions/{curriculumVersion}/document` | `platform:write` | `platform.curriculum.author`, the author only; the whole outline pinned to `version`; body ≤ 4 MiB (413); throttle `content-documents` |
+| POST | `…/{curriculumVersion}/submit`, `…/publish` | `platform:write` | author, or `platform.curriculum.review` (not the author); `version`; throttle `content-transitions` |
+| POST | `…/{curriculumVersion}/request-changes` | `platform:write` | `platform.curriculum.review`, not the author; `version`, `message` 10–2000 |
+| POST | `…/{curriculumVersion}/discard` | `platform:write` | author or reviewer; `version`, `reason` (required unless the author discards their own draft) |
+| GET | `…/{curriculumVersion}/events` | `platform:read` | `platform.curriculum.view`; newest first |
+| GET | `/admin/learning-concepts` | `platform:read` | `platform.curriculum.view`; `subject_id`, `q` |
+| GET | `/admin/curricula/{curriculum}/coverage` | `platform:read` | `platform.content.view`; topics and concepts of the current version × lessons and variants |
+
+### Lessons and media (content staff; Global Admin reads)
+
+| Method | Path | Ability | Permission |
+| --- | --- | --- | --- |
+| GET | `/admin/contents` | `platform:read` | `platform.content.view`; `curriculum_id`, `status`, `kind`, `anchor`, `q`, `sort` (`submitted` only with `status=in_review`) |
+| POST | `/admin/contents` | `platform:write` | `platform.content.author`; `curriculum_id`, `kind`, `anchor`, `curriculum_topic_id`, `curriculum_exercise_id`, `learning_concept_ids` (distinct, case-insensitive), `title`; 422 `curriculum_version.no_published` |
+| POST | `/admin/contents/{content}/versions` | `platform:write` | `platform.content.author`; `curriculum_topic_id`; 422 `content_version.open_exists` + `open_version_id`, `content_version.anchor_unavailable` |
+| GET | `/admin/content-versions/{contentVersion}` | `platform:read` | `platform.content.view` |
+| PUT | `/admin/content-versions/{contentVersion}/document` | `platform:write` | `platform.content.author`, the author only; the whole lesson pinned to `version`; re-pins to the current curriculum version; body ≤ 4 MiB (413) |
+| POST | `…/submit`, `…/publish` | `platform:write` | author, or `platform.content.review` (not the author); publish refuses 409 `content_version.curriculum_outdated` + `current_curriculum_version_id` and `…document_changed` |
+| POST | `…/request-changes` | `platform:write` | `platform.content.review`, not the author; `message` 10–2000 |
+| POST | `…/withdraw` | `platform:write` | `platform.content.review` (the author may withdraw); `reason` 10–2000 |
+| POST | `…/discard` | `platform:write` | as for curricula |
+| GET | `…/events`, `…/preview` | `platform:read` | `platform.content.view`; `preview` takes `locale` and answers a `LessonDelivery` with Studio media URLs |
+| GET | `/admin/media` | `platform:read` | `platform.content.view`; stored media only; `kind`, `q` |
+| POST | `/admin/media` | `platform:write` | `platform.content.author`; multipart `file` (PNG, JPEG ≤ 5 MB or MP3 ≤ 4 MB) and `label` 1–120; 503 `media.storage_failed` when the library is full or the file cannot be stored; throttle `content-media-uploads` |
+| GET | `/admin/media/{mediaAsset}/file` | `platform:read` | `platform.content.view`; streamed with ETag and Range; throttle `content-media-streams` |
+
+### Institute library
+
+| Method | Path | Ability | Permission |
+| --- | --- | --- | --- |
+| GET | `/institutes/{institute}/content-library` | `institute:read` | `institute.content_library.view`; class subjects of draft and active sessions with their current curriculum |
+| GET | `/institutes/{institute}/content-library/class-subjects/{classSubject}` | `institute:read` | the same; the current curriculum tree with placed lessons; `textbook_page` (1–999, Bengali digits accepted) |
+| GET | `…/class-subjects/{classSubject}/lessons/{content}` and `…/media/{mediaAsset}` | `institute:read` | the same; placed published lessons only, media only when that version references it |
+| GET | `/institutes/{institute}/my-classes/{instructorAssignment}/curriculum` | `institute:read` | `institute.assigned_content.view`; own active assignment in the active session |
+| GET | `…/my-classes/{instructorAssignment}/lessons/{content}` and `…/media/{mediaAsset}` | `institute:read` | the same |
+
+Media URLs in a `LessonDelivery` are relative and point at the route of the
+page that delivered the lesson (Studio, Institute Admin library or instructor).
+
+### Error codes added in Phase 3
+
+`curriculum.duplicate`, `curriculum_version.open_exists`,
+`curriculum_version.invalid_transition`, `curriculum_version.author_only`,
+`curriculum_version.self_review_forbidden`, `curriculum_version.incomplete`,
+`curriculum_version.prerequisite_cycle`, `curriculum_version.document_changed`,
+`curriculum_version.no_published`, `content_version.open_exists`,
+`content_version.invalid_transition`, `content_version.author_only`,
+`content_version.self_review_forbidden`, `content_version.incomplete`,
+`content_version.curriculum_outdated`, `content_version.anchor_unavailable`,
+`content_version.document_changed`, `media.unavailable`,
+`media.storage_failed`, `platform_role.target_ineligible` — 20 codes, each with
+a Bangla and an English message in `lang/*/api.php`. Extra fields:
+`open_version_id`, `curriculum_id`, `status`, `problems` and `problem_count`
+(at most 50 problems, the count is the total), `cycle`,
+`current_curriculum_version_id`, `field`, `media_id`. A body above the
+document limit answers 413 with the existing `http.error`.
+
 ## CORS
 
 The SPA is same-origin and native apps are not subject to CORS, so no
@@ -396,7 +492,9 @@ origins explicitly.
 
 ## Checklist for a new endpoint
 
-1. Route in the owning module's `routes/api_v1.php`, named `api.v1.<module>.<action>`.
+1. Route in the owning module's `routes/api_v1.php`, named `api.v1.<module>.<action>`
+   (since Phase 3: `api.v1.<area>.<resource>.<action>`, for example
+   `api.v1.admin.content-versions.publish`).
 2. Form Request for input; Policy, gate or institute context for authorization;
    tenant context from the path and the authenticated membership only.
 3. Action for the workflow, in `ConcurrentTransaction` when it writes several

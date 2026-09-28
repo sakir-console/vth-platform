@@ -420,6 +420,26 @@ describe('curriculum studio pages', () => {
         expect(router.currentRoute.value.name).toBe('admin-curriculum');
     });
 
+    it('asks before opening another version with unsaved changes', async () => {
+        const confirm = vi.spyOn(window, 'confirm').mockReturnValueOnce(false).mockReturnValueOnce(true);
+        setCurriculumApi(fakeCurriculumApi({ version: vi.fn().mockResolvedValue(makeVersionDetail()) }));
+        const { wrapper, router } = await open(versionPath);
+
+        await wrapper.get('input[name="textbook_edition"]').setValue('পরীক্ষা-৩');
+        await router.push(`/admin/curriculum-versions/${CURRENT_VERSION_ID}`);
+        await settle();
+
+        expect(confirm).toHaveBeenCalledTimes(1);
+        expect(router.currentRoute.value.params.curriculumVersionId).toBe(CURRICULUM_VERSION_ID);
+        expect((wrapper.get('input[name="textbook_edition"]').element as HTMLInputElement).value).toBe('পরীক্ষা-৩');
+
+        await router.push(`/admin/curriculum-versions/${CURRENT_VERSION_ID}`);
+        await settle();
+        expect(confirm).toHaveBeenCalledTimes(2);
+        expect(router.currentRoute.value.params.curriculumVersionId).toBe(CURRENT_VERSION_ID);
+        wrapper.unmount();
+    });
+
     it('shows a version the viewer cannot edit read-only with its history', async () => {
         const published = makeVersionDetail({
             id: CURRENT_VERSION_ID,

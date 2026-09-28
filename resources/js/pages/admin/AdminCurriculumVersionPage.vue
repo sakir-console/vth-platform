@@ -8,7 +8,7 @@
  */
 import { computed, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { onBeforeRouteLeave, RouterLink, useRoute } from 'vue-router';
+import { onBeforeRouteLeave, onBeforeRouteUpdate, RouterLink, useRoute } from 'vue-router';
 
 import type { Problem } from '@/api/contentTypes';
 import type { CurriculumVersionDetail } from '@/api/curriculum';
@@ -269,7 +269,12 @@ function onBeforeUnload(event: BeforeUnloadEvent): void {
     }
 }
 
-onBeforeRouteLeave(() => (dirty.value ? window.confirm(t('studio.leaveUnsaved')) : true));
+// Opening another version keeps this page mounted (only the route parameter changes), so both guards ask.
+const confirmLeave = (): boolean => (dirty.value ? window.confirm(t('studio.leaveUnsaved')) : true);
+onBeforeRouteLeave(confirmLeave);
+onBeforeRouteUpdate((to, from) =>
+    to.params.curriculumVersionId === from.params.curriculumVersionId ? true : confirmLeave(),
+);
 onMounted(() => {
     window.addEventListener('beforeunload', onBeforeUnload);
     void run();

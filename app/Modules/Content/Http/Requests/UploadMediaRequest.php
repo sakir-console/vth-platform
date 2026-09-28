@@ -5,6 +5,7 @@ namespace App\Modules\Content\Http\Requests;
 use App\Modules\Content\Media\InspectedMedia;
 use App\Modules\Content\Rules\AllowedContentMedia;
 use App\Modules\IdentityAccess\Access\PermissionKey;
+use App\Support\Text\CleansPlainTextInput;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Gate;
 use LogicException;
@@ -16,11 +17,21 @@ use LogicException;
  */
 final class UploadMediaRequest extends FormRequest
 {
+    use CleansPlainTextInput;
+
     private ?AllowedContentMedia $media = null;
 
     public function authorize(): bool
     {
         return Gate::allows(PermissionKey::PlatformContentAuthor->value);
+    }
+
+    /**
+     * @return list<string>
+     */
+    protected function plainTextFields(): array
+    {
+        return ['label'];
     }
 
     /**

@@ -19,12 +19,20 @@ use Illuminate\Support\Facades\DB;
  */
 final class AnchorMapper
 {
-    public static function current(string $curriculumId): ?CurriculumVersion
+    /**
+     * The curriculum's published version. A writer passes `$lock` once it
+     * holds the curricula row: the locking read returns the latest committed
+     * row, so a curriculum publish that committed while the writer waited
+     * for the curricula lock is seen, whatever the transaction's snapshot
+     * (taken by the authority re-check) still holds.
+     */
+    public static function current(string $curriculumId, bool $lock = false): ?CurriculumVersion
     {
-        return CurriculumVersion::query()
+        $query = CurriculumVersion::query()
             ->where('curriculum_id', $curriculumId)
-            ->where('status', CurriculumVersionStatus::Published)
-            ->first();
+            ->where('status', CurriculumVersionStatus::Published);
+
+        return ($lock ? $query->sharedLock() : $query)->first();
     }
 
     /**

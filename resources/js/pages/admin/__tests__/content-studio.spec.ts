@@ -491,4 +491,98 @@ describe('lesson studio pages', () => {
         expect(reviewer.wrapper.find('[data-testid="media-upload"]').exists()).toBe(false);
         reviewer.wrapper.unmount();
     });
+
+    it('never saves the document when a dialog inside the editor is confirmed or submitted', async () => {
+        const api = fakeContentApi({
+            version: vi.fn().mockResolvedValue(makeContentVersion()),
+            media: vi.fn().mockResolvedValue(paginated([makeMediaAsset()])),
+        });
+        setContentApi(api);
+        setCurriculumApi(fakeCurriculumApi({ version: vi.fn().mockResolvedValue(outline()) }));
+        const { wrapper } = await open(versionPath);
+
+        // Confirming a block removal only removes the block.
+        await wrapper.get('[data-path="variants.primary.0"] [data-action="remove-block"]').trigger('click');
+        await wrapper.get('[role="dialog"] form').trigger('submit');
+        await settle();
+        expect(wrapper.findAll('[data-path^="variants.primary."][data-type]')).toHaveLength(2);
+        expect(wrapper.text()).toContain('There are unsaved changes.');
+
+        // Searching the media picker only searches.
+        await button(wrapper, 'Change').trigger('click');
+        await settle();
+        await wrapper.get('[data-testid="media-picker"] input[name="q"]').setValue('আপেল');
+        await wrapper.get('[data-testid="media-picker"] form[role="search"]').trigger('submit');
+        await settle();
+        expect(api.media).toHaveBeenLastCalledWith(expect.objectContaining({ q: 'আপেল' }), expect.anything());
+        expect(wrapper.find('[data-testid="media-picker"]').exists()).toBe(true);
+
+        expect(api.saveDocument).not.toHaveBeenCalled();
+        expect(wrapper.find('[data-testid="error-summary"]').exists()).toBe(false);
+        wrapper.unmount();
+    });
+
+    it('keeps a refused field error on its block when blocks are removed', async () => {
+        const api = fakeContentApi({
+            version: vi.fn().mockResolvedValue(makeContentVersion()),
+            saveDocument: vi
+                .fn()
+                .mockRejectedValue(
+                    apiError(
+                        422,
+                        'validation.failed',
+                        {},
+                        { 'variants.primary.2.translations.bn.alt': ['The alternative text is too long.'] },
+                    ),
+                ),
+        });
+        setContentApi(api);
+        setCurriculumApi(fakeCurriculumApi({ version: vi.fn().mockResolvedValue(outline()) }));
+        const { wrapper } = await open(versionPath);
+
+        await wrapper.get('[data-testid="lesson-editor"]').trigger('submit');
+        await settle();
+        expect(wrapper.get('[data-path="variants.primary.2.translations.bn.alt"]').attributes('aria-invalid')).toBe(
+            'true',
+        );
+
+        // The first block is removed: the image block is now block 2, and its error moves with it.
+        await wrapper.get('[data-path="variants.primary.0"] [data-action="remove-block"]').trigger('click');
+        await wrapper.get('[role="dialog"] form').trigger('submit');
+        await settle();
+
+        expect(wrapper.get('[data-path="variants.primary.1"]').attributes('data-type')).toBe('image');
+        expect(wrapper.get('[data-path="variants.primary.1.translations.bn.alt"]').attributes('aria-invalid')).toBe(
+            'true',
+        );
+        expect(wrapper.find('[data-path="variants.primary.2.translations.bn.alt"]').exists()).toBe(false);
+        expect(wrapper.get('[data-testid="error-summary"]').text()).toContain(
+            'Main explanation · Block 2 · Bangla · Alternative text: The alternative text is too long.',
+        );
+        expect(api.saveDocument).toHaveBeenCalledTimes(1);
+        wrapper.unmount();
+    });
+
+    it('asks before opening another version of the lesson with unsaved changes', async () => {
+        const api = fakeContentApi({ version: vi.fn().mockResolvedValue(makeContentVersion()) });
+        setContentApi(api);
+        setCurriculumApi(fakeCurriculumApi({ version: vi.fn().mockResolvedValue(outline()) }));
+        const confirm = vi.fn().mockReturnValueOnce(false).mockReturnValueOnce(true);
+        vi.stubGlobal('confirm', confirm);
+        const { wrapper, router } = await open(versionPath);
+
+        await wrapper.get('input[name="title.bn"]').setValue('অসংরক্ষিত শিরোনাম');
+        await router.push({ name: 'admin-content-version', params: { contentVersionId: NEXT_VERSION_ID } });
+        await settle();
+
+        expect(confirm).toHaveBeenCalledTimes(1);
+        expect(router.currentRoute.value.params.contentVersionId).toBe(CONTENT_VERSION_ID);
+        expect((wrapper.get('input[name="title.bn"]').element as HTMLInputElement).value).toBe('অসংরক্ষিত শিরোনাম');
+
+        await router.push({ name: 'admin-content-version', params: { contentVersionId: NEXT_VERSION_ID } });
+        await settle();
+        expect(confirm).toHaveBeenCalledTimes(2);
+        expect(router.currentRoute.value.params.contentVersionId).toBe(NEXT_VERSION_ID);
+        wrapper.unmount();
+    });
 });

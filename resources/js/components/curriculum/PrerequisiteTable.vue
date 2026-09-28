@@ -90,7 +90,7 @@ const path = (n: number, field: string) => `prerequisites.${n}.${field}`;
         <p v-else-if="draft.prerequisites.length === 0" class="p-empty">{{ t('curriculum.prerequisites.empty') }}</p>
 
         <div v-if="draft.prerequisites.length" class="data-table-wrap">
-            <table class="data-table">
+            <table class="data-table studio-edges-table">
                 <caption class="sr-only">
                     {{
                         t('curriculum.prerequisites.title')
@@ -106,6 +106,9 @@ const path = (n: number, field: string) => `prerequisites.${n}.${field}`;
                 <tbody>
                     <tr v-for="(edge, n) in draft.prerequisites" :key="edge.uid">
                         <td>
+                            <span class="studio-edges-table__label" aria-hidden="true">{{
+                                t('curriculum.prerequisites.concept')
+                            }}</span>
                             <select
                                 v-model="edge.concept"
                                 class="p-field__control"
@@ -125,6 +128,9 @@ const path = (n: number, field: string) => `prerequisites.${n}.${field}`;
                             }}</span>
                         </td>
                         <td>
+                            <span class="studio-edges-table__label" aria-hidden="true">{{
+                                t('curriculum.prerequisites.requires')
+                            }}</span>
                             <select
                                 v-model="edge.requires"
                                 class="p-field__control"

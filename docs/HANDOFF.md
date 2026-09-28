@@ -17,8 +17,33 @@ this file does not repeat them. It contains no secrets.
   (guardian-led enrolment and student/guardian panels), **1D-D** (institute
   feature control and Instructor delegation) and **1E** (five-panel usability).
   Do not start the next phase until the owner approves it.
+- **Phase 3 — curriculum and content: implemented (HEAD `a359b76` plus the
+  review fixes), awaiting the owner's approval and the migration checkpoint.**
+  Started on the owner's instruction of 2026-09-26, which waived Phase 2
+  acceptance as a precondition (D-121). Content-staff accounts
+  (`content_author`, `content_reviewer`) created by a Global Admin; curricula
+  per catalog offering with versioned outlines, textbook exercises, a concept
+  registry and prerequisites; lessons and refreshers with five variants and
+  seven block types; four-eyes review with frozen hashes; a private media
+  library (images re-encoded to WebP, MP3 frames only); the institute library
+  for Institute Admins and instructors (feature `content_library`); staff
+  coverage. New `Curriculum` and `Content` modules; decisions D-121…D-148;
+  24 migrations that have run **only on `vth_platform_test`** (see
+  `database-safety.md`, "Phase 3 migration checkpoint"). Details in
+  `architecture.md` "Curriculum and content (Phase 3)".
+- Phase 3 review fixes (after `a359b76`): plain-text fields cleaned before
+  validation (no empty reasons, messages, labels or editions; 422 instead of a
+  database error), non-empty event messages enforced by CHECK, locking reads
+  for rows a writer may see changed after its snapshot (current curriculum
+  version, open lesson version, registry keys, institute-side records of a
+  staff grant), a named lock serialising media reservations, batched library
+  and coverage reads, and in the studio: nested dialog forms no longer save
+  the document, a guard when opening another version with unsaved changes,
+  field errors that follow their block or row, `lang` only on author text,
+  keyboard focus kept after moves and removals, and a history that refreshes
+  after a transition.
 - **Phase 2 — academic structure and assignments: code complete, awaiting the
-  migration checkpoint and the owner's manual testing.** Academic sessions
+  owner's manual testing.** Academic sessions
   (draft → active → closed, one active per institute), classes, sections and
   subjects from a platform catalog, student enrolments with optional roll
   numbers, planned enrolments and assignments prepared inside a draft session,
@@ -129,12 +154,13 @@ this file does not repeat them. It contains no secrets.
 
 - [`architecture.md`](architecture.md) — authentication, access control,
   institute registration, instructor and student/guardian onboarding,
-  documents, audit, bootstrap, schedule
+  academic structure, curriculum and content (lock order, locking reads,
+  runtime requirements), documents, audit, bootstrap, schedule
 - [`api-conventions.md`](api-conventions.md) — endpoints, abilities, error codes
-- [`decisions.md`](decisions.md) — owner answers and decisions (D-001…D-120, open items)
+- [`decisions.md`](decisions.md) — owner answers and decisions (D-001…D-148, open items)
 - [`database-safety.md`](database-safety.md) — rules, migration protocol,
-  Phase 1D-B, 1D-C, 1D-D and Phase 2 migrations, fix-forward recovery,
-  `CommittedTestData`
+  Phase 1D-B, 1D-C, 1D-D, Phase 2 and Phase 3 migrations, the Phase 3
+  checkpoint, fix-forward recovery, `CommittedTestData`
 - [`localization.md`](localization.md), [`design-migration.md`](design-migration.md),
   [`english-copy-review.md`](english-copy-review.md)
 - Master product specification: not in the repository; the owner's phase
@@ -166,19 +192,39 @@ this file does not repeat them. It contains no secrets.
   content hash (only `migrations`, `permissions` and `role_permissions`
   changed). Fix-forward only; a single migration can partially apply, so
   inspect before repairing (see `database-safety.md`).
+- **Phase 3 (24 migrations: 22 curriculum and content tables, the
+  `institute_feature_states` CHECK widened for `content_library`, and the
+  content roles and permissions) has not run on `vth_platform`.** It waits for
+  the owner's checkpoint (`database-safety.md`: backup, `migrate:status`,
+  `--pretend` review, approval, read-only verification to 64 run and catalog
+  7/48/52). Until then, exercise Phase 3 only against `vth_platform_test`.
 - The owner has real Global Admin, Institute Admin and instructor data from
   manual testing. **Do not assume the database is empty**; row counts are
   unknown. Never record or print credentials.
 - `vth_platform_test`: test data only (Pest and Playwright). Pest's schema
   tests and Playwright's setup (`migrate` with `DB_DATABASE=vth_platform_test`)
-  exercise all 27 migrations. Note: `migrate:status --env=testing` reports
+  exercise all 64 migrations. Note: `migrate:status --env=testing` reports
   `vth_platform`, not the test database, so do not use it to check the test
   schema.
 - Never against `vth_platform`: `migrate:fresh`, `migrate:refresh`,
   `migrate:reset`, `migrate:rollback`, `db:wipe`, seeders, test-account
   commands. If a migration fails part-way, stop and propose a fix-forward repair.
 
-## Latest automated results (Phase 2)
+## Latest automated results (Phase 3, after the review fixes)
+
+Pest **1530 passed** (full suite, 11647 assertions, against
+`vth_platform_test`), including new tests that commit the competing change on a
+second connection right after the writer's snapshot (lesson publish and
+submit vs. a curriculum publish, a concurrent new lesson version, a registry
+key, an institute-side record during a staff grant), the media quota lock,
+cleaned-text validation and bounded query counts for the library and
+coverage · Vitest **359 passed** (55 files) · type-check, Pint and Prettier
+clean · `npm run build` done · Playwright `panels` Phase 3 spec
+(`tests/e2e/panels/curriculum-content.spec.ts`) **13 passed + setup**;
+screenshots regenerated under `storage/playwright/screenshots/` (gitignored).
+The full `e2e`/parity matrix was not rerun for the fixes.
+
+## Earlier: Phase 2
 
 Pest **794 passed** (full suite, 3554 assertions; 37 Academic tests covering
 schema constraints, structure, enrolment, assignments, the student card and
@@ -295,11 +341,16 @@ reviewed).
 
 - Unexplained intermittent failure of `a11y › staff sign-in (light)` in one
   full `e2e` run (see results above); keep the trace if it recurs.
-- **Unresolved, intermittent:** `e2e › interactions/login.spec.ts › auth pages
-  have no horizontal overflow` fails on `/account` at 375px about 1 run in 5,
-  on this commit and on `12402b0` alike (so not introduced by Phase 2). The
-  cause is not established — a real intermittent layout fault at narrow widths
-  has not been ruled out. Investigate before treating 375px as clean.
+- **Resolved (Phase 3 visual fixes):** the intermittent `/account` overflow at
+  375px was a product fault. `.btn` never wraps, so a long account button label
+  set the min-content width of the single-column `.auth` grid and both panels
+  grew past the viewport (`aside.auth__brand` 432px). The default labels fit
+  only once Hind Siliguri has loaded, so the check failed whenever it measured
+  before the font swap; a long institute name overflowed even with the font
+  (Phase 3 capture 28 was 435px wide). Proof: against the pre-fix build the two
+  new deterministic tests (web font blocked; long institute name) fail with the
+  same offenders and the original test failed 1 in 5; after the fix in
+  `resources/css/auth/login.css` all three pass 30/30 (`--repeat-each=10`).
 - Per-member explicit denies and delegation beyond option A are not
   implemented (owner decision for this phase).
 - Deferred from Phase 2 by owner decision: bulk import of students and rolls
@@ -316,6 +367,14 @@ reviewed).
 - Verify division/district list against BBS geocodes before production.
 - Owner review of Bangla wording (registration, review, panels, instructor,
   guardian and student pages, API/auth).
+- Phase 3: two content people besides the Global Admin are needed before
+  anything is published (four-eyes); temporary-password reissue for content
+  staff is deferred (an unused expired invitation keeps its email);
+  `PlatformAuthority` is not yet retrofitted into Phase 1 platform writers;
+  the Phase 1 approval flows still accept accounts that hold platform roles;
+  media have no removal lifecycle, de-duplication, duration check or malware
+  scanning (`scan_status = not_scanned`); rights to NCTB textbook text and
+  figures need the owner's or legal confirmation.
 - Operator must configure the scheduler (`php artisan schedule:run` every minute).
 - Production PHP upload limits at least 6M / 8M.
 - Some approved homepage marketing tokens are below 4.5:1 contrast (unchanged).
@@ -323,11 +382,17 @@ reviewed).
 
 ## Next
 
-1. Owner manual testing and acceptance of Phase 2 (academic flow, planned
-   enrolment, assignment access, session closure). Do not start Phase 3
-   (curriculum and content) until the owner accepts Phase 2 and briefs it.
-2. Investigate the unresolved intermittent `/account` overflow at 375px before
-   treating narrow widths as clean.
+1. Owner review and approval of Phase 3 (curriculum and content), including
+   the provisional decisions D-121…D-148 and the open questions in
+   `decisions.md`. Do not start Phase 4 (learning) until the owner approves
+   Phase 3 and briefs it; Phase 4 must first settle how mastery works before
+   Phase 5 questions exist.
+2. The Phase 3 migration checkpoint on `vth_platform`, only with the owner's
+   approval and a fresh backup (`database-safety.md`), then the deployment
+   settings for media (`memory_limit` ≥ 256M on uploads, web-server body caps,
+   one `VTH_CONTENT_MEDIA_ROOT` per environment).
+3. Owner manual testing and acceptance of Phase 2.
+4. (Done) The intermittent `/account` overflow at 375px is fixed; see Open items.
 
 ## Working rules
 

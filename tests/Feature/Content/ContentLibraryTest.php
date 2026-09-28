@@ -16,6 +16,8 @@ use App\Modules\Academic\Enums\AcademicSessionStatus;
 use App\Modules\Academic\Enums\InstructorAssignmentStatus;
 use App\Modules\Academic\Models\ClassSubject;
 use App\Modules\Academic\Models\InstructorAssignment;
+use App\Modules\Content\Enums\BlockType;
+use App\Modules\Content\Enums\ContentAnchor;
 use App\Modules\Content\Enums\MediaKind;
 use App\Modules\Content\Enums\MediaStatus;
 use App\Modules\Content\Models\MediaAsset;
@@ -699,4 +701,28 @@ it('refuses other institutes, students, guardians and tokens without institute:r
     $readable = issueTokenFor($this, '01811111111', ['institute:read']);
     app('auth')->forgetGuards();
     $this->withToken($readable)->getJson(libraryPath($this->institute))->assertOk();
+});
+
+it('reads the placed lessons of a curriculum in a number of queries that does not grow with them', function () {
+    $queries = function (int $lessons): int {
+        foreach (range(1, $lessons) as $i) {
+            $topicLesson = contentVersionFor(contentFor($this->outline['curriculum'], $this->author), $this->outline['version'], $this->author, $this->outline['topics'][0], ['status' => 'published'], $this->reviewer);
+            blockFor($topicLesson, BlockType::Heading);
+            $conceptLesson = contentVersionFor(contentFor($this->outline['curriculum'], $this->author, ContentAnchor::Concept), $this->outline['version'], $this->author, null, ['status' => 'published'], $this->reviewer);
+            contentConceptFor($conceptLesson, $this->outline['concepts']['first']);
+            contentConceptFor($conceptLesson, $this->outline['concepts']['second']);
+        }
+
+        actAs($this, $this->admin);
+        DB::flushQueryLog();
+        DB::enableQueryLog();
+        $this->getJson(libraryPath($this->institute, "/class-subjects/{$this->maths->id}"))->assertOk();
+        $this->getJson(libraryPath($this->institute))->assertOk();
+        $count = count(DB::getQueryLog());
+        DB::disableQueryLog();
+
+        return $count;
+    };
+
+    expect($queries(1))->toBe($queries(4));
 });

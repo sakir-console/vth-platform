@@ -148,6 +148,40 @@ describe('LessonView', () => {
         const wrapper = mountLesson(makeDelivery({ variants: [delivery.variants[0]!] }));
 
         expect(wrapper.find('[role="tablist"]').exists()).toBe(false);
-        expect(wrapper.get('.lesson-panel').attributes('aria-label')).toBe('Main explanation');
+        const panel = wrapper.get('.lesson-panel');
+        const name = wrapper.get(`#${panel.attributes('aria-labelledby')}`);
+        expect(name.text()).toBe('Main explanation');
+        expect(name.attributes('lang')).toBe('en');
+    });
+
+    it('gives interface labels inside a lesson in another language the interface language', () => {
+        const wrapper = mountLesson(makeDelivery(), 'en');
+        const lang = (selector: string) => wrapper.get(selector).element.closest('[lang]')?.getAttribute('lang');
+
+        // Author text is in the lesson's language.
+        expect(wrapper.get('article').attributes('lang')).toBe('bn');
+        expect(lang('.lesson-title')).toBe('bn');
+        expect(lang('.lesson-chip')).toBe('bn');
+        expect(lang('[role="tabpanel"]:not([hidden]) h3')).toBe('bn');
+        expect(lang('[role="tabpanel"]:not([hidden]) figcaption')).toBe('bn');
+        expect(lang('[role="tabpanel"]:not([hidden]) details p')).toBe('bn');
+
+        // Interface labels are in the interface language.
+        expect(lang('.lesson-kind')).toBe('en');
+        expect(lang('.lesson-context .sr-only')).toBe('en');
+        expect(lang('.lesson-meta')).toBe('en');
+        expect(lang('.lesson-concepts__label')).toBe('en');
+        expect(lang('[role="tablist"]')).toBe('en');
+        expect(lang('.lesson-example__label')).toBe('en');
+        expect(lang('.lesson-example__answer strong')).toBe('en');
+        expect(lang('.lesson-callout__tone')).toBe('en');
+        expect(lang('[role="tabpanel"]:not([hidden]) summary')).toBe('en');
+        expect(wrapper.get('[role="tabpanel"]:not([hidden]) audio').attributes('lang')).toBe('en');
+
+        // "Chapter 4" is an interface label; the chapter title is author text.
+        const chapter = wrapper.findAll('.lesson-context [lang="en"]').find((part) => part.text() === 'Chapter 4');
+        expect(chapter).toBeDefined();
+        expect(chapter!.element.parentElement?.textContent).toBe('Chapter 4: পরীক্ষামূলক অধ্যায় ৪');
+        expect(chapter!.element.parentElement?.closest('[lang]')?.getAttribute('lang')).toBe('bn');
     });
 });

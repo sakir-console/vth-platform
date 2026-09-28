@@ -6,6 +6,7 @@ use App\Modules\Content\Enums\ContentAnchor;
 use App\Modules\Content\Enums\ContentKind;
 use App\Modules\Content\Support\ContentDocument;
 use App\Modules\IdentityAccess\Access\PermissionKey;
+use App\Support\Text\CleansPlainTextInput;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
@@ -17,9 +18,19 @@ use Illuminate\Validation\Rule;
  */
 final class StoreContentRequest extends FormRequest
 {
+    use CleansPlainTextInput;
+
     public function authorize(): bool
     {
         return Gate::allows(PermissionKey::PlatformContentAuthor->value);
+    }
+
+    /**
+     * @return list<string>
+     */
+    protected function plainTextFields(): array
+    {
+        return ['title.bn', 'title.en'];
     }
 
     /**
@@ -35,7 +46,7 @@ final class StoreContentRequest extends FormRequest
             'curriculum_topic_id' => ['nullable', 'string', 'ulid', 'required_if:anchor,topic', 'prohibited_if:anchor,concept'],
             'curriculum_exercise_id' => ['nullable', 'string', 'ulid', 'prohibited_if:anchor,concept'],
             'learning_concept_ids' => ['sometimes', 'list', 'max:'.config('vth.content.max_concepts'), 'required_if:anchor,concept'],
-            'learning_concept_ids.*' => ['string', 'ulid', 'distinct'],
+            'learning_concept_ids.*' => ['string', 'ulid', 'distinct:ignore_case'],
             'title' => ['required', 'array:bn,en'],
             'title.bn' => ['required', 'string', 'between:1,150'],
             'title.en' => ['nullable', 'string', 'between:1,150'],

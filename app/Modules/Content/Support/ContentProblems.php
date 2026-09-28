@@ -26,11 +26,12 @@ final class ContentProblems
 
     /**
      * @param  array<string, mixed>|null  $snapshot  a ContentSnapshot of the version, when already loaded
+     * @param  bool  $lockCurrent  a writer under the curricula lock: read the current curriculum version with a locking read
      * @return array{problems: list<array<string, string>>, problem_count: int}
      */
-    public static function forVersion(ContentVersion $version, ?array $snapshot = null): array
+    public static function forVersion(ContentVersion $version, ?array $snapshot = null, bool $lockCurrent = false): array
     {
-        return self::of(self::state($version, $snapshot ?? ContentSnapshot::load($version)));
+        return self::of(self::state($version, $snapshot ?? ContentSnapshot::load($version), $lockCurrent));
     }
 
     /**
@@ -52,19 +53,22 @@ final class ContentProblems
     }
 
     /**
-     * The inputs of the problem rules for a stored version.
+     * The inputs of the problem rules for a stored version. A writer that
+     * holds the curricula lock passes `$lockCurrent`, so the current
+     * curriculum version is the one committed now, not the one in the
+     * transaction's snapshot (AnchorMapper::current()).
      *
      * @param  array<string, mixed>  $snapshot
      * @return array<string, mixed>
      */
-    public static function state(ContentVersion $version, array $snapshot): array
+    public static function state(ContentVersion $version, array $snapshot, bool $lockCurrent = false): array
     {
         $version->loadMissing('content');
         $topic = $version->curriculum_topic_id === null ? null
             : DB::table('curriculum_topics')->where('id', $version->curriculum_topic_id)->first(['page_start', 'page_end']);
         $exercisePage = $version->curriculum_exercise_id === null ? null
             : DB::table('curriculum_exercises')->where('id', $version->curriculum_exercise_id)->value('page_number');
-        $current = DB::table('curriculum_versions')->where('curriculum_id', $version->curriculum_id)->where('status', 'published')->value('id');
+        $current = AnchorMapper::current($version->curriculum_id, $lockCurrent)?->id;
 
         return [
             ...$snapshot,

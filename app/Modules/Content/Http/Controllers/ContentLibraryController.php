@@ -11,8 +11,6 @@ use App\Modules\Content\Media\MediaStream;
 use App\Modules\Content\Models\MediaAsset;
 use App\Modules\Content\Support\LessonPlacement;
 use App\Modules\Content\Support\LibraryScope;
-use App\Modules\Curriculum\Models\Curriculum;
-use App\Modules\Curriculum\Models\CurriculumVersion;
 use App\Modules\Institute\Access\CurrentInstitute;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -37,7 +35,9 @@ final class ContentLibraryController extends Controller
         LibraryScope::authorizeLibrary($context);
 
         $locale = app()->getLocale();
-        /** @var array<string, array{0: Curriculum|null, 1: CurriculumVersion|null}> $curricula */
+        // The curriculum part of a row is computed once per level and
+        // subject: several sessions and classes share one curriculum.
+        /** @var array<string, array<string, mixed>|null> $curricula */
         $curricula = [];
 
         $rows = $this->scope->adminClassSubjects($context)
@@ -53,12 +53,12 @@ final class ContentLibraryController extends Controller
             ->map(function (ClassSubject $classSubject) use (&$curricula, $locale): array {
                 $key = $classSubject->academic_level_id.'|'.$classSubject->subject_id;
 
-                if (! isset($curricula[$key])) {
+                if (! array_key_exists($key, $curricula)) {
                     $curriculum = $this->scope->curriculum($classSubject);
-                    $curricula[$key] = [$curriculum, $this->scope->currentVersion($curriculum)];
+                    $curricula[$key] = LibraryPresenter::rowCurriculum($curriculum, $this->scope->currentVersion($curriculum), $locale, $this->placement);
                 }
 
-                return LibraryPresenter::row(LibraryPresenter::classSubject($classSubject), $curricula[$key][0], $curricula[$key][1], $locale, $this->placement);
+                return ['class_subject' => LibraryPresenter::classSubject($classSubject), 'curriculum' => $curricula[$key]];
             })
             ->values()
             ->all();

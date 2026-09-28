@@ -334,6 +334,84 @@ Read-only verification after the run:
   permission grants. The only changes are the three approved ones: `migrations`
   27 → 40, `permissions` 30 → 38, `role_permissions` 30 → 38.
 
+## Phase 3 migrations
+
+Twenty-four new migrations (prefix `2026_09_27_1000NN_`): **22 new tables**,
+1 CHECK replacement on an existing table and 1 catalog-data migration. They
+run on `vth_platform_test` in every Pest and Playwright run. **They have not
+run on `vth_platform`.** They wait for the owner's migration checkpoint
+(below); until then they may still be corrected in place, and after they run
+they are fix-forward only.
+
+| NN | Migration | Creates or changes |
+| --- | --- | --- |
+| 01 | `create_curricula_table` | `curricula` (one per catalog offering; composite FK to `academic_level_subjects`, `curricula_offering_unique`) |
+| 02 | `create_curriculum_versions_table` | `curriculum_versions` (status, generated open/current uniques, `version_number`, section term, edition, frozen hash, four-eyes CHECK, self-referencing `source_version_id` FK added after the table) |
+| 03 | `create_curriculum_version_translations_table` | textbook titles per locale |
+| 04 | `create_curriculum_chapters_table` | chapters (lineage unique per version) |
+| 05 | `create_curriculum_chapter_translations_table` | chapter titles per locale |
+| 06 | `create_curriculum_topics_table` | topics (composite FK to the chapter's version, lineage unique) |
+| 07 | `create_curriculum_topic_translations_table` | topic titles per locale |
+| 08 | `create_curriculum_exercises_table` | textbook exercises (page, normalised label, lineage) |
+| 09 | `create_learning_concepts_table` | the per-subject concept registry (`(subject_id, key)` unique) |
+| 10 | `create_curriculum_version_concepts_table` | concepts of a version (role, `level_number` 1–12) |
+| 11 | `create_curriculum_version_concept_translations_table` | concept names and descriptions per locale |
+| 12 | `create_curriculum_topic_concepts_table` | topic–concept links (one introducing topic per concept) |
+| 13 | `create_curriculum_concept_prerequisites_table` | the version's prerequisite edges |
+| 14 | `create_curriculum_version_events_table` | append-only curriculum history (four-eyes CHECK; a message is required for `changes_requested` and a reviewer's discard, and never empty) |
+| 15 | `create_media_assets_table` | the media library (kind, status, path unique, size, hashes, dimensions, label 1–120, `scan_status`) |
+| 16 | `create_contents_table` | lessons and refreshers (kind, anchor, curriculum) |
+| 17 | `create_content_versions_table` | lesson versions (pin, topic, exercise, generated open/published uniques, four-eyes CHECK, self-referencing `source_version_id` FK added after the table) |
+| 18 | `create_content_version_translations_table` | titles and summaries per locale |
+| 19 | `create_content_version_concepts_table` | concepts of a lesson version |
+| 20 | `create_content_blocks_table` | blocks (variant, position, type, `settings` JSON object, image media FK with kind scope, lineage) |
+| 21 | `create_content_block_translations_table` | block bodies per locale (JSON object, audio media FK with kind scope) |
+| 22 | `create_content_version_events_table` | append-only lesson history (four-eyes CHECK; a message is required for `changes_requested`, `withdrawn` and a reviewer's discard, and never empty) |
+| 23 | `widen_institute_feature_states_feature_check_for_content_library` | **existing table**: one `ALTER TABLE` that adds `institute_feature_states_feature_key_v3_check` (the four existing keys plus `content_library`) and drops `institute_feature_states_feature_key_check`, wider first (D-115 pattern) |
+| 24 | `insert_curriculum_content_access_catalog` | rows only: roles `content_author`, `content_reviewer`; 10 permissions; links global_admin 4, content_author 4, content_reviewer 4, institute_admin 1, instructor 1. Idempotent; `down()` removes only its own rows |
+
+Notes and risks:
+
+- The only existing table touched is `institute_feature_states` (CHECK only);
+  no existing column, index or row is changed and nothing is backfilled. The
+  statement takes a **metadata lock** on the table and waits behind any open
+  transaction that touches it: run it when the application is quiet. Its
+  `down()` fails while a `content_library` row exists and is never run on
+  `vth_platform`.
+- After the run the catalog has **7 roles, 48 permissions and 52 links**. No
+  curriculum, concept, content or media rows are created; `content_library`
+  resolves as enabled by default (D-139).
+- New MySQL usage: `json_type` CHECKs on JSON columns, stored generated columns
+  inside unique keys, composite foreign keys over nullable columns (MATCH
+  SIMPLE) and self-referencing foreign keys added in a second statement. The
+  schema tests prove each on MySQL 8.4.3.
+- Each migration issues several DDL statements and MySQL commits DDL
+  implicitly, so a failure can leave one migration partially applied. Recovery
+  is fix-forward (inspect, then a new migration); never roll back, drop or
+  recreate a real table.
+
+### Phase 3 migration checkpoint (for the owner)
+
+1. Code committed; working tree clean; resolved database confirmed as
+   `vth_platform` by name, without printing credentials.
+2. A fresh backup of `vth_platform` taken by the owner.
+3. `php artisan migrate:status`: the 40 earlier migrations run and exactly
+   these 24 pending.
+4. `php artisan migrate --pretend` reviewed statement by statement (the
+   `CREATE TABLE`, index, CHECK and foreign-key statements of the 22 tables, the
+   one `institute_feature_states` CHECK replacement and the catalog inserts).
+5. A read-only baseline of row counts and per-table content hashes.
+6. Owner approval, then `php artisan migrate` (never `--force` against a shared
+   database).
+7. Read-only verification: 64 run, 0 pending; the 22 tables with their
+   generated columns, uniques, CHECKs and foreign keys; the new feature CHECK
+   present and the old one gone; catalog 7/48/52; the 22 new tables empty; all
+   other tables unchanged by content hash except `migrations`, `roles`,
+   `permissions` and `role_permissions`.
+8. Deployment settings before the library is used: `memory_limit` ≥ 256M for
+   uploads, the web-server body caps and one `VTH_CONTENT_MEDIA_ROOT` per
+   environment (`architecture.md`, runtime requirements).
+
 ### First-migration preflight (used in Phase 1C)
 
 1. Code committed and working tree clean.
@@ -388,7 +466,9 @@ Database-backed Pest files (`tests/Feature/IdentityAccess`,
 `tests/Feature/Institute`) opt in to `RefreshDatabase`, which the guard
 permits only there. Lock-contention tests
 (`tests/Feature/Institute/InstructorConcurrencyTest.php`,
-`tests/Feature/Institute/GuardianConcurrencyTest.php`) use
+`tests/Feature/Institute/GuardianConcurrencyTest.php`, the Academic,
+Curriculum, Content and content-staff concurrency tests and
+`PlatformAuthorityTest`) use
 `Tests\Support\CommittedTestData` instead: data is committed so a second
 connection can hold row locks, and every data table (not `migrations` or the
 access catalog) is emptied before and after each test.

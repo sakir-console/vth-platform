@@ -191,17 +191,15 @@ final class UpdateContentStaffRoles
 
     private function hasInstituteRecord(string $userId): bool
     {
+        // Locking reads, one per indexed user column: the target's users row
+        // is held FOR UPDATE, and an institute writer that committed a
+        // record while this transaction waited for it is invisible to the
+        // snapshot taken in step 1, but not to a locking read.
         foreach (self::INSTITUTE_RECORDS as $table => $columns) {
-            $exists = DB::table($table)
-                ->where(function ($query) use ($columns, $userId): void {
-                    foreach ($columns as $column) {
-                        $query->orWhere($column, $userId);
-                    }
-                })
-                ->exists();
-
-            if ($exists) {
-                return true;
+            foreach ($columns as $column) {
+                if (DB::table($table)->where($column, $userId)->limit(1)->sharedLock()->value($column) !== null) {
+                    return true;
+                }
             }
         }
 

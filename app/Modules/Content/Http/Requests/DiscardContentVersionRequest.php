@@ -3,6 +3,7 @@
 namespace App\Modules\Content\Http\Requests;
 
 use App\Modules\IdentityAccess\Access\PermissionKey;
+use App\Support\Text\CleansPlainTextInput;
 use Illuminate\Support\Facades\Gate;
 
 /**
@@ -12,9 +13,19 @@ use Illuminate\Support\Facades\Gate;
  */
 final class DiscardContentVersionRequest extends ContentVersionTransitionRequest
 {
+    use CleansPlainTextInput;
+
     public function authorize(): bool
     {
         return Gate::any([PermissionKey::PlatformContentAuthor->value, PermissionKey::PlatformContentReview->value]);
+    }
+
+    /**
+     * @return list<string>
+     */
+    protected function plainTextFields(): array
+    {
+        return ['reason'];
     }
 
     /**

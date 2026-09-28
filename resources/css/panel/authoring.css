@@ -21,6 +21,10 @@
 .authoring-textarea {
     min-height: 4.5rem;
 }
+/* While the save bar sticks to the viewport bottom, focusing a field scrolls it clear of the bar. */
+html:has(.authoring-savebar) {
+    scroll-padding-bottom: 6rem;
+}
 .authoring-savebar {
     position: sticky;
     bottom: 0;

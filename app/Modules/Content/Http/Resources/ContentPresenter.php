@@ -99,6 +99,53 @@ final class ContentPresenter
     }
 
     /**
+     * The titles of many versions in one query, by version id (every given
+     * id is present).
+     *
+     * @param  list<string>  $versionIds
+     * @return array<string, array{bn: string|null, en: string|null}>
+     */
+    public static function titles(array $versionIds): array
+    {
+        $titles = array_fill_keys($versionIds, ['bn' => null, 'en' => null]);
+
+        if ($versionIds === []) {
+            return $titles;
+        }
+
+        foreach (DB::table('content_version_translations')->whereIn('content_version_id', array_values(array_unique($versionIds)))->get(['content_version_id', 'locale', 'title']) as $row) {
+            if (in_array($row->locale, ['bn', 'en'], true)) {
+                $titles[(string) $row->content_version_id][$row->locale] = $row->title;
+            }
+        }
+
+        return $titles;
+    }
+
+    /**
+     * The variants of many versions in one query, by version id (every given
+     * id is present), each in the fixed order.
+     *
+     * @param  list<string>  $versionIds
+     * @return array<string, list<string>>
+     */
+    public static function variantsOf(array $versionIds): array
+    {
+        $used = array_fill_keys($versionIds, []);
+
+        if ($versionIds !== []) {
+            foreach (DB::table('content_blocks')->whereIn('content_version_id', array_values(array_unique($versionIds)))->distinct()->get(['content_version_id', 'variant']) as $row) {
+                $used[(string) $row->content_version_id][] = (string) $row->variant;
+            }
+        }
+
+        return array_map(
+            fn (array $variants): array => array_values(array_filter(Variant::values(), fn (string $variant): bool => in_array($variant, $variants, true))),
+            $used,
+        );
+    }
+
+    /**
      * @return list<string>
      */
     public static function conceptIds(string $versionId): array

@@ -24,6 +24,7 @@ const ROLES: readonly ConceptRole[] = ['taught', 'foundation'];
 const { t, locale } = useI18n();
 const { formatInteger } = useLocaleFormat();
 const announcement = ref('');
+const root = ref<HTMLElement | null>(null);
 
 function label(index: number): string {
     const concept = props.draft.concepts[index];
@@ -46,9 +47,17 @@ function add(): void {
 }
 
 function shift(index: number, delta: -1 | 1): void {
+    const concept = props.draft.concepts[index];
     const target = move(props.draft.concepts, index, delta);
 
-    if (target !== null) {
+    if (concept !== undefined && target !== null) {
+        // Vue re-inserts the moved row, which drops focus: keep it on the same button, or the other one at an end.
+        void nextTick(() => {
+            const row = root.value?.querySelector<HTMLElement>(`[data-row="${concept.uid}"]`);
+            const own = row?.querySelector<HTMLButtonElement>(`[data-move="${delta}"]`);
+            const other = row?.querySelector<HTMLButtonElement>(`[data-move="${-delta}"]`);
+            (own && !own.disabled ? own : other)?.focus();
+        });
         announce(
             t('curriculum.outline.moved', {
                 name: label(target),
@@ -66,6 +75,7 @@ function remove(index: number): void {
         const name = label(index);
         removeConcept(props.draft, concept.uid);
         announce(t('curriculum.concepts.removed', { name }));
+        void nextTick(() => root.value?.querySelector<HTMLElement>('[data-action="add-concept"]')?.focus());
     }
 }
 
@@ -73,7 +83,12 @@ const path = (n: number, rest: string) => `concepts.${n}${rest}`;
 </script>
 
 <template>
-    <section class="panel-card studio-editor-section" aria-labelledby="concepts-title" data-testid="concept-editor">
+    <section
+        ref="root"
+        class="panel-card studio-editor-section"
+        aria-labelledby="concepts-title"
+        data-testid="concept-editor"
+    >
         <h2 id="concepts-title" class="panel-card__title">{{ t('curriculum.concepts.title') }}</h2>
         <p class="panel-card__lede">{{ t('curriculum.concepts.lede') }}</p>
         <p class="sr-only" aria-live="polite" data-testid="concept-announcement">{{ announcement }}</p>
@@ -167,6 +182,7 @@ const path = (n: number, rest: string) => `concepts.${n}${rest}`;
                     type="button"
                     class="btn btn--ghost btn--sm"
                     :disabled="n === 0"
+                    data-move="-1"
                     :aria-label="t('curriculum.outline.moveUpNamed', { name: label(n) })"
                     @click="shift(n, -1)"
                 >
@@ -176,6 +192,7 @@ const path = (n: number, rest: string) => `concepts.${n}${rest}`;
                     type="button"
                     class="btn btn--ghost btn--sm"
                     :disabled="n === draft.concepts.length - 1"
+                    data-move="1"
                     :aria-label="t('curriculum.outline.moveDownNamed', { name: label(n) })"
                     @click="shift(n, 1)"
                 >
@@ -193,7 +210,7 @@ const path = (n: number, rest: string) => `concepts.${n}${rest}`;
         </fieldset>
 
         <div class="p-actions">
-            <button type="button" class="btn btn--ghost btn--sm" @click="add">
+            <button type="button" class="btn btn--ghost btn--sm" data-action="add-concept" @click="add">
                 {{ t('curriculum.concepts.add') }}
             </button>
         </div>

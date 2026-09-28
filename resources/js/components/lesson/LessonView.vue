@@ -4,7 +4,8 @@
  * its concepts, and its explanation variants as tabs. The whole lesson
  * carries its own `lang`, and a notice explains when it is shown in another
  * language than the interface (D-137). Author text is always rendered as
- * text, never as HTML.
+ * text, never as HTML. Interface labels inside the lesson carry the interface
+ * language, so a screen reader reads each part in its own language.
  */
 import '@css/panel/lesson.css';
 
@@ -56,7 +57,10 @@ function pages(start: number | null, end: number | null): string {
         : t('lessons.textbook.pages', { start: formatInteger(start), end: formatInteger(end) });
 }
 
-/** "Textbook · Chapter 4: title · topic · pages · Page 28 · Problem 3", from the pieces present. */
+/**
+ * "Textbook · Chapter 4: title · topic · pages · Page 28 · Problem 3", from the pieces present. Each piece
+ * has an interface label (`ui`, in the interface language) and/or author text (in the lesson's language).
+ */
 const context = computed(() => {
     const book = props.delivery.textbook;
 
@@ -64,20 +68,28 @@ const context = computed(() => {
         return [];
     }
 
-    return [
-        book.textbook_title,
+    const parts: { ui: string; text: string }[] = [
+        { ui: '', text: book.textbook_title },
         book.chapter
-            ? `${t(`curriculum.sectionTerms.${book.section_term}`, { number: formatInteger(book.chapter.number) })}: ${book.chapter.title}`
-            : '',
-        book.topic?.title ?? '',
-        pages(book.page_start, book.page_end),
-        book.exercise
-            ? t('lessons.textbook.exercise', {
-                  page: formatInteger(book.exercise.page_number),
-                  label: formatDigits(book.exercise.label),
-              })
-            : '',
-    ].filter((part) => part !== '');
+            ? {
+                  ui: t(`curriculum.sectionTerms.${book.section_term}`, { number: formatInteger(book.chapter.number) }),
+                  text: book.chapter.title,
+              }
+            : { ui: '', text: '' },
+        { ui: '', text: book.topic?.title ?? '' },
+        { ui: pages(book.page_start, book.page_end), text: '' },
+        {
+            ui: book.exercise
+                ? t('lessons.textbook.exercise', {
+                      page: formatInteger(book.exercise.page_number),
+                      label: formatDigits(book.exercise.label),
+                  })
+                : '',
+            text: '',
+        },
+    ];
+
+    return parts.filter((part) => part.ui !== '' || part.text !== '');
 });
 </script>
 
@@ -89,20 +101,25 @@ const context = computed(() => {
 
         <article class="lesson-article" :lang="delivery.locale">
             <header class="lesson-header">
-                <p class="lesson-kind">{{ t(`lessons.kinds.${delivery.kind}`) }}</p>
+                <p class="lesson-kind" :lang="locale">{{ t(`lessons.kinds.${delivery.kind}`) }}</p>
                 <h2 class="lesson-title">{{ delivery.title }}</h2>
                 <p v-if="delivery.summary" class="lesson-summary lesson-text">{{ delivery.summary }}</p>
                 <p v-if="context.length" class="lesson-context">
-                    <span class="sr-only">{{ t('lessons.textbook.label') }}: </span>
+                    <span class="sr-only" :lang="locale">{{ t('lessons.textbook.label') }}: </span>
                     <template v-for="(part, index) in context" :key="index"
-                        ><span v-if="index > 0" aria-hidden="true"> · </span><span>{{ part }}</span></template
+                        ><span v-if="index > 0" aria-hidden="true"> · </span
+                        ><span
+                            ><span v-if="part.ui" :lang="locale">{{ part.ui }}</span
+                            ><template v-if="part.ui && part.text">: </template
+                            ><template v-if="part.text">{{ part.text }}</template></span
+                        ></template
                     >
                 </p>
-                <p v-if="delivery.estimated_minutes" class="lesson-meta">
+                <p v-if="delivery.estimated_minutes" class="lesson-meta" :lang="locale">
                     {{ t('lessons.view.minutes', { count: formatInteger(delivery.estimated_minutes) }) }}
                 </p>
                 <div v-if="delivery.concepts.length" class="lesson-concepts">
-                    <p class="lesson-concepts__label">{{ t('lessons.view.concepts') }}</p>
+                    <p class="lesson-concepts__label" :lang="locale">{{ t('lessons.view.concepts') }}</p>
                     <ul class="lesson-chips">
                         <li v-for="concept in delivery.concepts" :key="concept.learning_concept_id" class="lesson-chip">
                             {{ concept.name || concept.key }}
@@ -111,7 +128,7 @@ const context = computed(() => {
                 </div>
             </header>
 
-            <p v-if="variants.length === 0" class="p-empty">{{ t('lessons.view.empty') }}</p>
+            <p v-if="variants.length === 0" class="p-empty" :lang="locale">{{ t('lessons.view.empty') }}</p>
             <template v-else>
                 <VariantTabs
                     v-if="variants.length > 1"
@@ -125,11 +142,19 @@ const context = computed(() => {
                     :key="entry.variant"
                     class="lesson-panel"
                     :role="variants.length > 1 ? 'tabpanel' : undefined"
-                    :aria-labelledby="variants.length > 1 ? `${idPrefix}-tab-${entry.variant}` : undefined"
-                    :aria-label="variants.length > 1 ? undefined : t(`lessons.variants.${entry.variant}`)"
+                    :aria-labelledby="
+                        variants.length > 1 ? `${idPrefix}-tab-${entry.variant}` : `${idPrefix}-name-${entry.variant}`
+                    "
                     :tabindex="variants.length > 1 ? 0 : undefined"
                     :hidden="entry.variant !== selected"
                 >
+                    <span
+                        v-if="variants.length === 1"
+                        :id="`${idPrefix}-name-${entry.variant}`"
+                        class="sr-only"
+                        :lang="locale"
+                        >{{ t(`lessons.variants.${entry.variant}`) }}</span
+                    >
                     <LessonBlock v-for="block in entry.blocks" :key="block.id" :block="block" />
                 </section>
             </template>

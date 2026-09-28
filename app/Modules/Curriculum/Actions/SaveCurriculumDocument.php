@@ -119,8 +119,9 @@ final class SaveCurriculumDocument
     /**
      * 1. Resolves every concept key to its registry row, creating missing
      * keys. Keys are inserted in key order with INSERT IGNORE, so a key
-     * committed meanwhile by another transaction is reused; only the rows
-     * this transaction created are audited.
+     * committed meanwhile by another transaction is reused (the keys are
+     * then re-read with a locking read, which sees it); only the rows this
+     * transaction created are audited.
      *
      * @return array<string, string> learning_concept_id by key
      */
@@ -152,7 +153,9 @@ final class SaveCurriculumDocument
             return $found;
         }
 
-        $resolved = DB::table('learning_concepts')->where('subject_id', $version->subject_id)->whereIn('key', $keys)->pluck('id', 'key')->all();
+        // A locking read: a key another transaction committed after this
+        // transaction's snapshot was taken is invisible to a plain read.
+        $resolved = DB::table('learning_concepts')->where('subject_id', $version->subject_id)->whereIn('key', $keys)->sharedLock()->pluck('id', 'key')->all();
 
         foreach ($generated as $key => $id) {
             if (($resolved[$key] ?? null) === $id) {

@@ -2,7 +2,8 @@
 /**
  * The published curriculum of a class subject: chapters, topics with their
  * textbook problems, concepts and lessons, then the lessons anchored to
- * concepts. Read-only; the tree carries the language it was delivered in.
+ * concepts. Read-only. Curriculum text carries the language it was delivered
+ * in; interface labels stay in the interface language.
  */
 import '@css/panel/lesson.css';
 
@@ -45,7 +46,7 @@ function exercises(topic: LibraryTopic): string {
 </script>
 
 <template>
-    <div class="library-tree" :lang="curriculum.locale">
+    <div class="library-tree">
         <section
             v-for="chapter in curriculum.chapters"
             :key="chapter.id"
@@ -56,7 +57,7 @@ function exercises(topic: LibraryTopic): string {
                 {{
                     t(`curriculum.sectionTerms.${curriculum.section_term}`, { number: formatInteger(chapter.number) })
                 }}:
-                {{ chapter.title }}
+                <span :lang="curriculum.locale">{{ chapter.title }}</span>
             </h2>
             <p v-if="pages(chapter.page_start, chapter.page_end)" class="library-meta">
                 {{ pages(chapter.page_start, chapter.page_end) }}
@@ -68,7 +69,9 @@ function exercises(topic: LibraryTopic): string {
                     class="library-topic"
                     :aria-labelledby="`topic-${topic.id}`"
                 >
-                    <h3 :id="`topic-${topic.id}`" class="library-topic__title">{{ topic.title }}</h3>
+                    <h3 :id="`topic-${topic.id}`" class="library-topic__title" :lang="curriculum.locale">
+                        {{ topic.title }}
+                    </h3>
                     <p v-if="pages(topic.page_start, topic.page_end)" class="library-meta">
                         {{ pages(topic.page_start, topic.page_end) }}
                     </p>
@@ -77,10 +80,12 @@ function exercises(topic: LibraryTopic): string {
                     </p>
                     <ul v-if="topic.concepts.length" class="lesson-chips" :aria-label="t('lessons.view.concepts')">
                         <li v-for="concept in topic.concepts" :key="concept.learning_concept_id" class="lesson-chip">
-                            {{ concept.name || concept.key }} ({{ t(`lessons.library.relations.${concept.relation}`) }})
+                            <span :lang="curriculum.locale">{{ concept.name || concept.key }}</span> ({{
+                                t(`lessons.library.relations.${concept.relation}`)
+                            }})
                         </li>
                     </ul>
-                    <LessonList :lessons="topic.lessons" :link-for="linkFor" />
+                    <LessonList :lessons="topic.lessons" :link-for="linkFor" :title-lang="curriculum.locale" />
                 </section>
             </div>
         </section>
@@ -100,7 +105,11 @@ function exercises(topic: LibraryTopic): string {
                     class="library-topic"
                     :aria-labelledby="`concept-${group.learning_concept_id}`"
                 >
-                    <h3 :id="`concept-${group.learning_concept_id}`" class="library-topic__title">
+                    <h3
+                        :id="`concept-${group.learning_concept_id}`"
+                        class="library-topic__title"
+                        :lang="curriculum.locale"
+                    >
                         {{ group.name || group.key }}
                     </h3>
                     <p v-if="group.role === 'foundation'" class="library-meta">
@@ -110,7 +119,7 @@ function exercises(topic: LibraryTopic): string {
                                 : t('lessons.library.foundation')
                         }}
                     </p>
-                    <LessonList :lessons="group.lessons" :link-for="linkFor" />
+                    <LessonList :lessons="group.lessons" :link-for="linkFor" :title-lang="curriculum.locale" />
                 </section>
             </div>
         </section>

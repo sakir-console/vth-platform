@@ -7,8 +7,9 @@ use Illuminate\Support\Facades\Schema;
 
 /**
  * Phase 3 (T22): the append-only history of a lesson version, with the same
- * four-eyes key as curriculum version events. Withdrawal needs a reason;
- * messages and reasons never enter the audit log.
+ * four-eyes key as curriculum version events. Withdrawal needs a reason; a
+ * stored message is never empty. Messages and reasons never enter the audit
+ * log.
  */
 return new class extends Migration
 {
@@ -33,7 +34,7 @@ return new class extends Migration
 
         DB::statement("alter table `content_version_events` add constraint `content_version_events_event_check` check (`event` in ('created', 'submitted', 'changes_requested', 'published', 'superseded', 'withdrawn', 'discarded'))");
         DB::statement("alter table `content_version_events` add constraint `content_version_events_four_eyes_check` check (`event` not in ('changes_requested', 'published') or `actor_user_id` <> `version_author_user_id`)");
-        DB::statement("alter table `content_version_events` add constraint `content_version_events_message_check` check ((`event` not in ('changes_requested', 'withdrawn') or `message` is not null) and (`event` <> 'discarded' or `actor_user_id` = `version_author_user_id` or `message` is not null))");
+        DB::statement("alter table `content_version_events` add constraint `content_version_events_message_check` check ((`message` is null or char_length(`message`) > 0) and (`event` not in ('changes_requested', 'withdrawn') or `message` is not null) and (`event` <> 'discarded' or `actor_user_id` = `version_author_user_id` or `message` is not null))");
     }
 
     public function down(): void

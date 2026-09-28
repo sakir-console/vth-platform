@@ -20,6 +20,7 @@ use App\Modules\Content\Models\ContentVersion;
 use App\Modules\Curriculum\Models\CurriculumTopic;
 use App\Modules\Curriculum\Models\CurriculumVersion;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 
 uses(RefreshDatabase::class);
 
@@ -243,4 +244,24 @@ it('lets a Global Admin view the coverage', function () {
 it('refuses a guest', function () {
     $this->getJson("/api/v1/admin/curricula/{$this->outline['curriculum']->id}/coverage")
         ->assertUnauthorized();
+});
+
+it('reads the coverage in a number of queries that does not grow with the lessons', function () {
+    $queries = function (int $lessons): int {
+        foreach (range(1, $lessons) as $i) {
+            coverageVersion(contentFor($this->outline['curriculum'], $this->author), $this->outline['version'], 'published', $this->outline['topics'][0], [Variant::Primary], $this->author, $this->reviewer);
+            coverageVersion(contentFor($this->outline['curriculum'], $this->author), $this->outline['version'], 'draft', $this->outline['topics'][1], [Variant::Primary, Variant::Drawing], $this->author, $this->reviewer);
+        }
+
+        actAs($this, $this->reviewer);
+        DB::flushQueryLog();
+        DB::enableQueryLog();
+        $this->getJson("/api/v1/admin/curricula/{$this->outline['curriculum']->id}/coverage")->assertOk();
+        $count = count(DB::getQueryLog());
+        DB::disableQueryLog();
+
+        return $count;
+    };
+
+    expect($queries(1))->toBe($queries(5));
 });

@@ -33,6 +33,8 @@
             "no": "না",
             "notProvided": "দেওয়া হয়নি",
             "choose": "বেছে নিন",
+            "chooseFile": "ফাইল বেছে নিন",
+            "noFileChosen": "কোনো ফাইল বেছে নেওয়া হয়নি",
             "search": "খুঁজুন",
             "applyFilters": "ফিল্টার করুন",
             "resetFilters": "সব ফিল্টার মুছুন",

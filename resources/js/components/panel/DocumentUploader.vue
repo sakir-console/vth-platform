@@ -8,6 +8,7 @@ import { useI18n } from 'vue-i18n';
 
 import type { DocumentLimits } from '@/api/institutes';
 
+import FileInput from './FileInput.vue';
 import FormField from './FormField.vue';
 
 const ACCEPTED = ['pdf', 'jpg', 'jpeg', 'png'];
@@ -20,12 +21,11 @@ const props = withDefaults(defineProps<{ limits: DocumentLimits; count: number; 
 const emit = defineEmits<{ upload: [file: File] }>();
 
 const { t } = useI18n();
-const input = ref<HTMLInputElement | null>(null);
+const input = ref<InstanceType<typeof FileInput> | null>(null);
 const file = ref<File | null>(null);
 const localError = ref('');
 
-function choose(event: Event): void {
-    const chosen = (event.target as HTMLInputElement).files?.[0] ?? null;
+function choose(chosen: File | null): void {
     localError.value = '';
     file.value = null;
 
@@ -54,9 +54,7 @@ function reset(): void {
     file.value = null;
     localError.value = '';
 
-    if (input.value !== null) {
-        input.value.value = '';
-    }
+    input.value?.clear();
 }
 
 defineExpose({ reset });
@@ -70,15 +68,13 @@ defineExpose({ reset });
             :label="t('applications.documents.choose')"
             :error="localError || error"
         >
-            <input
+            <FileInput
                 :id="id"
                 ref="input"
-                class="p-field__control"
-                type="file"
                 name="file"
                 accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png"
-                :aria-describedby="describedBy"
-                :aria-invalid="invalid ? 'true' : undefined"
+                :described-by="describedBy"
+                :invalid="invalid"
                 @change="choose"
             />
         </FormField>

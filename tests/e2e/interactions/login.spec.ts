@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 import { mockAccount, mockAuthApi } from '../support/auth-mocks';
+import { horizontalOverflow } from '../support/layout';
 
 /**
  * Password sign-in interface with a mocked API (no database). Full-stack
@@ -165,13 +166,84 @@ test.describe('password sign-in interface', () => {
                 await page.goto(url);
                 await page.locator('.auth-step').waitFor();
 
-                const overflow = await page.evaluate(
-                    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-                );
-                expect(overflow, `overflow on ${url} at ${width}px`).toBeLessThanOrEqual(0);
+                const { overflow, offenders } = await horizontalOverflow(page);
+                expect(overflow, `overflow on ${url} at ${width}px: ${offenders.join(', ')}`).toBeLessThanOrEqual(0);
             }
         }
 
         expect(problems).toEqual([]);
+    });
+
+    /*
+     * The intermittent /account overflow at 375px came from the account's
+     * block buttons: `.btn` never wraps, so a long label ("… — প্রতিষ্ঠানের
+     * প্যানেল", "অভিভাবক হিসেবে সন্তানের আবেদন করুন") set the min-content width
+     * of the single-column auth grid, and both panels grew past the viewport.
+     * The label only fits while Hind Siliguri is loaded; measured before the
+     * web font swaps in, the wider fallback font overflowed. These two cases
+     * make both triggers deterministic: no web font at all, and a long
+     * institute name with the web font.
+     */
+    test('auth pages have no horizontal overflow before the web font loads', async ({ page }) => {
+        await page.route('**/*.woff2', (route) => route.abort());
+        await page.setViewportSize({ width: 375, height: 900 });
+
+        for (const [url, signedIn] of [
+            ['/login', false],
+            ['/staff/login', false],
+            ['/account', true],
+            ['/account/password', true],
+        ] as const) {
+            await page.unrouteAll({ behavior: 'ignoreErrors' });
+            await page.route('**/*.woff2', (route) => route.abort());
+            await mockAuthApi(page, { signedIn });
+            await page.goto(url);
+            await page.locator('.auth-step').waitFor();
+
+            const { overflow, offenders } = await horizontalOverflow(page);
+            expect(
+                overflow,
+                `overflow on ${url} at 375px without the web font: ${offenders.join(', ')}`,
+            ).toBeLessThanOrEqual(0);
+        }
+    });
+
+    test('the account page has no horizontal overflow with a long institute name and identifier', async ({ page }) => {
+        const name = 'পাঠ পরীক্ষা বিদ্যালয় ও মহাবিদ্যালয় ১৩৫৫২৪৯';
+        const account = {
+            ...mockAccount({ display_name: 'পরীক্ষামূলক প্রধান শিক্ষক' }),
+            identities: [
+                {
+                    type: 'email',
+                    value: 'a.very.long.institute.head.address.without.breaks@example.invalid',
+                    masked: false,
+                    is_primary: true,
+                    verified: false,
+                },
+            ],
+            contexts: [
+                {
+                    type: 'institute',
+                    key: 'institute:01JMOCKINSTITUTE00000000000',
+                    institute_id: '01JMOCKINSTITUTE00000000000',
+                    membership_id: '01JMOCKMEMBERSHIP0000000000',
+                    institute_name: name,
+                    institute_name_en: null,
+                    roles: ['institute_admin', 'instructor'],
+                },
+            ],
+        } as unknown as ReturnType<typeof mockAccount>;
+
+        await mockAuthApi(page, { signedIn: true, account });
+
+        for (const width of [375, 320]) {
+            await page.setViewportSize({ width, height: 900 });
+            await page.goto('/account');
+            await expect(page.getByRole('link', { name: `${name} — প্রতিষ্ঠানের প্যানেল` })).toBeVisible();
+            await page.evaluate(() => document.fonts.ready);
+
+            const { overflow, offenders } = await horizontalOverflow(page);
+            expect(overflow, `overflow on /account at ${width}px: ${offenders.join(', ')}`).toBeLessThanOrEqual(0);
+        }
     });
 });

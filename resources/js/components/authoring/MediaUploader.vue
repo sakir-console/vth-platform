@@ -11,6 +11,7 @@ import { useI18n } from 'vue-i18n';
 
 import type { MediaAsset } from '@/api/content';
 import type { MediaKind } from '@/api/contentTypes';
+import FileInput from '@/components/panel/FileInput.vue';
 import FormField from '@/components/panel/FormField.vue';
 import PanelAlert from '@/components/panel/PanelAlert.vue';
 import { useContentApi } from '@/composables/useContentApi';
@@ -36,7 +37,7 @@ const { t } = useI18n();
 const api = useContentApi();
 const titleId = useId();
 
-const input = ref<HTMLInputElement | null>(null);
+const input = ref<InstanceType<typeof FileInput> | null>(null);
 const file = ref<File | null>(null);
 const label = ref('');
 const errors = ref<{ file?: string; label?: string }>({});
@@ -46,8 +47,8 @@ const busy = ref(false);
 
 const accept = computed(() => ACCEPT[props.kind ?? 'any']);
 
-function choose(event: Event): void {
-    file.value = (event.target as HTMLInputElement).files?.[0] ?? null;
+function choose(chosen: File | null): void {
+    file.value = chosen;
     errors.value = { ...errors.value, file: undefined };
     notice.value = '';
 }
@@ -89,9 +90,7 @@ function reset(): void {
     file.value = null;
     label.value = '';
 
-    if (input.value !== null) {
-        input.value.value = '';
-    }
+    input.value?.clear();
 }
 
 async function submit(): Promise<void> {
@@ -123,7 +122,7 @@ async function submit(): Promise<void> {
 </script>
 
 <template>
-    <form class="authoring-uploader" :aria-labelledby="titleId" novalidate @submit.prevent="submit">
+    <form class="authoring-uploader" :aria-labelledby="titleId" novalidate @submit.prevent.stop="submit">
         <h3 :id="titleId" class="authoring-uploader__title">
             {{
                 kind === 'image'
@@ -142,16 +141,14 @@ async function submit(): Promise<void> {
                 :hint="t('authoring.uploader.fileHint')"
                 :error="errors.file ?? ''"
             >
-                <input
+                <FileInput
                     :id="id"
                     ref="input"
-                    class="p-field__control"
-                    type="file"
                     name="file"
                     data-path="file"
                     :accept="accept"
-                    :aria-describedby="describedBy"
-                    :aria-invalid="invalid ? 'true' : undefined"
+                    :described-by="describedBy"
+                    :invalid="invalid"
                     @change="choose"
                 />
             </FormField>

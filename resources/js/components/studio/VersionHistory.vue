@@ -6,7 +6,7 @@
  */
 import '@css/panel/studio.css';
 
-import { computed, ref, shallowRef, useId } from 'vue';
+import { computed, ref, shallowRef, useId, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 
 import type { History, Paginated, VersionEvent } from '@/api/contentTypes';
@@ -35,6 +35,20 @@ const loading = ref(false);
 const error = ref('');
 
 const entries = computed(() => page.value?.data ?? props.history.entries);
+/** Requests started before the history last changed; their pages are stale. */
+let generation = 0;
+
+// A transition returns the version with its new history: a page loaded earlier ("Show all") no longer
+// lists every event, so the version's own latest events are shown again.
+watch(
+    () => props.history,
+    () => {
+        generation += 1;
+        page.value = null;
+        error.value = '';
+        loading.value = false;
+    },
+);
 
 function eventLabel(event: string): string {
     return EVENTS.includes(event) ? t(`studio.events.${event}`) : t('studio.events.unknown');
@@ -45,15 +59,24 @@ async function show(target: number): Promise<void> {
         return;
     }
 
+    const current = generation;
     loading.value = true;
     error.value = '';
 
     try {
-        page.value = await props.load(target);
+        const loaded = await props.load(target);
+
+        if (current === generation) {
+            page.value = loaded;
+        }
     } catch (failure) {
-        error.value = errorMessageOf(failure, t);
+        if (current === generation) {
+            error.value = errorMessageOf(failure, t);
+        }
     } finally {
-        loading.value = false;
+        if (current === generation) {
+            loading.value = false;
+        }
     }
 }
 </script>

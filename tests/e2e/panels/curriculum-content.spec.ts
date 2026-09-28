@@ -15,7 +15,7 @@ import {
     violations,
 } from '../support/full-stack';
 import { pngImage, silentMp3 } from '../support/media';
-import { capture, resetPhase, writeIndex } from '../support/screenshots';
+import { capture, overflowProblems, resetPhase, writeIndex } from '../support/screenshots';
 
 /**
  * Full-stack Phase 3 against vth_platform_test: content staff accounts, the
@@ -88,10 +88,14 @@ let lessonVersionPath = '';
 let contentId = '';
 let classSubjectPath = '';
 
-/** Captures from the top of the page, so the sticky header is not drawn over the content. */
+/**
+ * Captures from the top of the page, so the sticky header is not drawn over
+ * the content, and fails when the page scrolls horizontally at 1440 or 375 px.
+ */
 async function shot(page: Page, name: string, title: string, role: string) {
     await page.evaluate(() => window.scrollTo(0, 0));
-    await capture(page, { phase: PHASE, name, title, role });
+    const measurements = await capture(page, { phase: PHASE, name, title, role });
+    expect(overflowProblems(measurements), `horizontal overflow on "${name}"`).toEqual([]);
 }
 
 async function expectAccessible(page: Page) {
@@ -109,6 +113,42 @@ function heading(page: Page): Locator {
 
 function workflow(page: Page): Locator {
     return page.getByTestId('workflow-bar');
+}
+
+/**
+ * The sticky save bar must not hide the field being edited: with the page
+ * scrolled to the top, focusing a field below the fold scrolls it clear of the bar.
+ */
+async function expectFocusClearsSaveBar(page: Page, field: Locator) {
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await field.focus();
+    const fieldBox = await field.boundingBox();
+    const barBox = await page.locator('.studio-savebar, .authoring-savebar').first().boundingBox();
+    expect(fieldBox).not.toBeNull();
+    expect(barBox).not.toBeNull();
+    expect(fieldBox!.y + fieldBox!.height, 'the focused field ends above the save bar').toBeLessThanOrEqual(barBox!.y);
+    await page.evaluate(() => window.scrollTo(0, 0));
+}
+
+/** At 375 px every prerequisite concept select keeps a usable width (not squeezed to one letter). */
+async function expectUsablePrerequisitesOnPhone(page: Page) {
+    const previous = page.viewportSize();
+    await page.setViewportSize({ width: 375, height: 900 });
+
+    try {
+        const widths = await page
+            .locator('[data-testid="prerequisite-table"] tbody select')
+            .evaluateAll((selects) => selects.map((select) => select.getBoundingClientRect().width));
+        expect(widths.length).toBeGreaterThan(0);
+
+        for (const width of widths) {
+            expect(width, 'prerequisite select width at 375 px').toBeGreaterThanOrEqual(200);
+        }
+    } finally {
+        if (previous !== null) {
+            await page.setViewportSize(previous);
+        }
+    }
 }
 
 /** Opens a workflow dialog, optionally fills its text, confirms, and waits for it to close. */
@@ -527,6 +567,8 @@ test.describe('Phase 3 curriculum and content (full stack)', () => {
             page.getByText('পূর্বশর্তগুলো একটি চক্র তৈরি করেছে; কোনো ধারণা নিজের পূর্বশর্ত হতে পারে না।'),
         ).toBeVisible();
         await expectAccessible(page);
+        await expectUsablePrerequisitesOnPhone(page);
+        await expectFocusClearsSaveBar(page, conceptRows(page).last().locator('textarea').last());
         await shot(page, 'curriculum-prerequisite-cycle', 'A prerequisite cycle is refused at save', AUTHOR_ROLE);
 
         await page
@@ -579,6 +621,11 @@ test.describe('Phase 3 curriculum and content (full stack)', () => {
         await expect(queued).toContainText(OFFERING);
         await expect(queued).toContainText(STAFF_NAME);
         await expectAccessible(page);
+        // A button-link in a table keeps the button's white label (not the table link colour).
+        await expect(queued.getByRole('link', { name: `${OFFERING} পর্যালোচনা করুন` })).toHaveCSS(
+            'color',
+            'rgb(255, 255, 255)',
+        );
         await shot(page, 'review-queue', 'Review queue: the submitted Class 3 Mathematics version', REVIEWER_ROLE);
 
         await queued.getByRole('link', { name: `${OFFERING} পর্যালোচনা করুন` }).click();
@@ -680,6 +727,11 @@ test.describe('Phase 3 curriculum and content (full stack)', () => {
         const preview = list.locator('li').filter({ hasText: IMAGE_LABEL }).locator('img');
         await expect.poll(() => preview.evaluate((element: HTMLImageElement) => element.naturalWidth)).toBe(64);
         await expectAccessible(page);
+        // The file control speaks the interface language, not the browser's "Choose File / No file chosen".
+        const fileControl = page.locator('.p-file');
+        await expect(fileControl.locator('.p-file__button')).toHaveText('ফাইল বেছে নিন');
+        await expect(fileControl.getByTestId('file-name')).toHaveText('কোনো ফাইল বেছে নেওয়া হয়নি');
+        await expect(page.getByLabel('ফাইল', { exact: true })).toHaveAttribute('type', 'file');
         await shot(page, 'media-library', 'Media library: the uploaded image (WebP) and recording', DUAL_ROLE);
     });
 
@@ -777,6 +829,14 @@ test.describe('Phase 3 curriculum and content (full stack)', () => {
         await expect(variantPanel(page, 'primary').locator('fieldset.authoring-block')).toHaveCount(7);
         await expect(page.getByText('৭টি ব্লক')).toBeVisible();
         await expectAccessible(page);
+        await expectFocusClearsSaveBar(
+            page,
+            variantPanel(page, 'primary')
+                .locator('fieldset.authoring-block')
+                .last()
+                .locator('textarea:visible, input:visible, select:visible')
+                .last(),
+        );
         await shot(
             page,
             'lesson-editor-primary',
@@ -997,6 +1057,8 @@ test.describe('Phase 3 curriculum and content (full stack)', () => {
         await page.goto(`${classSubjectPath}/lessons/${contentId}`);
         await expect(page.locator('article.lesson-article').getByRole('heading', { level: 2 })).toHaveText(LESSON);
         expect(await page.evaluate(() => window.matchMedia('(prefers-color-scheme: dark)').matches)).toBe(true);
+        // Native controls (the audio player) follow the dark theme.
+        await expect(page.locator('article.lesson-article audio').first()).toHaveCSS('color-scheme', 'dark');
         await expectAccessible(page);
         await shot(page, 'library-lesson-dark', 'Library lesson in the dark theme', INSTITUTE_ROLE);
     });

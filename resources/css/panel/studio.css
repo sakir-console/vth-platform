@@ -35,6 +35,8 @@
 .studio-inline { display: flex; flex-wrap: wrap; align-items: end; gap: var(--sp-3); }
 .studio-inline > .p-field { flex: 1 1 10rem; }
 .studio-textarea { min-height: 4.5rem; }
+/* While the save bar sticks to the viewport bottom, focusing a field scrolls it clear of the bar. */
+html:has(.studio-savebar) { scroll-padding-bottom: 6rem; }
 .studio-savebar {
   position: sticky; bottom: 0; z-index: 1;
   display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-3);
@@ -55,6 +57,29 @@
 .studio-coverage__lessons { display: grid; gap: .5rem; }
 .studio-gap { font-size: var(--fs-sm); font-weight: 600; color: var(--warning-text); }
 
+/*
+ * The prerequisite edges: a table on wide screens. On a phone each edge
+ * becomes a stacked card with visible labels, so both concept selects keep the
+ * full width instead of being squeezed to a single letter. The selects carry
+ * their own aria-label, so the visual labels are hidden from assistive tech.
+ */
+.studio-edges-table__label { display: none; }
+.studio-edges-table .p-field__control { min-width: 10rem; }
+
 @media (max-width: 640px) {
   .studio-savebar { position: static; }
+
+  .studio-edges-table, .studio-edges-table tbody, .studio-edges-table tr, .studio-edges-table td { display: block; }
+  .studio-edges-table thead {
+    position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+    overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+  }
+  .studio-edges-table tr { display: grid; gap: var(--sp-3); padding: var(--sp-4); }
+  .studio-edges-table tbody tr + tr { border-top: 1px solid var(--line); }
+  .studio-edges-table td { padding: 0; border: 0; }
+  .studio-edges-table .p-field__control { min-width: 0; }
+  .studio-edges-table__label {
+    display: block; margin-bottom: .35rem;
+    font-size: var(--fs-xs); font-weight: 700; color: var(--text-2);
+  }
 }

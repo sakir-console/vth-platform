@@ -8,7 +8,12 @@ import { type RouteLocationRaw, RouterLink } from 'vue-router';
 import type { LibraryLessonSummary } from '@/api/library';
 import { useLocaleFormat } from '@/composables/useLocaleFormat';
 
-defineProps<{ lessons: LibraryLessonSummary[]; linkFor: (contentId: string) => RouteLocationRaw }>();
+defineProps<{
+    lessons: LibraryLessonSummary[];
+    linkFor: (contentId: string) => RouteLocationRaw;
+    /** The language of the lesson titles, when it differs from the interface. */
+    titleLang?: string;
+}>();
 
 const { t } = useI18n();
 const { formatInteger, formatDigits } = useLocaleFormat();
@@ -44,7 +49,7 @@ function details(lesson: LibraryLessonSummary): string {
 <template>
     <ul v-if="lessons.length" class="library-lessons">
         <li v-for="lesson in lessons" :key="lesson.content_id" class="library-lesson">
-            <RouterLink :to="linkFor(lesson.content_id)">{{ lesson.title }}</RouterLink>
+            <RouterLink :to="linkFor(lesson.content_id)" :lang="titleLang">{{ lesson.title }}</RouterLink>
             <span class="library-meta">{{ details(lesson) }}</span>
         </li>
     </ul>

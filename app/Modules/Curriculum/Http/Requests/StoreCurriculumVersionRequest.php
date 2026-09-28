@@ -4,6 +4,7 @@ namespace App\Modules\Curriculum\Http\Requests;
 
 use App\Modules\Curriculum\Enums\SectionTerm;
 use App\Modules\IdentityAccess\Access\PermissionKey;
+use App\Support\Text\CleansPlainTextInput;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
@@ -14,9 +15,19 @@ use Illuminate\Validation\Rule;
  */
 final class StoreCurriculumVersionRequest extends FormRequest
 {
+    use CleansPlainTextInput;
+
     public function authorize(): bool
     {
         return Gate::allows(PermissionKey::PlatformCurriculumAuthor->value);
+    }
+
+    /**
+     * @return list<string>
+     */
+    protected function plainTextFields(): array
+    {
+        return ['textbook_edition', 'textbook_title.bn', 'textbook_title.en'];
     }
 
     /**

@@ -5,11 +5,14 @@ import { DEFAULT_LOCALE, isSupportedLocale, LOCALE_TAGS } from '@/i18n';
 /**
  * Dates from the API are ISO 8601 in UTC; they are shown in Bangladesh time
  * with Bengali digits in Bangla. File sizes use the same number locale.
+ * Bangla times use the 24-hour clock: the bn locale data has no Bangla
+ * day-period words, so a 12-hour Bangla time would end in an English "PM".
  */
 export function useDateFormat() {
     const { locale } = useI18n();
 
-    const tag = () => LOCALE_TAGS[isSupportedLocale(locale.value) ? locale.value : DEFAULT_LOCALE].intl;
+    const current = () => (isSupportedLocale(locale.value) ? locale.value : DEFAULT_LOCALE);
+    const tag = () => LOCALE_TAGS[current()].intl;
 
     function formatDateTime(value: string | null | undefined): string {
         if (!value) {
@@ -20,6 +23,7 @@ export function useDateFormat() {
             dateStyle: 'medium',
             timeStyle: 'short',
             timeZone: 'Asia/Dhaka',
+            ...(current() === 'bn' ? { hourCycle: 'h23' as const } : {}),
         }).format(new Date(value));
     }
 

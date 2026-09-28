@@ -42,7 +42,7 @@ final class SubmitContentVersion
 
             $snapshot = ContentSnapshot::load($version);
             $this->locks->media(ContentSnapshot::mediaIds($snapshot));
-            $problems = ContentProblems::forVersion($version, $snapshot);
+            $problems = ContentProblems::forVersion($version, $snapshot, lockCurrent: true);
 
             if ($problems['problem_count'] > 0) {
                 throw new RefusedRequest(ApiErrorCode::ContentVersionIncomplete, 422, $problems);

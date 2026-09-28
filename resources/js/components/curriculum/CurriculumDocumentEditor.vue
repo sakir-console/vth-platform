@@ -6,12 +6,13 @@
  */
 import '@css/panel/studio.css';
 
-import { computed } from 'vue';
+import { computed, shallowRef, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 
 import type { SectionTerm } from '@/api/contentTypes';
 import PanelAlert from '@/components/panel/PanelAlert.vue';
 import { useLocaleFormat } from '@/composables/useLocaleFormat';
+import { type AnchoredError, anchorErrors, placeErrors } from '@/utils/errorAnchors';
 
 import ConceptTableEditor from './ConceptTableEditor.vue';
 import type { CurriculumDraft } from './draft';
@@ -36,11 +37,26 @@ const TERMS: readonly SectionTerm[] = ['chapter', 'unit', 'lesson'];
 const { t } = useI18n();
 const { formatNumber } = useLocaleFormat();
 
-const errorCount = computed(() => Object.keys(props.errors).length);
+/*
+ * Server errors address chapters, topics, exercises, concepts and
+ * prerequisites by index. They are anchored to those rows when they arrive
+ * and shown at the rows' current positions, so an error follows its row when
+ * rows are moved, added or removed (and goes away with a removed row).
+ */
+const anchored = shallowRef<AnchoredError[]>([]);
+watch(
+    () => props.errors,
+    (errors) => {
+        anchored.value = anchorErrors(errors, props.draft);
+    },
+    { immediate: true, flush: 'sync' },
+);
+const fieldErrors = computed(() => placeErrors(anchored.value, props.draft));
+const errorCount = computed(() => Object.keys(fieldErrors.value).length);
 </script>
 
 <template>
-    <form class="studio-editor" novalidate data-testid="curriculum-editor" @submit.prevent="emit('save')">
+    <form class="studio-editor" novalidate data-testid="curriculum-editor" @submit.prevent.self="emit('save')">
         <PanelAlert
             v-if="errorCount > 0"
             :message="t('curriculum.editor.errorSummary', { count: formatNumber(errorCount) })"
@@ -55,7 +71,7 @@ const errorCount = computed(() => Object.keys(props.errors).length);
                     :hint="t('curriculum.fields.editionHint')"
                     name="textbook_edition"
                     :maxlength="40"
-                    :error="errors.textbook_edition"
+                    :error="fieldErrors.textbook_edition"
                 />
                 <div class="p-field">
                     <label class="p-field__label" for="curriculum-section-term">{{
@@ -72,7 +88,9 @@ const errorCount = computed(() => Object.keys(props.errors).length);
                             {{ t(`curriculum.sectionTermNames.${term}`) }}
                         </option>
                     </select>
-                    <span id="curriculum-section-term-error" class="p-field__error">{{ errors.section_term }}</span>
+                    <span id="curriculum-section-term-error" class="p-field__error">{{
+                        fieldErrors.section_term
+                    }}</span>
                 </div>
                 <DraftInput
                     v-model="draft.page_count"
@@ -80,14 +98,14 @@ const errorCount = computed(() => Object.keys(props.errors).length);
                     name="page_count"
                     numeric
                     optional
-                    :error="errors.page_count"
+                    :error="fieldErrors.page_count"
                 />
                 <DraftInput
                     v-model="draft.textbook_title.bn"
                     :label="t('curriculum.fields.textbookTitleBn')"
                     name="textbook_title_bn"
                     :maxlength="150"
-                    :error="errors['textbook_title.bn']"
+                    :error="fieldErrors['textbook_title.bn']"
                 />
                 <DraftInput
                     v-model="draft.textbook_title.en"
@@ -96,14 +114,14 @@ const errorCount = computed(() => Object.keys(props.errors).length);
                     lang="en"
                     optional
                     :maxlength="150"
-                    :error="errors['textbook_title.en']"
+                    :error="fieldErrors['textbook_title.en']"
                 />
             </div>
         </section>
 
-        <OutlineEditor :draft="draft" :errors="errors" />
-        <ConceptTableEditor :draft="draft" :errors="errors" />
-        <PrerequisiteTable :draft="draft" :errors="errors" :cycle="cycle" />
+        <OutlineEditor :draft="draft" :errors="fieldErrors" />
+        <ConceptTableEditor :draft="draft" :errors="fieldErrors" />
+        <PrerequisiteTable :draft="draft" :errors="fieldErrors" :cycle="cycle" />
 
         <div class="studio-savebar">
             <p class="p-note" role="status">

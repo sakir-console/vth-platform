@@ -3,6 +3,7 @@
 namespace App\Modules\Content\Http\Requests;
 
 use App\Modules\IdentityAccess\Access\PermissionKey;
+use App\Support\Text\CleansPlainTextInput;
 
 /**
  * A reviewer sends a lesson version in review back to its author with a
@@ -10,9 +11,19 @@ use App\Modules\IdentityAccess\Access\PermissionKey;
  */
 final class RequestContentChangesRequest extends ContentVersionTransitionRequest
 {
+    use CleansPlainTextInput;
+
     protected function permission(): PermissionKey
     {
         return PermissionKey::PlatformContentReview;
+    }
+
+    /**
+     * @return list<string>
+     */
+    protected function plainTextFields(): array
+    {
+        return ['message'];
     }
 
     /**

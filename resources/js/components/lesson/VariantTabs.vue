@@ -12,7 +12,7 @@ import type { Variant } from '@/api/contentTypes';
 const props = defineProps<{ variants: Variant[]; modelValue: Variant; idPrefix: string }>();
 const emit = defineEmits<{ 'update:modelValue': [variant: Variant] }>();
 
-const { t } = useI18n();
+const { t, locale } = useI18n();
 
 function select(index: number): void {
     const variant = props.variants[index];
@@ -43,7 +43,7 @@ function onKeydown(event: KeyboardEvent, index: number): void {
 </script>
 
 <template>
-    <div class="lesson-tabs" role="tablist" :aria-label="t('lessons.view.variantsLabel')">
+    <div class="lesson-tabs" role="tablist" :aria-label="t('lessons.view.variantsLabel')" :lang="locale">
         <button
             v-for="(variant, index) in variants"
             :id="`${idPrefix}-tab-${variant}`"

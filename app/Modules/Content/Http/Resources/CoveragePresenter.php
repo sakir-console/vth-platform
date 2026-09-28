@@ -69,7 +69,20 @@ final class CoveragePresenter
 
         $contentIds = array_keys(array_merge(...array_values($byTopic), ...array_values($openByLineage), ...array_values($byConcept)));
         $contents = Content::query()->whereKey($contentIds)->get()->keyBy('id');
-        $lessons = fn (array $ids): array => self::lessons(array_keys($ids), $contents, $published, $open, $current->id);
+        $latest = self::latestVersionIds($contents->keys()->all());
+        $titles = ContentPresenter::titles(array_values($latest));
+        $listed = [];
+
+        foreach ($contents->keys() as $contentId) {
+            foreach ([$published->get($contentId), $open->get($contentId)] as $version) {
+                if ($version instanceof ContentVersion) {
+                    $listed[] = $version->id;
+                }
+            }
+        }
+
+        $variants = ContentPresenter::variantsOf($listed);
+        $lessons = fn (array $ids): array => self::lessons(array_keys($ids), $contents, $published, $open, $current->id, $latest, $titles, $variants);
 
         $topics = [];
 
@@ -107,9 +120,12 @@ final class CoveragePresenter
      * @param  Collection<string, Content>  $contents
      * @param  Collection<string, ContentVersion>  $published
      * @param  Collection<string, ContentVersion>  $open
+     * @param  array<string, string>  $latest  latest version id by content id
+     * @param  array<string, array{bn: string|null, en: string|null}>  $titles  by version id
+     * @param  array<string, list<string>>  $variants  by version id
      * @return list<array<string, mixed>>
      */
-    private static function lessons(array $contentIds, Collection $contents, Collection $published, Collection $open, string $currentId): array
+    private static function lessons(array $contentIds, Collection $contents, Collection $published, Collection $open, string $currentId, array $latest, array $titles, array $variants): array
     {
         sort($contentIds, SORT_STRING);
         $rows = [];
@@ -127,16 +143,16 @@ final class CoveragePresenter
             $rows[] = [
                 'content_id' => $id,
                 'kind' => $content->kind->value,
-                'title' => ContentPresenter::title(self::latestVersionId($id)),
+                'title' => $titles[$latest[$id] ?? ''] ?? ['bn' => null, 'en' => null],
                 'published' => $live === null ? null : [
                     'version_id' => $live->id,
-                    'variants' => ContentPresenter::variants($live->id),
+                    'variants' => $variants[$live->id] ?? [],
                     'outdated' => $live->curriculum_version_id !== $currentId,
                 ],
                 'open' => $draft === null ? null : [
                     'version_id' => $draft->id,
                     'status' => $draft->status->value,
-                    'variants' => ContentPresenter::variants($draft->id),
+                    'variants' => $variants[$draft->id] ?? [],
                 ],
             ];
         }
@@ -145,13 +161,29 @@ final class CoveragePresenter
     }
 
     /**
-     * The latest version that is not discarded (the latest one if all are).
+     * The latest version that is not discarded (the latest one if all are)
+     * of each content, in one query.
+     *
+     * @param  list<string>  $contentIds
+     * @return array<string, string> version id by content id
      */
-    public static function latestVersionId(string $contentId): string
+    public static function latestVersionIds(array $contentIds): array
     {
-        return (string) ContentVersion::query()->where('content_id', $contentId)
+        if ($contentIds === []) {
+            return [];
+        }
+
+        $latest = [];
+        $rows = ContentVersion::query()->whereIn('content_id', $contentIds)
             ->orderByRaw('status = ? asc', [ContentVersionStatus::Discarded->value])
             ->orderByDesc('version_number')
-            ->value('id');
+            ->toBase()
+            ->get(['id', 'content_id']);
+
+        foreach ($rows as $row) {
+            $latest[(string) $row->content_id] ??= (string) $row->id;
+        }
+
+        return $latest;
     }
 }

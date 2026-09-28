@@ -80,7 +80,7 @@ final class ReviewContentVersion
 
                 $snapshot = ContentSnapshot::load($version);
                 $this->locks->media(ContentSnapshot::mediaIds($snapshot));
-                $current = AnchorMapper::current($version->curriculum_id);
+                $current = AnchorMapper::current($version->curriculum_id, lock: true);
 
                 if ($current === null || $current->id !== $version->curriculum_version_id) {
                     throw new RefusedRequest(ApiErrorCode::ContentVersionCurriculumOutdated, 409, ['current_curriculum_version_id' => $current?->id]);
@@ -92,7 +92,7 @@ final class ReviewContentVersion
                     throw new RefusedRequest(ApiErrorCode::ContentVersionDocumentChanged, 409);
                 }
 
-                $problems = ContentProblems::forVersion($version, $snapshot);
+                $problems = ContentProblems::forVersion($version, $snapshot, lockCurrent: true);
 
                 if ($problems['problem_count'] > 0) {
                     throw new RefusedRequest(ApiErrorCode::ContentVersionIncomplete, 422, $problems);

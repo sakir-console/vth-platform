@@ -44,7 +44,7 @@ final class CreateContent
         return $this->transaction->run(function () use ($actor, $curriculumId, $kind, $anchor, $topicId, $exerciseId, $conceptIds, $title): ContentVersion {
             $this->locks->recheck($actor, PermissionKey::PlatformContentAuthor);
             $curriculum = $this->locks->curriculum($curriculumId);
-            $current = AnchorMapper::current($curriculum->id) ?? throw new RefusedRequest(ApiErrorCode::CurriculumVersionNoPublished, 422);
+            $current = AnchorMapper::current($curriculum->id, lock: true) ?? throw new RefusedRequest(ApiErrorCode::CurriculumVersionNoPublished, 422);
 
             $errors = [];
             $topic = null;

@@ -35,6 +35,7 @@ const RELATIONS: readonly TopicConceptRelation[] = ['introduces', 'practises'];
 const { t, locale } = useI18n();
 const { formatInteger } = useLocaleFormat();
 const announcement = ref('');
+const root = ref<HTMLElement | null>(null);
 
 function chapterLabel(chapter: DraftChapter, index: number): string {
     const number = parseNumber(chapter.number) ?? index + 1;
@@ -59,6 +60,24 @@ function focusField(name: string): void {
     void nextTick(() => document.querySelector<HTMLElement>(`[data-row="${name}"] input`)?.focus());
 }
 
+/**
+ * After a move, focus stays on the same button of the moved row (Vue re-inserts
+ * the row, which drops focus), or on its other move button at an end.
+ */
+function focusMove(row: string, delta: -1 | 1): void {
+    void nextTick(() => {
+        const actions = root.value?.querySelector<HTMLElement>(`[data-row="${row}"] > [data-actions]`);
+        const own = actions?.querySelector<HTMLButtonElement>(`[data-move="${delta}"]`);
+        const other = actions?.querySelector<HTMLButtonElement>(`[data-move="${-delta}"]`);
+        (own && !own.disabled ? own : other)?.focus();
+    });
+}
+
+/** After a removal, focus moves to the button that adds a row of the same kind. */
+function focusButton(selector: string): void {
+    void nextTick(() => root.value?.querySelector<HTMLElement>(selector)?.focus());
+}
+
 function addChapter(): void {
     const numbers = props.draft.chapters.map((chapter) => parseNumber(chapter.number) ?? 0);
     const chapter = emptyChapter(Math.max(0, ...numbers) + 1);
@@ -79,6 +98,7 @@ function moveChapter(index: number, delta: -1 | 1): void {
                 total: formatInteger(props.draft.chapters.length),
             }),
         );
+        focusMove(chapter.uid, delta);
     }
 }
 
@@ -87,6 +107,7 @@ function removeChapter(index: number): void {
 
     if (chapter !== undefined) {
         announce(t('curriculum.outline.removed', { name: chapterLabel(chapter, index) }));
+        focusButton('[data-action="add-chapter"]');
     }
 }
 
@@ -109,6 +130,7 @@ function moveTopic(chapter: DraftChapter, index: number, delta: -1 | 1): void {
                 total: formatInteger(chapter.topics.length),
             }),
         );
+        focusMove(topic.uid, delta);
     }
 }
 
@@ -117,7 +139,18 @@ function removeTopic(chapter: DraftChapter, index: number): void {
 
     if (topic !== undefined) {
         announce(t('curriculum.outline.removed', { name: topicLabel(topic, index) }));
+        focusButton(`[data-row="${chapter.uid}"] [data-action="add-topic"]`);
     }
+}
+
+function removeExercise(topic: DraftTopic, index: number): void {
+    topic.exercises.splice(index, 1);
+    focusButton(`[data-row="${topic.uid}"] [data-action="add-exercise"]`);
+}
+
+function removeLink(topic: DraftTopic, index: number): void {
+    topic.concepts.splice(index, 1);
+    focusButton(`[data-row="${topic.uid}"] [data-action="add-link"]`);
 }
 
 function addLink(topic: DraftTopic): void {
@@ -129,7 +162,12 @@ const topicPath = (c: number, m: number, rest = '') => `chapters.${c}.topics.${m
 </script>
 
 <template>
-    <section class="panel-card studio-editor-section" aria-labelledby="outline-title" data-testid="outline-editor">
+    <section
+        ref="root"
+        class="panel-card studio-editor-section"
+        aria-labelledby="outline-title"
+        data-testid="outline-editor"
+    >
         <h2 id="outline-title" class="panel-card__title">{{ t('curriculum.outline.title') }}</h2>
         <p class="panel-card__lede">{{ t('curriculum.outline.lede') }}</p>
         <p class="sr-only" aria-live="polite" data-testid="outline-announcement">{{ announcement }}</p>
@@ -192,11 +230,12 @@ const topicPath = (c: number, m: number, rest = '') => `chapters.${c}.topics.${m
                     :error="errors[path(c, '.title.en')]"
                 />
             </div>
-            <div class="p-actions">
+            <div class="p-actions" data-actions>
                 <button
                     type="button"
                     class="btn btn--ghost btn--sm"
                     :disabled="c === 0"
+                    data-move="-1"
                     :aria-label="t('curriculum.outline.moveUpNamed', { name: chapterLabel(chapter, c) })"
                     @click="moveChapter(c, -1)"
                 >
@@ -206,6 +245,7 @@ const topicPath = (c: number, m: number, rest = '') => `chapters.${c}.topics.${m
                     type="button"
                     class="btn btn--ghost btn--sm"
                     :disabled="c === draft.chapters.length - 1"
+                    data-move="1"
                     :aria-label="t('curriculum.outline.moveDownNamed', { name: chapterLabel(chapter, c) })"
                     @click="moveChapter(c, 1)"
                 >
@@ -214,6 +254,7 @@ const topicPath = (c: number, m: number, rest = '') => `chapters.${c}.topics.${m
                 <button
                     type="button"
                     class="btn btn--ghost btn--sm"
+                    data-action="remove-row"
                     :aria-label="t('curriculum.outline.removeNamed', { name: chapterLabel(chapter, c) })"
                     @click="removeChapter(c)"
                 >
@@ -292,7 +333,7 @@ const topicPath = (c: number, m: number, rest = '') => `chapters.${c}.topics.${m
                             type="button"
                             class="btn btn--ghost btn--sm"
                             :aria-label="t('curriculum.outline.removeExercise', { position: formatInteger(k + 1) })"
-                            @click="topic.exercises.splice(k, 1)"
+                            @click="removeExercise(topic, k)"
                         >
                             {{ t('curriculum.outline.remove') }}
                         </button>
@@ -301,6 +342,7 @@ const topicPath = (c: number, m: number, rest = '') => `chapters.${c}.topics.${m
                         <button
                             type="button"
                             class="btn btn--ghost btn--sm"
+                            data-action="add-exercise"
                             @click="topic.exercises.push(emptyExercise())"
                         >
                             {{ t('curriculum.outline.addExercise') }}
@@ -360,7 +402,7 @@ const topicPath = (c: number, m: number, rest = '') => `chapters.${c}.topics.${m
                             type="button"
                             class="btn btn--ghost btn--sm"
                             :aria-label="t('curriculum.outline.removeLink', { position: formatInteger(j + 1) })"
-                            @click="topic.concepts.splice(j, 1)"
+                            @click="removeLink(topic, j)"
                         >
                             {{ t('curriculum.outline.remove') }}
                         </button>
@@ -370,6 +412,7 @@ const topicPath = (c: number, m: number, rest = '') => `chapters.${c}.topics.${m
                             type="button"
                             class="btn btn--ghost btn--sm"
                             :disabled="draft.concepts.length === 0"
+                            data-action="add-link"
                             @click="addLink(topic)"
                         >
                             {{ t('curriculum.outline.addLink') }}
@@ -377,11 +420,12 @@ const topicPath = (c: number, m: number, rest = '') => `chapters.${c}.topics.${m
                     </div>
                 </div>
 
-                <div class="p-actions">
+                <div class="p-actions" data-actions>
                     <button
                         type="button"
                         class="btn btn--ghost btn--sm"
                         :disabled="m === 0"
+                        data-move="-1"
                         :aria-label="t('curriculum.outline.moveUpNamed', { name: topicLabel(topic, m) })"
                         @click="moveTopic(chapter, m, -1)"
                     >
@@ -391,6 +435,7 @@ const topicPath = (c: number, m: number, rest = '') => `chapters.${c}.topics.${m
                         type="button"
                         class="btn btn--ghost btn--sm"
                         :disabled="m === chapter.topics.length - 1"
+                        data-move="1"
                         :aria-label="t('curriculum.outline.moveDownNamed', { name: topicLabel(topic, m) })"
                         @click="moveTopic(chapter, m, 1)"
                     >
@@ -399,6 +444,7 @@ const topicPath = (c: number, m: number, rest = '') => `chapters.${c}.topics.${m
                     <button
                         type="button"
                         class="btn btn--ghost btn--sm"
+                        data-action="remove-row"
                         :aria-label="t('curriculum.outline.removeNamed', { name: topicLabel(topic, m) })"
                         @click="removeTopic(chapter, m)"
                     >
@@ -408,14 +454,14 @@ const topicPath = (c: number, m: number, rest = '') => `chapters.${c}.topics.${m
             </fieldset>
 
             <div class="p-actions">
-                <button type="button" class="btn btn--ghost btn--sm" @click="addTopic(chapter)">
+                <button type="button" class="btn btn--ghost btn--sm" data-action="add-topic" @click="addTopic(chapter)">
                     {{ t('curriculum.outline.addTopic') }}
                 </button>
             </div>
         </fieldset>
 
         <div class="p-actions">
-            <button type="button" class="btn btn--ghost btn--sm" @click="addChapter">
+            <button type="button" class="btn btn--ghost btn--sm" data-action="add-chapter" @click="addChapter">
                 {{
                     t('curriculum.outline.addChapter', { term: t(`curriculum.sectionTermNames.${draft.section_term}`) })
                 }}

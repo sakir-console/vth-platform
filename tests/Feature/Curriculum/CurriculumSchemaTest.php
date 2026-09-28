@@ -304,6 +304,8 @@ it('refuses events that break four-eyes, miss a message or name another author',
     expectRefused(fn () => rawEvent($version, $author->id, 'published'));
     expectRefused(fn () => rawEvent($version, $reviewer->id, 'changes_requested'));
     expectRefused(fn () => rawEvent($version, $reviewer->id, 'discarded'));
+    expectRefused(fn () => rawEvent($version, $reviewer->id, 'changes_requested', ['message' => '']));
+    expectRefused(fn () => rawEvent($version, $reviewer->id, 'discarded', ['message' => '']));
     expectRefused(fn () => rawEvent($version, $reviewer->id, 'created', ['version_author_user_id' => $reviewer->id]));
     expectRefused(fn () => rawEvent($version, $reviewer->id, 'withdrawn', ['message' => 'Curricula are never withdrawn.']));
 

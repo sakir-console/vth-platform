@@ -253,6 +253,9 @@ it('refuses content events that break four-eyes, miss a message or name another 
     refusedByDatabase(fn () => $event($this->reviewer->id, 'changes_requested'));
     refusedByDatabase(fn () => $event($this->reviewer->id, 'withdrawn'));
     refusedByDatabase(fn () => $event($this->author->id, 'withdrawn'));
+    refusedByDatabase(fn () => $event($this->reviewer->id, 'withdrawn', ['message' => '']));
+    refusedByDatabase(fn () => $event($this->reviewer->id, 'changes_requested', ['message' => '']));
+    refusedByDatabase(fn () => $event($this->reviewer->id, 'discarded', ['message' => '']));
     refusedByDatabase(fn () => $event($this->reviewer->id, 'discarded'));
     refusedByDatabase(fn () => $event($this->reviewer->id, 'created', ['version_author_user_id' => $this->reviewer->id]));
     refusedByDatabase(fn () => $event($this->reviewer->id, 'archived'));

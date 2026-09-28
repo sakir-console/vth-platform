@@ -3,6 +3,7 @@
 namespace App\Modules\Curriculum\Http\Requests;
 
 use App\Modules\IdentityAccess\Access\PermissionKey;
+use App\Support\Text\CleansPlainTextInput;
 use Illuminate\Support\Facades\Gate;
 
 /**
@@ -12,6 +13,8 @@ use Illuminate\Support\Facades\Gate;
  */
 final class DiscardCurriculumVersionRequest extends CurriculumVersionPinRequest
 {
+    use CleansPlainTextInput;
+
     protected function permission(): PermissionKey
     {
         return PermissionKey::PlatformCurriculumAuthor;
@@ -20,6 +23,14 @@ final class DiscardCurriculumVersionRequest extends CurriculumVersionPinRequest
     public function authorize(): bool
     {
         return Gate::any([PermissionKey::PlatformCurriculumAuthor->value, PermissionKey::PlatformCurriculumReview->value]);
+    }
+
+    /**
+     * @return list<string>
+     */
+    protected function plainTextFields(): array
+    {
+        return ['reason'];
     }
 
     /**

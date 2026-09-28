@@ -98,7 +98,7 @@ function dimensions(asset: MediaAsset): string {
                 {{ kind === 'image' ? t('authoring.media.pickImage') : t('authoring.media.pickAudio') }}
             </h2>
 
-            <form class="authoring-picker__search" role="search" novalidate @submit.prevent="apply">
+            <form class="authoring-picker__search" role="search" novalidate @submit.prevent.stop="apply">
                 <FormField v-slot="{ id }" :label="t('authoring.media.search')">
                     <input
                         :id="id"

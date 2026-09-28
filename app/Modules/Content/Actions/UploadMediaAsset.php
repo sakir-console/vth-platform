@@ -14,6 +14,7 @@ use App\Support\Audit\AuditRecorder;
 use App\Support\Database\ConcurrentTransaction;
 use App\Support\Text\PlainText;
 use Illuminate\Contracts\Filesystem\Filesystem;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Throwable;
@@ -22,8 +23,9 @@ use Throwable;
  * Stores one normalised media file in three steps (spec §5.11, D-055),
  * because the database and the filesystem cannot share a transaction:
  *
- * 1. Reserve: re-check the author permission, refuse when the library would
- *    exceed its total size (503), insert an "uploading" row at {kind}/{id}.
+ * 1. Reserve, under a named lock that serialises reservations: re-check the
+ *    author permission, refuse when the library would exceed its total size
+ *    (503), insert an "uploading" row at {kind}/{id}.
  * 2. Write the normalised bytes outside any transaction; a failure removes
  *    the reservation (503).
  * 3. Finalise: re-check, lock the reservation, mark it stored and audit. A
@@ -81,7 +83,43 @@ final class UploadMediaAsset
         return (string) config('vth.content.media.disk');
     }
 
+    /**
+     * The name of the named lock that serialises reservations, one per
+     * database (MySQL named locks are server-wide).
+     */
+    public static function quotaLockName(): string
+    {
+        return substr('vth_content_media_quota:'.DB::connection()->getDatabaseName(), 0, 64);
+    }
+
+    /**
+     * Reservations are serialised by a named lock taken before the
+     * transaction starts, so the size check reads every reservation
+     * committed before it (a plain read inside the transaction would use a
+     * snapshot) and two uploads can never both pass the check. The lock
+     * waits as long as a row lock would; a timeout answers 409.
+     */
     private function reserve(User $actor, InspectedMedia $inspected, string $label): MediaAsset
+    {
+        $lock = self::quotaLockName();
+        $acquired = DB::selectOne('select get_lock(?, @@session.innodb_lock_wait_timeout) as acquired', [$lock]);
+
+        if ((int) ($acquired->acquired ?? 0) !== 1) {
+            throw new RefusedRequest(ApiErrorCode::Conflict, 409);
+        }
+
+        try {
+            return $this->reserveUnderLock($actor, $inspected, $label);
+        } finally {
+            try {
+                DB::selectOne('select release_lock(?) as released', [$lock]);
+            } catch (Throwable) {
+                // The lock is released when the connection closes.
+            }
+        }
+    }
+
+    private function reserveUnderLock(User $actor, InspectedMedia $inspected, string $label): MediaAsset
     {
         return $this->transaction->run(function () use ($actor, $inspected, $label): MediaAsset {
             $this->authority->recheck($actor, PermissionKey::PlatformContentAuthor);

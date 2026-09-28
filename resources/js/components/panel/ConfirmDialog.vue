@@ -53,7 +53,7 @@ function onKeydown(event: KeyboardEvent): void {
             <p v-if="text" :id="textId">{{ text }}</p>
             <PanelAlert v-if="error" :message="error" />
 
-            <form class="p-form" novalidate @submit.prevent="emit('confirm')">
+            <form class="p-form" novalidate @submit.prevent.stop="emit('confirm')">
                 <slot />
                 <div class="p-actions">
                     <button

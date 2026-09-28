@@ -4,12 +4,16 @@ VTH (Virtual Tutorial Home) is a curriculum-aligned digital tutor for primary
 students in Bangladesh, starting with NCTB Class 3. This document describes the
 technical shape of the platform and is updated at the end of every phase.
 
-**Current phase:** 2 — academic structure and assignments (implemented,
-migrated on `vth_platform` as batch 6, awaiting the owner's acceptance).
-Phases 1A (foundation), 1B (design migration, see `docs/design-migration.md`),
-1C (password authentication), 1D-A (Global Admin, institute registration and
-approval), 1D-B (instructors), 1D-C (students and guardians), 1D-D (feature
-control and delegation) and 1E (panel usability) are accepted.
+**Current phase:** 3 — curriculum and content (implemented; its 24
+migrations have run only on `vth_platform_test` and wait for the owner's
+migration checkpoint on `vth_platform`; awaiting the owner's approval).
+Phase 2 (academic structure and assignments) ran on `vth_platform` as batch 6;
+the owner's instruction of 2026-09-26 to continue waived its acceptance as a
+precondition of Phase 3 (D-121). Phases 1A (foundation), 1B (design migration,
+see `docs/design-migration.md`), 1C (password authentication), 1D-A (Global
+Admin, institute registration and approval), 1D-B (instructors), 1D-C
+(students and guardians), 1D-D (feature control and delegation) and 1E (panel
+usability) are accepted.
 
 ## System overview
 
@@ -70,6 +74,14 @@ app/
                              guardian accounts, guardian and student workspaces
     Access/ Actions/ Console/ Documents/ Enums/ Http/{Controllers,Middleware,Requests,Resources}/
     Models/ Policies/ Rules/ Support/ routes/api_v1.php, InstituteServiceProvider
+  Modules/Academic/          2: catalog, sessions, classes, sections, subjects, enrolments,
+                             instructor assignments (3: InstructorClassScope)
+  Modules/Curriculum/        3: curricula, versions, outline, concept registry, prerequisites,
+                             review workflow; Contracts/ReportsCurriculumUsage (the only extension point)
+  Modules/Content/           3: lessons and refreshers, versions, blocks (Blocks/BlockSchema),
+                             media library (Media/), coverage, institute library, delivery
+  Support/Text/              3: PlainText (cleaning), CleansPlainTextInput (Form Requests)
+  Support/Hashing/           3: CanonicalJson (document hashes)
 bootstrap/app.php            routing, middleware, exception rendering
 config/vth.php               locales, API version, auth, platform, institute, instructor and guardian limits
 lang/{bn,en}/                backend messages (api, auth, institutes, instructors, guardians, validation, web)
@@ -95,8 +107,8 @@ docs/                        architecture, conventions, decisions, handoff
 | IdentityAccess | 1C, 1D-A, 1D-C | users, identities, sessions and tokens, permission catalog, platform and account roles, student usernames, account access description |
 | Institute | 1D-A, 1D-B, 1D-C | institute applications and documents, institutes, memberships and their roles, institute directory, instructor applications, instructor accounts and workspace, student applications, guardian–student links, student and guardian accounts and workspaces |
 | Academic | 2 | sessions, academic levels, sections, subjects, assignments, enrolments |
-| Curriculum | 3 | curricula, versions, chapters, topics, learning concepts |
-| Content | 3 | content, versions, blocks, media, scopes, review and publishing |
+| Curriculum | 3 | curricula per catalog offering, versions (draft → in review → published → superseded, or discarded), chapters, topics, textbook exercises, the per-subject concept registry, version concepts, topic–concept links and the prerequisite graph; never imports `Content` (D-142) |
+| Content | 3 | lessons and refreshers, versions with five variants, blocks and their translations, the media library, coverage, lesson placement, the institute library and lesson delivery |
 | Learning | 4 | lesson player progress, confusion records, mastery, remediation |
 | Assessment | 5 | questions, misconceptions, assessments, attempts |
 | Analytics | 5 | reporting read models |
@@ -150,8 +162,12 @@ Exceptions become the error envelope (`api-conventions.md`).
   and institute context and institute permission helpers). Temporary and
   first passwords are never stored in Pinia or browser storage.
 - **i18n**: namespaces `common`, `home`, `auth`, `meta`, `panel`,
-  `applications`, `admin`, `institute`, `instructors`, `guardians`; Bangla source, English secondary,
-  Bangla fallback. Division and district keys are shared with the API
+  `applications`, `admin`, `institute`, `instructors`, `guardians`,
+  `features`, `academics` and (Phase 3) `studio`, `curriculum`, `authoring`,
+  `lessons`, `staff`; Bangla source, English secondary, Bangla fallback.
+  Since Phase 3 every `locales/<locale>/*.json` file is registered by glob,
+  and every `router/areas/*.ts` route module likewise, so a new namespace or
+  route area needs no edit to a shared file (D-144). Division and district keys are shared with the API
   (`resources/js/content/bd-locations.json`).
 - **API client**: the only HTTP entry point (JSON or multipart), same-origin
   credentials, XSRF header, `Accept-Language`, errors normalised to `ApiError`.
@@ -581,6 +597,169 @@ assignment writes through the session row, following the extended lock order
 `enrollment.roll_taken`. `AcademicConcurrencyTest` proves these on a second
 connection with a one-second lock timeout.
 
+## Curriculum and content (Phase 3)
+
+Curriculum and lessons are **platform data**, written only by platform
+content staff and read by institutes as published material (D-122). Students
+and guardians get lessons in Phase 4. Decisions D-121…D-148.
+
+**Content staff (IdentityAccess).** Two platform roles, `content_author` and
+`content_reviewer`; one account may hold both (D-123). A Global Admin creates
+each staff account with a required email and a 16-character temporary
+password (72 hours, shown once with `no-store`) and never elevates an existing
+account (D-124). Role changes are pinned to a SHA-256 `revision` of the
+target's content-role rows and apply only to content-staff accounts; a grant
+also needs an active account with no institute-side record (membership,
+application, account role or guardian link, in any status). Those records are
+read with locking reads under the target's `users` lock, so an institute
+writer that committed while the grant waited is seen. Every other target gets
+the identical 422 `platform_role.target_ineligible`. Removing the last active
+content role ends the account's sessions and tokens. Global Admins keep
+read-only oversight (`platform.curriculum.view`, `platform.content.view`) and
+no authoring or review permission.
+
+**`PlatformAuthority::recheck`.** Every Phase 3 platform writer re-reads,
+inside its transaction, the actor's `users` row and active platform role
+assignments with shared locks and re-evaluates the permission (D-125), so a
+suspension or revocation committed earlier is seen and one committed later
+waits.
+
+**Curriculum (Curriculum module).** One curriculum per catalog offering
+(`academic_level_subjects`), with versions `draft → in_review → published →
+superseded`, or `discarded` (D-127). One open and one current version per
+curriculum are enforced by generated unique columns. A version holds the
+textbook edition, the section term (`chapter`, `unit`, `lesson`) and title,
+chapters, topics, structured textbook exercises (page and label, D-130),
+version concepts with their role and names, topic–concept links (at most one
+introducing topic per concept, D-129) and an acyclic prerequisite graph. The
+concept registry `learning_concepts` holds only an immutable key per subject
+(D-128); Phase 4 mastery keys on its id. A new draft copies the current
+version and keeps each chapter, topic and exercise `lineage_id`.
+
+**Lessons (Content module).** A content item is a `lesson` or `refresher`
+anchored to a `topic` or to `concept`s (D-134). All five variants (`primary`,
+`simpler_words`, `drawing`, `real_life`, `small_steps`) live in one version and
+are reviewed together; "explain it again" follows that fixed order. Blocks
+are one of seven structured types with per-type schemas
+(`Content\Blocks\BlockSchema`); all text is plain text (never HTML or
+markdown) and is cleaned by `App\Support\Text\PlainText` before it is stored
+and, in Form Requests, before it is validated (`CleansPlainTextInput`), so a
+length rule counts what is stored. Versions follow `draft → in_review →
+published → superseded`, `published → withdrawn` (emergency takedown, reason
+required), or `discarded`.
+
+**Whole-document saves (D-131).** The outline and the lesson are each saved
+with one PUT pinned to `version`. The server applies a diff keyed by stable
+row ids: kept rows are updated in place, new rows inserted with a
+server-issued `lineage_id`, missing rows deleted. A structural pre-check
+refuses oversized or too deeply nested documents at their path before any
+validation rule is built, and `LimitRequestBody` refuses bodies above 4 MiB
+with 413.
+
+**Review (D-132, D-133).** Only a version's author edits, submits or discards
+it as owner; nobody requests changes on or publishes a version they wrote
+(Actions and database CHECKs on versions and events). Submit stores the
+canonical document SHA-256 (`CanonicalJson`) and freezes the version; publish
+recomputes it and refuses a changed document with 409. Problems (what keeps a
+draft from being submitted) are listed on every draft read and re-run at
+submit and publish. Review messages and reasons live in the event tables,
+visible to all content staff, and never enter the audit log (D-145).
+
+**Pinning and placement (D-136).** A lesson pins the curriculum's current
+published version. Every draft save and new version re-pins it: the topic and
+exercise by lineage, concepts by `learning_concept_id`; a topic whose lineage
+is gone answers 422 `content_version.anchor_unavailable`. Submit and publish
+require the pin to be current (`curriculum_outdated`). A published lesson
+pinned to an older version stays placed under the current topic of the same
+lineage, or the same concept, until that lineage or concept is gone
+(`LessonPlacement`). The staff coverage view lists, per topic and concept of
+the current version, the lessons placed or open for it with the variants they
+fill (D-140).
+
+**Language (D-137).** Translations live in `(parent_id, locale)` tables.
+Bangla is required at submit and is the fallback; English is all-or-nothing
+per version, including English narration for every audio block. Delivery uses
+the request language only when the version is complete in it. The lesson and
+the curriculum tree resolve their language independently; author text carries
+that language as `lang`, interface labels keep the interface language.
+
+**Media (D-138).** A shared private library (`media_assets`). PNG and JPEG
+images (≤ 5 MB, ≤ 4096 px a side, ≤ 16,777,216 px) are decoded with GD and
+re-encoded to WebP (lossless for PNG, quality 82 for JPEG), longest side ≤ 1600
+px, all metadata dropped and originals not kept. MP3 audio keeps only its chain
+of valid MPEG frames. Uploads follow the three steps of D-055 (reserve,
+write outside the transaction, finalise); reservations are serialised by a
+named lock (`vth_content_media_quota:<database>`), so the library total
+(`vth.content.media.max_total_bytes`) cannot be exceeded by concurrent
+uploads. Streams are authorised on every request (`private, no-cache`, ETag =
+SHA-256, single Range) and have no public or signed URL. `vth:content-media:clean`
+(hourly) removes stale reservations and old unreferenced files; stored media
+are never removed in Phase 3.
+
+**Institute library (D-139).** Feature `content_library` (on by default): the
+Institute Admin reads the class subjects of the institute's draft and active
+sessions (`institute.content_library.view`), an instructor only their own
+active assignments in the active session, re-resolved on every request
+through `Academic\Support\InstructorClassScope` (`institute.assigned_content.view`).
+Both also need `academics`. Only the current published curriculum version and
+placed published lessons are shown; lesson media resolve through the
+placement, so draft media are never reachable. List endpoints batch their
+per-lesson reads (titles, variants) so the number of queries does not grow with
+the number of placed lessons.
+
+**Route names.** Phase 3 routes are named `api.v1.<area>.<resource>.<action>`
+(for example `api.v1.admin.content-versions.publish`,
+`api.v1.institutes.content-library.lessons.show`); earlier modules keep their
+existing names.
+
+**Lock order (D-141, extending D-119).**
+
+```
+users (ascending id) → platform_role_assignments (ascending id)
+   ─┬─ institute chain (D-119): institute_applications → … → account_role_assignments
+    └─ content chain: curricula → curriculum_versions → curriculum_chapters → curriculum_topics
+                      → curriculum_exercises → learning_concepts → curriculum_version_concepts
+                      → curriculum_topic_concepts → curriculum_concept_prerequisites → contents
+                      → content_versions → content_blocks → content_block_translations → media_assets
+```
+
+No writer takes locks in both chains after `users` and
+`platform_role_assignments`; library reads take no locks. Curriculum drafts
+and publishes lock the `curricula` row FOR UPDATE; lesson writers lock it
+shared, then `contents` (new version, publish) and the version FOR UPDATE, then
+referenced media shared. Content-staff role changes lock the actor (shared) and
+the target (FOR UPDATE) `users` rows in ascending id order.
+
+**Locking reads after a lock wait.** Writers run at MySQL's default REPEATABLE
+READ, and the authority re-check's plain read fixes the transaction's
+snapshot before the writer waits for its other locks. Any row another
+transaction may have committed while the writer waited is therefore read with
+a locking read (`sharedLock()` / `lockForUpdate()`), which returns the latest
+committed row: the current curriculum version in every lesson writer
+(`AnchorMapper::current(…, lock: true)`, `ContentProblems` with
+`lockCurrent`), the open-version check, source and next `version_number` of a
+new lesson version, the registry re-select after `INSERT IGNORE`, and the
+institute-side records of a content-staff grant. The concurrency tests commit
+the competing change on a second connection right after the writer's
+snapshot to prove each of these.
+
+**Runtime requirements (deployment; no local setting is changed).**
+
+- `memory_limit` ≥ 256M for `POST /api/v1/admin/media`: decoding the largest
+  accepted image needs one 64 MiB truecolour copy plus the scaled copy; PHP's
+  default 128M ends such an upload with a 500.
+- A web-server request-body cap: at most 8 MB on `/api/v1/admin/media` and
+  4.5 MB on the two document PUT routes (`…/curriculum-versions/{id}/document`,
+  `…/content-versions/{id}/document`). `LimitRequestBody` checks
+  `Content-Length`, but PHP has already read the body by then.
+- One `VTH_CONTENT_MEDIA_ROOT` per environment, never shared between
+  environments or with another disk (the default is
+  `storage/app/private/content-media`). The cleanup only ever touches
+  `{image|audio}/{ULID}` paths, but a shared root would mix two databases'
+  media.
+- The scheduler must run (`vth:content-media:clean` is hourly).
+- Malware scanning (`scan_status = not_scanned`) is required before production.
+
 ## Documents (Phase 1D-A)
 
 - PDF, JPG/JPEG, PNG; at most 5 MB each; 5 active files per application
@@ -654,7 +833,8 @@ only; no endpoint):
 
 `routes/console.php` schedules `sanctum:prune-expired --hours=24` (daily),
 `model:prune` for `LoginHistory` (daily, 180-day retention) and
-`vth:institute-documents:clean` (hourly), each without overlapping.
+`vth:institute-documents:clean` (hourly) and, since Phase 3,
+`vth:content-media:clean` (hourly), each without overlapping.
 
 The schedule runs only when the server's scheduler calls Laravel every minute.
 This is configured by the server operator, not by project tooling:
@@ -678,7 +858,7 @@ This is configured by the server operator, not by project tooling:
 | Production build | Vite | `npm run build` |
 | Browser: design parity, interactions, routes, accessibility | Playwright + axe | `npm run build && npm run test:e2e` |
 | Browser: full-stack password sign-in (test database) | Playwright | `npm run test:e2e -- --project=auth` |
-| Browser: institute, instructor, guardian and student onboarding and panels (test database) | Playwright + axe | `npm run test:e2e -- --project=panels` |
+| Browser: institute, instructor, guardian and student onboarding and panels, academic structure, curriculum and content (test database) | Playwright + axe | `npm run test:e2e -- --project=panels` |
 
 Browser tests need the Chromium headless shell once: `npm run test:e2e:install`.
 They start a read-only server for `D:\VTH-Frontend` and `php artisan serve`

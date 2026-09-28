@@ -3,6 +3,8 @@ import { join, resolve } from 'node:path';
 
 import type { Page } from '@playwright/test';
 
+import { horizontalOverflow, type OverflowReport } from './layout';
+
 /**
  * Review screenshots for a phase, kept under storage/playwright/screenshots
  * (gitignored) so a person can cross-check each surface after a run. Every
@@ -30,6 +32,11 @@ export interface ManifestEntry {
     title: string;
     role: string;
     url: string;
+    width: number;
+}
+
+/** The horizontal overflow measured at one review width, for the caller to assert. */
+export interface CaptureMeasurement extends OverflowReport {
     width: number;
 }
 
@@ -70,11 +77,52 @@ async function settle(page: Page): Promise<void> {
     });
 }
 
+const UNSTUCK = 'data-capture-unstuck';
+
+/**
+ * A full-page capture keeps the layout viewport, so an element stuck to the
+ * bottom of the viewport (a sticky save bar) is drawn once at the first
+ * screen's bottom edge, over whatever sits there in the long image. For the
+ * capture only, every bottom-stuck sticky element is returned to its place in
+ * the flow (position: static); restoreBottomBars() puts the page back.
+ * Fixed overlays are left alone: they have no place in the flow.
+ */
+async function releaseBottomBars(page: Page): Promise<void> {
+    await page.evaluate((marker) => {
+        for (const element of document.querySelectorAll<HTMLElement>('body *')) {
+            const style = getComputedStyle(element);
+
+            if (style.position === 'sticky' && style.bottom !== 'auto' && style.top === 'auto') {
+                const previous = element.style.getPropertyValue('position');
+                const priority = element.style.getPropertyPriority('position');
+                element.setAttribute(marker, JSON.stringify([previous, priority]));
+                element.style.setProperty('position', 'static', 'important');
+            }
+        }
+    }, UNSTUCK);
+}
+
+async function restoreBottomBars(page: Page): Promise<void> {
+    await page.evaluate((marker) => {
+        for (const element of document.querySelectorAll<HTMLElement>(`[${marker}]`)) {
+            const [previous, priority] = JSON.parse(element.getAttribute(marker) ?? '["",""]') as [string, string];
+            element.removeAttribute(marker);
+
+            if (previous === '') {
+                element.style.removeProperty('position');
+            } else {
+                element.style.setProperty('position', previous, priority);
+            }
+        }
+    }, UNSTUCK);
+}
+
 /**
  * Saves full-page PNGs of the current page at each review width, as
  * phase-<N>/<NN>-<slug>-<width>.png, then restores the previous viewport.
+ * Returns the horizontal overflow measured at each width (asserted by the caller).
  */
-export async function capture(page: Page, options: CaptureOptions): Promise<void> {
+export async function capture(page: Page, options: CaptureOptions): Promise<CaptureMeasurement[]> {
     const dir = phaseDir(options.phase);
     mkdirSync(dir, { recursive: true });
 
@@ -83,23 +131,40 @@ export async function capture(page: Page, options: CaptureOptions): Promise<void
     const prefix = `${String(seq).padStart(2, '0')}-${slugify(options.name)}`;
     const previous = page.viewportSize();
     const url = new URL(page.url()).pathname;
+    const measurements: CaptureMeasurement[] = [];
 
     try {
         for (const width of SCREENSHOT_WIDTHS) {
             await page.setViewportSize({ width, height: SCREENSHOT_HEIGHT });
             await settle(page);
+            measurements.push({ width, ...(await horizontalOverflow(page)) });
+            await releaseBottomBars(page);
 
             const file = `${prefix}-${width}.png`;
             await page.screenshot({ path: join(dir, file), fullPage: true, animations: 'disabled', caret: 'hide' });
             manifest.push({ seq, file, title: options.title, role: options.role, url, width });
         }
     } finally {
+        await restoreBottomBars(page);
+
         if (previous !== null) {
             await page.setViewportSize(previous);
         }
     }
 
     writeFileSync(manifestPath(options.phase), `${JSON.stringify(manifest, null, 4)}\n`);
+
+    return measurements;
+}
+
+/** The widths at which a captured page scrolled horizontally, naming the elements wider than the viewport. */
+export function overflowProblems(measurements: CaptureMeasurement[]): string[] {
+    return measurements
+        .filter((measurement) => measurement.overflow > 0)
+        .map(
+            (measurement) =>
+                `${measurement.overflow}px overflow at ${measurement.width}px: ${measurement.offenders.join(', ')}`,
+        );
 }
 
 function escapeHtml(value: string): string {

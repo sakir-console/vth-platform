@@ -35,7 +35,7 @@ return new class extends Migration
 
         DB::statement("alter table `curriculum_version_events` add constraint `curriculum_version_events_event_check` check (`event` in ('created', 'submitted', 'changes_requested', 'published', 'superseded', 'discarded'))");
         DB::statement("alter table `curriculum_version_events` add constraint `curriculum_version_events_four_eyes_check` check (`event` not in ('changes_requested', 'published') or `actor_user_id` <> `version_author_user_id`)");
-        DB::statement("alter table `curriculum_version_events` add constraint `curriculum_version_events_message_check` check ((`event` <> 'changes_requested' or `message` is not null) and (`event` <> 'discarded' or `actor_user_id` = `version_author_user_id` or `message` is not null))");
+        DB::statement("alter table `curriculum_version_events` add constraint `curriculum_version_events_message_check` check ((`message` is null or char_length(`message`) > 0) and (`event` <> 'changes_requested' or `message` is not null) and (`event` <> 'discarded' or `actor_user_id` = `version_author_user_id` or `message` is not null))");
     }
 
     public function down(): void

@@ -24,6 +24,9 @@ use Illuminate\Validation\ValidationException;
  * Starts a new draft of a lesson (spec §5.2 "— → draft vN"). The curricula
  * row is locked shared and the contents row for update, so two drafts can
  * never start together (the open-version unique key is the backstop). The
+ * lesson's versions are read with locking reads once the contents row is
+ * held, so a version committed while this request waited is seen (the
+ * snapshot taken by the authority re-check predates it). The
  * source is the latest version that is not discarded (the latest one if all
  * are). The draft is re-pinned to the current curriculum version (§5.9):
  * a topic by lineage (or the topic the author chose), its exercise by
@@ -48,16 +51,18 @@ final class CreateContentVersion
 
                 $open = ContentVersion::query()->where('content_id', $content->id)
                     ->whereIn('status', [ContentVersionStatus::Draft->value, ContentVersionStatus::InReview->value])
+                    ->lockForUpdate()
                     ->value('id');
 
                 if ($open !== null) {
                     throw new RefusedRequest(ApiErrorCode::ContentVersionOpenExists, 422, ['open_version_id' => $open]);
                 }
 
-                $current = AnchorMapper::current($content->curriculum_id) ?? throw new RefusedRequest(ApiErrorCode::CurriculumVersionNoPublished, 422);
+                $current = AnchorMapper::current($content->curriculum_id, lock: true) ?? throw new RefusedRequest(ApiErrorCode::CurriculumVersionNoPublished, 422);
                 $source = ContentVersion::query()->where('content_id', $content->id)
                     ->orderByRaw('status = ? asc', [ContentVersionStatus::Discarded->value])
                     ->orderByDesc('version_number')
+                    ->lockForUpdate()
                     ->firstOrFail();
 
                 [$topic, $exercise] = $this->anchor($content->anchor, $source, $current->id, $topicId);
@@ -74,7 +79,7 @@ final class CreateContentVersion
                     'curriculum_version_id' => $current->id,
                     'curriculum_topic_id' => $topic,
                     'curriculum_exercise_id' => $exercise,
-                    'version_number' => ((int) ContentVersion::query()->where('content_id', $content->id)->max('version_number')) + 1,
+                    'version_number' => ((int) ContentVersion::query()->where('content_id', $content->id)->lockForUpdate()->max('version_number')) + 1,
                     'status' => ContentVersionStatus::Draft,
                     'page_start' => $source->page_start,
                     'page_end' => $source->page_end,
