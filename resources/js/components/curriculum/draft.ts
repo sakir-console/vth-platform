@@ -12,7 +12,7 @@ import type {
     TopicNode,
     VersionConcept,
 } from '@/api/curriculum';
-import type { ConceptRole, LocalizedText, SectionTerm, TopicConceptRelation } from '@/api/contentTypes';
+import type { ConceptRole, LocalizedText, Problem, SectionTerm, TopicConceptRelation } from '@/api/contentTypes';
 import { toLatinDigits } from '@/utils/digits';
 
 export interface DraftText {
@@ -312,4 +312,100 @@ export function conceptName(concept: DraftConcept | undefined, locale: string): 
     const name = locale === 'en' ? concept.name.en || concept.name.bn : concept.name.bn || concept.name.en;
 
     return name.trim() || concept.key;
+}
+
+/**
+ * The editor fields a submit problem is about, as document paths at the rows'
+ * current positions (the same paths server field errors use), so a refused
+ * submit can mark those fields invalid. Rows are found by their stored id;
+ * concepts, which the draft keys by `key`, through the version's concept
+ * list. A problem about the whole version (no chapters, no taught concept)
+ * or about a row that no longer exists names no field.
+ */
+export function problemFieldPaths(
+    problem: Problem,
+    version: Pick<CurriculumVersionDetail, 'concepts'>,
+    draft: CurriculumDraft,
+): string[] {
+    const chapterAt = (id: string) => draft.chapters.findIndex((chapter) => chapter.id === id);
+    const topicAt = (id: string): string | null => {
+        for (const [c, chapter] of draft.chapters.entries()) {
+            const m = chapter.topics.findIndex((topic) => topic.id === id);
+
+            if (m >= 0) {
+                return `chapters.${c}.topics.${m}`;
+            }
+        }
+
+        return null;
+    };
+    const exerciseAt = (id: string): string | null => {
+        for (const [c, chapter] of draft.chapters.entries()) {
+            for (const [m, topic] of chapter.topics.entries()) {
+                const k = topic.exercises.findIndex((exercise) => exercise.id === id);
+
+                if (k >= 0) {
+                    return `chapters.${c}.topics.${m}.exercises.${k}`;
+                }
+            }
+        }
+
+        return null;
+    };
+    const conceptAt = (id: string): string | null => {
+        const key = version.concepts.find((concept) => concept.learning_concept_id === id)?.key;
+        const n = key === undefined ? -1 : draft.concepts.findIndex((concept) => concept.key === key);
+
+        return n < 0 ? null : `concepts.${n}`;
+    };
+
+    let row: string | null = null;
+
+    if (problem.chapter_id !== undefined) {
+        const c = chapterAt(problem.chapter_id);
+        row = c < 0 ? null : `chapters.${c}`;
+    } else if (problem.topic_id !== undefined) {
+        row = topicAt(problem.topic_id);
+    } else if (problem.exercise_id !== undefined) {
+        row = exerciseAt(problem.exercise_id);
+    } else if (problem.learning_concept_id !== undefined) {
+        row = conceptAt(problem.learning_concept_id);
+    }
+
+    const at = (...fields: string[]) => (row === null ? [] : fields.map((field) => `${row}.${field}`));
+
+    switch (problem.code) {
+        case 'textbook_title_missing':
+            return ['textbook_title.bn'];
+        case 'chapter_title_missing':
+        case 'topic_title_missing':
+            return at('title.bn');
+        case 'concept_name_missing':
+            return at('name.bn');
+        case 'english_incomplete':
+            // Without a row id the problem is about the textbook title.
+            if (
+                problem.chapter_id === undefined &&
+                problem.topic_id === undefined &&
+                problem.learning_concept_id === undefined
+            ) {
+                return ['textbook_title.en'];
+            }
+
+            return at(problem.learning_concept_id !== undefined ? 'name.en' : 'title.en');
+        case 'chapter_pages_missing':
+        case 'topic_pages_missing':
+        case 'topic_outside_chapter':
+            return at('page_start', 'page_end');
+        case 'pages_beyond_page_count':
+            return at('page_end');
+        case 'exercise_outside_topic':
+            return at('page_number');
+        case 'topic_without_concepts':
+            return at('concepts');
+        case 'foundation_level_missing':
+            return at('level_number');
+        default:
+            return [];
+    }
 }

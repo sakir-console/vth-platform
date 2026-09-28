@@ -11,6 +11,7 @@ import { useI18n } from 'vue-i18n';
 
 import type { CurriculumVersionDetail } from '@/api/curriculum';
 import { useLocaleFormat } from '@/composables/useLocaleFormat';
+import { vScrollRegion } from '@/directives/scrollRegion';
 
 const props = defineProps<{ version: CurriculumVersionDetail }>();
 
@@ -125,7 +126,7 @@ function pages(start: number | null, end: number | null): string {
         <section class="panel-card" aria-labelledby="outline-view-concepts">
             <h2 id="outline-view-concepts" class="panel-card__title">{{ t('curriculum.concepts.title') }}</h2>
             <p v-if="version.concepts.length === 0" class="p-empty">{{ t('curriculum.concepts.empty') }}</p>
-            <div v-else class="data-table-wrap">
+            <div v-else v-scroll-region class="data-table-wrap">
                 <table class="data-table">
                     <caption class="sr-only">
                         {{

@@ -380,6 +380,12 @@ describe('lesson studio pages', () => {
         expect(wrapper.text()).not.toContain('This version is not complete in English');
         expect(wrapper.find('[role="tablist"]').exists()).toBe(true);
         expect(wrapper.get('article').attributes('lang')).toBe('bn');
+        // The language choice is a plain choice group inside a padded card (not a fieldset styled as the card).
+        const group = wrapper.get('[data-testid="preview-locale"]');
+        expect(group.element.tagName).toBe('FIELDSET');
+        expect(group.classes()).toEqual(['p-choice']);
+        expect(group.element.parentElement!.classList.contains('panel-card')).toBe(true);
+        expect(group.get('legend').text()).toBe('Language of the lesson');
 
         await wrapper.get('input[name="preview-locale"][value="bn"]').setValue(true);
         await settle();

@@ -339,6 +339,21 @@ reviewed).
 
 ## Open items
 
+- Phase 3 polish (done after `8837e89`): the concept coverage column was
+  mislabelled, not miscounted — it lists lessons made for the concept (spec
+  §5.9), so it is now "এই ধারণার জন্য আলাদা পাঠ" with an explanatory note;
+  Bengali list markers for Bangla lessons; one page-search layout; a scroll-edge
+  shadow shows that a table scrolls to hidden row actions on phones (all data
+  tables); no hover state in captures; Bangla file-size units; dark concept
+  chip; submit problems mark their fields; compact remove buttons and wider
+  title fields in the lesson editor.
+- Small visual backlog (cosmetic, found by the last visual review): a keyboard
+  focus ring in two captures (`capture()` should blur the active element);
+  stacked page-search buttons at 375px are shorter than the input; the media
+  upload hint still says "এমবি" beside "কিলোবাইট"; the institute sidebar does
+  not mark the current item on nested routes (pre-existing); text inputs in
+  mixed filter cards sit about 4px lower than selects. Roll numbers stay in the
+  digits they were typed with by design (D-103).
 - Unexplained intermittent failure of `a11y › staff sign-in (light)` in one
   full `e2e` run (see results above); keep the trace if it recurs.
 - **Resolved (Phase 3 visual fixes):** the intermittent `/account` overflow at

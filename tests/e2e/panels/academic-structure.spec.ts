@@ -13,6 +13,7 @@ import {
     staffSignIn,
     violations,
 } from '../support/full-stack';
+import { expectRowActionReachableOnPhone } from '../support/layout';
 import { capture, overflowProblems, resetPhase, writeIndex } from '../support/screenshots';
 
 /**
@@ -321,6 +322,12 @@ test.describe('Phase 2 academic structure and assignments (full stack)', () => {
             'Section ক roster of session A: four planned enrolments',
             ADMIN_ROLE,
         );
+        // On a phone the roster's row actions are behind the scroll edge, which shows it, and reachable by keyboard.
+        await expectRowActionReachableOnPhone(
+            page,
+            page.locator('.data-table-wrap').filter({ has: rows.filter({ hasText: STUDENTS[0] }) }),
+            rows.filter({ hasText: STUDENTS[0] }).getByRole('button', { name: 'রোল বদলান' }),
+        );
 
         await page.getByRole('link', { name: STUDENTS[3], exact: true }).click();
         await expect(page.getByRole('heading', { level: 1 })).toHaveText(STUDENTS[3]);
@@ -499,6 +506,12 @@ test.describe('Phase 2 academic structure and assignments (full stack)', () => {
         await createSession(page, SESSION_B);
         await expect(page.getByRole('row').filter({ hasText: SESSION_A })).toContainText('চলতি');
         await shot(page, 'sessions-list-a-active-b-draft', 'Sessions list: A active, B draft', ADMIN_ROLE);
+        const sessionRow = page.getByRole('row').filter({ hasText: SESSION_A });
+        await expectRowActionReachableOnPhone(
+            page,
+            page.locator('.data-table-wrap').filter({ has: sessionRow }),
+            sessionRow.getByRole('cell').last(),
+        );
 
         await page.getByRole('link', { name: SESSION_B, exact: true }).click();
         await expect(page.getByRole('heading', { level: 1 })).toHaveText(SESSION_B);

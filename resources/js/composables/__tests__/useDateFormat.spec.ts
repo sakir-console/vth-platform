@@ -41,4 +41,25 @@ describe('useDateFormat', () => {
         expect(format('bn', '2026-09-27T20:00:00Z').date).toContain('২৮');
         expect(format('en', '2026-09-27T20:00:00Z').date).toContain('28');
     });
+
+    it('words file sizes in the interface language: a Bangla unit with Bengali digits, KB and MB in English', () => {
+        const sizes = (locale: AppLocale) => {
+            let result: string[] = [];
+            const Probe = defineComponent({
+                setup() {
+                    const { formatFileSize } = useDateFormat();
+                    result = [formatFileSize(8 * 1024), formatFileSize(100), formatFileSize(2.5 * 1024 * 1024)];
+
+                    return () => h('div');
+                },
+            });
+
+            mountWithApp(Probe, { locale });
+
+            return result;
+        };
+
+        expect(sizes('bn')).toEqual(['৮ কিলোবাইট', '১ কিলোবাইট', '২.৫ মেগাবাইট']);
+        expect(sizes('en')).toEqual(['8 KB', '1 KB', '2.5 MB']);
+    });
 });

@@ -71,19 +71,22 @@ onMounted(run);
             >
         </template>
 
-        <fieldset class="panel-card p-choice authoring-locale" :aria-labelledby="legendId" data-testid="preview-locale">
-            <legend :id="legendId">{{ t('authoring.preview.language') }}</legend>
-            <label v-for="entry in LOCALES" :key="entry">
-                <input
-                    type="radio"
-                    name="preview-locale"
-                    :value="entry"
-                    :checked="requested === entry"
-                    @change="choose(entry)"
-                />
-                <span>{{ t(`lessons.languages.${entry}`) }}</span>
-            </label>
-        </fieldset>
+        <!-- The card gives the spacing; the fieldset inside it keeps the plain choice-group layout. -->
+        <div class="panel-card">
+            <fieldset class="p-choice" :aria-labelledby="legendId" data-testid="preview-locale">
+                <legend :id="legendId">{{ t('authoring.preview.language') }}</legend>
+                <label v-for="entry in LOCALES" :key="entry">
+                    <input
+                        type="radio"
+                        name="preview-locale"
+                        :value="entry"
+                        :checked="requested === entry"
+                        @change="choose(entry)"
+                    />
+                    <span>{{ t(`lessons.languages.${entry}`) }}</span>
+                </label>
+            </fieldset>
+        </div>
 
         <LoadState :loading="loading" :error="error" @retry="run">
             <template v-if="data">

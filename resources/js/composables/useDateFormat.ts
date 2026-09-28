@@ -4,12 +4,13 @@ import { DEFAULT_LOCALE, isSupportedLocale, LOCALE_TAGS } from '@/i18n';
 
 /**
  * Dates from the API are ISO 8601 in UTC; they are shown in Bangladesh time
- * with Bengali digits in Bangla. File sizes use the same number locale.
+ * with Bengali digits in Bangla. File sizes use the same number locale and a
+ * unit worded in the interface language ("৮ কিলোবাইট", "8 KB").
  * Bangla times use the 24-hour clock: the bn locale data has no Bangla
  * day-period words, so a 12-hour Bangla time would end in an English "PM".
  */
 export function useDateFormat() {
-    const { locale } = useI18n();
+    const { locale, t } = useI18n();
 
     const current = () => (isSupportedLocale(locale.value) ? locale.value : DEFAULT_LOCALE);
     const tag = () => LOCALE_TAGS[current()].intl;
@@ -40,10 +41,10 @@ export function useDateFormat() {
             new Intl.NumberFormat(tag(), { maximumFractionDigits: digits }).format(value);
 
         if (bytes >= 1024 * 1024) {
-            return `${number(bytes / (1024 * 1024), 1)} MB`;
+            return t('fileSize.megabytes', { size: number(bytes / (1024 * 1024), 1) });
         }
 
-        return `${number(Math.max(1, Math.round(bytes / 1024)), 0)} KB`;
+        return t('fileSize.kilobytes', { size: number(Math.max(1, Math.round(bytes / 1024)), 0) });
     }
 
     return { formatDateTime, formatDate, formatFileSize };

@@ -97,8 +97,27 @@
 .status-badge--info { background: var(--brand-soft); color: var(--info-text); }
 
 /* ---------------------------------------------------------------- Tables -- */
-.data-table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--surface); }
+.data-table-wrap {
+  --scroll-shadow: color-mix(in srgb, var(--text-muted) 38%, transparent);
+  display: grid; overflow-x: auto; border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--surface);
+}
 .data-table-wrap:focus-visible { outline: 2px solid var(--link-text); outline-offset: 2px; }
+/*
+ * Scroll affordance (Phase 1E keeps wide tables in a keyboard-scrollable
+ * region). While columns are hidden past an edge, v-scroll-region sets
+ * data-more-start / data-more-end and a shadow is drawn over that edge, so on
+ * a phone the row actions in the last column are visibly "further along".
+ * The shadows share the table's grid cell and stick to the visible edges of
+ * the scroll box; they never take clicks.
+ */
+.data-table-wrap > table { grid-area: 1 / 1; }
+.data-table-wrap::before, .data-table-wrap::after {
+  content: ""; grid-area: 1 / 1; position: sticky; z-index: 1;
+  width: 1.75rem; pointer-events: none; opacity: 0; transition: opacity var(--t-fast);
+}
+.data-table-wrap::before { justify-self: start; inset-inline-start: 0; background: linear-gradient(to right, var(--scroll-shadow), transparent); }
+.data-table-wrap::after { justify-self: end; inset-inline-end: 0; background: linear-gradient(to left, var(--scroll-shadow), transparent); }
+.data-table-wrap[data-more-start]::before, .data-table-wrap[data-more-end]::after { opacity: 1; }
 .data-table { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); }
 .data-table th, .data-table td { padding: .75rem 1rem; text-align: start; vertical-align: top; border-top: 1px solid var(--line); }
 .data-table thead th { border-top: 0; background: var(--surface-2); font-size: var(--fs-xs); font-weight: 700; color: var(--text-2); }

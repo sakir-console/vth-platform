@@ -143,7 +143,7 @@ watch(
 
         <section class="panel-card" aria-labelledby="lesson-details-title">
             <h2 id="lesson-details-title" class="panel-card__title">{{ t('authoring.editor.details') }}</h2>
-            <div class="authoring-grid">
+            <div class="authoring-grid authoring-grid--wide" data-testid="lesson-titles">
                 <TextField
                     v-model="draft.title.bn"
                     :label="t('authoring.fields.titleBn')"
@@ -181,6 +181,8 @@ watch(
                     optional
                     multiline
                 />
+            </div>
+            <div class="authoring-grid">
                 <TextField
                     v-model="draft.page_start"
                     :label="t('authoring.fields.pageStart')"

@@ -14,6 +14,7 @@ import {
     staffSignIn,
     violations,
 } from '../support/full-stack';
+import { expectRowActionReachableOnPhone } from '../support/layout';
 import { pngImage, silentMp3 } from '../support/media';
 import { capture, overflowProblems, resetPhase, writeIndex } from '../support/screenshots';
 
@@ -149,6 +150,47 @@ async function expectUsablePrerequisitesOnPhone(page: Page) {
             await page.setViewportSize(previous);
         }
     }
+}
+
+/** Runs checks at one viewport width and restores the previous viewport. */
+async function atWidth(page: Page, width: number, check: () => Promise<void>) {
+    const previous = page.viewportSize();
+    await page.setViewportSize({ width, height: 900 });
+
+    try {
+        await check();
+    } finally {
+        if (previous !== null) {
+            await page.setViewportSize(previous);
+        }
+    }
+}
+
+/**
+ * The page search keeps one layout: at 1440 px the button sits on the input's
+ * row (vertically centred on it, not on the hint); at 375 px the input and the
+ * button stack at the same full width.
+ */
+async function expectPageSearchLayout(page: Page) {
+    const search = page.getByTestId('page-search');
+    const input = search.locator('input[name="textbook_page"]');
+    const button = search.getByRole('button', { name: 'পৃষ্ঠা খুঁজুন' });
+    const hint = search.locator('.p-field__hint');
+
+    await atWidth(page, 1440, async () => {
+        const [field, submit, help] = [await input.boundingBox(), await button.boundingBox(), await hint.boundingBox()];
+        expect(field && submit && help).toBeTruthy();
+        expect(Math.abs(submit!.y + submit!.height / 2 - (field!.y + field!.height / 2))).toBeLessThanOrEqual(1);
+        expect(submit!.x).toBeGreaterThan(field!.x + field!.width);
+        expect(help!.y, 'the hint sits below the input row').toBeGreaterThanOrEqual(field!.y + field!.height);
+    });
+    await atWidth(page, 375, async () => {
+        const [field, submit] = [await input.boundingBox(), await button.boundingBox()];
+        expect(field && submit).toBeTruthy();
+        expect(Math.abs(submit!.width - field!.width)).toBeLessThanOrEqual(1);
+        expect(Math.abs(submit!.x - field!.x)).toBeLessThanOrEqual(1);
+        expect(submit!.y).toBeGreaterThanOrEqual(field!.y + field!.height);
+    });
 }
 
 /** Opens a workflow dialog, optionally fills its text, confirms, and waits for it to close. */
@@ -589,6 +631,14 @@ test.describe('Phase 3 curriculum and content (full stack)', () => {
         const problems = page.getByTestId('problem-list');
         await expect(problems).toContainText('জমা দেওয়ার আগে ১টি সমস্যা ঠিক করুন');
         await expect(problems).toContainText('বিষয়ের বাংলা শিরোনাম নেই।');
+        // The problem also marks its field, like a field error: invalid, red and described by the problem.
+        const missingTitle = topic2.locator('input[name="topic_title_bn"]');
+        await expect(missingTitle).toHaveAttribute('aria-invalid', 'true');
+        await expect(missingTitle).toHaveAccessibleDescription(/বিষয়ের বাংলা শিরোনাম নেই।/);
+        await expect(missingTitle.locator('xpath=ancestor::div[contains(@class, "p-field")][1]')).toHaveClass(
+            /is-invalid/,
+        );
+        await expect(topic2.locator('input[name="topic_title_en"]')).not.toHaveAttribute('aria-invalid', 'true');
         await expect(workflow(page)).toContainText('খসড়া');
         await expectAccessible(page);
         await shot(page, 'curriculum-submit-problems', 'Submit refused: topic 2 has no Bangla title', AUTHOR_ROLE);
@@ -597,6 +647,7 @@ test.describe('Phase 3 curriculum and content (full stack)', () => {
         await saveCurriculum(page);
         await expectCurriculumSaved(page);
         await expect(page.getByTestId('problem-list')).toHaveCount(0);
+        await expect(topic2.locator('input[name="topic_title_bn"]')).not.toHaveAttribute('aria-invalid', 'true');
         await submitForReview(page);
         await expect(page.getByText('সংস্করণটি পর্যালোচনার জন্য জমা দেওয়া হয়েছে।')).toBeVisible();
         await expect(workflow(page)).toContainText('পর্যালোচনায়');
@@ -627,6 +678,11 @@ test.describe('Phase 3 curriculum and content (full stack)', () => {
             'rgb(255, 255, 255)',
         );
         await shot(page, 'review-queue', 'Review queue: the submitted Class 3 Mathematics version', REVIEWER_ROLE);
+        await expectRowActionReachableOnPhone(
+            page,
+            page.getByTestId('review-curricula').locator('.data-table-wrap'),
+            queued.getByRole('link', { name: `${OFFERING} পর্যালোচনা করুন` }),
+        );
 
         await queued.getByRole('link', { name: `${OFFERING} পর্যালোচনা করুন` }).click();
         await expect(page).toHaveURL(new RegExp(`${versionPath}$`));
@@ -732,6 +788,9 @@ test.describe('Phase 3 curriculum and content (full stack)', () => {
         await expect(fileControl.locator('.p-file__button')).toHaveText('ফাইল বেছে নিন');
         await expect(fileControl.getByTestId('file-name')).toHaveText('কোনো ফাইল বেছে নেওয়া হয়নি');
         await expect(page.getByLabel('ফাইল', { exact: true })).toHaveAttribute('type', 'file');
+        // File sizes read in Bangla: Bengali digits and a Bangla unit, never "KB".
+        await expect(list.locator('li').filter({ hasText: IMAGE_LABEL })).toContainText(/[০-৯]+ কিলোবাইট/);
+        await expect(list).not.toContainText(/\bKB\b|\bMB\b/);
         await shot(page, 'media-library', 'Media library: the uploaded image (WebP) and recording', DUAL_ROLE);
     });
 
@@ -837,6 +896,19 @@ test.describe('Phase 3 curriculum and content (full stack)', () => {
                 .locator('textarea:visible, input:visible, select:visible')
                 .last(),
         );
+        await atWidth(page, 1440, async () => {
+            // The Bangla title has room for a whole title.
+            const title = page.locator('[data-testid="lesson-editor"] input[name="title.bn"]');
+            await expect(title).toHaveValue(LESSON);
+            expect((await title.boundingBox())!.width, 'Bangla title width at 1440 px').toBeGreaterThanOrEqual(380);
+            expect(await title.evaluate((input: HTMLInputElement) => input.scrollWidth <= input.clientWidth)).toBe(
+                true,
+            );
+            // A step's remove button keeps its own width, like the other remove buttons.
+            const removeStep = variantPanel(page, 'primary').locator('.authoring-list__row > .btn').first();
+            const row = removeStep.locator('xpath=..');
+            expect((await removeStep.boundingBox())!.width).toBeLessThan((await row.boundingBox())!.width / 2);
+        });
         await shot(
             page,
             'lesson-editor-primary',
@@ -915,6 +987,14 @@ test.describe('Phase 3 curriculum and content (full stack)', () => {
         await tabs.getByRole('tab', { name: 'আরও সহজ কথায়' }).click();
         await expect(page.getByText('একই সংখ্যা বারবার যোগ করাকেই গুণ বলে।')).toBeVisible();
         await tabs.getByRole('tab', { name: 'মূল ব্যাখ্যা' }).click();
+        // The language choice sits inside its card's padding, like every other card.
+        const localeGroup = page.getByTestId('preview-locale');
+        const localeCard = await localeGroup.locator('xpath=..').boundingBox();
+        const localeLegend = await localeGroup.locator('legend').boundingBox();
+        const firstRadio = await localeGroup.getByRole('radio').first().boundingBox();
+        expect(localeLegend!.y - localeCard!.y).toBeGreaterThanOrEqual(16);
+        expect(localeLegend!.x - localeCard!.x).toBeGreaterThanOrEqual(16);
+        expect(firstRadio!.x - localeCard!.x).toBeGreaterThanOrEqual(16);
         await expectAccessible(page);
         await shot(page, 'lesson-preview', 'Lesson preview with the four ways of explaining', REVIEWER_ROLE);
 
@@ -935,6 +1015,16 @@ test.describe('Phase 3 curriculum and content (full stack)', () => {
         await expect(
             coverage.getByRole('row').filter({ has: page.getByRole('rowheader', { name: TOPIC_2 }) }),
         ).toContainText('কোনো পাঠ নেই');
+        // The concept table lists only lessons made for a concept on its own (spec §5.9): the topic lesson
+        // that teaches this concept is under its topic, and the column says so.
+        await expect(page.getByTestId('coverage-concepts-note')).toBeVisible();
+        const conceptTable = coverage.locator('table').nth(1);
+        await expect(conceptTable.locator('thead th').nth(1)).toHaveText('এই ধারণার জন্য আলাদা পাঠ');
+        await expect(
+            conceptTable
+                .getByRole('row')
+                .filter({ has: page.getByRole('rowheader', { name: CONCEPTS.multiplication.name }) }),
+        ).toContainText('আলাদা পাঠ নেই');
         await expectAccessible(page);
         await shot(page, 'curriculum-coverage', 'Curriculum coverage: the lesson under topic 1', REVIEWER_ROLE);
     });
@@ -961,6 +1051,7 @@ test.describe('Phase 3 curriculum and content (full stack)', () => {
         await expect(topic1.getByRole('link', { name: LESSON })).toBeVisible();
         await expect(topicSection(page, TOPIC_2)).toContainText('এখানে এখনো কোনো প্রকাশিত পাঠ নেই।');
         await expectAccessible(page);
+        await expectPageSearchLayout(page);
         await shot(page, 'library-curriculum', 'Class 3 Mathematics: chapter, topics and the lesson', INSTITUTE_ROLE);
 
         await page.getByTestId('page-search').locator('input[name="textbook_page"]').fill('২৮');
@@ -970,6 +1061,7 @@ test.describe('Phase 3 curriculum and content (full stack)', () => {
         await expect(topicSection(page, TOPIC_1).getByRole('link', { name: LESSON })).toBeVisible();
         await expect(topicSection(page, TOPIC_2)).toHaveCount(0);
         await expectAccessible(page);
+        await expectPageSearchLayout(page);
         await shot(page, 'library-page-28', 'Textbook page search: page 28', INSTITUTE_ROLE);
 
         await topicSection(page, TOPIC_1).getByRole('link', { name: LESSON }).click();
@@ -979,6 +1071,12 @@ test.describe('Phase 3 curriculum and content (full stack)', () => {
         await expect(article).toContainText(TEXTBOOK);
         await expect(article).toContainText('পৃষ্ঠা ২৮ · প্রশ্ন ৩');
         await expect(article.locator('.lesson-chip', { hasText: CONCEPTS.multiplication.name })).toBeVisible();
+        // Bangla steps are numbered with Bengali digits; the same list in English keeps 1. 2. 3.
+        const steps = article.locator('.lesson-panel:not([hidden]) ol.lesson-steps').first();
+        await expect(steps).toHaveCSS('list-style-type', 'bengali');
+        await article.evaluate((element) => element.setAttribute('lang', 'en'));
+        await expect(steps).toHaveCSS('list-style-type', 'decimal');
+        await article.evaluate((element) => element.setAttribute('lang', 'bn'));
         const image = page.locator('.lesson-panel:not([hidden]) img.lesson-figure__image');
         await expect(image).toHaveAttribute('alt', 'চার সারিতে তিনটি করে রঙিন বর্গ');
         await image.scrollIntoViewIfNeeded();
@@ -1059,6 +1157,14 @@ test.describe('Phase 3 curriculum and content (full stack)', () => {
         expect(await page.evaluate(() => window.matchMedia('(prefers-color-scheme: dark)').matches)).toBe(true);
         // Native controls (the audio player) follow the dark theme.
         await expect(page.locator('article.lesson-article audio').first()).toHaveCSS('color-scheme', 'dark');
+        // The concept chip keeps a visible fill in the dark theme.
+        const chip = page.locator('article.lesson-article .lesson-chip').first();
+        const chipFill = await chip.evaluate((element) => getComputedStyle(element).backgroundColor);
+        const cardFill = await page
+            .locator('article.lesson-article')
+            .evaluate((element) => getComputedStyle(element).backgroundColor);
+        expect(chipFill).toBe('rgb(35, 35, 54)');
+        expect(chipFill).not.toBe(cardFill);
         await expectAccessible(page);
         await shot(page, 'library-lesson-dark', 'Library lesson in the dark theme', INSTITUTE_ROLE);
     });

@@ -54,6 +54,28 @@ describe('PageSearch', () => {
         expect(wrapper.emitted('search')).toEqual([[null]]);
     });
 
+    it('keeps the input and its buttons on one row, with the hint and error below it', async () => {
+        const wrapper = mountSearch(28);
+        const row = wrapper.get('[data-testid="page-search-row"]');
+        const input = wrapper.get('input');
+
+        // The label names the input; the buttons sit next to the input, not next to the hint.
+        expect(wrapper.get('label').attributes('for')).toBe(input.attributes('id'));
+        expect(wrapper.get('label').text()).toBe('Textbook page');
+        expect(row.findAll('input, button').map((element) => element.element.tagName)).toEqual([
+            'INPUT',
+            'BUTTON',
+            'BUTTON',
+        ]);
+        expect(row.find('.p-field__hint').exists()).toBe(false);
+        const [hintId, errorId] = input.attributes('aria-describedby')!.split(' ');
+        expect(wrapper.get(`#${hintId}`).classes()).toContain('p-field__hint');
+        expect(wrapper.get(`#${errorId}`).classes()).toContain('p-field__error');
+
+        // Without a searched page the layout is the same, only the clear button is absent.
+        expect(mountSearch().get('[data-testid="page-search-row"]').findAll('button')).toHaveLength(1);
+    });
+
     it('treats an empty search as showing every page', async () => {
         const wrapper = mountSearch();
 

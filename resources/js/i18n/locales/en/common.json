@@ -42,5 +42,9 @@
     "errors": {
         "network": "Could not reach the server. Please check your internet connection and try again.",
         "unexpected": "Something unexpected went wrong. Please try again shortly."
+    },
+    "fileSize": {
+        "kilobytes": "{size} KB",
+        "megabytes": "{size} MB"
     }
 }

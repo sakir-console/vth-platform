@@ -6,11 +6,13 @@
  */
 import '@css/panel/studio.css';
 
+import { useId } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { RouterLink, useRouter } from 'vue-router';
 
 import type { CoverageLesson, CurriculumCoverage } from '@/api/curriculum';
 import { useLocaleFormat } from '@/composables/useLocaleFormat';
+import { vScrollRegion } from '@/directives/scrollRegion';
 import { textOf } from '@/utils/studio';
 
 import StudioStatusBadge from '../studio/StudioStatusBadge.vue';
@@ -20,6 +22,7 @@ defineProps<{ coverage: CurriculumCoverage }>();
 const { t, locale } = useI18n();
 const { formatInteger } = useLocaleFormat();
 const router = useRouter();
+const conceptsNoteId = `coverage-concepts-note-${useId()}`;
 
 function variants(list: string[]): string {
     return list.map((variant) => t(`lessons.variants.${variant}`)).join(', ');
@@ -53,7 +56,7 @@ function pages(start: number | null, end: number | null): string {
                     })
                 }}
             </p>
-            <div class="data-table-wrap">
+            <div v-scroll-region class="data-table-wrap">
                 <table class="data-table">
                     <caption class="sr-only">
                         {{
@@ -110,8 +113,11 @@ function pages(start: number | null, end: number | null): string {
                 </table>
             </div>
 
-            <div v-if="coverage.concepts.length" class="data-table-wrap">
-                <table class="data-table">
+            <p v-if="coverage.concepts.length" :id="conceptsNoteId" class="p-note" data-testid="coverage-concepts-note">
+                {{ t('curriculum.coverage.conceptsNote') }}
+            </p>
+            <div v-if="coverage.concepts.length" v-scroll-region class="data-table-wrap">
+                <table class="data-table" :aria-describedby="conceptsNoteId">
                     <caption class="sr-only">
                         {{
                             t('curriculum.coverage.conceptsCaption')
@@ -120,7 +126,7 @@ function pages(start: number | null, end: number | null): string {
                     <thead>
                         <tr>
                             <th scope="col">{{ t('curriculum.coverage.concept') }}</th>
-                            <th scope="col">{{ t('curriculum.coverage.lessons') }}</th>
+                            <th scope="col">{{ t('curriculum.coverage.conceptLessons') }}</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -131,7 +137,7 @@ function pages(start: number | null, end: number | null): string {
                             </th>
                             <td>
                                 <p v-if="concept.lessons.length === 0" class="studio-gap">
-                                    {{ t('curriculum.coverage.none') }}
+                                    {{ t('curriculum.coverage.conceptNone') }}
                                 </p>
                                 <ul v-else class="studio-coverage__lessons">
                                     <li v-for="lesson in concept.lessons" :key="lesson.content_id">

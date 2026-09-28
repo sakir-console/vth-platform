@@ -175,11 +175,14 @@
             "noVersion": "There is no published version, so there is no coverage to show.",
             "version": "Version {number} ({edition})",
             "topicsCaption": "Lessons by topic",
-            "conceptsCaption": "Lessons by concept",
+            "conceptsCaption": "Lessons made for a concept on its own",
+            "conceptsNote": "This table lists only lessons made for a concept on its own. A topic lesson that teaches a concept is listed in that topic's row above.",
             "topic": "Topic",
             "concept": "Concept",
             "lessons": "Lessons",
+            "conceptLessons": "Lessons made for this concept",
             "none": "No lesson",
+            "conceptNone": "No separate lesson",
             "published": "Published: {variants}",
             "outdated": "based on an older version"
         }

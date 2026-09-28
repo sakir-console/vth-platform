@@ -133,6 +133,39 @@ describe('table scroll regions', () => {
         expect(mountTable(true, 300).get('.data-table-wrap').attributes('tabindex')).toBeUndefined();
         expect(mountTable(false, 600).get('.data-table-wrap').attributes('role')).toBeUndefined();
     });
+
+    it('marks the edge that hides columns, for the scroll shadow, and follows the scroll position', async () => {
+        const wrapper = mountTable(true, 600);
+        const wrap = wrapper.get('.data-table-wrap');
+        const element = wrap.element as HTMLElement;
+        let scrolled = 0;
+        Object.defineProperty(element, 'scrollLeft', { configurable: true, get: () => scrolled });
+
+        // At the start the row actions at the end are hidden.
+        expect(wrap.attributes()).toHaveProperty('data-more-end');
+        expect(wrap.attributes()).not.toHaveProperty('data-more-start');
+
+        scrolled = 150;
+        await wrap.trigger('scroll');
+        expect(wrap.attributes()).toHaveProperty('data-more-start');
+        expect(wrap.attributes()).toHaveProperty('data-more-end');
+
+        scrolled = 300;
+        await wrap.trigger('scroll');
+        expect(wrap.attributes()).toHaveProperty('data-more-start');
+        expect(wrap.attributes()).not.toHaveProperty('data-more-end');
+
+        // A table that fits marks neither edge.
+        const fits = mountTable(true, 300).get('.data-table-wrap');
+        expect(fits.attributes()).not.toHaveProperty('data-more-start');
+        expect(fits.attributes()).not.toHaveProperty('data-more-end');
+
+        // The scroll listener goes with the table.
+        wrapper.unmount();
+        scrolled = 0;
+        element.dispatchEvent(new Event('scroll'));
+        expect(element.hasAttribute('data-more-start')).toBe(true);
+    });
 });
 
 describe('switching records within a page', () => {

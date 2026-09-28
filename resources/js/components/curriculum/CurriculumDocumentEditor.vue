@@ -24,11 +24,13 @@ const props = withDefaults(
     defineProps<{
         draft: CurriculumDraft;
         errors?: Record<string, string>;
+        /** Submit problems by the field they are about (after a refused submit or publish). */
+        problems?: Record<string, string>;
         cycle?: string[] | null;
         saving?: boolean;
         dirty?: boolean;
     }>(),
-    { errors: () => ({}), cycle: null, saving: false, dirty: false },
+    { errors: () => ({}), problems: () => ({}), cycle: null, saving: false, dirty: false },
 );
 const emit = defineEmits<{ save: [] }>();
 
@@ -51,8 +53,23 @@ watch(
     },
     { immediate: true, flush: 'sync' },
 );
-const fieldErrors = computed(() => placeErrors(anchored.value, props.draft));
-const errorCount = computed(() => Object.keys(fieldErrors.value).length);
+/*
+ * Submit problems are anchored the same way and shown at their fields like
+ * field errors (aria-invalid, the error text linked by aria-describedby).
+ * They are already listed in the problem list above the editor, so they do not
+ * count towards the save error summary; a save error at the same field wins.
+ */
+const anchoredProblems = shallowRef<AnchoredError[]>([]);
+watch(
+    () => props.problems,
+    (problems) => {
+        anchoredProblems.value = anchorErrors(problems, props.draft);
+    },
+    { immediate: true, flush: 'sync' },
+);
+const saveErrors = computed(() => placeErrors(anchored.value, props.draft));
+const fieldErrors = computed(() => ({ ...placeErrors(anchoredProblems.value, props.draft), ...saveErrors.value }));
+const errorCount = computed(() => Object.keys(saveErrors.value).length);
 </script>
 
 <template>

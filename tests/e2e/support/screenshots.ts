@@ -136,6 +136,9 @@ export async function capture(page: Page, options: CaptureOptions): Promise<Capt
     try {
         for (const width of SCREENSHOT_WIDTHS) {
             await page.setViewportSize({ width, height: SCREENSHOT_HEIGHT });
+            // Park the pointer in the top-left corner (outside every
+            // control) so no hover state from the last click is captured.
+            await page.mouse.move(0, 0);
             await settle(page);
             measurements.push({ width, ...(await horizontalOverflow(page)) });
             await releaseBottomBars(page);

@@ -5,10 +5,9 @@
  */
 import '@css/panel/lesson.css';
 
-import { ref, watch } from 'vue';
+import { ref, useId, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 
-import FormField from '@/components/panel/FormField.vue';
 import { useLocaleFormat } from '@/composables/useLocaleFormat';
 import { toLatinDigits } from '@/utils/digits';
 
@@ -19,6 +18,10 @@ const { t } = useI18n();
 const { formatInteger } = useLocaleFormat();
 const text = ref('');
 const error = ref('');
+const inputId = useId();
+const hintId = useId();
+const errorId = useId();
+const describedBy = `${hintId} ${errorId}`;
 
 watch(
     () => props.modelValue,
@@ -60,15 +63,15 @@ function clear(): void {
 
 <template>
     <form class="panel-card" role="search" novalidate data-testid="page-search" @submit.prevent="submit">
-        <div class="library-search">
-            <FormField
-                v-slot="{ id, describedBy, invalid }"
-                :label="t('lessons.search.label')"
-                :hint="t('lessons.search.hint')"
-                :error="error"
-            >
+        <!--
+            One layout at every width: label, then the input and its buttons on
+            one row (stacked full width on a phone), then the hint and error.
+        -->
+        <div class="p-field library-search" :class="{ 'is-invalid': error }">
+            <label class="p-field__label" :for="inputId">{{ t('lessons.search.label') }}</label>
+            <div class="library-search__row" data-testid="page-search-row">
                 <input
-                    :id="id"
+                    :id="inputId"
                     v-model="text"
                     class="p-field__control"
                     name="textbook_page"
@@ -76,15 +79,15 @@ function clear(): void {
                     autocomplete="off"
                     maxlength="3"
                     :aria-describedby="describedBy"
-                    :aria-invalid="invalid ? 'true' : undefined"
+                    :aria-invalid="error ? 'true' : undefined"
                 />
-            </FormField>
-            <div class="p-actions">
                 <button type="submit" class="btn btn--brand btn--sm">{{ t('lessons.search.submit') }}</button>
                 <button v-if="modelValue !== null" type="button" class="btn btn--ghost btn--sm" @click="clear">
                     {{ t('lessons.search.clear') }}
                 </button>
             </div>
+            <span :id="hintId" class="p-field__hint">{{ t('lessons.search.hint') }}</span>
+            <span :id="errorId" class="p-field__error">{{ error }}</span>
         </div>
     </form>
 </template>

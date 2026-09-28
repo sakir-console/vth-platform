@@ -203,7 +203,9 @@ it('lists concept lessons under each concept of the current version', function (
 
     expect(array_column($coverage['concepts'], 'key'))->toBe(['test_mathematics_first_idea', 'test_mathematics_second_idea', 'test_mathematics_counting'])
         ->and($coverage['concepts'][2])->toMatchArray(['role' => 'foundation', 'name' => ['bn' => 'পরীক্ষামূলক ধারণা', 'en' => null]])
-        ->and(coverageLessonsOfConcept($coverage, $concepts['first']->id))->toBe([]);
+        ->and(coverageLessonsOfConcept($coverage, $concepts['first']->id))->toBe([])
+        // ... it is listed under its topic instead (the concept column means concept-anchored lessons).
+        ->and(array_keys(coverageLessonsOfTopic($coverage, $this->outline['topics'][0]->lineage_id)))->toBe([$topicLesson->id]);
 
     $foundation = coverageLessonsOfConcept($coverage, $concepts['foundation']->id);
     $second = coverageLessonsOfConcept($coverage, $concepts['second']->id);

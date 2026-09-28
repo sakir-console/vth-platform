@@ -20,6 +20,7 @@ import {
     draftFromVersion,
     fingerprint,
     numberErrors,
+    problemFieldPaths,
 } from '@/components/curriculum/draft';
 import OutlineView from '@/components/curriculum/OutlineView.vue';
 import LoadState from '@/components/panel/LoadState.vue';
@@ -37,7 +38,7 @@ import { useRouteScope } from '@/composables/useRouteScope';
 import PanelLayout from '@/layouts/PanelLayout.vue';
 import { fieldErrorsOf } from '@/utils/apiErrors';
 import { localizedName } from '@/utils/institutes';
-import { isConflict, studioErrorMessage } from '@/utils/studio';
+import { isConflict, studioErrorMessage, studioProblemKey } from '@/utils/studio';
 
 const { t, locale } = useI18n();
 const { formatDateTime } = useDateFormat();
@@ -101,6 +102,26 @@ const title = computed(() => {
 const problems = computed(
     () => refused.value ?? { problems: data.value?.problems ?? [], count: data.value?.problem_count ?? 0 },
 );
+
+/**
+ * After a refused submit or publish, each problem also marks the field it is
+ * about, with the problem's wording as the field's error.
+ */
+const problemFields = computed<Record<string, string>>(() => {
+    const fields: Record<string, string> = {};
+
+    if (refused.value === null || data.value === null || draft.value === null) {
+        return fields;
+    }
+
+    for (const problem of refused.value.problems) {
+        for (const path of problemFieldPaths(problem, data.value, draft.value)) {
+            fields[path] ??= t(studioProblemKey(problem.code));
+        }
+    }
+
+    return fields;
+});
 
 function show(version: CurriculumVersionDetail, message: string): void {
     clearState();
@@ -360,6 +381,7 @@ onBeforeUnmount(() => window.removeEventListener('beforeunload', onBeforeUnload)
                     v-if="draft"
                     :draft="draft"
                     :errors="errors"
+                    :problems="problemFields"
                     :cycle="cycle"
                     :saving="saving"
                     :dirty="dirty"

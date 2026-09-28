@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test';
+import { expect, type Locator, type Page } from '@playwright/test';
 
 export interface OverflowReport {
     /** Page scroll width minus the viewport width; positive means horizontal scrolling. */
@@ -31,4 +31,38 @@ export async function horizontalOverflow(page: Page): Promise<OverflowReport> {
 
         return { overflow: root.scrollWidth - limit, offenders: innermost.slice(0, 8).map(describe) };
     });
+}
+
+/**
+ * At 375 px a wide table stays in its keyboard-scrollable region (Phase 1E),
+ * and its row action must still be discoverable and reachable: the region
+ * shows the end-edge scroll shadow while the action is out of view, and
+ * arrow keys on the focused region bring the action into view. The region is
+ * scrolled back and the previous viewport restored afterwards.
+ */
+export async function expectRowActionReachableOnPhone(page: Page, region: Locator, action: Locator): Promise<void> {
+    const previous = page.viewportSize();
+    await page.setViewportSize({ width: 375, height: 812 });
+
+    try {
+        await region.evaluate((element) => element.scrollTo({ left: 0 }));
+        await region.scrollIntoViewIfNeeded();
+        await expect(region, 'the table scrolls sideways at 375 px').toHaveAttribute('role', 'region');
+        await expect(region).toHaveAttribute('data-more-end', '');
+        await expect(action, 'the row action starts beyond the visible edge').not.toBeInViewport({ ratio: 1 });
+        await expect.poll(() => region.evaluate((element) => getComputedStyle(element, '::after').opacity)).toBe('1');
+
+        await region.focus();
+        await expect(async () => {
+            await page.keyboard.press('ArrowRight');
+            await expect(action).toBeInViewport({ ratio: 1, timeout: 250 });
+        }, 'arrow keys bring the row action into view').toPass({ timeout: 10_000 });
+        await expect(region).toHaveAttribute('data-more-start', '');
+    } finally {
+        await region.evaluate((element) => element.scrollTo({ left: 0 }));
+
+        if (previous !== null) {
+            await page.setViewportSize(previous);
+        }
+    }
 }

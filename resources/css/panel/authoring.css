@@ -18,6 +18,10 @@
     gap: var(--sp-3) var(--sp-4);
     min-width: 0;
 }
+/* Titles and summaries need room for a whole sentence: wider columns (two at 1440 px, one on a phone). */
+.authoring-grid--wide {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+}
 .authoring-textarea {
     min-height: 4.5rem;
 }
@@ -183,6 +187,10 @@ html:has(.authoring-savebar) {
     padding-inline-start: 0.75rem;
     border-inline-start: 2px solid var(--line);
 }
+/* A row's remove button keeps its own width, like every other remove button of the editor. */
+.authoring-list__row > .btn {
+    justify-self: start;
+}
 .authoring-list__tools {
     display: flex;
     flex-wrap: wrap;
@@ -329,12 +337,6 @@ html:has(.authoring-savebar) {
     font-size: var(--fs-xs);
     font-weight: 700;
     color: var(--warning-text);
-}
-.authoring-locale {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--sp-3);
 }
 
 @media (max-width: 640px) {

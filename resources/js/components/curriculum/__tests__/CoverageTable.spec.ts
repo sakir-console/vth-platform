@@ -25,6 +25,32 @@ describe('CoverageTable', () => {
         expect(rows[2]!.get('th').text()).toContain('Foundation concept');
     });
 
+    it('labels the concept table as lessons made for a concept on its own (spec §5.9 "Coverage")', () => {
+        const { wrapper } = mountWithApp(CoverageTable, { locale: 'en', props: { coverage: makeCoverage() } });
+        const tables = wrapper.findAll('table');
+        const note = wrapper.get('[data-testid="coverage-concepts-note"]');
+
+        // Topic lessons that teach a concept are listed under their topic, so
+        // an empty concept row must not read as "nothing teaches this concept".
+        expect(tables[1]!.findAll('thead th').map((th) => th.text())).toEqual([
+            'Concept',
+            'Lessons made for this concept',
+        ]);
+        expect(tables[1]!.get('tbody td').text()).toBe('No separate lesson');
+        expect(tables[1]!.attributes('aria-describedby')).toBe(note.attributes('id'));
+        expect(note.text()).toContain('A topic lesson that teaches a concept is listed in that topic');
+        // The topic table keeps the plain labels.
+        expect(tables[0]!.findAll('thead th').map((th) => th.text())).toEqual(['Topic', 'Lessons']);
+    });
+
+    it('uses the Bangla concept labels by default', () => {
+        const { wrapper } = mountWithApp(CoverageTable, { props: { coverage: makeCoverage() } });
+        const concepts = wrapper.findAll('table')[1]!;
+
+        expect(concepts.findAll('thead th')[1]!.text()).toBe('এই ধারণার জন্য আলাদা পাঠ');
+        expect(concepts.get('tbody td').text()).toBe('আলাদা পাঠ নেই');
+    });
+
     it('links a lesson to the lesson studio only when this build has it', async () => {
         const { wrapper, router } = mountWithApp(CoverageTable, { locale: 'en', props: { coverage: makeCoverage() } });
 

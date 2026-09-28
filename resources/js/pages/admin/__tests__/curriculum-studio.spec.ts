@@ -266,6 +266,19 @@ describe('curriculum studio pages', () => {
         expect(problems.text()).toContain('A topic has no Bangla title.');
         expect(problems.text()).toContain('Topic 2');
         expect(wrapper.text()).toContain('Fix the listed problems before submitting.');
+        // The problem marks its field like a field error, linked by aria-describedby.
+        const missing = wrapper.findAll('input[name="topic_title_bn"]')[1]!;
+        expect(missing.attributes('aria-invalid')).toBe('true');
+        const errorId = missing.attributes('aria-describedby')!.split(' ').at(-1)!;
+        expect(wrapper.get(`#${errorId}`).text()).toBe('A topic has no Bangla title.');
+    });
+
+    it('does not mark fields for the problems a draft lists before any submit', async () => {
+        setCurriculumApi(fakeCurriculumApi({ version: vi.fn().mockResolvedValue(makeVersionDetail()) }));
+        const { wrapper } = await open(versionPath);
+
+        expect(wrapper.get('[data-testid="problem-list"]').text()).toContain('A topic has no Bangla title.');
+        expect(wrapper.find('input[aria-invalid="true"]').exists()).toBe(false);
     });
 
     it('shows the concepts of a refused prerequisite cycle by name', async () => {
