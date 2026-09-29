@@ -27,7 +27,8 @@ export function runSuffix(): string {
 
 export type LoginMode = 'phone_or_email' | 'phone' | 'username';
 type Method = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
-type Multipart = Record<string, { name: string; mimeType: string; buffer: Buffer }>;
+/** Multipart fields: files, and (Phase 4, for the media label) plain text values. */
+type Multipart = Record<string, string | { name: string; mimeType: string; buffer: Buffer }>;
 
 /** WCAG 2.1 A/AA violations on the current page (an empty list passes). */
 export async function violations(page: Page) {

@@ -1,8 +1,8 @@
 <script setup lang="ts">
 /**
  * The whole document of a lesson draft: its details, its place in the
- * curriculum and its blocks in every way of explaining, saved together as one
- * document. Server errors arrive by document path; each is shown at its
+ * curriculum, its blocks or slides in every way of explaining and its check
+ * questions, saved together as one document. Server errors arrive by document path; each is shown at its
  * field, and the summary at the top lists them all with a button that opens
  * the right tab and moves focus to the field.
  */
@@ -10,16 +10,19 @@ import '@css/panel/authoring.css';
 
 import { computed, nextTick, provide, ref, shallowRef, useId, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
+import type { RouteLocationRaw } from 'vue-router';
 
 import type { MediaAsset } from '@/api/content';
-import type { ContentAnchor, ContentKind, Variant } from '@/api/contentTypes';
+import type { ContentAnchor, ContentKind, LocalizedText, Variant } from '@/api/contentTypes';
 import { VARIANTS } from '@/api/contentTypes';
 import type { CurriculumVersionDetail } from '@/api/curriculum';
 import PanelAlert from '@/components/panel/PanelAlert.vue';
 import { useLocaleFormat } from '@/composables/useLocaleFormat';
 import { type AnchoredError, anchorErrors, placeErrors } from '@/utils/errorAnchors';
+import { textOf } from '@/utils/studio';
 
 import AnchorPicker from './AnchorPicker.vue';
+import CheckQuestionsEditor, { type ConceptChoice } from './CheckQuestionsEditor.vue';
 import type { LessonDraft } from './draft';
 import TextField from './fields/TextField.vue';
 import { createMediaIndex, MEDIA_INDEX } from './media';
@@ -33,15 +36,19 @@ const props = withDefaults(
         anchor: ContentAnchor;
         outline: CurriculumVersionDetail | null;
         media?: MediaAsset[];
+        /** The concepts the version names, for their names when the outline is not loaded. */
+        concepts?: { learning_concept_id: string; key: string; name: LocalizedText }[];
+        /** The preview page, linked from a way of explaining made from blocks ("see it as slides"). */
+        previewTo?: RouteLocationRaw | null;
         errors?: Record<string, string>;
         saving?: boolean;
         dirty?: boolean;
     }>(),
-    { media: () => [], errors: () => ({}), saving: false, dirty: false },
+    { media: () => [], concepts: () => [], previewTo: null, errors: () => ({}), saving: false, dirty: false },
 );
 const emit = defineEmits<{ save: [] }>();
 
-const { t } = useI18n();
+const { t, locale } = useI18n();
 const { formatInteger } = useLocaleFormat();
 const summaryId = useId();
 const form = ref<HTMLFormElement | null>(null);
@@ -71,6 +78,17 @@ watch(
 );
 const fieldErrors = computed(() => placeErrors(anchored.value, props.draft, PATHS));
 
+/** The draft's concepts, by name, for tagging check questions. */
+const conceptChoices = computed<ConceptChoice[]>(() =>
+    props.draft.learning_concept_ids.map((id) => {
+        const known =
+            props.outline?.concepts.find((concept) => concept.learning_concept_id === id) ??
+            props.concepts.find((concept) => concept.learning_concept_id === id);
+
+        return { id, label: known ? textOf(locale.value, known.name) || known.key : id };
+    }),
+);
+
 const summary = computed(() =>
     Object.entries(fieldErrors.value).map(([path, message]) => ({
         path,
@@ -83,7 +101,7 @@ const summary = computed(() =>
 async function goTo(path: string): Promise<void> {
     const parts = path.split('.');
 
-    if (parts[0] === 'variants' && VARIANTS.includes(parts[1] as Variant)) {
+    if ((parts[0] === 'variants' || parts[0] === 'slides') && VARIANTS.includes(parts[1] as Variant)) {
         selected.value = parts[1] as Variant;
     }
 
@@ -230,7 +248,20 @@ watch(
         <section class="panel-card" aria-labelledby="lesson-variants-title">
             <h2 id="lesson-variants-title" class="panel-card__title">{{ t('authoring.editor.variants') }}</h2>
             <p class="panel-card__lede">{{ t('authoring.editor.variantsLede') }}</p>
-            <VariantEditorTabs v-model="selected" :variants="draft.variants" :kind="kind" :errors="fieldErrors" />
+            <VariantEditorTabs
+                v-model="selected"
+                :variants="draft.variants"
+                :slides="draft.slides"
+                :sources="draft.sources"
+                :kind="kind"
+                :errors="fieldErrors"
+                :preview-to="previewTo"
+            />
+        </section>
+
+        <section class="panel-card" aria-labelledby="lesson-checks-title">
+            <h2 id="lesson-checks-title" class="panel-card__title">{{ t('authoring.checks.title') }}</h2>
+            <CheckQuestionsEditor :questions="draft.check_questions" :concepts="conceptChoices" :errors="fieldErrors" />
         </section>
 
         <div class="authoring-savebar">

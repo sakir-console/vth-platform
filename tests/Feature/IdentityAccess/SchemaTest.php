@@ -17,16 +17,20 @@ function tableNames(): array
         ->all();
 }
 
-it('creates only the approved Phase 1C, 1D, 2 and 3 tables', function () {
+it('creates only the approved Phase 1C, 1D, 2, 3 and 4 tables', function () {
     expect(tableNames())->toBe([
         'academic_level_subjects', 'academic_levels', 'academic_sessions', 'account_role_assignments', 'audit_logs', 'class_sections', 'class_subjects',
-        'content_block_translations', 'content_blocks', 'content_version_concepts', 'content_version_events', 'content_version_translations', 'content_versions', 'contents',
+        'content_block_translations', 'content_blocks', 'content_check_item_translations', 'content_check_items', 'content_check_option_translations',
+        'content_check_options', 'content_check_question_concepts', 'content_check_question_translations', 'content_check_questions', 'content_slide_translations',
+        'content_slides', 'content_version_concepts', 'content_version_events', 'content_version_translations', 'content_versions', 'contents',
         'curricula', 'curriculum_chapter_translations', 'curriculum_chapters', 'curriculum_concept_prerequisites', 'curriculum_exercises', 'curriculum_topic_concepts',
         'curriculum_topic_translations', 'curriculum_topics', 'curriculum_version_concept_translations', 'curriculum_version_concepts', 'curriculum_version_events',
         'curriculum_version_translations', 'curriculum_versions',
         'guardian_student_links', 'institute_application_documents',
         'institute_application_status_histories', 'institute_applications', 'institute_feature_states', 'institute_membership_roles', 'institute_memberships',
-        'institutes', 'instructor_application_status_histories', 'instructor_applications', 'instructor_assignments', 'learning_concepts', 'login_histories', 'media_assets',
+        'institutes', 'instructor_application_status_histories', 'instructor_applications', 'instructor_assignments', 'learning_badge_awards', 'learning_concept_evidence',
+        'learning_concept_mastery', 'learning_concepts', 'learning_confusions', 'learning_profiles', 'learning_remediation_steps', 'learning_remediations',
+        'learning_responses', 'learning_run_questions', 'learning_runs', 'learning_star_events', 'login_histories', 'media_assets',
         'membership_permission_grants', 'migrations', 'permissions',
         'personal_access_tokens', 'platform_role_assignments', 'role_permissions', 'roles', 'session_classes', 'sessions',
         'student_application_status_histories', 'student_applications', 'student_enrollment_events', 'student_enrollments', 'subjects', 'user_identities', 'users',
@@ -41,7 +45,7 @@ it('declares the student application and guardian link check constraints', funct
 
     expect($constraints)->toBe([
         'guardian_links_origin_check', 'guardian_links_relationship_check', 'guardian_links_status_check', 'guardian_links_target_check',
-        'institute_feature_states_feature_key_v3_check', 'institute_feature_states_version_check',
+        'institute_feature_states_feature_key_v4_check', 'institute_feature_states_version_check',
         'student_applications_relationship_check', 'student_applications_status_check',
     ]);
 });

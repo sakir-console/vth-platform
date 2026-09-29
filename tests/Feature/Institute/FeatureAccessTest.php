@@ -56,7 +56,8 @@ it('pauses a disabled feature for sessions on the next request and restores it w
 
     $me = $this->getJson('/api/v1/me')->assertOk();
     $context = collect($me->json('data.contexts'))->firstWhere('institute_id', $institute->id);
-    expect($context['disabled_features'])->toBe(['instructor_onboarding'])
+    // Phase 4: `learning` is off by default (D-156), so it is listed too.
+    expect($context['disabled_features'])->toBe(['instructor_onboarding', 'learning'])
         ->and($context['paused_permissions'])->toContain('institute.instructor_applications.view', 'institute.instructor_accounts.create')
         ->and($context['paused_permissions'])->not->toContain('institute.student_applications.view')
         ->and(institutePermissionKeys($this, $institute))->not->toContain('institute.instructor_applications.view', 'institute.instructor_accounts.create');

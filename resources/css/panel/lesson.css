@@ -117,3 +117,8 @@
 }
 .library-lesson a:not(.btn) { color: var(--link-text); font-weight: 700; overflow-wrap: break-word; }
 .library-lesson a:not(.btn):hover { text-decoration: underline; }
+/* A learner's status of a lesson in the tree (Phase 4); the library pages never show it. */
+.library-status {
+  justify-self: start; padding: .15rem .65rem; border-radius: var(--r-full);
+  background: var(--brand-soft); color: var(--link-text); font-size: var(--fs-xs); font-weight: 700;
+}

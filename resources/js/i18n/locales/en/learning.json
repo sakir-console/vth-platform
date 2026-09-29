@@ -1,0 +1,343 @@
+{
+    "learning": {
+        "nav": {
+            "label": "Learning",
+            "learn": "Learn",
+            "progress": "My progress",
+            "rewards": "Stars and badges",
+            "myPage": "My page"
+        },
+        "home": {
+            "title": "Learn",
+            "greeting": "Let's learn something new today!",
+            "backToMyPage": "Back to my page",
+            "back": "Back to learning",
+            "rewardsHeading": "My stars",
+            "toRewards": "See my stars and badges",
+            "noClassTitle": "Not in a class yet",
+            "noClass": "Your lessons appear here once you are in this year's class. Ask your teacher.",
+            "classLine": "{class}, section {section} · {session}",
+            "continueHeading": "Where you stopped",
+            "continue": "Carry on",
+            "walk": "Going over earlier steps for: {concept}",
+            "walkNext": "Next step: {concept}",
+            "walkContinue": "Carry on",
+            "refreshersHeading": "Today's refreshers",
+            "startRefresher": "Start the refresher ({minutes} min)",
+            "moreRefreshers": "{count} more refreshers come after these",
+            "subjectsHeading": "My subjects",
+            "noSubjects": "This class has no subjects yet.",
+            "lessonsFinished": "{finished} of {placed} lessons finished",
+            "conceptCounts": "Ideas",
+            "conceptCount": "{count} ideas",
+            "noTextbook": "Lessons for this subject are still being made.",
+            "openSubject": "Open the subject",
+            "toProgress": "See my progress"
+        },
+        "subject": {
+            "title": "{subject} — {class}",
+            "loading": "Subject",
+            "back": "Back to the subject",
+            "noCurriculum": "The lessons of this subject are not published yet.",
+            "status": {
+                "new": "New",
+                "started": "Started",
+                "read": "Read",
+                "not_yet": "Try it again",
+                "passed": "Finished"
+            }
+        },
+        "launch": {
+            "title": "Opening the lesson",
+            "opening": "Opening the lesson…"
+        },
+        "player": {
+            "title": "Lesson",
+            "explainAgain": "I didn't understand",
+            "showMe": "Got it? Then show me",
+            "finishReading": "I've read it",
+            "variantShown": {
+                "primary": "The lesson",
+                "simpler_words": "In simpler words",
+                "drawing": "With a drawing",
+                "real_life": "With an everyday example",
+                "small_steps": "In small steps"
+            },
+            "newExplanation": "Let me say it more simply",
+            "reExplained": "Let's look at it another way",
+            "explanationAgain": "Show the explanation again",
+            "walkBanner": "Earlier step: {concept}",
+            "checkOnly": "Let's see how much you remember about {concept}",
+            "withdrawn": "This lesson has been taken down. Choose another lesson from the subject page.",
+            "closed": {
+                "idle": "This lesson closed after a long break. Start it again.",
+                "content_withdrawn": "This lesson has been taken down.",
+                "content_unplaced": "This lesson is no longer in your book's list.",
+                "enrollment_changed": "Your class has changed, so this lesson has closed.",
+                "class_subject_unavailable": "This subject is not open right now.",
+                "remediation_ended": "The earlier-step practice has ended."
+            },
+            "startTitle": "How would you like to watch?",
+            "startAutoplay": "Play it for me",
+            "startManual": "I'll go at my own pace",
+            "endTitle": "That's the last slide! What next?",
+            "simplerAfterMistake": "Let's make it simpler",
+            "backToQuestions": "Back to the questions",
+            "lessonAgain": "Look at the lesson again",
+            "readWait": "Look through the slides first",
+            "startAgain": "Start again",
+            "toWalk": "Go to the earlier steps"
+        },
+        "check": {
+            "questionOf": "Question {current} of {total}",
+            "submit": "Answer",
+            "next": "Next question",
+            "numberLabel": "Your answer",
+            "numberHint": "You can use Bangla or English digits"
+        },
+        "games": {
+            "choice": "Tap the right answer",
+            "number": "Write the answer as a number",
+            "match": "Match the pairs",
+            "matchChoose": "Which one goes with it?",
+            "matchDone": "{left} — {right}",
+            "matchDuplicate": "This one is chosen in another pair too",
+            "order": "Put them in order",
+            "moveEarlier": "Move up",
+            "moveLater": "Move down",
+            "orderMoved": "{item} is now number {position}",
+            "blank": "Fill in the blank",
+            "blankSlot": "Blank"
+        },
+        "feedback": {
+            "correct": "That's right!",
+            "notYet": "Not yet — let's see why",
+            "noStarRepeat": "No star for this question this time — new questions bring new stars"
+        },
+        "celebrate": {
+            "stars": "+{count} stars!",
+            "badge": "New badge: {badge}",
+            "lessonDone": "You finished the lesson!"
+        },
+        "rewards": {
+            "title": "My stars and badges",
+            "lede": "These are yours alone — every star shows your effort.",
+            "starsHeading": "My stars",
+            "total": "{count} stars in all",
+            "thisWeek": "{count} stars this week",
+            "recent": "Latest stars",
+            "plus": "+{count}",
+            "reasons": {
+                "correct_answer": "A right answer",
+                "lesson_finished": "A lesson finished",
+                "review_passed": "A refresher done",
+                "concept_mastered": "An idea learnt",
+                "foundation_fixed": "An earlier step fixed"
+            },
+            "streakHeading": "Days in a row",
+            "streak": "{count} days in a row",
+            "streakBest": "Your longest run: {count} days",
+            "streakRest": "On a rest day your run of days keeps going",
+            "studiedToday": "You learnt today",
+            "newStart": "Start a new run of days today",
+            "day": {
+                "studied": "Learnt",
+                "rest": "Rest day",
+                "notYet": "Not yet"
+            },
+            "dayToday": "Still to come today",
+            "badgesTitle": "My badges",
+            "noBadges": "Finish your first lesson to get your first badge!",
+            "nextBadges": "Badges still to come",
+            "earnedOn": "Earned on {date}",
+            "topicAny": "A whole topic learnt",
+            "badges": {
+                "first_lesson": {
+                    "title": "First lesson finished",
+                    "how": "Finish any lesson"
+                },
+                "lessons_5": {
+                    "title": "5 lessons finished",
+                    "how": "Finish 5 lessons"
+                },
+                "lessons_20": {
+                    "title": "20 lessons finished",
+                    "how": "Finish 20 lessons"
+                },
+                "first_mastered": {
+                    "title": "First idea learnt",
+                    "how": "Learn one idea all the way"
+                },
+                "mastered_10": {
+                    "title": "10 ideas learnt",
+                    "how": "Learn 10 ideas all the way"
+                },
+                "topic_mastered": {
+                    "title": "Learnt: {topic}",
+                    "how": "Learn every new idea of a topic"
+                },
+                "foundation_fixed": {
+                    "title": "Earlier step fixed",
+                    "how": "Go back a step and make a tricky part easy"
+                },
+                "refreshers_5": {
+                    "title": "5 refreshers done",
+                    "how": "Finish 5 refreshers"
+                },
+                "streak_3": {
+                    "title": "3 days in a row",
+                    "how": "Learn 3 days in a row"
+                },
+                "streak_7": {
+                    "title": "7 days in a row",
+                    "how": "Learn 7 days in a row"
+                },
+                "streak_30": {
+                    "title": "30 days in a row",
+                    "how": "Learn 30 days in a row"
+                }
+            }
+        },
+        "result": {
+            "passed": "Well done! You've understood this lesson",
+            "notYet": "Not quite yet — a little more practice will do it",
+            "read": "You've read the lesson",
+            "review": "Look over the answers",
+            "reviewToday": "You can see these answers here until the end of today.",
+            "reviewLater": "Some answers will show later — those questions are waiting in another lesson you have open",
+            "yourAnswer": "Your answer",
+            "rightAnswer": "The right answer",
+            "explanation": "Why",
+            "itemRight": "Right",
+            "itemNotYet": "Not yet",
+            "pair": "Pair"
+        },
+        "next": {
+            "heading": "What next?",
+            "nextLesson": "Next lesson: {title}",
+            "startNextLesson": "Start the next lesson",
+            "foundationOffer": "Let's first go over an earlier step: {concept}",
+            "startFoundation": "Let's go back a step",
+            "continueRemediation": "Your earlier-step practice is still going.",
+            "toRemediation": "Back to the earlier steps",
+            "refresherTomorrow": "A short refresher is waiting on {date}.",
+            "backToSubject": "Back to the subject"
+        },
+        "help": {
+            "label": "Help",
+            "foundation": "You've seen every explanation. Going over an earlier step will make it easier.",
+            "askAdult": "Ask a grown-up or your teacher — they want to help",
+            "tryQuestions": "You can also try the questions — trying is how we learn."
+        },
+        "remediation": {
+            "title": "Going back a step",
+            "lede": "Let's look at the earlier steps that make {concept} easier",
+            "path": "The way we'll go",
+            "pathFirst": "First",
+            "pathThen": "Then",
+            "actions": {
+                "probe": "Two short questions about {concept}",
+                "learn": "Let's learn {concept}",
+                "relearn_root": "Now let's look at {concept} again"
+            },
+            "start": "Start",
+            "leave": "Stop for now",
+            "leaveConfirm": "Stop for now?",
+            "leaveText": "You can start again later. What you've learnt stays.",
+            "stepsHeading": "What you've done so far",
+            "outcomes": {
+                "skipped_mastered": "Already known, skipped",
+                "skipped_no_material": "No lesson for this yet, skipped",
+                "skipped_depth": "Too far back, skipped",
+                "skipped_limit": "Enough for this time, skipped",
+                "probe_passed": "The questions went well",
+                "probe_failed": "Needs a little more practice",
+                "learn_passed": "Lesson learnt",
+                "learn_failed": "Needs a little more practice",
+                "moved_on": "Moved on",
+                "root_passed": "The main idea is learnt",
+                "root_failed": "The main idea needs a little more time",
+                "root_skipped": "The main idea comes later"
+            },
+            "resolutions": {
+                "foundation_fixed": "Well done! The earlier steps are fixed.",
+                "no_gap_found": "You already know the earlier steps!",
+                "root_still_hard": "The earlier steps are done. Talk to your teacher about the main idea.",
+                "left": "Stopped for now.",
+                "curriculum_changed": "The book's lessons changed, so this has closed.",
+                "enrollment_changed": "Your class changed, so this has closed."
+            },
+            "stale": "Your book or class has changed, so this cannot go on.",
+            "ended": "This practice has ended."
+        },
+        "progress": {
+            "title": "My progress",
+            "lede": "See how far you've come with each idea.",
+            "refresher": "Refresher {date}",
+            "days": {
+                "today": "today",
+                "tomorrow": "tomorrow"
+            },
+            "foundationLevel": "A step from class {level}",
+            "ordinals": {
+                "n1": "1",
+                "n2": "2",
+                "n3": "3",
+                "n4": "4",
+                "n5": "5",
+                "n6": "6",
+                "n7": "7",
+                "n8": "8",
+                "n9": "9",
+                "n10": "10"
+            },
+            "noConcepts": "No ideas yet.",
+            "legend": "What the dots mean"
+        },
+        "states": {
+            "not_started": "Not started yet",
+            "learning": "Learning",
+            "struggling": "Needs a little help",
+            "provisional": "Almost there — let's check tomorrow",
+            "mastered": "Learnt it"
+        },
+        "stateHelp": {
+            "not_started": "You haven't started this idea yet",
+            "learning": "You're learning it — keep going",
+            "struggling": "A little help will make it easier",
+            "provisional": "Almost there — you'll check it tomorrow",
+            "mastered": "You've learnt it!"
+        },
+        "workspace": {
+            "title": "Lessons and progress",
+            "text": "Watch your class's lessons as slides, answer fun questions and collect stars.",
+            "go": "Let's learn",
+            "paused": "Your school has paused lessons for now. They will appear here when they are back."
+        },
+        "guardian": {
+            "title": "Learning and progress",
+            "activeDays": "Learnt on {count} of the last 7 days",
+            "lessonsFinished": "Finished {count} lessons this week",
+            "starsWeek": "Earned {count} stars this week",
+            "badgesWeek": "New badges this week:",
+            "doingWell": "Doing well:",
+            "needsHelp": "Needs a little help:",
+            "refreshersWaiting": "{count} refreshers waiting",
+            "nothingYet": "Nothing to show for this subject yet.",
+            "paused": "The school has paused lessons for now.",
+            "notHere": "Your child does not study at this school now, so nothing new is shown here."
+        },
+        "errors": {
+            "runUnavailable": "This lesson is no longer open. Please start it again.",
+            "runInvalidStep": "This page was a little out of date, so here it is again.",
+            "questionAnswered": "This question was already answered, so here is the page again.",
+            "keyReused": "Something got mixed up. Please try again.",
+            "noMaterial": "There are no questions or lessons for this yet.",
+            "reviewNotDue": "This refresher is for later.",
+            "remediationNotNeeded": "There is no need to go back a step right now.",
+            "remediationActiveExists": "Finish the earlier-step practice you already started.",
+            "remediationInactive": "This earlier-step practice is no longer open.",
+            "generic": "Something did not work. Please try again."
+        }
+    }
+}

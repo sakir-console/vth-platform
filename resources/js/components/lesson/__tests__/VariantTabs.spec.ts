@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { nextTick } from 'vue';
 
 import LessonView from '@/components/lesson/LessonView.vue';
-import { makeDelivery } from '@/test-utils/library';
+import { blocksVariant, makeDelivery } from '@/test-utils/library';
 import { mountWithApp } from '@/test-utils/mount';
 
 function threeVariants() {
@@ -11,7 +11,7 @@ function threeVariants() {
     const [primary, drawing] = delivery.variants;
 
     return makeDelivery({
-        variants: [primary!, drawing!, { variant: 'small_steps', blocks: [primary!.blocks[2]!] }],
+        variants: [primary!, drawing!, blocksVariant('small_steps', [primary!.blocks[2]!])],
     });
 }
 

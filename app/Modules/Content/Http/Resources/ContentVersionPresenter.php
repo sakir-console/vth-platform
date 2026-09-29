@@ -23,6 +23,11 @@ use Illuminate\Support\Facades\Gate;
  * empty settings map is emitted as `{}`, and an audio body carries its
  * `audio_media_id` (stored in its own column) again. allowed_actions and
  * is_own are hints for the Studio, never authorization.
+ *
+ * Phase 4 (spec §5.5): `check_questions` (EditorCheckQuestion, with answers)
+ * and `slides` (EditorSlide, all five variants) for every status; `media`
+ * lists slide media too. A reviewer may withdraw a published or a
+ * superseded version (D-173).
  */
 final class ContentVersionPresenter
 {
@@ -79,6 +84,8 @@ final class ContentVersionPresenter
             'title' => $snapshot['title'],
             'summary' => $snapshot['summary'],
             'variants' => $variants,
+            'check_questions' => array_map(fn (array $question): array => CheckQuestionPresenter::editor($question), $snapshot['check_questions']),
+            'slides' => SlidePresenter::editorDeck($snapshot['slides']),
             'media' => $media->values()->map(fn (MediaAsset $asset): array => MediaPresenter::asset($asset))->all(),
             'author' => CurriculumPresenter::staffRef($version->author),
             'is_own' => $version->author_user_id === $viewer->id,
@@ -178,7 +185,7 @@ final class ContentVersionPresenter
             'submit' => $draft && $own && $author,
             'request_changes' => $inReview && ! $own && $reviewer,
             'publish' => $inReview && ! $own && $reviewer,
-            'withdraw' => $version->status === ContentVersionStatus::Published && $reviewer,
+            'withdraw' => in_array($version->status, [ContentVersionStatus::Published, ContentVersionStatus::Superseded], true) && $reviewer,
             'discard' => ($draft && $own && $author) || (($draft || $inReview) && $reviewer),
             'new_version' => $author && ! $hasOpen,
         ];

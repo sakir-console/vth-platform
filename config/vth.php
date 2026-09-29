@@ -148,9 +148,35 @@ return [
         'media' => ['disk' => 'content_media', 'image_max_bytes' => 5 * 1024 * 1024, 'image_max_side' => 4096,
             'image_min_side' => 16, 'image_max_pixels' => 16777216, 'image_output_max_side' => 1600, 'image_output_max_bytes' => 3 * 1024 * 1024,
             'jpeg_quality' => 82, 'audio_max_bytes' => 4 * 1024 * 1024, 'audio_min_frames' => 10,
-            'uploads_per_hour' => (int) env('VTH_CONTENT_MEDIA_UPLOADS_PER_HOUR', 60), 'streams_per_minute' => 600,
+            // Phase 4 (D-189): was 60; a PDF deck uploads one picture per page.
+            'uploads_per_hour' => (int) env('VTH_CONTENT_MEDIA_UPLOADS_PER_HOUR', 300), 'streams_per_minute' => 600,
             'max_total_bytes' => 20 * 1024 * 1024 * 1024,
-            'stale_upload_minutes' => 60, 'orphan_file_hours' => 24]],
+            'stale_upload_minutes' => 60, 'orphan_file_hours' => 24,
+            // Phase 4 (D-188): Lottie animations (.json), checked by LottieValidator.
+            'lottie_max_bytes' => 1024 * 1024, 'lottie_max_depth' => 48, 'lottie_max_nodes' => 200000,
+            'lottie_max_layers' => 150, 'lottie_max_precomps' => 50, 'lottie_max_precomp_depth' => 8, 'lottie_max_masks' => 20,
+            'lottie_max_layer_instances' => 300, 'lottie_max_parent_depth' => 16,
+            'lottie_min_side' => 16, 'lottie_max_side' => 2048, 'lottie_max_frame_rate' => 60, 'lottie_max_seconds' => 60,
+            'lottie_max_string' => 256, 'lottie_max_number' => 1000000],
+        // Phase 4 (D-150, D-152, D-191): check questions and mini-games of a version.
+        'checks' => [
+            'max_per_version' => 8, 'lesson_min_when_present' => 2, 'refresher_max' => 3,
+            'options_min' => 2, 'options_max' => 4,
+            'match_pairs_min' => 3, 'match_pairs_max' => 4, 'order_items_min' => 3, 'order_items_max' => 5,
+            'prompt_max' => 300, 'explanation_max' => 500, 'hint_max' => 200, 'option_text_max' => 150, 'feedback_max' => 200,
+            'item_text_max' => 80, 'item_feedback_max' => 200, 'blank_marker' => '___',
+            'number_min' => -99999, 'number_max' => 99999,
+            'required_for_lessons' => (bool) env('VTH_CONTENT_REQUIRE_CHECKS', false),
+        ],
+        // Phase 4 (D-185, D-186, D-187): pre-made slides per variant and the generated-deck rule.
+        'slides' => [
+            'max_per_variant' => 30, 'max_per_version' => 60, 'refresher_max' => 12, 'small_steps_min' => 2,
+            'alt_max' => 600, 'caption_max' => 250, 'transcript_max' => 3000,
+            'hold_min_seconds' => 3, 'hold_max_seconds' => 60,
+            'generated' => ['max_content_blocks' => 3, 'hold_base_seconds' => 5, 'chars_per_second' => 6,
+                'image_seconds' => 4, 'hold_min_seconds' => 6, 'hold_max_seconds' => 60],
+        ],
+    ],
     'studio' => ['document_max_depth' => 10, 'document_max_entries' => 50000, 'document_max_other_entries' => 20,
         'documents_per_minute' => 60, 'transitions_per_minute' => 30],
 
@@ -167,5 +193,52 @@ return [
 
     'content_staff' => ['temporary_password_ttl_hours' => 72,
         'accounts_per_hour' => (int) env('VTH_CONTENT_STAFF_ACCOUNTS_PER_HOUR', 20)],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Learning (Phase 4)
+    |--------------------------------------------------------------------------
+    |
+    | Rule thresholds of runs, rounds, mastery, refreshers, the foundation
+    | walk and rewards (spec §6.12). Every change is an owner decision; values
+    | held by a CHECK or a pinned TS literal type change only with a
+    | fix-forward migration and a contract change. Learning dates are
+    | Asia/Dhaka dates. The three env() overrides exist only so that browser
+    | test runs do not hit 429.
+    |
+    */
+
+    'learning' => [
+        'timezone' => 'Asia/Dhaka',
+        'round_size' => 3,
+        'probe_size' => 2,
+        'lesson_max_rounds' => 2,
+        'refresher_max_rounds' => 1,
+        'pass_numerator' => 2,            // a concept passes when correct × 3 ≥ answered × 2
+        'pass_denominator' => 3,
+        'struggle_after_failed_rounds' => 2,
+        'review_delay_days' => 1,
+        'review_default_minutes' => 3,
+        'due_refreshers_shown' => 3,
+        'foundation_offers_shown' => 3,
+        'run_idle_hours' => 24,
+        'read_min_seconds' => 60,             // cap of a question-less lesson's minimum reading time (§6.4)
+        'remediation_max_depth' => 3,
+        'remediation_max_probes' => 8,
+        'remediation_learn_attempts' => 2,
+        'remediation_steps_shown' => 30,
+        'guardian_days' => 7,
+        'guardian_names_shown' => 3,
+        'guardian_badges_shown' => 3,
+        'rewards' => [                        // stars per award (D-193)
+            'correct_answer' => 1, 'lesson_finished' => 3, 'review_passed' => 2,
+            'concept_mastered' => 5, 'foundation_fixed' => 3,
+        ],
+        'rewards_recent_shown' => 20,
+        'streak_rest_weekdays' => [5],        // ISO-8601 weekday numbers (5 = Friday); [] for no rest day (D-195)
+        'writes_per_minute' => (int) env('VTH_LEARNING_WRITES_PER_MINUTE', 120),
+        'writes_per_day' => (int) env('VTH_LEARNING_WRITES_PER_DAY', 3000),
+        'reads_per_minute' => (int) env('VTH_LEARNING_READS_PER_MINUTE', 240),
+    ],
 
 ];

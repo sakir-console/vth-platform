@@ -52,7 +52,7 @@ it('declares the parent keys the composite foreign keys rely on', function () {
     ))->pluck('name')->sort()->values()->all();
 
     expect($unique)->toBe([
-        'academic_sessions_scope_unique', 'class_sections_scope_unique', 'class_subjects_scope_unique',
+        'academic_sessions_scope_unique', 'class_sections_scope_unique', 'class_subjects_learning_scope_unique', 'class_subjects_scope_unique',
         'institute_memberships_scope_unique', 'session_classes_level_scope_unique', 'session_classes_scope_unique',
     ]);
 });

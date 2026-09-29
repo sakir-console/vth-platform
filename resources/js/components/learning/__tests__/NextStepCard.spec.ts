@@ -1,0 +1,88 @@
+import { flushPromises } from '@vue/test-utils';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+
+import NextStepCard from '@/components/learning/NextStepCard.vue';
+import { setLearningApi } from '@/composables/useLearningApi';
+import {
+    fakeLearningApi,
+    LEARNING_CLASS_SUBJECT_ID,
+    LEARNING_CONTENT_ID,
+    LEARNING_INSTITUTE_ID,
+    makeFoundationConcept,
+    makeRemediation,
+    REMEDIATION_ID,
+} from '@/test-utils/learning';
+import { mountWithApp } from '@/test-utils/mount';
+
+const base = `/student/${LEARNING_INSTITUTE_ID}/learn`;
+
+describe('NextStepCard', () => {
+    afterEach(() => setLearningApi(null));
+
+    it('links the next lesson to its launcher', () => {
+        const { wrapper } = mountWithApp(NextStepCard, {
+            props: {
+                instituteId: LEARNING_INSTITUTE_ID,
+                next: {
+                    type: 'next_lesson',
+                    class_subject_id: LEARNING_CLASS_SUBJECT_ID,
+                    content_id: LEARNING_CONTENT_ID,
+                    title: 'ভাগের পাঠ',
+                    lang: 'bn',
+                },
+            },
+        });
+
+        expect(wrapper.get('[data-testid="next-step"]').attributes('data-next')).toBe('next_lesson');
+        expect(wrapper.text()).toContain('পরের পাঠ: ভাগের পাঠ');
+        expect(wrapper.get('a').attributes('href')).toBe(
+            `${base}/subjects/${LEARNING_CLASS_SUBJECT_ID}/lessons/${LEARNING_CONTENT_ID}`,
+        );
+    });
+
+    it('offers an earlier step and starts the walk (L11), then opens it', async () => {
+        const api = fakeLearningApi({ startRemediation: vi.fn().mockResolvedValue(makeRemediation()) });
+        setLearningApi(api);
+        const concept = makeFoundationConcept();
+        const { wrapper, router } = mountWithApp(NextStepCard, {
+            props: {
+                instituteId: LEARNING_INSTITUTE_ID,
+                next: { type: 'foundation_offer', class_subject_id: LEARNING_CLASS_SUBJECT_ID, concept },
+            },
+        });
+        const push = vi.spyOn(router, 'push');
+
+        expect(wrapper.text()).toContain('চলো আগে একটা আগের ধাপ ঝালিয়ে নিই: নামতা');
+        await wrapper.get('button').trigger('click');
+        await flushPromises();
+
+        expect(api.startRemediation).toHaveBeenCalledWith(LEARNING_INSTITUTE_ID, LEARNING_CLASS_SUBJECT_ID, {
+            request_key: expect.any(String),
+            learning_concept_id: concept.learning_concept_id,
+        });
+        expect(push).toHaveBeenCalledWith({
+            name: 'student-learn-remediation',
+            params: { instituteId: LEARNING_INSTITUTE_ID, remediationId: REMEDIATION_ID },
+        });
+    });
+
+    it("returns to the walk, or to the subject with tomorrow's refresher", () => {
+        const walk = mountWithApp(NextStepCard, {
+            props: {
+                instituteId: LEARNING_INSTITUTE_ID,
+                next: { type: 'continue_remediation', remediation_id: REMEDIATION_ID },
+            },
+        }).wrapper;
+        expect(walk.get('a').attributes('href')).toBe(`${base}/remediations/${REMEDIATION_ID}`);
+
+        const refresher = mountWithApp(NextStepCard, {
+            locale: 'en',
+            props: {
+                instituteId: LEARNING_INSTITUTE_ID,
+                next: { type: 'refresher_tomorrow', class_subject_id: LEARNING_CLASS_SUBJECT_ID, due_on: '2026-10-04' },
+            },
+        }).wrapper;
+        expect(refresher.text()).toMatch(/A short refresher is waiting on .*2026./);
+        expect(refresher.get('a').attributes('href')).toBe(`${base}/subjects/${LEARNING_CLASS_SUBJECT_ID}`);
+    });
+});

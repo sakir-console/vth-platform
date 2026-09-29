@@ -176,21 +176,32 @@ async function expectPageSearchLayout(page: Page) {
     const input = search.locator('input[name="textbook_page"]');
     const button = search.getByRole('button', { name: 'পৃষ্ঠা খুঁজুন' });
     const hint = search.locator('.p-field__hint');
+    // A hovered button lifts by 2 px (base.css); the pointer may still rest on it after the search.
+    await page.mouse.move(0, 0);
 
-    await atWidth(page, 1440, async () => {
-        const [field, submit, help] = [await input.boundingBox(), await button.boundingBox(), await hint.boundingBox()];
-        expect(field && submit && help).toBeTruthy();
-        expect(Math.abs(submit!.y + submit!.height / 2 - (field!.y + field!.height / 2))).toBeLessThanOrEqual(1);
-        expect(submit!.x).toBeGreaterThan(field!.x + field!.width);
-        expect(help!.y, 'the hint sits below the input row').toBeGreaterThanOrEqual(field!.y + field!.height);
-    });
-    await atWidth(page, 375, async () => {
-        const [field, submit] = [await input.boundingBox(), await button.boundingBox()];
-        expect(field && submit).toBeTruthy();
-        expect(Math.abs(submit!.width - field!.width)).toBeLessThanOrEqual(1);
-        expect(Math.abs(submit!.x - field!.x)).toBeLessThanOrEqual(1);
-        expect(submit!.y).toBeGreaterThanOrEqual(field!.y + field!.height);
-    });
+    // Right after a resize or a hover the button may still be in its transition, so each layout is polled.
+    await atWidth(page, 1440, () =>
+        expect(async () => {
+            const [field, submit, help] = [
+                await input.boundingBox(),
+                await button.boundingBox(),
+                await hint.boundingBox(),
+            ];
+            expect(field && submit && help).toBeTruthy();
+            expect(Math.abs(submit!.y + submit!.height / 2 - (field!.y + field!.height / 2))).toBeLessThanOrEqual(1);
+            expect(submit!.x).toBeGreaterThan(field!.x + field!.width);
+            expect(help!.y, 'the hint sits below the input row').toBeGreaterThanOrEqual(field!.y + field!.height);
+        }).toPass({ timeout: 5_000 }),
+    );
+    await atWidth(page, 375, () =>
+        expect(async () => {
+            const [field, submit] = [await input.boundingBox(), await button.boundingBox()];
+            expect(field && submit).toBeTruthy();
+            expect(Math.abs(submit!.width - field!.width)).toBeLessThanOrEqual(1);
+            expect(Math.abs(submit!.x - field!.x)).toBeLessThanOrEqual(1);
+            expect(submit!.y).toBeGreaterThanOrEqual(field!.y + field!.height);
+        }).toPass({ timeout: 5_000 }),
+    );
 }
 
 /** Opens a workflow dialog, optionally fills its text, confirms, and waits for it to close. */
@@ -285,8 +296,9 @@ async function addPrerequisite(page: Page, concept: string, requires: string) {
 
 // ----- lesson editor helpers -----
 
+/** A way of explaining's block list (Phase 4 adds a slide-deck editor with the same `data-variant` beside it). */
 function variantPanel(page: Page, variant: string): Locator {
-    return page.locator(`[data-testid="lesson-editor"] [data-variant="${variant}"]`);
+    return page.locator(`[data-testid="lesson-editor"] .authoring-blocks[data-variant="${variant}"]`);
 }
 
 function field(page: Page, path: string): Locator {
@@ -1235,6 +1247,22 @@ test.describe('Phase 3 curriculum and content (full stack)', () => {
     }) => {
         await apiSignIn(page, ADMIN_EMAIL, FIXTURE_PASSWORD);
         const featuresPath = `/api/v1/admin/institutes/${instituteId}/features`;
+        // Phase 4's `learning` starts off (D-156); the page names a paused feature only when it is the one feature
+        // off, so learning is turned on first.
+        const learning = (await data(await call(page, 'GET', featuresPath))).find(
+            (feature: { key: string }) => feature.key === 'learning',
+        );
+
+        if (learning !== undefined && !learning.enabled) {
+            await data(
+                await call(page, 'PUT', `${featuresPath}/learning`, {
+                    enabled: true,
+                    version: learning.version,
+                    reason: 'ই-টু-ই পরীক্ষার জন্য শেখা চালু করা হলো',
+                }),
+            );
+        }
+
         const library = (await data(await call(page, 'GET', featuresPath))).find(
             (feature: { key: string }) => feature.key === 'content_library',
         );

@@ -48,6 +48,22 @@ return [
         'q' => 'search',
         'locale' => 'language',
         'document' => 'document',
+        // Phase 4: check questions, mini-games and slide decks (spec §5.2).
+        'check_questions' => 'check questions',
+        'prompt' => 'question',
+        'explanation' => 'explanation',
+        'hint' => 'hint',
+        'options' => 'answer choices',
+        'is_correct' => 'correct answer',
+        'feedback' => 'reason',
+        'match_text' => 'matching text',
+        'number_answer' => 'number answer',
+        'learning_concept_id' => 'concept',
+        'slides' => 'slides',
+        'hold_seconds' => 'slide time',
+        'loop' => 'repeat animation',
+        'still_frame' => 'still picture',
+        'visual_media_id' => 'picture or animation',
     ],
 
     'validation' => [
@@ -56,6 +72,19 @@ return [
         'decorative_alt' => 'A decorative image has no alternative text.',
         'paragraph_too_long' => 'A paragraph can have at most :max characters in total.',
         'submitted_sort' => 'The submission order is only available for lessons in review.',
+        // Phase 4 (spec §5.2).
+        'check_one_correct' => 'A question can have only one correct answer.',
+        'check_options_number' => 'A number question has no options.',
+        'check_options_not_allowed' => 'This kind of question has no options.',
+        'check_items_not_allowed' => 'This kind of question has no pairs or items.',
+        'check_items_too_many' => 'A matching question can have at most 4 pairs.',
+        'check_concept_not_in_lesson' => 'Choose one of this lesson\'s concepts.',
+        'check_type_changed' => 'The type of an existing question cannot be changed. Delete it and add a new one.',
+        'check_number_answer' => 'Write a whole number between -99999 and 99999.',
+        'slide_type_changed' => 'The type of an existing slide cannot be changed. Delete it and add a new one.',
+        'variant_mixed' => 'An explanation is either blocks or slides. Remove the blocks or the slides first.',
+        'slide_transcript_without_audio' => 'A transcript needs a narration recording.',
+        'slide_lottie_only' => 'Looping and the still picture are settings of animation slides only.',
     ],
 
 ];

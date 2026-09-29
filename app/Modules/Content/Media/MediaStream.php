@@ -15,13 +15,17 @@ use Symfony\Component\HttpFoundation\Response;
  * private and revalidated on every use (`private, no-cache` with the stored
  * SHA-256 as ETag), sandboxed, never sniffed, and supports a single byte
  * range (206, or 416 for an invalid range). Symfony's automatic ETag and
- * Last-Modified are off: the ETag is the stored hash.
+ * Last-Modified are off: the ETag is the stored hash. A Lottie animation
+ * streams as `application/json` (Phase 4, §5.9).
  */
 final class MediaStream
 {
+    /** @var array<string, string> */
+    private const EXTENSIONS = ['image/webp' => 'webp', 'audio/mpeg' => 'mp3', 'application/json' => 'json'];
+
     public static function response(MediaAsset $asset, Request $request): Response
     {
-        $extension = $asset->mime_type === 'image/webp' ? 'webp' : 'mp3';
+        $extension = self::EXTENSIONS[$asset->mime_type] ?? 'bin';
         $response = new BinaryFileResponse(
             Storage::disk($asset->disk)->path($asset->storage_path),
             200,

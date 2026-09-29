@@ -1,9 +1,11 @@
 <script setup lang="ts">
 /**
- * The stored images and recordings lessons may use. Authors upload new files
- * here; the server checks each file, converts images to WebP and stores it
- * privately, so every file is served only to signed-in staff and to the
- * libraries that show a published lesson using it.
+ * The stored images, recordings and Lottie animations lessons may use.
+ * Authors upload new files here; the server checks each file, converts images
+ * to WebP, checks and normalises animations, and stores it privately, so
+ * every file is served only to signed-in staff and to the libraries that show
+ * a published lesson using it. An animation shows its first frame and moves
+ * only while its play toggle is pressed; one plays at a time.
  */
 import '@css/panel/authoring.css';
 
@@ -16,6 +18,7 @@ import MediaUploader from '@/components/authoring/MediaUploader.vue';
 import FormField from '@/components/panel/FormField.vue';
 import LoadState from '@/components/panel/LoadState.vue';
 import PaginationNav from '@/components/panel/PaginationNav.vue';
+import LottieView from '@/components/slides/LottieView.vue';
 import { useContentApi } from '@/composables/useContentApi';
 import { useDateFormat } from '@/composables/useDateFormat';
 import { useLoader } from '@/composables/useLoader';
@@ -24,11 +27,11 @@ import { useAdminNav } from '@/composables/usePanelNav';
 import PanelLayout from '@/layouts/PanelLayout.vue';
 import { useAuthStore } from '@/stores/auth';
 
-const KINDS: readonly MediaKind[] = ['image', 'audio'];
+const KINDS: readonly MediaKind[] = ['image', 'audio', 'lottie'];
 
 const { t } = useI18n();
 const { formatDate, formatFileSize } = useDateFormat();
-const { formatInteger } = useLocaleFormat();
+const { formatInteger, formatNumber } = useLocaleFormat();
 const auth = useAuthStore();
 const api = useContentApi();
 const nav = useAdminNav();
@@ -37,6 +40,16 @@ const canUpload = computed(() => auth.hasPlatformPermission('platform.content.au
 
 const filters = reactive<{ kind: MediaKind | ''; q: string }>({ kind: '', q: '' });
 const query = ref<MediaQuery>({ page: 1 });
+/** The animation playing now, if any. */
+const playing = ref<string | null>(null);
+
+function setPlaying(id: string, play: boolean): void {
+    if (play) {
+        playing.value = id;
+    } else if (playing.value === id) {
+        playing.value = null;
+    }
+}
 
 const { data: page, loading, error, run } = useLoader((signal) => api.media(query.value, signal));
 
@@ -59,6 +72,9 @@ function details(asset: MediaAsset): string {
     return [
         t(`authoring.media.kinds.${asset.kind}`),
         formatFileSize(asset.size_bytes),
+        asset.duration_ms !== null
+            ? t('authoring.media.duration', { seconds: formatNumber(Math.round(asset.duration_ms / 100) / 10) })
+            : '',
         asset.width !== null && asset.height !== null
             ? t('authoring.media.dimensions', {
                   width: formatInteger(asset.width),
@@ -123,6 +139,16 @@ onMounted(run);
                             :width="asset.width ?? undefined"
                             :height="asset.height ?? undefined"
                             loading="lazy"
+                        />
+                        <LottieView
+                            v-else-if="asset.kind === 'lottie'"
+                            class="authoring-media__preview"
+                            :url="asset.url"
+                            :alt="asset.label"
+                            still-frame="first"
+                            controls
+                            :play="playing === asset.id"
+                            @update:play="setPlaying(asset.id, $event)"
                         />
                         <audio
                             v-else

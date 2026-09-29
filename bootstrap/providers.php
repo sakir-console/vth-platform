@@ -5,6 +5,7 @@ use App\Modules\Content\ContentServiceProvider;
 use App\Modules\Curriculum\CurriculumServiceProvider;
 use App\Modules\IdentityAccess\IdentityAccessServiceProvider;
 use App\Modules\Institute\InstituteServiceProvider;
+use App\Modules\Learning\LearningServiceProvider;
 use App\Providers\AppServiceProvider;
 
 return [
@@ -15,4 +16,6 @@ return [
     // Curriculum before Content: route patterns are copied when a route is defined.
     CurriculumServiceProvider::class,
     ContentServiceProvider::class,
+    // Learning after Content: it reuses the Content patterns and presenters.
+    LearningServiceProvider::class,
 ];

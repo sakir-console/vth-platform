@@ -1,14 +1,17 @@
 <script setup lang="ts">
 /**
  * The five ways of explaining a lesson as ARIA tabs (the renderer's
- * `VariantTabs`), each panel holding that variant's blocks. A refresher only
- * has the main explanation, so its other tabs appear only when they still
- * hold blocks the author has to remove.
+ * `VariantTabs`). Each panel first says how the way of explaining becomes
+ * slides (from its blocks, or a deck of ready-made slides, Phase 4 D-185),
+ * then holds its blocks or its slides. A refresher only has the main
+ * explanation, so its other tabs appear only when they still hold blocks or
+ * slides the author has to remove.
  */
 import '@css/panel/lesson.css';
 
 import { computed, useId } from 'vue';
 import { useI18n } from 'vue-i18n';
+import type { RouteLocationRaw } from 'vue-router';
 
 import type { ContentKind, Variant } from '@/api/contentTypes';
 import { VARIANTS } from '@/api/contentTypes';
@@ -16,14 +19,22 @@ import VariantTabs from '@/components/lesson/VariantTabs.vue';
 import { useLocaleFormat } from '@/composables/useLocaleFormat';
 
 import BlockEditor from './BlockEditor.vue';
-import type { DraftBlock } from './draft';
+import { type DeckSource, type DraftBlock, MAX_REFRESHER_SLIDES, slideCap, type SlideDraft, slideTotal } from './draft';
+import SlideDeckEditor from './slides/SlideDeckEditor.vue';
 
 const MAX_PER_VARIANT = 40;
 const MAX_TOTAL = 120;
 
 const props = withDefaults(
-    defineProps<{ variants: Record<Variant, DraftBlock[]>; kind: ContentKind; errors?: Record<string, string> }>(),
-    { errors: () => ({}) },
+    defineProps<{
+        variants: Record<Variant, DraftBlock[]>;
+        slides: Record<Variant, SlideDraft[]>;
+        sources: Record<Variant, DeckSource>;
+        kind: ContentKind;
+        errors?: Record<string, string>;
+        previewTo?: RouteLocationRaw | null;
+    }>(),
+    { errors: () => ({}), previewTo: null },
 );
 const selected = defineModel<Variant>({ required: true });
 
@@ -33,7 +44,10 @@ const idPrefix = useId();
 
 const shown = computed(() =>
     props.kind === 'refresher'
-        ? VARIANTS.filter((variant) => variant === 'primary' || props.variants[variant].length > 0)
+        ? VARIANTS.filter(
+              (variant) =>
+                  variant === 'primary' || props.variants[variant].length > 0 || props.slides[variant].length > 0,
+          )
         : [...VARIANTS],
 );
 const total = computed(() => VARIANTS.reduce((sum, variant) => sum + props.variants[variant].length, 0));
@@ -42,9 +56,17 @@ function maxFor(variant: Variant): number {
     return Math.min(MAX_PER_VARIANT, MAX_TOTAL - (total.value - props.variants[variant].length));
 }
 
+/** How many more slides a way of explaining may take; a refresher's main explanation has at most 12. */
+function slideCapFor(variant: Variant): number {
+    const count = props.slides[variant].length;
+    const cap = slideCap(count, slideTotal(props.slides));
+
+    return props.kind === 'refresher' ? Math.max(0, Math.min(cap, MAX_REFRESHER_SLIDES - count)) : cap;
+}
+
 function errorCount(variant: Variant): number {
-    return Object.keys(props.errors).filter(
-        (path) => path === `variants.${variant}` || path.startsWith(`variants.${variant}.`),
+    return Object.keys(props.errors).filter((path) =>
+        [`variants.${variant}`, `slides.${variant}`].some((prefix) => path === prefix || path.startsWith(`${prefix}.`)),
     ).length;
 }
 </script>
@@ -66,13 +88,30 @@ function errorCount(variant: Variant): number {
             <p class="authoring-variant__hint">
                 {{ t(`authoring.variantHints.${variant}`) }}
                 <span class="authoring-variant__count">{{
-                    t('authoring.editor.blockCount', { count: formatInteger(variants[variant].length) })
+                    sources[variant] === 'slides'
+                        ? t('authoring.slides.count', { count: formatInteger(slides[variant].length) })
+                        : t('authoring.editor.blockCount', { count: formatInteger(variants[variant].length) })
                 }}</span>
             </p>
             <p v-if="errorCount(variant) > 0" class="p-field__error">
                 {{ t('authoring.editor.variantErrors', { count: formatInteger(errorCount(variant)) }) }}
             </p>
-            <BlockEditor :blocks="variants[variant]" :variant="variant" :errors="errors" :max="maxFor(variant)" />
+            <SlideDeckEditor
+                v-model:source="sources[variant]"
+                :variant="variant"
+                :slides="slides[variant]"
+                :blocks="variants[variant]"
+                :cap="slideCapFor(variant)"
+                :errors="errors"
+                :preview-to="previewTo"
+            />
+            <BlockEditor
+                v-if="sources[variant] === 'blocks'"
+                :blocks="variants[variant]"
+                :variant="variant"
+                :errors="errors"
+                :max="maxFor(variant)"
+            />
         </section>
     </div>
 </template>

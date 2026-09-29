@@ -1,6 +1,8 @@
 <script setup lang="ts">
 /**
- * Chooses a stored image or recording for a block. A modal dialog: focus
+ * Chooses a stored image, recording or Lottie animation for a block or a
+ * slide. An animation shows its first frame and moves only while its play
+ * toggle is pressed. A modal dialog: focus
  * moves in, stays inside while it is open, Escape closes it, and focus
  * returns to the control that opened it. Authors can upload a new file here
  * and it is chosen at once.
@@ -15,6 +17,7 @@ import type { MediaKind } from '@/api/contentTypes';
 import FormField from '@/components/panel/FormField.vue';
 import LoadState from '@/components/panel/LoadState.vue';
 import PaginationNav from '@/components/panel/PaginationNav.vue';
+import LottieView from '@/components/slides/LottieView.vue';
 import { useContentApi } from '@/composables/useContentApi';
 import { useDateFormat } from '@/composables/useDateFormat';
 import { useFocusTrap } from '@/composables/useFocusTrap';
@@ -37,6 +40,21 @@ const titleId = useId();
 const dialog = ref<HTMLElement | null>(null);
 const search = ref('');
 const query = ref<{ q?: string; page: number }>({ page: 1 });
+const playing = ref<string | null>(null);
+
+const TITLES: Record<MediaKind, string> = {
+    image: 'authoring.media.pickImage',
+    audio: 'authoring.media.pickAudio',
+    lottie: 'authoring.media.pickLottie',
+};
+
+function setPlaying(id: string, play: boolean): void {
+    if (play) {
+        playing.value = id;
+    } else if (playing.value === id) {
+        playing.value = null;
+    }
+}
 
 const { data, loading, error, run } = useLoader((signal) =>
     api.media({ kind: props.kind, q: query.value.q, page: query.value.page, per_page: 12 }, signal),
@@ -95,7 +113,7 @@ function dimensions(asset: MediaAsset): string {
             data-testid="media-picker"
         >
             <h2 :id="titleId" class="p-dialog__title">
-                {{ kind === 'image' ? t('authoring.media.pickImage') : t('authoring.media.pickAudio') }}
+                {{ t(TITLES[kind]) }}
             </h2>
 
             <form class="authoring-picker__search" role="search" novalidate @submit.prevent.stop="apply">
@@ -126,6 +144,16 @@ function dimensions(asset: MediaAsset): string {
                                 :width="asset.width ?? undefined"
                                 :height="asset.height ?? undefined"
                                 loading="lazy"
+                            />
+                            <LottieView
+                                v-else-if="asset.kind === 'lottie'"
+                                class="authoring-media__preview"
+                                :url="asset.url"
+                                :alt="asset.label"
+                                still-frame="first"
+                                controls
+                                :play="playing === asset.id"
+                                @update:play="setPlaying(asset.id, $event)"
                             />
                             <p class="authoring-media__label">{{ asset.label }}</p>
                             <p class="authoring-media__meta">

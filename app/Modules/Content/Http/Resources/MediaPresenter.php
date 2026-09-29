@@ -6,7 +6,8 @@ use App\Modules\Content\Models\MediaAsset;
 use App\Modules\Curriculum\Http\Resources\CurriculumPresenter;
 
 /**
- * The MediaAsset shape of the pinned contract (spec §7). The URL is the
+ * The MediaAsset shape of the pinned contract (spec §7; Phase 4 §8.5 adds
+ * duration_ms, null except for Lottie). The URL is the
  * Studio stream (route 31); it is relative and never public.
  */
 final class MediaPresenter
@@ -25,6 +26,7 @@ final class MediaPresenter
             'size_bytes' => $asset->size_bytes,
             'width' => $asset->width,
             'height' => $asset->height,
+            'duration_ms' => $asset->duration_ms,
             'label' => $asset->label,
             'uploaded_by' => CurriculumPresenter::staffRef($asset->uploadedBy),
             'created_at' => $asset->created_at->toIso8601String(),

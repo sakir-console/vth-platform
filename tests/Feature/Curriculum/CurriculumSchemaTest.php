@@ -88,7 +88,7 @@ it('declares exactly the curriculum scope keys and the self-referencing source k
     ))->pluck('name')->sort()->values()->all();
 
     expect($unique)->toBe([
-        'curricula_subject_scope_unique', 'curriculum_chapters_version_scope_unique', 'curriculum_exercises_topic_scope_unique', 'curriculum_topics_version_scope_unique',
+        'curricula_offering_scope_unique', 'curricula_subject_scope_unique', 'curriculum_chapters_version_scope_unique', 'curriculum_exercises_topic_scope_unique', 'curriculum_topics_version_scope_unique',
         'curriculum_versions_author_scope_unique', 'curriculum_versions_curriculum_scope_unique', 'curriculum_versions_subject_scope_unique', 'learning_concepts_subject_scope_unique',
     ]);
 

@@ -16,6 +16,11 @@ use App\Support\Hashing\CanonicalJson;
  * key `audio` — `{media_id, sha256}` for an audio block, null otherwise —
  * so the audio file is part of the hash but the API's `audio_media_id` is
  * never inside a hashed body. Images are hashed as `{media_id, sha256}`.
+ *
+ * Phase 4 (spec §5.3, D-153): `check_questions` follows `variants` only when
+ * the version has a question, and `slides` (all five variants) only when it
+ * has a pre-made slide; the SCHEMA is unchanged. Items keep their order,
+ * which is the answer of an order question and the pairing of a match.
  */
 final class ContentDocumentHash
 {
@@ -86,7 +91,7 @@ final class ContentDocumentHash
         $concepts = array_values((array) ($input['concepts'] ?? []));
         sort($concepts, SORT_STRING);
 
-        return [
+        $document = [
             'schema' => self::SCHEMA,
             'content_id' => $input['content_id'],
             'version_number' => $input['version_number'],
@@ -103,6 +108,105 @@ final class ContentDocumentHash
             'concepts' => $concepts,
             'variants' => $variants,
         ];
+
+        // Phase 4 (D-153): added only when non-empty, so a document without
+        // questions and slides is byte-identical to Phase 3's.
+        $questions = is_array($input['check_questions'] ?? null) ? array_values($input['check_questions']) : [];
+
+        if ($questions !== []) {
+            $document['check_questions'] = self::questions($questions);
+        }
+
+        $slides = is_array($input['slides'] ?? null) ? $input['slides'] : [];
+        $hasSlides = false;
+
+        foreach (Variant::values() as $variant) {
+            $hasSlides = $hasSlides || ((array) ($slides[$variant] ?? [])) !== [];
+        }
+
+        if ($hasSlides) {
+            $document['slides'] = self::slides($slides, $ref);
+        }
+
+        return $document;
+    }
+
+    /**
+     * @param  list<array<string, mixed>>  $questions  CheckQuestionSnapshot entries
+     * @return list<array<string, mixed>>
+     */
+    private static function questions(array $questions): array
+    {
+        $byPosition = function (array $rows): array {
+            $rows = array_values($rows);
+            usort($rows, fn (array $a, array $b): int => $a['position'] <=> $b['position']);
+
+            return $rows;
+        };
+        $texts = fn (?array $translation, array $keys): ?array => $translation === null ? null
+            : array_combine($keys, array_map(fn (string $key): mixed => $translation[$key] ?? null, $keys));
+
+        return array_map(fn (array $question): array => [
+            'lineage_id' => $question['lineage_id'],
+            'type' => $question['type'],
+            'learning_concept_id' => $question['learning_concept_id'] ?? null,
+            'number_answer' => $question['number_answer'] ?? null,
+            'translations' => [
+                'bn' => $texts($question['translations']['bn'] ?? null, ['prompt', 'explanation', 'hint']),
+                'en' => $texts($question['translations']['en'] ?? null, ['prompt', 'explanation', 'hint']),
+            ],
+            'options' => array_map(fn (array $option): array => [
+                'lineage_id' => $option['lineage_id'],
+                'is_correct' => (bool) $option['is_correct'],
+                'translations' => [
+                    'bn' => $texts($option['translations']['bn'] ?? null, ['text', 'feedback']),
+                    'en' => $texts($option['translations']['en'] ?? null, ['text', 'feedback']),
+                ],
+            ], $byPosition((array) ($question['options'] ?? []))),
+            'items' => array_map(fn (array $item): array => [
+                'lineage_id' => $item['lineage_id'],
+                'translations' => [
+                    'bn' => $texts($item['translations']['bn'] ?? null, ['text', 'match_text', 'feedback']),
+                    'en' => $texts($item['translations']['en'] ?? null, ['text', 'match_text', 'feedback']),
+                ],
+            ], $byPosition((array) ($question['items'] ?? []))),
+        ], $byPosition($questions));
+    }
+
+    /**
+     * @param  array<string, mixed>  $slides  SlideSnapshot entries by variant
+     * @param  callable(string|null): (array{media_id: string, sha256: string|null}|null)  $ref
+     * @return array<string, list<array<string, mixed>>>
+     */
+    private static function slides(array $slides, callable $ref): array
+    {
+        $document = [];
+        $texts = fn (?array $translation): ?array => $translation === null ? null : [
+            'visual' => $ref($translation['visual_media_id'] ?? null),
+            'alt' => $translation['alt'] ?? null,
+            'caption' => $translation['caption'] ?? null,
+            'transcript' => $translation['transcript'] ?? null,
+            'audio' => $ref($translation['audio_media_id'] ?? null),
+        ];
+
+        foreach (Variant::values() as $variant) {
+            $rows = array_values((array) ($slides[$variant] ?? []));
+            usort($rows, fn (array $a, array $b): int => $a['position'] <=> $b['position']);
+
+            $document[$variant] = array_map(fn (array $slide): array => [
+                'lineage_id' => $slide['lineage_id'],
+                'type' => $slide['type'],
+                'hold_seconds' => $slide['hold_seconds'] ?? null,
+                'loop' => (bool) ($slide['loop'] ?? false),
+                'still_frame' => $slide['still_frame'] ?? null,
+                'translations' => [
+                    'bn' => $texts($slide['translations']['bn'] ?? null),
+                    'en' => $texts($slide['translations']['en'] ?? null),
+                ],
+            ], $rows);
+        }
+
+        return $document;
     }
 
     /**

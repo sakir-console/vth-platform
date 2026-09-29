@@ -16,6 +16,7 @@ enum FeatureKey: string
     case GuardianLinks = 'guardian_links';
     case Academics = 'academics';
     case ContentLibrary = 'content_library';
+    case Learning = 'learning';
 
     public function defaultEnabled(): bool
     {
@@ -27,6 +28,8 @@ enum FeatureKey: string
             self::Academics => true,
             // Phase 3 owner decision
             self::ContentLibrary => true,
+            // Phase 4 owner decision: off until the learner-data retention rule (Q9) is approved
+            self::Learning => false,
         };
     }
 
@@ -69,6 +72,10 @@ enum FeatureKey: string
             self::ContentLibrary => [
                 PermissionKey::InstituteContentLibraryView,
                 PermissionKey::InstituteAssignedContentView,
+            ],
+            // Students' own learning: runs, mastery, the foundation walk and rewards.
+            self::Learning => [
+                PermissionKey::InstituteLearningUse,
             ],
         };
     }

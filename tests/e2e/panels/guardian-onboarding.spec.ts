@@ -280,6 +280,10 @@ test('the guardian sets the child’s first password once and opens the child’
     await page.getByRole('link', { name: 'সন্তানের পাতা খুলুন' }).click();
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('সন্তানের তথ্য');
     await expect(page.getByText(studentUsername, { exact: true })).toBeVisible();
+    // Phase 4: learning starts off at a new institute, and the child is not enrolled in a class there yet.
+    const learning = page.getByTestId('child-learning-card');
+    await expect(learning.getByTestId('child-learning-paused')).toHaveText('প্রতিষ্ঠান এখন শেখার অংশটি বন্ধ রেখেছে।');
+    await expect(learning.getByTestId('child-learning-not-here')).toBeVisible();
     expect(await violations(page)).toEqual([]);
 });
 

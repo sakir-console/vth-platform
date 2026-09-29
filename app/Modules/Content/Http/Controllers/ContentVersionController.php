@@ -16,12 +16,15 @@ use App\Modules\Content\Http\Requests\DiscardContentVersionRequest;
 use App\Modules\Content\Http\Requests\RequestContentChangesRequest;
 use App\Modules\Content\Http\Requests\SaveContentDocumentRequest;
 use App\Modules\Content\Http\Requests\WithdrawContentVersionRequest;
+use App\Modules\Content\Http\Resources\CheckQuestionPresenter;
+use App\Modules\Content\Http\Resources\ContentPresenter;
 use App\Modules\Content\Http\Resources\ContentVersionPresenter;
 use App\Modules\Content\Http\Resources\DeliveryPresenter;
 use App\Modules\Content\Http\Resources\MediaPresenter;
 use App\Modules\Content\Models\ContentVersion;
 use App\Modules\Content\Models\ContentVersionEvent;
 use App\Modules\Content\Models\MediaAsset;
+use App\Modules\Content\Support\ContentSnapshot;
 use App\Modules\Curriculum\Models\CurriculumExercise;
 use App\Modules\Curriculum\Models\CurriculumTopic;
 use App\Modules\IdentityAccess\Access\PermissionKey;
@@ -91,8 +94,9 @@ final class ContentVersionController extends Controller
     }
 
     /**
-     * The lesson as a learner would see it, in any status; the textbook
-     * reference comes from the version's own pin.
+     * The lesson as a learner would see it, in any status (LessonPreview);
+     * the textbook reference comes from the version's own pin. Staff also
+     * see the check questions with their answers, in the lesson's language.
      */
     public function preview(ContentPreviewRequest $request): JsonResponse
     {
@@ -107,12 +111,23 @@ final class ContentVersionController extends Controller
             $locale,
         );
 
-        return response()->json(['data' => DeliveryPresenter::lesson(
+        $snapshot = ContentSnapshot::load($version);
+        $delivery = DeliveryPresenter::lesson(
             $version,
             $locale,
             $textbook,
             fn (MediaAsset $asset): string => MediaPresenter::url($asset),
-        )]);
+            $snapshot,
+        );
+
+        return response()->json(['data' => [
+            ...$delivery,
+            'check_questions' => CheckQuestionPresenter::preview(
+                $snapshot['check_questions'],
+                $delivery['locale'],
+                ContentPresenter::concepts(array_values(array_filter(array_unique(array_column($snapshot['check_questions'], 'learning_concept_id')))), $version->curriculum_version_id),
+            ),
+        ]]);
     }
 
     private function detail(Request $request, ContentVersion $version, int $status = 200): JsonResponse

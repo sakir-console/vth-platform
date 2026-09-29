@@ -22,11 +22,12 @@ import type {
 export interface DeliveredMedia {
     id: string;
     kind: MediaKind;
-    mime_type: 'image/webp' | 'audio/mpeg';
+    mime_type: 'image/webp' | 'audio/mpeg' | 'application/json';
     size_bytes: number;
     width: number | null;
     height: number | null;
-    url: string; // relative; one of the three forms in §6.2 "Media URLs"
+    duration_ms: number | null; // the animation's length (Phase 4 M21); null except for lottie
+    url: string; // relative; one of the three forms in §6.2 "Media URLs" (learner runs: L10)
 }
 interface BlockBase {
     id: string;
@@ -40,6 +41,45 @@ export type DeliveredBlock =
     | (BlockBase & { type: 'image'; decorative: boolean; alt: string; caption: string | null; media: DeliveredMedia })
     | (BlockBase & { type: 'audio'; transcript: string; media: DeliveredMedia })
     | (BlockBase & { type: 'callout'; tone: CalloutTone; text: string });
+interface SlideBase {
+    index: number; // 1-based
+    key: string; // the first block's lineage (blocks) or the slide's lineage (image, lottie)
+    /** The minimum time in autoplay; 0 = until the narration ends. A non-looping lottie slide holds at least its
+     *  visual's `duration_ms` (computed by the server, Phase 4 §5.8), so the client rule is only "hold elapsed and
+     *  narration ended". */
+    hold_ms: number;
+}
+/** One slide of a delivered deck (Phase 4 §9.3): generated from blocks, or a pre-made picture or animation. */
+export type DeliveredSlide =
+    | (SlideBase & { kind: 'blocks'; block_lineage_ids: string[]; narration_lineage_id: string | null })
+    | (SlideBase & {
+          kind: 'image';
+          visual: DeliveredMedia;
+          alt: string;
+          caption: string | null;
+          transcript: string | null;
+          narration: DeliveredMedia | null;
+      })
+    | (SlideBase & {
+          kind: 'lottie';
+          visual: DeliveredMedia;
+          alt: string;
+          caption: string | null;
+          transcript: string | null;
+          narration: DeliveredMedia | null;
+          loop: boolean;
+          still_frame: 'first' | 'last';
+      });
+export interface DeliveredDeck {
+    source: 'blocks' | 'slides';
+    slides: DeliveredSlide[];
+}
+/** One delivered explanation variant: its blocks (`[]` when `deck.source === 'slides'`) and its deck (D-198). */
+export interface DeliveredVariantEntry {
+    variant: Variant;
+    blocks: DeliveredBlock[];
+    deck: DeliveredDeck;
+}
 export interface LessonDelivery {
     content_id: string;
     version_id: string;
@@ -71,7 +111,7 @@ export interface LessonDelivery {
         page_end: number | null;
     } | null; // null for concept-anchored lessons
     concepts: { learning_concept_id: string; key: string; name: string }[];
-    variants: { variant: Variant; blocks: DeliveredBlock[] }[]; // fixed VARIANTS order, non-empty only
+    variants: DeliveredVariantEntry[]; // fixed VARIANTS order, non-empty only
 }
 export interface LibraryLessonSummary {
     content_id: string;

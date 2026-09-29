@@ -9,6 +9,7 @@ import { computed, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { RouterLink, useRoute, useRouter } from 'vue-router';
 
+import ChildLearningCard from '@/components/learning/ChildLearningCard.vue';
 import ConfirmDialog from '@/components/panel/ConfirmDialog.vue';
 import LoadState from '@/components/panel/LoadState.vue';
 import PanelAlert from '@/components/panel/PanelAlert.vue';
@@ -125,6 +126,8 @@ onMounted(run);
                     :heading="t('academics.child.heading')"
                     :empty-text="t('academics.child.none')"
                 />
+
+                <ChildLearningCard :student-id="studentId" />
 
                 <section class="panel-card" aria-labelledby="child-institute">
                     <h2 id="child-institute" class="panel-card__title">

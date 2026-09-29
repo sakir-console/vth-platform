@@ -18,6 +18,8 @@ import LessonList from './LessonList.vue';
 defineProps<{
     curriculum: NonNullable<LibrarySubject['curriculum']>;
     linkFor: (contentId: string) => RouteLocationRaw;
+    /** A learner's status label for a lesson (Phase 4); the library pages never pass it. */
+    statusFor?: (contentId: string) => string | null;
 }>();
 
 const { t } = useI18n();
@@ -85,7 +87,12 @@ function exercises(topic: LibraryTopic): string {
                             }})
                         </li>
                     </ul>
-                    <LessonList :lessons="topic.lessons" :link-for="linkFor" :title-lang="curriculum.locale" />
+                    <LessonList
+                        :lessons="topic.lessons"
+                        :link-for="linkFor"
+                        :title-lang="curriculum.locale"
+                        :status-for="statusFor"
+                    />
                 </section>
             </div>
         </section>
@@ -119,7 +126,12 @@ function exercises(topic: LibraryTopic): string {
                                 : t('lessons.library.foundation')
                         }}
                     </p>
-                    <LessonList :lessons="group.lessons" :link-for="linkFor" :title-lang="curriculum.locale" />
+                    <LessonList
+                        :lessons="group.lessons"
+                        :link-for="linkFor"
+                        :title-lang="curriculum.locale"
+                        :status-for="statusFor"
+                    />
                 </section>
             </div>
         </section>

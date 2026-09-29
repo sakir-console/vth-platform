@@ -5,7 +5,9 @@
  * carries its own `lang`, and a notice explains when it is shown in another
  * language than the interface (D-137). Author text is always rendered as
  * text, never as HTML. Interface labels inside the lesson carry the interface
- * language, so a screen reader reads each part in its own language.
+ * language, so a screen reader reads each part in its own language. A
+ * variant made of pre-made slides is shown as a static deck (Phase 4, §10.5);
+ * block variants render as before.
  */
 import '@css/panel/lesson.css';
 
@@ -16,10 +18,19 @@ import { type Variant, VARIANTS } from '@/api/contentTypes';
 import type { LessonDelivery } from '@/api/library';
 import { useLocaleFormat } from '@/composables/useLocaleFormat';
 
+import SlideDeckView from '@/components/slides/SlideDeckView.vue';
+
 import LessonBlock from './LessonBlock.vue';
 import VariantTabs from './VariantTabs.vue';
 
 const props = defineProps<{ delivery: LessonDelivery }>();
+
+type Entry = LessonDelivery['variants'][number];
+
+/** A variant of pre-made slides (its `blocks` are empty). */
+function isSlides(entry: Entry): boolean {
+    return entry.deck?.source === 'slides' && entry.deck.slides.length > 0;
+}
 
 const { t, locale } = useI18n();
 const { formatInteger, formatDigits } = useLocaleFormat();
@@ -28,7 +39,7 @@ const idPrefix = useId();
 /** Non-empty variants in the fixed "explain it again" order, whatever order the response used. */
 const variants = computed(() =>
     [...props.delivery.variants]
-        .filter((entry) => entry.blocks.length > 0)
+        .filter((entry) => entry.blocks.length > 0 || isSlides(entry))
         .sort((a, b) => VARIANTS.indexOf(a.variant) - VARIANTS.indexOf(b.variant)),
 );
 const selected = ref<Variant>('primary');
@@ -155,7 +166,16 @@ const context = computed(() => {
                         :lang="locale"
                         >{{ t(`lessons.variants.${entry.variant}`) }}</span
                     >
-                    <LessonBlock v-for="block in entry.blocks" :key="block.id" :block="block" />
+                    <SlideDeckView
+                        v-if="isSlides(entry)"
+                        :slides="entry.deck.slides"
+                        :blocks="entry.blocks"
+                        :lang="delivery.locale"
+                        source="slides"
+                    />
+                    <template v-else>
+                        <LessonBlock v-for="block in entry.blocks" :key="block.id" :block="block" />
+                    </template>
                 </section>
             </template>
         </article>

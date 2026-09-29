@@ -22,14 +22,25 @@ use Throwable;
  * Only the upload's own temporary file (managed by PHP) is read, and no file
  * is written, so there is nothing to clean up on any path. Any failure
  * answers null; the rule turns it into 422 on `file`.
+ *
+ * Phase 4 (spec §5.9, D-188): a `.json` file must be reported by finfo as
+ * JSON or plain text (never a binary type); LottieValidator then decides,
+ * and lastReason() names its reason when it refused the file. `.lottie`
+ * archives and PDFs are never accepted: only the Studio opens them.
  */
 final class MediaInspector
 {
     /** @var array<string, string> */
-    public const EXTENSIONS = ['png' => 'image/png', 'jpg' => 'image/jpeg', 'jpeg' => 'image/jpeg', 'mp3' => 'audio/mpeg'];
+    public const EXTENSIONS = ['png' => 'image/png', 'jpg' => 'image/jpeg', 'jpeg' => 'image/jpeg', 'mp3' => 'audio/mpeg', 'json' => 'application/json'];
+
+    /** What finfo may report for a Lottie file. */
+    private const JSON_TYPES = ['application/json', 'text/plain'];
+
+    private ?string $lastReason = null;
 
     public function inspect(UploadedFile $file): ?InspectedMedia
     {
+        $this->lastReason = null;
         $path = $file->isValid() ? $file->getRealPath() : false;
         $expected = self::EXTENSIONS[strtolower($file->getClientOriginalExtension())] ?? null;
         $size = $file->getSize();
@@ -44,11 +55,56 @@ final class MediaInspector
             return null;
         }
 
+        if ($expected === 'application/json') {
+            return in_array($detected, self::JSON_TYPES, true) ? $this->lottie($path) : null;
+        }
+
         if ($detected !== $expected) {
             return null;
         }
 
         return $expected === 'audio/mpeg' ? $this->audio($path, $size) : $this->image($path, $size, $expected);
+    }
+
+    /**
+     * The validator's reason when the last inspect() refused a Lottie, else null.
+     */
+    public function lastReason(): ?string
+    {
+        return $this->lastReason;
+    }
+
+    private function lottie(string $path): ?InspectedMedia
+    {
+        $limits = LottieLimits::fromConfig();
+
+        // Never read more than one byte past the limit.
+        $bytes = @file_get_contents($path, false, null, 0, $limits->maxBytes + 1);
+
+        if (! is_string($bytes) || $bytes === '') {
+            return null;
+        }
+
+        $result = LottieValidator::inspect($bytes, $limits);
+
+        if (! $result->passed() || $result->json === null) {
+            $this->lastReason = $result->reason;
+
+            return null;
+        }
+
+        return new InspectedMedia(
+            MediaKind::Lottie,
+            'application/json',
+            'json',
+            $result->json,
+            strlen($result->json),
+            hash('sha256', $result->json),
+            (string) hash_file('sha256', $path),
+            $result->width,
+            $result->height,
+            $result->durationMs,
+        );
     }
 
     private function image(string $path, int $size, string $mimeType): ?InspectedMedia

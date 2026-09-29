@@ -8,11 +8,13 @@ import { type RouteLocationRaw, RouterLink } from 'vue-router';
 import type { LibraryLessonSummary } from '@/api/library';
 import { useLocaleFormat } from '@/composables/useLocaleFormat';
 
-defineProps<{
+const props = defineProps<{
     lessons: LibraryLessonSummary[];
     linkFor: (contentId: string) => RouteLocationRaw;
     /** The language of the lesson titles, when it differs from the interface. */
     titleLang?: string;
+    /** A learner's status label for a lesson (Phase 4); the library pages never pass it. */
+    statusFor?: (contentId: string) => string | null;
 }>();
 
 const { t } = useI18n();
@@ -26,6 +28,10 @@ function pages(lesson: LibraryLessonSummary): string {
     return lesson.page_start === lesson.page_end
         ? t('lessons.textbook.page', { page: formatInteger(lesson.page_start) })
         : t('lessons.textbook.pages', { start: formatInteger(lesson.page_start), end: formatInteger(lesson.page_end) });
+}
+
+function status(contentId: string): string | null {
+    return props.statusFor?.(contentId) ?? null;
 }
 
 function details(lesson: LibraryLessonSummary): string {
@@ -50,6 +56,7 @@ function details(lesson: LibraryLessonSummary): string {
     <ul v-if="lessons.length" class="library-lessons">
         <li v-for="lesson in lessons" :key="lesson.content_id" class="library-lesson">
             <RouterLink :to="linkFor(lesson.content_id)" :lang="titleLang">{{ lesson.title }}</RouterLink>
+            <span v-if="status(lesson.content_id)" class="library-status">{{ status(lesson.content_id) }}</span>
             <span class="library-meta">{{ details(lesson) }}</span>
         </li>
     </ul>

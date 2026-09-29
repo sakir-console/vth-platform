@@ -32,7 +32,9 @@ beforeEach(function () {
 });
 
 const CONTENT_TABLES = [
-    'content_block_translations', 'content_blocks', 'content_version_concepts', 'content_version_events',
+    'content_block_translations', 'content_blocks', 'content_check_item_translations', 'content_check_items',
+    'content_check_option_translations', 'content_check_options', 'content_check_question_concepts', 'content_check_question_translations',
+    'content_check_questions', 'content_slide_translations', 'content_slides', 'content_version_concepts', 'content_version_events',
     'content_version_translations', 'content_versions', 'contents', 'media_assets',
 ];
 
@@ -68,7 +70,7 @@ function rawContentVersion(Content $content, string $pinId, ?string $topicId, Us
     ];
 }
 
-it('creates exactly the eight content tables', function () {
+it('creates exactly the seventeen content tables (Phase 3 and the Phase 4 checks and slides)', function () {
     $placeholders = implode(', ', array_fill(0, count(CONTENT_TABLES), '?'));
     $tables = collect(DB::select("select table_name as name from information_schema.tables where table_schema = database() and (table_name like 'content%' or table_name = 'media_assets')"))
         ->pluck('name')->sort()->values()->all();
@@ -81,8 +83,20 @@ it('creates exactly the eight content tables', function () {
     ))->pluck('name')->sort()->values()->all();
 
     expect($unique)->toBe([
-        'content_blocks_type_scope_unique', 'content_versions_author_scope_unique', 'content_versions_content_scope_unique',
-        'content_versions_curriculum_scope_unique', 'contents_scope_unique', 'media_assets_kind_scope_unique',
+        'content_blocks_type_scope_unique', 'content_blocks_variant_scope_unique', 'content_check_options_answer_scope_unique',
+        'content_check_question_concepts_scope_unique', 'content_check_questions_draw_scope_unique', 'content_check_questions_type_scope_unique',
+        'content_check_questions_version_scope_unique', 'content_slides_type_scope_unique', 'content_versions_author_scope_unique',
+        'content_versions_content_scope_unique', 'content_versions_curriculum_scope_unique', 'contents_scope_unique', 'media_assets_kind_scope_unique',
+    ]);
+
+    $mediaChecks = collect(DB::select(
+        'select constraint_name as name from information_schema.table_constraints where table_schema = database() and constraint_type = ? and table_name = ?',
+        ['CHECK', 'media_assets'],
+    ))->pluck('name')->sort()->values()->all();
+
+    expect($mediaChecks)->toBe([
+        'media_assets_dimensions_v2_check', 'media_assets_duration_check', 'media_assets_kind_v2_check', 'media_assets_label_check',
+        'media_assets_scan_check', 'media_assets_size_check', 'media_assets_status_check', 'media_assets_type_v2_check',
     ]);
 
     $source = DB::selectOne(

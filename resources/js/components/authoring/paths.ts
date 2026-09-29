@@ -38,6 +38,22 @@ const FIELDS = new Set([
     'type',
     'id',
     'strong',
+    // Phase 4: check questions and pre-made slides.
+    'check_questions',
+    'prompt',
+    'explanation',
+    'hint',
+    'options',
+    'is_correct',
+    'feedback',
+    'match_text',
+    'number_answer',
+    'learning_concept_id',
+    'slides',
+    'hold_seconds',
+    'loop',
+    'still_frame',
+    'visual_media_id',
 ]);
 
 const isIndex = (part: string | undefined): part is string => part !== undefined && /^\d+$/.test(part);
@@ -48,12 +64,39 @@ export function describePath(path: string, t: Translate, formatInteger: (value: 
     const words: string[] = [];
     let rest = parts;
 
-    if (parts[0] === 'variants' && VARIANTS.includes(parts[1] as Variant)) {
+    const position = (part: string) => formatInteger(Number(part) + 1);
+
+    if ((parts[0] === 'variants' || parts[0] === 'slides') && VARIANTS.includes(parts[1] as Variant)) {
         words.push(t(`lessons.variants.${parts[1]}`));
         rest = parts.slice(2);
 
         if (isIndex(rest[0])) {
-            words.push(t('authoring.paths.block', { position: formatInteger(Number(rest[0]) + 1) }));
+            const key = parts[0] === 'slides' ? 'authoring.paths.slide' : 'authoring.paths.block';
+            words.push(t(key, { position: position(rest[0]) }));
+            rest = rest.slice(1);
+        } else if (parts[0] === 'slides' && rest.length === 0) {
+            words.push(t('authoring.paths.slides'));
+        }
+
+        if (rest[0] === 'translations') {
+            rest = rest.slice(1);
+        }
+    } else if (parts[0] === 'check_questions') {
+        // check_questions.2.options.1.translations.en.feedback: "Check questions · Question 3 · Option 2 · …"
+        words.push(t('authoring.paths.check_questions'));
+        rest = parts.slice(1);
+
+        if (isIndex(rest[0])) {
+            words.push(t('authoring.paths.question', { position: position(rest[0]) }));
+            rest = rest.slice(1);
+        }
+
+        if ((rest[0] === 'options' || rest[0] === 'items') && isIndex(rest[1])) {
+            const key = rest[0] === 'options' ? 'authoring.paths.option' : 'authoring.paths.checkItem';
+            words.push(t(key, { position: position(rest[1]) }));
+            rest = rest.slice(2);
+        } else if (rest[0] === 'options' || rest[0] === 'items') {
+            words.push(t(rest[0] === 'options' ? 'authoring.paths.options' : 'authoring.paths.checkItems'));
             rest = rest.slice(1);
         }
 

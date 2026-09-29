@@ -85,11 +85,12 @@ it('re-encodes a PNG as lossless WebP, keeping its dimensions, and answers the e
     $png = pngBytes(64, 48);
     $body = uploadMedia($this, 'shape.png', $png)
         ->assertCreated()
-        ->assertExactJsonStructure(['data' => ['id', 'kind', 'mime_type', 'size_bytes', 'width', 'height', 'label', 'uploaded_by' => ['id', 'display_name'], 'created_at', 'url']])
+        ->assertExactJsonStructure(['data' => ['id', 'kind', 'mime_type', 'size_bytes', 'width', 'height', 'duration_ms', 'label', 'uploaded_by' => ['id', 'display_name'], 'created_at', 'url']])
         ->assertJsonPath('data.kind', 'image')
         ->assertJsonPath('data.mime_type', 'image/webp')
         ->assertJsonPath('data.width', 64)
         ->assertJsonPath('data.height', 48)
+        ->assertJsonPath('data.duration_ms', null)
         ->assertJsonPath('data.label', 'পরীক্ষার ছবি')
         ->assertJsonPath('data.uploaded_by.id', $this->author->id)
         ->json('data');
@@ -336,6 +337,9 @@ it('never streams an uploading reservation', function () {
 });
 
 it('limits uploads per hour', function () {
+    // The default is 300 an hour (D-189); the limiter reads the configuration on every request.
+    config(['vth.content.media.uploads_per_hour' => 60]);
+
     for ($i = 0; $i < 60; $i++) {
         uploadMedia($this, 'notes.png', 'not an image')->assertUnprocessable();
     }
@@ -442,7 +446,18 @@ it('lists stored media only, filtered by kind and label, newest first', function
     $this->getJson('/api/v1/admin/media?kind=audio')->assertOk()->assertJsonPath('meta.total', 1)->assertJsonPath('data.0.id', $audio->id);
     $this->getJson('/api/v1/admin/media?q='.urlencode('বাগান'))->assertOk()->assertJsonPath('meta.total', 1)->assertJsonPath('data.0.id', $image->id);
     $this->getJson('/api/v1/admin/media?per_page=1&page=2')->assertOk()->assertJsonPath('meta.last_page', 2)->assertJsonPath('data.0.id', $image->id);
+    $this->getJson('/api/v1/admin/media?kind=lottie')->assertOk()->assertJsonPath('meta.total', 0);
     $this->getJson('/api/v1/admin/media?kind=video')->assertUnprocessable()->assertJsonValidationErrors(['kind']);
+
+    $animation = mediaAssetFor($this->author, MediaKind::Lottie, ['mime_type' => 'application/json', 'width' => 200, 'height' => 200, 'duration_ms' => 2000, 'label' => 'আমের অ্যানিমেশন']);
+
+    $this->getJson('/api/v1/admin/media?kind=lottie')
+        ->assertOk()
+        ->assertJsonPath('meta.total', 1)
+        ->assertJsonPath('data.0.id', $animation->id)
+        ->assertJsonPath('data.0.kind', 'lottie')
+        ->assertJsonPath('data.0.mime_type', 'application/json')
+        ->assertJsonPath('data.0.duration_ms', 2000);
 });
 
 it('refuses uploads without the author permission', function () {

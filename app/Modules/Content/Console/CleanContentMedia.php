@@ -19,7 +19,7 @@ use Throwable;
  * - files on the disk that no row references and that are older than the
  *   orphan threshold.
  *
- * Only paths of the form {image|audio}/<ulid> are candidates, so any other
+ * Only paths of the form {image|audio|lottie}/<ulid> are candidates, so any other
  * file under the disk root is ignored and never deleted. Symbolic links are
  * skipped by the disk (`links` = skip). Each reservation is re-checked under
  * a row lock, so an upload that finalises concurrently is never removed.
@@ -27,7 +27,7 @@ use Throwable;
  */
 final class CleanContentMedia extends Command
 {
-    public const STORAGE_PATH = '/^(image|audio)\/[0-9a-hjkmnp-tv-z]{26}$/i';
+    public const STORAGE_PATH = '/^(image|audio|lottie)\/[0-9a-hjkmnp-tv-z]{26}$/i';
 
     protected $signature = 'vth:content-media:clean';
 

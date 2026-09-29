@@ -9,6 +9,7 @@
 */
 
 require_once __DIR__.'/../../Helpers/Content.php';
+require_once __DIR__.'/../../Helpers/Lottie.php';
 
 use App\Modules\Content\Enums\MediaKind;
 use App\Modules\Content\Media\AudioNormalizer;
@@ -47,7 +48,36 @@ it('accepts only matching extensions, content types and signatures', function (s
     'no extension' => ['image', fn () => pngBytes(), null],
     'unknown extension' => ['a.webp', fn () => pngBytes(), null],
     'PNG signature followed by garbage' => ['a.png', fn () => "\x89PNG\r\n\x1a\n".str_repeat('x', 200), null],
+    // Phase 4 (spec §5.9): a .json file goes to the Lottie validator.
+    'json Lottie' => ['a.json', fn () => lottieBytes(lottieDocument()), MediaKind::Lottie],
+    'JSON in capitals' => ['A.JSON', fn () => lottieBytes(lottieDocument()), MediaKind::Lottie],
+    'png named json' => ['a.json', fn () => pngBytes(), null],
+    'Lottie named png' => ['a.png', fn () => lottieBytes(lottieDocument()), null],
+    'a .lottie archive' => ['a.lottie', fn () => "PK\x03\x04".str_repeat("\0", 40), null],
 ]);
+
+it('routes a .json file to the Lottie validator and keeps its reason', function () {
+    $inspector = new MediaInspector;
+    $bytes = lottieBytes(lottieDocument(['op' => 90]));
+    $lottie = $inspector->inspect(UploadedFile::fake()->createWithContent('a.json', $bytes));
+
+    expect($lottie->kind)->toBe(MediaKind::Lottie)
+        ->and($lottie->mimeType)->toBe('application/json')
+        ->and($lottie->extension)->toBe('json')
+        ->and([$lottie->width, $lottie->height, $lottie->durationMs])->toBe([200, 200, 3000])
+        ->and($lottie->size)->toBe(strlen($lottie->bytes))
+        ->and($lottie->sha256)->toBe(hash('sha256', $lottie->bytes))
+        ->and($lottie->sourceSha256)->toBe(hash('sha256', $bytes))
+        ->and($inspector->lastReason())->toBeNull();
+
+    expect($inspector->inspect(UploadedFile::fake()->createWithContent('b.json', lottieBytes(lottieDocument(['fr' => 90])))))->toBeNull()
+        ->and($inspector->lastReason())->toBe('frame_rate');
+
+    // Any other refusal has no Lottie reason, and the reason never carries over.
+    expect($inspector->inspect(UploadedFile::fake()->createWithContent('c.json', pngBytes())))->toBeNull()
+        ->and($inspector->lastReason())->toBeNull()
+        ->and(inspectMedia('d.png', pngBytes())->durationMs)->toBeNull();
+});
 
 it('describes the normalised output', function () {
     $png = pngBytes(40, 30);

@@ -3,12 +3,27 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { defineComponent, h, ref } from 'vue';
 
 import MediaChoice from '@/components/authoring/fields/MediaChoice.vue';
+import MediaPicker from '@/components/authoring/MediaPicker.vue';
+import { loadLottie } from '@/components/slides/lottie';
 import { setContentApi } from '@/composables/useContentApi';
 import { useAuthStore } from '@/stores/auth';
 import { makeMe } from '@/test-utils/auth';
-import { AUDIO_ID, fakeContentApi, IMAGE_ID, makeAudioAsset, makeMediaAsset, paginated } from '@/test-utils/content';
+import {
+    AUDIO_ID,
+    fakeContentApi,
+    IMAGE_ID,
+    LOTTIE_ID,
+    makeAudioAsset,
+    makeLottieAsset,
+    makeMediaAsset,
+    paginated,
+} from '@/test-utils/content';
 import { AUTHOR_KEYS } from '@/test-utils/curriculum';
 import { mountWithApp } from '@/test-utils/mount';
+
+import { fakeLottieFetch, fakeLottiePlayer } from '../../slides/__tests__/lottieFakes';
+
+vi.mock('@/components/slides/lottie', () => ({ loadLottie: vi.fn() }));
 
 const chosen = ref('');
 
@@ -169,5 +184,47 @@ describe('MediaPicker', () => {
         await flushPromises();
         expect(reviewer.wrapper.find('input[type="file"]').exists()).toBe(false);
         reviewer.wrapper.unmount();
+    });
+
+    it('lists Lottie animations at their first frame, playing only while the toggle is pressed, and uploads them', async () => {
+        const lottie = fakeLottiePlayer();
+        vi.mocked(loadLottie).mockResolvedValue(lottie.player);
+        const requests = fakeLottieFetch();
+        const api = fakeContentApi({ media: vi.fn().mockResolvedValue(paginated([makeLottieAsset()])) });
+        setContentApi(api);
+        const mounted = mountWithApp(MediaPicker, {
+            locale: 'en',
+            attachTo: document.body,
+            props: { open: true, kind: 'lottie' },
+        });
+        useAuthStore(mounted.pinia).user = makeMe({
+            contexts: [{ type: 'platform', key: 'platform' }],
+            permissions: [{ scope: 'platform', keys: AUTHOR_KEYS }],
+        });
+        await flushPromises();
+        await flushPromises();
+        const { wrapper } = mounted;
+
+        expect(wrapper.get('h2').text()).toBe('Choose an animation');
+        expect(api.media).toHaveBeenCalledWith(
+            { kind: 'lottie', q: undefined, page: 1, per_page: 12 },
+            expect.anything(),
+        );
+        expect(requests[0]!.url).toBe(`/api/v1/admin/media/${LOTTIE_ID}/file`);
+        lottie.animations[0]!.fire('DOMLoaded');
+        await flushPromises();
+        const view = wrapper.get('[data-testid="slide-lottie"]');
+        expect(view.attributes('data-animation')).toBe('still');
+        expect(view.get('[role="img"]').attributes('aria-label')).toBe('পরীক্ষার অ্যানিমেশন');
+        expect(lottie.animations[0]!.goToAndStop).toHaveBeenCalledWith(0, true);
+
+        await view.get('button[aria-pressed]').trigger('click');
+        await flushPromises();
+        expect(view.attributes('data-animation')).toBe('playing');
+        expect(view.get('button[aria-pressed]').attributes('aria-pressed')).toBe('true');
+
+        expect(wrapper.get('input[type="file"]').attributes('accept')).toBe('.json,.lottie,application/json');
+        expect(wrapper.text()).toContain('Upload an animation');
+        wrapper.unmount();
     });
 });

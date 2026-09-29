@@ -55,7 +55,10 @@ export async function expectRowActionReachableOnPhone(page: Page, region: Locato
         await region.focus();
         await expect(async () => {
             await page.keyboard.press('ArrowRight');
-            await expect(action).toBeInViewport({ ratio: 1, timeout: 250 });
+            // Chromium rounds a region's scroll width to whole pixels, so at the very end a table whose text makes
+            // it a fraction of a pixel wider still hides that fraction (a ratio such as 0.996, varying with the
+            // run's names). 0.99 allows under a pixel on a cell and still fails an action left out of view.
+            await expect(action).toBeInViewport({ ratio: 0.99, timeout: 250 });
         }, 'arrow keys bring the row action into view').toPass({ timeout: 10_000 });
         await expect(region).toHaveAttribute('data-more-start', '');
     } finally {

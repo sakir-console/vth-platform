@@ -102,6 +102,19 @@ enum ApiErrorCode: string
     case ContentVersionDocumentChanged = 'content_version.document_changed';
     case MediaUnavailable = 'media.unavailable';
     case MediaStorageFailed = 'media.storage_failed';
+    // Phase 4 learning (learner writes; HTTP status given where thrown): 409 unavailable
+    // (+ reason), 409 invalid_step (+ status, current_variant), 409 question_answered
+    // (+ run_question_id), 422 key_reused, 409 no_material, 409 not_due (+ due_on),
+    // 422 not_needed (+ reason), 409 active_exists (+ remediation_id), 409 inactive (+ status).
+    case LearningRunUnavailable = 'learning_run.unavailable';
+    case LearningRunInvalidStep = 'learning_run.invalid_step';
+    case LearningRunQuestionAnswered = 'learning_run.question_answered';
+    case LearningKeyReused = 'learning.key_reused';
+    case LearningNoMaterial = 'learning.no_material';
+    case LearningReviewNotDue = 'learning_review.not_due';
+    case LearningRemediationNotNeeded = 'learning_remediation.not_needed';
+    case LearningRemediationActiveExists = 'learning_remediation.active_exists';
+    case LearningRemediationInactive = 'learning_remediation.inactive';
     case PlatformRoleTargetIneligible = 'platform_role.target_ineligible';
     case MethodNotAllowed = 'http.method_not_allowed';
     case RateLimited = 'http.rate_limited';

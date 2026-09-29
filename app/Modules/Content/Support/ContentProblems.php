@@ -3,12 +3,14 @@
 namespace App\Modules\Content\Support;
 
 use App\Modules\Content\Blocks\BlockSchema;
+use App\Modules\Content\Checks\CheckQuestionProblems;
 use App\Modules\Content\Enums\BlockType;
 use App\Modules\Content\Enums\CalloutTone;
 use App\Modules\Content\Enums\ContentAnchor;
 use App\Modules\Content\Enums\ContentKind;
 use App\Modules\Content\Enums\Variant;
 use App\Modules\Content\Models\ContentVersion;
+use App\Modules\Content\Slides\SlideProblems;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -19,6 +21,11 @@ use Illuminate\Support\Facades\DB;
  * any English text or narration exists in the version, everything Bangla
  * requires needs English too, including the narration of every audio block.
  * The list is capped; the count is the total.
+ *
+ * Phase 4 (spec §5.3): check questions (CheckQuestionProblems) and pre-made
+ * slides (SlideProblems) add their problems. A variant is either a block
+ * variant or a slide variant: the Phase 3 block rules apply to block
+ * variants only, and a small-steps slide deck needs at least two slides.
  */
 final class ContentProblems
 {
@@ -110,23 +117,32 @@ final class ContentProblems
             $add('pages_outside_topic');
         }
 
+        $slides = (array) ($state['slides'] ?? []);
         $primary = $variants[Variant::Primary->value] ?? [];
+        $primarySlides = $slides[Variant::Primary->value] ?? [];
 
-        if ($primary === []) {
+        if ($primary === [] && $primarySlides === []) {
             $add('primary_variant_empty');
-        } elseif (! self::hasType($primary, [BlockType::Paragraph, BlockType::Steps, BlockType::Example])) {
+        } elseif ($primary !== [] && ! self::hasType($primary, [BlockType::Paragraph, BlockType::Steps, BlockType::Example])) {
             $add('primary_variant_not_explaining');
         }
 
         if (! $refresher) {
             foreach (Variant::cases() as $variant) {
                 $blocks = $variants[$variant->value] ?? [];
+                $deck = $slides[$variant->value] ?? [];
 
                 if ($variant !== Variant::Primary && $blocks !== [] && ! self::variantMet($variant, $blocks)) {
+                    $add('variant_requirement_unmet', ['variant' => $variant->value]);
+                } elseif ($variant === Variant::SmallSteps && $blocks === [] && $deck !== [] && count($deck) < (int) config('vth.content.slides.small_steps_min', 2)) {
                     $add('variant_requirement_unmet', ['variant' => $variant->value]);
                 }
             }
         }
+
+        CheckQuestionProblems::counts($state, $add);
+        CheckQuestionProblems::structure($state, $add);
+        SlideProblems::structure($state, $add);
 
         $locales = self::hasEnglish($state) ? ['bn', 'en'] : ['bn'];
 
@@ -138,14 +154,14 @@ final class ContentProblems
 
         if ($refresher) {
             foreach (Variant::cases() as $variant) {
-                if ($variant !== Variant::Primary && ($variants[$variant->value] ?? []) !== []) {
+                if ($variant !== Variant::Primary && (($variants[$variant->value] ?? []) !== [] || ($slides[$variant->value] ?? []) !== [])) {
                     $add('refresher_variants_not_allowed');
 
                     break;
                 }
             }
 
-            if (count($primary) > (int) config('vth.content.refresher_max_blocks', 12)) {
+            if (count($primary) > (int) config('vth.content.refresher_max_blocks', 12) || count($primarySlides) > (int) config('vth.content.slides.refresher_max', 12)) {
                 $add('refresher_too_long');
             }
 
@@ -180,6 +196,10 @@ final class ContentProblems
                     return true;
                 }
             }
+        }
+
+        if (CheckQuestionProblems::hasEnglish($state) || SlideProblems::hasEnglish($state)) {
+            return true;
         }
 
         return false;
@@ -236,6 +256,9 @@ final class ContentProblems
                 }
             }
         }
+
+        SlideProblems::text($state, $locales, $add);
+        CheckQuestionProblems::text($state, $locales, $add);
     }
 
     /**

@@ -80,6 +80,26 @@ export const STUDIO_PROBLEM_CODES = [
     'refresher_too_long',
     'refresher_minutes_required',
     'curriculum_outdated',
+    // Phase 4 §5.3: check questions (11), mini-games (4) and pre-made slides (4).
+    'checks_required',
+    'checks_too_few',
+    'checks_too_many',
+    'check_prompt_missing',
+    'check_explanation_missing',
+    'check_hint_missing',
+    'check_options_too_few',
+    'check_answer_missing',
+    'check_option_text_missing',
+    'check_feedback_missing',
+    'check_concept_missing',
+    'check_items_too_few',
+    'check_item_text_missing',
+    'check_blank_marker',
+    'check_texts_duplicate',
+    'slide_alt_missing',
+    'slide_transcript_missing',
+    'slide_audio_missing',
+    'slide_hold_missing',
 ] as const;
 
 const ERROR_KEYS: ReadonlyMap<string, string> = new Map(

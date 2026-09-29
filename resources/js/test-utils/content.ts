@@ -1,6 +1,17 @@
 import { type Mock, vi } from 'vitest';
 
-import type { ContentApi, ContentListRow, ContentVersionDetail, EditorBlock, MediaAsset } from '@/api/content';
+import type {
+    CheckQuestionType,
+    ContentApi,
+    ContentListRow,
+    ContentVersionDetail,
+    EditorBlock,
+    EditorCheckQuestion,
+    EditorSlide,
+    LessonPreview,
+    MediaAsset,
+    PreviewCheckQuestion,
+} from '@/api/content';
 import type { Paginated } from '@/api/contentTypes';
 
 import {
@@ -13,7 +24,7 @@ import {
     MATHS,
     TOPIC_NODE_ID,
 } from './curriculum';
-import { fixtureId } from './library';
+import { fixtureId, makeDelivery } from './library';
 
 export const CONTENT_ID = fixtureId('CNTNT');
 export const CONTENT_VERSION_ID = fixtureId('CNTVR');
@@ -21,6 +32,7 @@ export const NEXT_VERSION_ID = fixtureId('CNTVR', 2);
 export const IMAGE_ID = fixtureId('MDA');
 export const AUDIO_ID = fixtureId('AVD');
 export const REVIEWER_ID = fixtureId('RVW');
+export const LOTTIE_ID = fixtureId('ANM');
 
 export function makeMediaAsset(overrides: Partial<MediaAsset> = {}): MediaAsset {
     const id = overrides.id ?? IMAGE_ID;
@@ -32,6 +44,7 @@ export function makeMediaAsset(overrides: Partial<MediaAsset> = {}): MediaAsset 
         size_bytes: 2048,
         width: 64,
         height: 48,
+        duration_ms: null,
         label: 'পরীক্ষার ছবি',
         uploaded_by: { id: AUTHOR_ID, display_name: 'নাসরিন হক' },
         created_at: '2026-09-26T09:00:00+06:00',
@@ -52,6 +65,139 @@ export function makeAudioAsset(overrides: Partial<MediaAsset> = {}): MediaAsset 
         url: `/api/v1/admin/media/${AUDIO_ID}/file`,
         ...overrides,
     });
+}
+
+/** A validated Lottie animation of 2.5 s (Phase 4 §5.9). */
+export function makeLottieAsset(overrides: Partial<MediaAsset> = {}): MediaAsset {
+    const id = overrides.id ?? LOTTIE_ID;
+
+    return makeMediaAsset({
+        id,
+        kind: 'lottie',
+        mime_type: 'application/json',
+        size_bytes: 18350,
+        width: 200,
+        height: 200,
+        duration_ms: 2500,
+        label: 'পরীক্ষার অ্যানিমেশন',
+        url: `/api/v1/admin/media/${id}/file`,
+        ...overrides,
+    });
+}
+
+/** An editor check question of each type, complete in Bangla, tagged with the lesson's concept. */
+export function makeCheckQuestion(
+    type: CheckQuestionType = 'choice',
+    n = 1,
+    overrides: Partial<EditorCheckQuestion> = {},
+): EditorCheckQuestion {
+    const option = (m: number, correct: boolean, text: string) => ({
+        id: fixtureId(`CQP${n}`, m),
+        lineage_id: fixtureId(`CQPG${n}`, m),
+        position: m,
+        is_correct: correct,
+        translations: { bn: { text, feedback: correct ? null : `${text} ঠিক নয়, আবার গুনে দেখো` }, en: null },
+    });
+    const item = (m: number, text: string, match: string | null) => ({
+        id: fixtureId(`CQT${n}`, m),
+        lineage_id: fixtureId(`CQTG${n}`, m),
+        position: m,
+        translations: {
+            bn: { text, match_text: match, feedback: match === null || m !== 1 ? null : 'দুই সারি তিনটি করে' },
+            en: null,
+        },
+    });
+
+    return {
+        id: fixtureId('CQ', n),
+        lineage_id: fixtureId('CQG', n),
+        position: n,
+        type,
+        learning_concept_id: CONCEPT_MULTIPLY_ID,
+        number_answer: type === 'number' ? 12 : null,
+        translations: {
+            bn: {
+                prompt: type === 'blank' ? '৩ × ৪ = ___' : `পরীক্ষার প্রশ্ন ${n}`,
+                explanation: '৩টি সারিতে ৪টি করে মোট ১২টি।',
+                hint: type === 'number' || type === 'match' || type === 'order' ? 'সারিগুলো গুনে দেখো' : null,
+            },
+            en: null,
+        },
+        options:
+            type === 'choice' || type === 'blank'
+                ? [option(1, true, '১২'), option(2, false, '৭'), option(3, false, '১৫')]
+                : [],
+        items:
+            type === 'match'
+                ? [item(1, '২ × ৩', '৬'), item(2, '২ × ৪', '৮'), item(3, '২ × ৫', '১০')]
+                : type === 'order'
+                  ? [item(1, 'এক', null), item(2, 'দুই', null), item(3, 'তিন', null)]
+                  : [],
+        ...overrides,
+    };
+}
+
+/** A pre-made slide of a version (an image by default), Bangla only. */
+export function makeEditorSlide(n = 1, overrides: Partial<EditorSlide> = {}): EditorSlide {
+    return {
+        id: fixtureId('SDE', n),
+        lineage_id: fixtureId('SDEG', n),
+        position: n,
+        type: 'image',
+        hold_seconds: 8,
+        loop: false,
+        still_frame: null,
+        translations: {
+            bn: {
+                visual_media_id: IMAGE_ID,
+                alt: `তিনটি সারিতে চারটি করে আম ${n}`,
+                caption: null,
+                transcript: null,
+                audio_media_id: null,
+            },
+            en: null,
+        },
+        ...overrides,
+    };
+}
+
+/** The reviewer's view of a check question in the preview (§9.2), in the lesson's language. */
+export function makePreviewQuestion(
+    type: CheckQuestionType = 'choice',
+    n = 1,
+    overrides: Partial<PreviewCheckQuestion> = {},
+): PreviewCheckQuestion {
+    const editor = makeCheckQuestion(type, n);
+
+    return {
+        id: editor.id,
+        position: n,
+        type,
+        concept: { learning_concept_id: CONCEPT_MULTIPLY_ID, key: 'test_multiplication', name: 'গুণ' },
+        prompt: editor.translations.bn!.prompt ?? '',
+        explanation: editor.translations.bn!.explanation ?? '',
+        hint: editor.translations.bn!.hint,
+        number_answer: editor.number_answer,
+        options: editor.options.map((option) => ({
+            id: option.id,
+            text: option.translations.bn!.text ?? '',
+            feedback: option.translations.bn!.feedback,
+            is_correct: option.is_correct,
+        })),
+        items: editor.items.map((entry) => ({
+            id: entry.id,
+            text: entry.translations.bn!.text ?? '',
+            match_text: entry.translations.bn!.match_text,
+            feedback: entry.translations.bn!.feedback,
+        })),
+        sentence: type === 'blank' ? { before: '৩ × ৪ = ', after: '' } : null,
+        ...overrides,
+    };
+}
+
+/** A lesson preview (§5.5): the delivery with its check questions. */
+export function makePreview(overrides: Partial<LessonPreview> = {}): LessonPreview {
+    return { ...makeDelivery(), check_questions: [], ...overrides };
 }
 
 /** A heading, a paragraph with a bold part and an image: blocks 1–3 of the main explanation. */
@@ -127,6 +273,8 @@ export function makeContentVersion(overrides: Partial<ContentVersionDetail> = {}
         title: { bn: 'পরীক্ষামূলক গুণের পাঠ', en: null },
         summary: { bn: null, en: null },
         variants: { primary: primaryBlocks(), simpler_words: [], drawing: [], real_life: [], small_steps: [] },
+        check_questions: [],
+        slides: { primary: [], simpler_words: [], drawing: [], real_life: [], small_steps: [] },
         media: [makeMediaAsset()],
         author: { id: AUTHOR_ID, display_name: 'নাসরিন হক' },
         is_own: true,

@@ -11,9 +11,10 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 
 /**
- * An image or audio file of the shared private media library, re-encoded
- * by the server and stored at {kind}/{id} on the content_media disk. Never
- * served by a public URL.
+ * An image, audio or Lottie file of the shared private media library,
+ * re-encoded or normalised by the server and stored at {kind}/{id} on the
+ * content_media disk. Never served by a public URL. duration_ms is set
+ * exactly for Lottie animations.
  *
  * @property string $id
  * @property MediaKind $kind
@@ -26,6 +27,7 @@ use Illuminate\Support\Carbon;
  * @property string $source_sha256
  * @property int|null $width
  * @property int|null $height
+ * @property int|null $duration_ms
  * @property string $label
  * @property string $scan_status
  * @property string $uploaded_by_user_id
@@ -44,6 +46,7 @@ class MediaAsset extends Model
             'size_bytes' => 'integer',
             'width' => 'integer',
             'height' => 'integer',
+            'duration_ms' => 'integer',
         ];
     }
 

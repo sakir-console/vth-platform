@@ -2,9 +2,11 @@
 
 namespace App\Modules\Content\Support;
 
+use App\Modules\Content\Checks\CheckQuestionSnapshot;
 use App\Modules\Content\Enums\Variant;
 use App\Modules\Content\Models\ContentVersion;
 use App\Modules\Content\Models\MediaAsset;
+use App\Modules\Content\Slides\SlideSnapshot;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
@@ -15,6 +17,10 @@ use Illuminate\Support\Facades\DB;
  * its settings map and one stored body per language (audio id from its
  * column). The presenters, the submit problems and the document hash all
  * read this one shape.
+ *
+ * Phase 4 (spec §5.3): the keys `check_questions` (CheckQuestionSnapshot)
+ * and `slides` (SlideSnapshot, all five variants) are loaded in five more
+ * queries, independent of their number.
  */
 final class ContentSnapshot
 {
@@ -75,11 +81,19 @@ final class ContentSnapshot
             ];
         }
 
-        return ['title' => $title, 'summary' => $summary, 'concepts' => array_values($concepts), 'variants' => $variants];
+        return [
+            'title' => $title,
+            'summary' => $summary,
+            'concepts' => array_values($concepts),
+            'variants' => $variants,
+            'check_questions' => CheckQuestionSnapshot::load($version->id),
+            'slides' => SlideSnapshot::load($version->id),
+        ];
     }
 
     /**
-     * Every media id the blocks reference (block images and translation audio).
+     * Every media id the blocks and slides reference (block images and
+     * translation audio; slide visuals and narration).
      *
      * @param  array<string, mixed>  $snapshot
      * @return list<string>
@@ -96,6 +110,22 @@ final class ContentSnapshot
 
                 foreach ($block['translations'] as $translation) {
                     if (($translation['audio_media_id'] ?? null) !== null) {
+                        $ids[] = $translation['audio_media_id'];
+                    }
+                }
+            }
+        }
+
+        foreach ($snapshot['slides'] ?? [] as $slides) {
+            foreach ($slides as $slide) {
+                foreach ($slide['translations'] as $translation) {
+                    if ($translation === null) {
+                        continue;
+                    }
+
+                    $ids[] = $translation['visual_media_id'];
+
+                    if ($translation['audio_media_id'] !== null) {
                         $ids[] = $translation['audio_media_id'];
                     }
                 }
@@ -119,13 +149,14 @@ final class ContentSnapshot
     }
 
     /**
-     * The variants that have at least one block, in the fixed order.
+     * The variants that have at least one block or pre-made slide, in the
+     * fixed order.
      *
      * @param  array<string, mixed>  $snapshot
      * @return list<string>
      */
     public static function nonEmptyVariants(array $snapshot): array
     {
-        return array_values(array_filter(Variant::values(), fn (string $variant): bool => ($snapshot['variants'][$variant] ?? []) !== []));
+        return array_values(array_filter(Variant::values(), fn (string $variant): bool => ($snapshot['variants'][$variant] ?? []) !== [] || ($snapshot['slides'][$variant] ?? []) !== []));
     }
 }

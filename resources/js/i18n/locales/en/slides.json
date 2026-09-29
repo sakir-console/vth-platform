@@ -1,0 +1,33 @@
+{
+    "slides": {
+        "controls": {
+            "play": "Play",
+            "pause": "Pause",
+            "next": "Next slide",
+            "previous": "Previous slide",
+            "replay": "Replay",
+            "listen": "Narration",
+            "captionsShow": "Show the words",
+            "captionsHide": "Hide the words",
+            "description": "About the picture",
+            "playAnimation": "Play the picture",
+            "autoplay": "Play by itself",
+            "manual": "One at a time",
+            "slideOf": "Slide {current} of {total}"
+        },
+        "status": {
+            "loading": "Loading…",
+            "audioFailed": "The narration cannot play right now. Its words are shown below.",
+            "lottieFailed": "The picture cannot be shown right now.",
+            "paused": "Paused",
+            "ended": "End of the slides"
+        },
+        "deck": {
+            "label": "Slides",
+            "roleDescription": "slide show",
+            "generated": "Slides made from the lesson",
+            "premade": "Ready-made slides",
+            "stillPicture": "Still picture"
+        }
+    }
+}

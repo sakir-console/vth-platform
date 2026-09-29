@@ -45,8 +45,16 @@ final class SaveContentDocumentRequest extends FormRequest
             [
                 'variants.*' => (int) $limits['max_blocks_per_variant'],
                 'learning_concept_ids' => (int) $limits['max_concepts'],
+                // Phase 4 (spec §5.1).
+                'check_questions' => (int) $limits['checks']['max_per_version'],
+                'check_questions.*.options' => (int) $limits['checks']['options_max'],
+                'check_questions.*.items' => (int) $limits['checks']['order_items_max'],
+                'slides.*' => (int) $limits['slides']['max_per_variant'],
             ],
-            ['variants.*' => ['variants', (int) $limits['max_blocks']]],
+            [
+                'variants.*' => ['variants', (int) $limits['max_blocks']],
+                'slides.*' => ['slides', (int) $limits['slides']['max_per_version']],
+            ],
             (int) $studio['document_max_other_entries'],
             (int) $studio['document_max_depth'],
             (int) $studio['document_max_entries'],
@@ -58,6 +66,14 @@ final class SaveContentDocumentRequest extends FormRequest
         foreach (self::NUMBERS as $field) {
             if (is_string($input[$field] ?? null)) {
                 $input[$field] = trim(BengaliDigits::toLatin($input[$field]));
+            }
+        }
+
+        if (is_array($input['check_questions'] ?? null)) {
+            foreach ($input['check_questions'] as $index => $question) {
+                if (is_array($question) && is_string($question['number_answer'] ?? null)) {
+                    $input['check_questions'][$index]['number_answer'] = trim(BengaliDigits::toLatin($question['number_answer']));
+                }
             }
         }
 
@@ -91,6 +107,9 @@ final class SaveContentDocumentRequest extends FormRequest
             'estimated_minutes' => ['nullable', 'integer', 'between:1,30'],
             'variants' => ['required', 'array:'.$variants, 'required_array_keys:'.$variants],
             'variants.*' => ['present', 'list', 'max:'.config('vth.content.max_blocks_per_variant')],
+            // Phase 4 (spec §5.1): absent = unchanged, present = the whole list.
+            'check_questions' => ['sometimes', 'list', 'max:'.config('vth.content.checks.max_per_version')],
+            'slides' => ['sometimes', 'array:'.$variants],
         ];
     }
 

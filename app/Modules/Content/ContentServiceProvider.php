@@ -2,6 +2,7 @@
 
 namespace App\Modules\Content;
 
+use App\Modules\Content\Console\CheckLottieMedia;
 use App\Modules\Content\Console\CleanContentMedia;
 use App\Modules\Content\Support\CurriculumUsageReport;
 use App\Modules\Curriculum\Contracts\ReportsCurriculumUsage;
@@ -53,7 +54,7 @@ final class ContentServiceProvider extends ServiceProvider
         }
 
         if ($this->app->runningInConsole()) {
-            $this->commands([CleanContentMedia::class]);
+            $this->commands([CleanContentMedia::class, CheckLottieMedia::class]);
         }
     }
 }

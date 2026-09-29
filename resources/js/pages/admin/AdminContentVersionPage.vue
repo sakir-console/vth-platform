@@ -25,10 +25,13 @@ import {
     type LessonDraft,
     numberErrors,
 } from '@/components/authoring/draft';
+import CheckQuestionsView from '@/components/authoring/CheckQuestionsView.vue';
 import LessonDocumentEditor from '@/components/authoring/LessonDocumentEditor.vue';
+import { readOnlyDeck } from '@/components/authoring/slides/readOnlyDeck';
 import FormField from '@/components/panel/FormField.vue';
 import LoadState from '@/components/panel/LoadState.vue';
 import PanelAlert from '@/components/panel/PanelAlert.vue';
+import SlideDeckView from '@/components/slides/SlideDeckView.vue';
 import ProblemList from '@/components/studio/ProblemList.vue';
 import ReviewMessage from '@/components/studio/ReviewMessage.vue';
 import StudioStatusBadge from '@/components/studio/StudioStatusBadge.vue';
@@ -218,7 +221,10 @@ async function save(): Promise<void> {
     }
 
     clearState();
-    const invalid = numberErrors(draft.value, t('authoring.editor.number'));
+    const invalid = numberErrors(draft.value, t('authoring.editor.number'), {
+        answer: t('authoring.checks.numberAnswerInvalid'),
+        hold: t('authoring.slides.holdInvalid'),
+    });
 
     if (Object.keys(invalid).length > 0) {
         errors.value = invalid;
@@ -377,11 +383,15 @@ async function transition(action: StudioTransition, input: TransitionInput): Pro
     }
 }
 
-/** Where a problem is: the way of explaining, the block and the language it names. */
+/**
+ * Where a problem is: the way of explaining with its block or slide, or the check question with its option,
+ * pair or item, and the language it names.
+ */
 function describe(problem: Problem): string {
     const version = data.value;
     const parts: string[] = [];
     const variant = problem.variant && VARIANTS.includes(problem.variant) ? (problem.variant as Variant) : null;
+    const position = (index: number) => formatInteger(index + 1);
 
     if (variant !== null) {
         parts.push(t(`lessons.variants.${variant}`));
@@ -391,7 +401,46 @@ function describe(problem: Problem): string {
             : -1;
 
         if (index >= 0) {
-            parts.push(t('authoring.paths.block', { position: formatInteger(index + 1) }));
+            parts.push(t('authoring.paths.block', { position: position(index) }));
+        }
+
+        const slide = problem.slide_id
+            ? (version?.slides?.[variant] ?? []).findIndex((entry) => entry.id === problem.slide_id)
+            : -1;
+
+        if (slide >= 0) {
+            parts.push(t('authoring.paths.slide', { position: position(slide) }));
+        }
+    } else if (problem.slide_id) {
+        const found = VARIANTS.find((candidate) =>
+            (version?.slides?.[candidate] ?? []).some((entry) => entry.id === problem.slide_id),
+        );
+
+        if (found) {
+            const index = (version?.slides?.[found] ?? []).findIndex((entry) => entry.id === problem.slide_id);
+            parts.push(t(`lessons.variants.${found}`), t('authoring.paths.slide', { position: position(index) }));
+        }
+    }
+
+    const question = problem.check_question_id
+        ? (version?.check_questions ?? []).find((entry) => entry.id === problem.check_question_id)
+        : undefined;
+
+    if (question !== undefined) {
+        parts.push(t('authoring.paths.question', { position: formatInteger(question.position) }));
+        const option = problem.check_option_id
+            ? question.options.findIndex((entry) => entry.id === problem.check_option_id)
+            : -1;
+        const item = problem.check_item_id
+            ? question.items.findIndex((entry) => entry.id === problem.check_item_id)
+            : -1;
+
+        if (option >= 0) {
+            parts.push(t('authoring.paths.option', { position: position(option) }));
+        }
+
+        if (item >= 0) {
+            parts.push(t('authoring.paths.checkItem', { position: position(item) }));
         }
     }
 
@@ -403,11 +452,48 @@ function describe(problem: Problem): string {
 }
 
 const blockCounts = computed(() =>
-    VARIANTS.filter((variant) => (data.value?.variants[variant]?.length ?? 0) > 0).map((variant) => ({
-        variant,
-        count: data.value?.variants[variant]?.length ?? 0,
-    })),
+    VARIANTS.filter(
+        (variant) =>
+            (data.value?.variants[variant]?.length ?? 0) > 0 || (data.value?.slides?.[variant]?.length ?? 0) > 0,
+    ).map((variant) => {
+        const slides = data.value?.slides?.[variant]?.length ?? 0;
+        const blocks = data.value?.variants[variant]?.length ?? 0;
+
+        return {
+            variant,
+            label:
+                slides > 0
+                    ? t('authoring.slides.count', { count: formatInteger(slides) })
+                    : t('authoring.editor.blockCount', { count: formatInteger(blocks) }),
+        };
+    }),
 );
+
+/** The pre-made decks of a read-only version, per way of explaining and language (D-173). */
+const decks = computed(() => {
+    const version = data.value;
+
+    if (version === null) {
+        return [];
+    }
+
+    return VARIANTS.flatMap((variant) =>
+        (['bn', 'en'] as const)
+            .map((lang) => ({
+                variant,
+                lang,
+                slides: readOnlyDeck(version.slides?.[variant] ?? [], version.media, lang),
+            }))
+            .filter((entry) => entry.slides.length > 0),
+    );
+});
+
+/** The preview, opened as slides, linked from a way of explaining made from blocks. */
+const previewAsSlides = computed(() => ({
+    name: 'admin-content-preview',
+    params: { contentVersionId: versionId.value },
+    query: { view: 'slides' },
+}));
 
 const topicChoices = computed(() =>
     (outline.value?.chapters ?? []).flatMap((chapter) =>
@@ -596,6 +682,8 @@ onBeforeUnmount(() => window.removeEventListener('beforeunload', onBeforeUnload)
                     :anchor="data.anchor"
                     :outline="outline"
                     :media="data.media"
+                    :concepts="data.concepts"
+                    :preview-to="previewAsSlides"
                     :errors="errors"
                     :saving="saving"
                     :dirty="dirty"
@@ -629,10 +717,37 @@ onBeforeUnmount(() => window.removeEventListener('beforeunload', onBeforeUnload)
                         </div>
                         <div v-for="entry in blockCounts" :key="entry.variant">
                             <dt>{{ t(`lessons.variants.${entry.variant}`) }}</dt>
-                            <dd>{{ t('authoring.editor.blockCount', { count: formatInteger(entry.count) }) }}</dd>
+                            <dd>{{ entry.label }}</dd>
                         </div>
                     </dl>
                 </section>
+
+                <template v-if="!draft">
+                    <section class="panel-card" aria-labelledby="content-checks-title" data-testid="checks-read-only">
+                        <h2 id="content-checks-title" class="panel-card__title">{{ t('authoring.checks.title') }}</h2>
+                        <CheckQuestionsView :questions="data.check_questions ?? []" :concepts="data.concepts" />
+                    </section>
+                    <section
+                        v-if="decks.length"
+                        class="panel-card"
+                        aria-labelledby="content-decks-title"
+                        data-testid="slides-read-only"
+                    >
+                        <h2 id="content-decks-title" class="panel-card__title">{{ t('authoring.slides.title') }}</h2>
+                        <div
+                            v-for="deck in decks"
+                            :key="`${deck.variant}-${deck.lang}`"
+                            class="authoring-deck-view"
+                            :data-variant="deck.variant"
+                        >
+                            <h3 class="authoring-deck-view__title">
+                                {{ t(`lessons.variants.${deck.variant}`) }} ·
+                                {{ t(`authoring.blocks.languages.${deck.lang}`) }}
+                            </h3>
+                            <SlideDeckView :slides="deck.slides" :lang="deck.lang" source="slides" />
+                        </div>
+                    </section>
+                </template>
 
                 <section v-if="data.versions.length > 1" class="panel-card" aria-labelledby="content-versions-title">
                     <h2 id="content-versions-title" class="panel-card__title">{{ t('authoring.version.versions') }}</h2>

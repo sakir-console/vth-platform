@@ -3,10 +3,14 @@
 namespace App\Modules\Content\Actions;
 
 use App\Modules\Content\Blocks\BlockSchema;
+use App\Modules\Content\Checks\CheckQuestionWriter;
 use App\Modules\Content\Enums\ContentAnchor;
 use App\Modules\Content\Enums\ContentVersionStatus;
+use App\Modules\Content\Enums\MediaKind;
 use App\Modules\Content\Enums\MediaStatus;
+use App\Modules\Content\Media\StoredLottieCheck;
 use App\Modules\Content\Models\ContentVersion;
+use App\Modules\Content\Slides\SlideWriter;
 use App\Modules\Content\Support\AnchorMapper;
 use App\Modules\Content\Support\ContentDocument;
 use App\Modules\Content\Support\ContentJournal;
@@ -32,6 +36,12 @@ use Illuminate\Validation\ValidationException;
  * order of §5.5: kept blocks are updated in place (they may move between
  * variants and keep their lineage), new blocks are inserted with a
  * server-issued lineage, missing blocks are deleted.
+ *
+ * Phase 4 (spec §5.4): check questions (steps 1a, 8b, 8c; CheckQuestionWriter)
+ * and pre-made slides (step 8d; SlideWriter), each applied only when its key
+ * is present. Slide visuals and narration are media references like block
+ * media; a referenced Lottie must still pass the current validator
+ * (StoredLottieCheck, resolved lazily and only when one is referenced).
  */
 final class SaveContentDocument
 {
@@ -41,6 +51,8 @@ final class SaveContentDocument
         private readonly ConcurrentTransaction $transaction,
         private readonly ContentLocks $locks,
         private readonly ContentJournal $journal,
+        private readonly CheckQuestionWriter $checks,
+        private readonly SlideWriter $slides,
     ) {}
 
     public function handle(User $actor, string $versionId, int $expectedVersion, ContentDocument $document): ContentVersion
@@ -57,6 +69,9 @@ final class SaveContentDocument
             $current = AnchorMapper::current($version->curriculum_id, lock: true) ?? throw new RefusedRequest(ApiErrorCode::CurriculumVersionNoPublished, 422);
             $chosenTopic = $this->validate($version, $document, $existing, $current->id);
             $this->assertMedia($document);
+
+            // 1a. Question to concept links reference the concepts deleted below.
+            $detached = $this->checks->detachConcepts($version);
 
             // Re-pin to the current curriculum version (§5.9).
             $topic = null;
@@ -93,6 +108,11 @@ final class SaveContentDocument
             // 5–8. Blocks and their translations.
             $this->applyBlocks($version, $document, $existing, $now);
 
+            // 8b–8d. Check questions, their concept links and pre-made slides.
+            $conceptByQuestion = $document->checkQuestions === null ? $detached : $this->checks->apply($version, $document->checkQuestions, $now);
+            $this->checks->attachConcepts($version, $conceptByQuestion, $concepts, $now);
+            $this->slides->apply($version, $document->slides, $now);
+
             // 9. Version texts; version + 1.
             foreach (['bn', 'en'] as $locale) {
                 if ($document->title[$locale] === null) {
@@ -107,7 +127,14 @@ final class SaveContentDocument
             }
 
             $version->forceFill(['version' => $version->version + 1])->save();
-            $this->journal->saved($actor, $version, count($document->blocks()), $document->locales());
+            $this->journal->saved(
+                $actor,
+                $version,
+                count($document->blocks()),
+                $document->locales(),
+                DB::table('content_check_questions')->where('content_version_id', $version->id)->count(),
+                DB::table('content_slides')->where('content_version_id', $version->id)->count(),
+            );
 
             return $version;
         }));
@@ -134,6 +161,9 @@ final class SaveContentDocument
                 $errors[$block['path'].'.type'][] = (string) __('content.validation.type_changed');
             }
         }
+
+        $this->validateQuestions($version, $document, $errors);
+        $this->validateSlides($version, $document, $errors);
 
         $pins = [$version->curriculum_version_id, $currentId];
         $topic = null;
@@ -178,13 +208,94 @@ final class SaveContentDocument
     }
 
     /**
+     * Question, option and item ids must belong to this version and their
+     * question; a kept question keeps its type (spec §5.1).
+     *
+     * @param  array<string, list<string>>  $errors
+     */
+    private function validateQuestions(ContentVersion $version, ContentDocument $document, array &$errors): void
+    {
+        if ($document->checkQuestions === null || $document->checkQuestions === []) {
+            return;
+        }
+
+        $questions = DB::table('content_check_questions')->where('content_version_id', $version->id)->pluck('type', 'id')->all();
+        $ids = array_keys($questions);
+        $options = $ids === [] ? [] : DB::table('content_check_options')->whereIn('content_check_question_id', $ids)->pluck('content_check_question_id', 'id')->all();
+        $items = $ids === [] ? [] : DB::table('content_check_items')->whereIn('content_check_question_id', $ids)->pluck('content_check_question_id', 'id')->all();
+
+        foreach ($document->checkQuestions as $question) {
+            $id = $question['id'];
+
+            if ($id !== null && ! isset($questions[$id])) {
+                $errors[$question['path'].'.id'][] = BlockSchema::message('exists', 'id');
+                $id = null;
+            } elseif ($id !== null && $questions[$id] !== $question['type']->value) {
+                $errors[$question['path'].'.type'][] = (string) __('content.validation.check_type_changed');
+            }
+
+            foreach ([[$question['options'], $options], [$question['items'], $items]] as [$children, $owners]) {
+                foreach ($children as $child) {
+                    if ($child['id'] !== null && ($id === null || ($owners[$child['id']] ?? null) !== $id)) {
+                        $errors[$child['path'].'.id'][] = BlockSchema::message('exists', 'id');
+                    }
+                }
+            }
+        }
+    }
+
+    /**
+     * Slide ids must belong to this version and keep their type. When the
+     * document has no `slides`, the stored slides stay, so a variant that
+     * has stored slides cannot receive blocks (spec §5.1).
+     *
+     * @param  array<string, list<string>>  $errors
+     */
+    private function validateSlides(ContentVersion $version, ContentDocument $document, array &$errors): void
+    {
+        if ($document->slides === null) {
+            $stored = DB::table('content_slides')->where('content_version_id', $version->id)->distinct()->pluck('variant')->all();
+
+            foreach ($stored as $variant) {
+                if (($document->variants[$variant] ?? []) !== []) {
+                    $errors['variants.'.$variant][] = (string) __('content.validation.variant_mixed');
+                }
+            }
+
+            return;
+        }
+
+        $slides = $document->slideList();
+
+        if ($slides === []) {
+            return;
+        }
+
+        $existing = DB::table('content_slides')->where('content_version_id', $version->id)->pluck('type', 'id')->all();
+
+        foreach ($slides as $slide) {
+            if ($slide['id'] === null) {
+                continue;
+            }
+
+            if (! isset($existing[$slide['id']])) {
+                $errors[$slide['path'].'.id'][] = BlockSchema::message('exists', 'id');
+            } elseif ($existing[$slide['id']] !== $slide['type']->value) {
+                $errors[$slide['path'].'.type'][] = (string) __('content.validation.slide_type_changed');
+            }
+        }
+    }
+
+    /**
      * Every referenced media must exist, be stored and be of its slot's
-     * kind; the rows are locked shared.
+     * kind; the rows are locked shared. Then the stored bytes of every
+     * referenced Lottie must pass the current validator (spec §5.9).
      */
     private function assertMedia(ContentDocument $document): void
     {
         $references = $document->mediaReferences();
         $rows = $this->locks->media(array_column($references, 'id'));
+        $lottie = [];
 
         foreach ($references as $reference) {
             $row = $rows->get($reference['id']);
@@ -192,6 +303,14 @@ final class SaveContentDocument
             if ($row === null || $row->status !== MediaStatus::Stored || $row->kind !== $reference['kind']) {
                 throw new RefusedRequest(ApiErrorCode::MediaUnavailable, 422, ['media_id' => $reference['id'], 'field' => $reference['field']]);
             }
+
+            if ($row->kind === MediaKind::Lottie) {
+                $lottie[] = ['id' => $reference['id'], 'field' => $reference['field']];
+            }
+        }
+
+        if ($lottie !== []) {
+            app(StoredLottieCheck::class)->assert($lottie);
         }
     }
 

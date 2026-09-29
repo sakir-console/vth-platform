@@ -1,9 +1,19 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import type { DeliveredBlock } from '@/api/library';
 import LessonView from '@/components/lesson/LessonView.vue';
-import { fixtureId, makeDelivery, makeMedia } from '@/test-utils/library';
+import {
+    blocksVariant,
+    fixtureId,
+    makeDelivery,
+    makeImageSlide,
+    makeMedia,
+    makeNarrationMedia,
+    slidesVariant,
+} from '@/test-utils/library';
 import { mountWithApp } from '@/test-utils/mount';
+
+vi.mock('@/components/slides/lottie', () => ({ loadLottie: vi.fn(() => new Promise(() => undefined)) }));
 
 function mountLesson(delivery = makeDelivery(), locale: 'bn' | 'en' = 'en') {
     return mountWithApp(LessonView, { locale, props: { delivery }, attachTo: document.body }).wrapper;
@@ -74,7 +84,7 @@ describe('LessonView', () => {
                 media: makeMedia(),
             },
         ];
-        const wrapper = mountLesson(makeDelivery({ variants: [{ variant: 'primary', blocks: hostile }] }));
+        const wrapper = mountLesson(makeDelivery({ variants: [blocksVariant('primary', hostile)] }));
 
         expect(wrapper.find('script').exists()).toBe(false);
         expect(wrapper.find('b').exists()).toBe(false);
@@ -127,9 +137,9 @@ describe('LessonView', () => {
         const wrapper = mountLesson(
             makeDelivery({
                 variants: [
-                    { variant: 'small_steps', blocks: [primary.blocks[2]!] },
+                    blocksVariant('small_steps', [primary.blocks[2]!]),
                     drawing,
-                    { variant: 'real_life', blocks: [] },
+                    blocksVariant('real_life', []),
                     primary,
                 ],
             }),
@@ -183,5 +193,38 @@ describe('LessonView', () => {
         expect(chapter).toBeDefined();
         expect(chapter!.element.parentElement?.textContent).toBe('Chapter 4: পরীক্ষামূলক অধ্যায় ৪');
         expect(chapter!.element.parentElement?.closest('[lang]')?.getAttribute('lang')).toBe('bn');
+    });
+
+    it('shows a variant of pre-made slides as a static deck and block variants as before', () => {
+        const delivery = makeDelivery();
+        const slides = slidesVariant('drawing', [
+            makeImageSlide(1, { narration: makeNarrationMedia(1), transcript: 'ছবির কথা' }),
+            makeImageSlide(2, { caption: null }),
+        ]);
+        const wrapper = mountLesson(makeDelivery({ variants: [delivery.variants[0]!, slides] }));
+
+        expect(wrapper.findAll('[role="tab"]').map((tab) => tab.text())).toEqual(['Main explanation', 'With drawings']);
+
+        const [primary, drawing] = wrapper.findAll('[role="tabpanel"]');
+        expect(primary!.find('[data-testid="slide-deck-view"]').exists()).toBe(false);
+        expect(primary!.get('h3').text()).toBe('পরীক্ষামূলক গুণ');
+
+        const deck = drawing!.get('[data-testid="slide-deck-view"]');
+        expect(deck.findAll('li')).toHaveLength(2);
+        expect(deck.findAll('img').map((image) => image.attributes('alt'))).toEqual([
+            'তিনটি সারিতে চারটি করে আম 1',
+            'তিনটি সারিতে চারটি করে আম 2',
+        ]);
+        expect(deck.get('audio').attributes('preload')).toBe('none');
+        expect(deck.text()).toContain('ছবির কথা');
+        expect(deck.find('[data-testid="slide-player"]').exists()).toBe(false);
+    });
+
+    it('omits a slide variant without slides', () => {
+        const delivery = makeDelivery();
+        const wrapper = mountLesson(makeDelivery({ variants: [delivery.variants[0]!, slidesVariant('drawing', [])] }));
+
+        expect(wrapper.find('[role="tablist"]').exists()).toBe(false);
+        expect(wrapper.find('[data-testid="slide-deck-view"]').exists()).toBe(false);
     });
 });

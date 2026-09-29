@@ -6,6 +6,8 @@ use App\Modules\Content\Enums\BlockType;
 use App\Modules\Content\Enums\Variant;
 use App\Modules\Content\Models\ContentVersion;
 use App\Modules\Content\Models\MediaAsset;
+use App\Modules\Content\Slides\SlideDeck;
+use App\Modules\Content\Slides\SlideTiming;
 use App\Modules\Content\Support\ContentProblems;
 use App\Modules\Content\Support\ContentSnapshot;
 use App\Modules\Content\Support\LocaleResolver;
@@ -31,22 +33,31 @@ use Illuminate\Support\Collection;
  *   version's own resolved language.
  *
  * Text is plain text; clients render it as text, never as HTML.
+ *
+ * Phase 4 (spec §5.8, D-198): every delivered variant carries its `deck`.
+ * A block variant keeps its blocks and gets a deck generated from them
+ * (SlideDeck::fromBlocks); a variant with pre-made slides is emitted with
+ * `blocks: []` and its slides in the resolved language, when at least one
+ * slide can be shown. Delivered media carry `duration_ms`. Check questions
+ * are never part of a delivery.
  */
 final class DeliveryPresenter
 {
     /**
      * @param  array<string, mixed>|null  $textbook  a built LessonDelivery.textbook, or null for a concept-anchored lesson
      * @param  Closure(MediaAsset): string  $mediaUrl
+     * @param  array<string, mixed>|null  $snapshot  a ContentSnapshot of the version, when already loaded
      * @return array<string, mixed>
      */
-    public static function lesson(ContentVersion $version, string $requestedLocale, ?array $textbook, Closure $mediaUrl): array
+    public static function lesson(ContentVersion $version, string $requestedLocale, ?array $textbook, Closure $mediaUrl, ?array $snapshot = null): array
     {
         $version->loadMissing('content');
-        $snapshot = ContentSnapshot::load($version);
+        $snapshot ??= ContentSnapshot::load($version);
         $resolved = LocaleResolver::lesson(ContentProblems::state($version, $snapshot), $requestedLocale);
         $locale = $resolved['locale'];
         $media = ContentSnapshot::media($snapshot);
         $variants = [];
+        $timing = SlideTiming::fromConfig();
 
         foreach (Variant::values() as $variant) {
             $blocks = [];
@@ -60,7 +71,18 @@ final class DeliveryPresenter
             }
 
             if ($blocks !== []) {
-                $variants[] = ['variant' => $variant, 'blocks' => $blocks];
+                $variants[] = ['variant' => $variant, 'blocks' => $blocks, 'deck' => [
+                    'source' => 'blocks',
+                    'slides' => array_map(fn ($slide): array => $slide->toArray(), SlideDeck::fromBlocks($blocks, $timing)),
+                ]];
+
+                continue;
+            }
+
+            $slides = SlideDeck::fromSlides(array_values($snapshot['slides'][$variant] ?? []), $locale, $media, $mediaUrl);
+
+            if ($slides !== []) {
+                $variants[] = ['variant' => $variant, 'blocks' => [], 'deck' => ['source' => 'slides', 'slides' => $slides]];
             }
         }
 
@@ -137,6 +159,7 @@ final class DeliveryPresenter
             'size_bytes' => $asset->size_bytes,
             'width' => $asset->width,
             'height' => $asset->height,
+            'duration_ms' => $asset->duration_ms,
             'url' => $mediaUrl($asset),
         ];
     }

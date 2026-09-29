@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import CurriculumTree from '@/components/library/CurriculumTree.vue';
-import { makeLibrarySubject } from '@/test-utils/library';
+import { fixtureId, LESSON_CONTENT_ID, makeLibrarySubject } from '@/test-utils/library';
 import { mountWithApp } from '@/test-utils/mount';
 
 describe('CurriculumTree', () => {
@@ -35,5 +35,27 @@ describe('CurriculumTree', () => {
         expect(wrapper.get('.library-lesson a').attributes('lang')).toBe('bn');
         expect(lang(wrapper.get('.library-lesson .library-meta').element)).toBeNull();
         expect(lang(wrapper.get('#library-concept-lessons').element)).toBeNull();
+    });
+
+    it('renders a learner status after each lesson title only when statusFor is given', () => {
+        const curriculum = makeLibrarySubject().curriculum!;
+        const statuses: Record<string, string> = { [LESSON_CONTENT_ID]: 'নতুন' };
+        const withStatus = mountWithApp(CurriculumTree, {
+            props: { curriculum, linkFor: () => '/', statusFor: (id: string) => statuses[id] ?? null },
+        }).wrapper;
+
+        const labels = withStatus.findAll('.library-status');
+        expect(labels.map((label) => label.text())).toEqual(['নতুন']);
+        // Right after the title link, and only for lessons with a status (the refresher has none).
+        expect(labels[0]!.element.previousElementSibling?.tagName).toBe('A');
+        expect(withStatus.findAll('.library-lesson')).toHaveLength(2);
+        expect(fixtureId('CNTNT', 2) in statuses).toBe(false);
+
+        // The library pages pass no statusFor: nothing is added to the tree.
+        const library = mountWithApp(CurriculumTree, { props: { curriculum, linkFor: () => '/' } }).wrapper;
+        expect(library.find('.library-status').exists()).toBe(false);
+        expect(library.findAll('.library-lesson').map((lesson) => lesson.element.children.length)).toEqual([2, 2]);
+        withStatus.findAll('.library-status').forEach((label) => label.element.remove());
+        expect(library.text()).toBe(withStatus.text());
     });
 });

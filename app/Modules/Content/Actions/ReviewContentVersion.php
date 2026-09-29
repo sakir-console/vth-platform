@@ -4,6 +4,9 @@ namespace App\Modules\Content\Actions;
 
 use App\Modules\Content\Enums\ContentVersionEventType;
 use App\Modules\Content\Enums\ContentVersionStatus;
+use App\Modules\Content\Enums\MediaKind;
+use App\Modules\Content\Enums\Variant;
+use App\Modules\Content\Media\StoredLottieCheck;
 use App\Modules\Content\Models\ContentVersion;
 use App\Modules\Content\Support\AnchorMapper;
 use App\Modules\Content\Support\ContentDocumentHash;
@@ -28,6 +31,10 @@ use Illuminate\Database\UniqueConstraintViolationException;
  * the current curriculum version, the frozen hash must match and the
  * problems are re-run. The previous published version is superseded before
  * the target is published.
+ *
+ * Phase 4 (spec §5.9): after the media lock, the stored bytes of every
+ * Lottie the version's slides reference must pass the current validator
+ * (StoredLottieCheck, resolved lazily and only when one is referenced).
  */
 final class ReviewContentVersion
 {
@@ -79,7 +86,13 @@ final class ReviewContentVersion
                 ContentLocks::assertVersion($version, $expectedVersion);
 
                 $snapshot = ContentSnapshot::load($version);
-                $this->locks->media(ContentSnapshot::mediaIds($snapshot));
+                $media = $this->locks->media(ContentSnapshot::mediaIds($snapshot));
+                $lottie = self::lottieReferences($snapshot, $media->filter(fn ($asset): bool => $asset->kind === MediaKind::Lottie)->keys()->all());
+
+                if ($lottie !== []) {
+                    app(StoredLottieCheck::class)->assert($lottie);
+                }
+
                 $current = AnchorMapper::current($version->curriculum_id, lock: true);
 
                 if ($current === null || $current->id !== $version->curriculum_version_id) {
@@ -126,5 +139,37 @@ final class ReviewContentVersion
 
             throw new RefusedRequest(ApiErrorCode::ContentVersionInvalidTransition, 409, ['status' => $status instanceof ContentVersionStatus ? $status->value : (string) $status]);
         }
+    }
+
+    /**
+     * The Lottie media of the snapshot's slides, each with the path of the
+     * slide field that names it.
+     *
+     * @param  array<string, mixed>  $snapshot
+     * @param  list<string>  $lottieIds
+     * @return list<array{id: string, field: string}>
+     */
+    private static function lottieReferences(array $snapshot, array $lottieIds): array
+    {
+        if ($lottieIds === []) {
+            return [];
+        }
+
+        $lottie = array_flip($lottieIds);
+        $references = [];
+
+        foreach (Variant::values() as $variant) {
+            foreach (array_values($snapshot['slides'][$variant] ?? []) as $index => $slide) {
+                foreach (['bn', 'en'] as $locale) {
+                    $id = $slide['translations'][$locale]['visual_media_id'] ?? null;
+
+                    if ($id !== null && isset($lottie[$id])) {
+                        $references[] = ['id' => $id, 'field' => "slides.{$variant}.{$index}.translations.{$locale}.visual_media_id"];
+                    }
+                }
+            }
+        }
+
+        return $references;
     }
 }

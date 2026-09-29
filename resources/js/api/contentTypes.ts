@@ -27,7 +27,7 @@ export type ConceptRole = 'taught' | 'foundation';
 export type TopicConceptRelation = 'introduces' | 'practises';
 export type ContentKind = 'lesson' | 'refresher';
 export type ContentAnchor = 'topic' | 'concept';
-export type MediaKind = 'image' | 'audio';
+export type MediaKind = 'image' | 'audio' | 'lottie';
 export interface CurriculumRef {
     id: string;
     level: AcademicLevel;
@@ -42,6 +42,10 @@ export interface Problem {
     variant?: Variant;
     block_id?: string;
     locale?: Locale;
+    check_question_id?: string;
+    check_option_id?: string;
+    check_item_id?: string;
+    slide_id?: string;
 }
 export interface VersionEvent {
     id: string;

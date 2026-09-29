@@ -90,6 +90,8 @@ enum RoleKey: string
             ],
             self::Student => [
                 PermissionKey::InstituteStudentWorkspaceView,
+                // Phase 4: gated by the learning feature, which is off by default.
+                PermissionKey::InstituteLearningUse,
             ],
             // Never sufficient for a child on its own: every child request also
             // needs an active, institute-verified guardian link.
@@ -137,6 +139,8 @@ enum RoleKey: string
             ],
             self::Student => [
                 PermissionKey::InstituteStudentWorkspaceView,
+                // Phase 4: gated by the learning feature, which is off by default.
+                PermissionKey::InstituteLearningUse,
             ],
             self::Guardian => [
                 PermissionKey::GuardianWorkspaceView,

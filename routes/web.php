@@ -31,7 +31,7 @@ Route::withoutMiddleware($stateless)->group(function () {
     // Institute registration and the panels (Phase 1D-A). Record IDs must be ULIDs; anything else is a real 404.
     $section = fn (string $uri, string $page, string $name) => Route::get($uri, [SpaPageController::class, 'section'])
         ->defaults('page', $page)
-        ->whereUlid(['application', 'institute', 'membership', 'student', 'session', 'class', 'section', 'enrollment', 'assignment', 'curriculum', 'curriculumVersion', 'content', 'contentVersion', 'classSubject'])
+        ->whereUlid(['application', 'institute', 'membership', 'student', 'session', 'class', 'section', 'enrollment', 'assignment', 'curriculum', 'curriculumVersion', 'content', 'contentVersion', 'classSubject', 'run', 'remediation'])
         ->name($name);
 
     $section('/institutes/register', 'instituteRegistration', 'institutes.register');
@@ -99,6 +99,14 @@ Route::withoutMiddleware($stateless)->group(function () {
     $section('/guardian/links/new', 'guardianPanel', 'guardian.links.new');
     $section('/guardian/children/{student}', 'guardianPanel', 'guardian.children.show');
     $section('/student/{institute}', 'studentPanel', 'student.workspace');
+    // Learning, gamified slides and rewards for students (Phase 4).
+    $section('/student/{institute}/learn', 'studentPanel', 'student.learn.index');
+    $section('/student/{institute}/learn/progress', 'studentPanel', 'student.learn.progress');
+    $section('/student/{institute}/learn/subjects/{classSubject}', 'studentPanel', 'student.learn.subjects.show');
+    $section('/student/{institute}/learn/subjects/{classSubject}/lessons/{content}', 'studentPanel', 'student.learn.lessons.show');
+    $section('/student/{institute}/learn/runs/{run}', 'studentPanel', 'student.learn.runs.show');
+    $section('/student/{institute}/learn/remediations/{remediation}', 'studentPanel', 'student.learn.remediations.show');
+    $section('/student/{institute}/learn/rewards', 'studentPanel', 'student.learn.rewards');
 
     // Addresses of the original static design.
     Route::permanentRedirect('/index.html', '/');

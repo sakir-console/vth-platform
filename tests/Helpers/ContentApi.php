@@ -209,3 +209,150 @@ if (! function_exists('lessonOutline')) {
         return array_values(array_unique(array_column($body['problems'], 'code')));
     }
 }
+
+if (! function_exists('checkQuestionInput')) {
+    /**
+     * A CheckQuestionInput (Phase 4, spec §5.1). Without overrides: a
+     * complete Bangla `choice` question of the given concept with two
+     * options, the first one correct.
+     *
+     * @param  array<string, mixed>  $overrides
+     * @return array<string, mixed>
+     */
+    function checkQuestionInput(?string $conceptId, array $overrides = []): array
+    {
+        return [
+            'id' => null,
+            'type' => 'choice',
+            'learning_concept_id' => $conceptId,
+            'number_answer' => null,
+            'translations' => ['bn' => ['prompt' => '৩ × ৪ কত?', 'explanation' => 'চারটি করে তিন সারি হলে বারো।', 'hint' => null], 'en' => null],
+            'options' => [
+                checkOptionInput(true, '১২'),
+                checkOptionInput(false, '৭', 'এখানে যোগ নয়, গুণ করতে হবে।'),
+            ],
+            'items' => [],
+            ...$overrides,
+        ];
+    }
+
+    /**
+     * One complete Bangla question of each of the five types, in the order
+     * choice, number (answer in Bengali digits), match, order, blank.
+     *
+     * @return list<array<string, mixed>>
+     */
+    function fiveCheckQuestions(?string $conceptId): array
+    {
+        $texts = fn (string $prompt, ?string $hint): array => ['bn' => ['prompt' => $prompt, 'explanation' => 'চারটি করে তিন সারি হলে বারো।', 'hint' => $hint], 'en' => null];
+
+        return [
+            checkQuestionInput($conceptId),
+            checkQuestionInput($conceptId, ['type' => 'number', 'number_answer' => '১২', 'translations' => $texts('৩ × ৪ = ?', 'চারটি করে তিনবার গুনে দেখো।'), 'options' => []]),
+            checkQuestionInput($conceptId, ['type' => 'match', 'translations' => $texts('মিল করো', 'প্রতিটি গুণ আলাদা করে করো।'), 'options' => [], 'items' => [
+                checkItemInput('৩ × ২', '৬'), checkItemInput('৩ × ৩', '৯', 'তিনটি করে তিনবার।'), checkItemInput('৩ × ৪', '১২'),
+            ]]),
+            checkQuestionInput($conceptId, ['type' => 'order', 'translations' => $texts('ছোট থেকে বড় সাজাও', 'সবচেয়ে ছোট সংখ্যা আগে।'), 'options' => [], 'items' => [
+                checkItemInput('৩'), checkItemInput('৬'), checkItemInput('৯'),
+            ]]),
+            checkQuestionInput($conceptId, ['type' => 'blank', 'translations' => $texts('৩ × ৪ = ___', null), 'options' => [
+                checkOptionInput(true, '১২'), checkOptionInput(false, '৭', 'এখানে যোগ নয়, গুণ করতে হবে।'),
+            ]]),
+        ];
+    }
+
+    /**
+     * A CheckOptionInput with Bangla text (and English when given).
+     *
+     * @return array<string, mixed>
+     */
+    function checkOptionInput(bool $correct, ?string $text, ?string $feedback = null, ?string $id = null, ?array $en = null): array
+    {
+        return [
+            'id' => $id,
+            'is_correct' => $correct,
+            'translations' => ['bn' => $text === null && $feedback === null ? null : ['text' => $text, 'feedback' => $feedback], 'en' => $en],
+        ];
+    }
+
+    /**
+     * A CheckItemInput: an order item, or a match pair when `$match` is given.
+     *
+     * @return array<string, mixed>
+     */
+    function checkItemInput(?string $text, ?string $match = null, ?string $feedback = null, ?string $id = null, ?array $en = null): array
+    {
+        return [
+            'id' => $id,
+            'translations' => ['bn' => ['text' => $text, 'match_text' => $match, 'feedback' => $feedback], 'en' => $en],
+        ];
+    }
+
+    /**
+     * A SlideInput (Phase 4, spec §5.1): a Bangla picture slide by default,
+     * a Lottie slide (still frame `last`) when `$type` is `lottie`.
+     *
+     * @param  array<string, mixed>  $overrides
+     * @return array<string, mixed>
+     */
+    function slideInput(string $visualId, string $type = 'image', array $overrides = []): array
+    {
+        return [
+            'id' => null,
+            'type' => $type,
+            'hold_seconds' => 8,
+            'loop' => false,
+            'still_frame' => $type === 'lottie' ? 'last' : null,
+            'translations' => [
+                'bn' => ['visual_media_id' => $visualId, 'alt' => 'তিনটি সারিতে চারটি করে আম', 'caption' => null, 'transcript' => null, 'audio_media_id' => null],
+                'en' => null,
+            ],
+            ...$overrides,
+        ];
+    }
+
+    /**
+     * All five variant keys of a `slides` input.
+     *
+     * @param  array<string, list<array<string, mixed>>>  $variants
+     * @return array<string, list<array<string, mixed>>>
+     */
+    function slidesInput(array $variants = []): array
+    {
+        return [...['primary' => [], 'simpler_words' => [], 'drawing' => [], 'real_life' => [], 'small_steps' => []], ...$variants];
+    }
+
+    /**
+     * The CheckQuestionInput list that re-saves a detail's questions
+     * unchanged (every question, option and item keeps its id).
+     *
+     * @param  array<string, mixed>  $detail  a ContentVersionDetail
+     * @return list<array<string, mixed>>
+     */
+    function checkQuestionsFrom(array $detail): array
+    {
+        return array_map(fn (array $question): array => [
+            'id' => $question['id'],
+            'type' => $question['type'],
+            'learning_concept_id' => $question['learning_concept_id'],
+            'number_answer' => $question['number_answer'],
+            'translations' => $question['translations'],
+            'options' => array_map(fn (array $option): array => ['id' => $option['id'], 'is_correct' => $option['is_correct'], 'translations' => $option['translations']], $question['options']),
+            'items' => array_map(fn (array $item): array => ['id' => $item['id'], 'translations' => $item['translations']], $question['items']),
+        ], $detail['check_questions']);
+    }
+
+    /**
+     * The `slides` input that re-saves a detail's slides unchanged.
+     *
+     * @param  array<string, mixed>  $detail
+     * @return array<string, list<array<string, mixed>>>
+     */
+    function slidesFrom(array $detail): array
+    {
+        return array_map(fn (array $slides): array => array_map(fn (array $slide): array => [
+            'id' => $slide['id'], 'type' => $slide['type'], 'hold_seconds' => $slide['hold_seconds'], 'loop' => $slide['loop'],
+            'still_frame' => $slide['still_frame'], 'translations' => $slide['translations'],
+        ], $slides), $detail['slides']);
+    }
+}

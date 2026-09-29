@@ -228,8 +228,9 @@ it('audits a full Phase 3 flow with identifiers only, and every refusal after it
         'content_id' => $draft['content_id'], 'content_version_id' => $published['id'], 'version' => $published['version'],
         'from_status' => 'in_review', 'to_status' => 'published', 'sha256' => $published['document_sha256'],
     ])
-        ->and(array_keys($savedEvent->properties))->toEqualCanonicalizing(['content_id', 'content_version_id', 'curriculum_version_id', 'topic_id', 'version', 'block_count', 'locales'])
+        ->and(array_keys($savedEvent->properties))->toEqualCanonicalizing(['content_id', 'content_version_id', 'curriculum_version_id', 'topic_id', 'version', 'block_count', 'locales', 'question_count', 'slide_count'])
         ->and($savedEvent->properties['block_count'])->toBe(2)
+        ->and([$savedEvent->properties['question_count'], $savedEvent->properties['slide_count']])->toBe([0, 0])
         ->and($upload->properties)->toEqual([
             'media_id' => $image['id'], 'kind' => 'image', 'mime_type' => 'image/webp', 'size_bytes' => $image['size_bytes'],
             'sha256' => DB::table('media_assets')->where('id', $image['id'])->value('sha256'),

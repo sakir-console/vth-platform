@@ -3,6 +3,7 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vite
 import { defineComponent, h } from 'vue';
 import { RouterView } from 'vue-router';
 
+import { loadLottie } from '@/components/slides/lottie';
 import { setContentApi } from '@/composables/useContentApi';
 import { setCurriculumApi } from '@/composables/useCurriculumApi';
 import { useAuthStore } from '@/stores/auth';
@@ -12,10 +13,15 @@ import {
     CONTENT_VERSION_ID,
     fakeContentApi,
     makeAudioAsset,
+    makeCheckQuestion,
     makeContentRow,
     makeContentVersion,
+    makeEditorSlide,
+    makeLottieAsset,
     makeMediaAsset,
     makeOwnInReviewVersion,
+    makePreview,
+    makePreviewQuestion,
     NEXT_VERSION_ID,
     paginated,
 } from '@/test-utils/content';
@@ -34,8 +40,19 @@ import {
     REVIEWER_KEYS,
     TOPIC_NODE_ID,
 } from '@/test-utils/curriculum';
-import { fixtureId, makeDelivery } from '@/test-utils/library';
+import {
+    blocksVariant,
+    everyBlock,
+    fixtureId,
+    makeDelivery,
+    makeImageSlide,
+    slidesVariant,
+} from '@/test-utils/library';
 import { mountWithApp } from '@/test-utils/mount';
+
+import { fakeLottieFetch, fakeLottiePlayer } from '../../../components/slides/__tests__/lottieFakes';
+
+vi.mock('@/components/slides/lottie', () => ({ loadLottie: vi.fn() }));
 
 const Root = defineComponent({ render: () => h(RouterView) });
 const WAIT = { timeout: 5000 };
@@ -89,6 +106,8 @@ describe('lesson studio pages', () => {
     beforeEach(() => {
         vi.stubGlobal('scrollTo', vi.fn());
         document.body.innerHTML = '';
+        vi.mocked(loadLottie).mockResolvedValue(fakeLottiePlayer().player);
+        fakeLottieFetch();
     });
 
     afterEach(() => {
@@ -590,5 +609,318 @@ describe('lesson studio pages', () => {
         expect(confirm).toHaveBeenCalledTimes(2);
         expect(router.currentRoute.value.params.contentVersionId).toBe(NEXT_VERSION_ID);
         wrapper.unmount();
+    });
+
+    describe('Phase 4: check questions, slides and Lottie media', () => {
+        const questions = () =>
+            (['choice', 'number', 'match', 'order', 'blank'] as const).map((type, index) =>
+                makeCheckQuestion(type, index + 1),
+            );
+        const reviewActions = {
+            save: false,
+            submit: false,
+            request_changes: true,
+            publish: true,
+            withdraw: false,
+            discard: true,
+            new_version: false,
+        };
+
+        it('edits every kind of check question and a slide deck per way of explaining, and always sends both', async () => {
+            const version = makeContentVersion({
+                check_questions: questions(),
+                slides: {
+                    primary: [],
+                    simpler_words: [],
+                    drawing: [makeEditorSlide(1)],
+                    real_life: [],
+                    small_steps: [],
+                },
+            });
+            const api = fakeContentApi({
+                version: vi.fn().mockResolvedValue(version),
+                saveDocument: vi.fn().mockResolvedValue(version),
+            });
+            setContentApi(api);
+            setCurriculumApi(fakeCurriculumApi({ version: vi.fn().mockResolvedValue(outline()) }));
+            const { wrapper } = await open(versionPath);
+
+            const rows = wrapper.findAll('[data-testid="check-question-row"]');
+            expect(rows.map((row) => row.attributes('data-type'))).toEqual([
+                'choice',
+                'number',
+                'match',
+                'order',
+                'blank',
+            ]);
+            expect(wrapper.get('#lesson-checks-title').text()).toBe('Check questions');
+            expect(rows[0]!.findAll('[data-testid="check-correct-radio"]')[0]!.element).toHaveProperty('checked', true);
+            expect(rows[2]!.findAll('[data-testid="check-item-row"]')).toHaveLength(3);
+            // Saved questions keep their type.
+            expect(
+                rows.every((row) => row.get('[data-testid="check-type-select"]').attributes('disabled') !== undefined),
+            ).toBe(true);
+
+            const decks = wrapper.findAll('[data-testid="slide-deck-editor"]');
+            expect(decks.map((deck) => [deck.attributes('data-variant'), deck.attributes('data-source')])).toEqual([
+                ['primary', 'blocks'],
+                ['simpler_words', 'blocks'],
+                ['drawing', 'slides'],
+                ['real_life', 'blocks'],
+                ['small_steps', 'blocks'],
+            ]);
+            expect(decks[0]!.get('a').attributes('href')).toBe(`${versionPath}/preview?view=slides`);
+            expect(decks[2]!.findAll('[data-testid="slide-row"]')).toHaveLength(1);
+
+            await wrapper.get('[data-testid="lesson-editor"]').trigger('submit');
+            await settle();
+            const [, input] = api.saveDocument.mock.calls[0]!;
+            expect(input.check_questions.map((question: { id: string }) => question.id)).toEqual(
+                version.check_questions.map((question) => question.id),
+            );
+            expect(input.check_questions[1]).toMatchObject({
+                type: 'number',
+                number_answer: 12,
+                options: [],
+                items: [],
+            });
+            expect(input.slides.drawing).toHaveLength(1);
+            expect(input.slides.primary).toEqual([]);
+            wrapper.unmount();
+        });
+
+        it('says where a question or slide problem is', async () => {
+            const version = makeContentVersion({
+                check_questions: questions(),
+                slides: {
+                    primary: [],
+                    simpler_words: [],
+                    drawing: [makeEditorSlide(1), makeEditorSlide(2)],
+                    real_life: [],
+                    small_steps: [],
+                },
+                problems: [
+                    {
+                        code: 'check_feedback_missing',
+                        check_question_id: fixtureId('CQ', 1),
+                        check_option_id: fixtureId('CQP1', 2),
+                        locale: 'bn',
+                    },
+                    { code: 'slide_alt_missing', variant: 'drawing', slide_id: fixtureId('SDE', 2), locale: 'en' },
+                ],
+                problem_count: 2,
+            });
+            setContentApi(fakeContentApi({ version: vi.fn().mockResolvedValue(version) }));
+            setCurriculumApi(fakeCurriculumApi({ version: vi.fn().mockResolvedValue(outline()) }));
+            const { wrapper } = await open(versionPath);
+
+            const problems = wrapper.get('[data-testid="problem-list"]').text();
+            expect(problems).toContain('A wrong answer or tile has no reason.');
+            expect(problems).toContain('Question 1 · Answer 2 · Bangla');
+            expect(problems).toContain('A slide has no description.');
+            expect(problems).toContain('With drawings · Slide 2 · English');
+            wrapper.unmount();
+        });
+
+        it('shows the questions with their answers and the slides read-only when the version cannot be edited', async () => {
+            const version = makeOwnInReviewVersion({
+                check_questions: questions(),
+                slides: {
+                    primary: [],
+                    simpler_words: [],
+                    drawing: [makeEditorSlide(1)],
+                    real_life: [],
+                    small_steps: [],
+                },
+            });
+            setContentApi(fakeContentApi({ version: vi.fn().mockResolvedValue(version) }));
+            setCurriculumApi(fakeCurriculumApi());
+            const { wrapper } = await open(versionPath, DUAL_KEYS);
+
+            expect(wrapper.find('[data-testid="check-questions-editor"]').exists()).toBe(false);
+            const checks = wrapper.get('[data-testid="checks-read-only"]');
+            expect(checks.findAll('[data-testid="check-question-view"]')).toHaveLength(5);
+            expect(checks.text()).toContain('Correct answer');
+            expect(checks.text()).toContain('২ × ৩ ↔ ৬');
+            expect(checks.text()).toMatch(/Answer:\s+12/);
+            const slides = wrapper.get('[data-testid="slides-read-only"]');
+            expect(slides.get('[data-testid="slide-deck-view"]').get('img').attributes('src')).toBe(
+                makeMediaAsset().url,
+            );
+            expect(slides.text()).toContain('With drawings · Bangla');
+            expect(wrapper.get('[data-testid="lesson-summary"]').text()).toContain('1 slides');
+            wrapper.unmount();
+        });
+
+        it('offers Withdraw on a superseded version when the API allows it', async () => {
+            const superseded = makeContentVersion({
+                status: 'superseded',
+                is_own: false,
+                problems: [],
+                problem_count: 0,
+                allowed_actions: {
+                    ...reviewActions,
+                    publish: false,
+                    request_changes: false,
+                    discard: false,
+                    withdraw: true,
+                },
+            });
+            const api = fakeContentApi({
+                version: vi.fn().mockResolvedValue(superseded),
+                withdraw: vi.fn().mockResolvedValue({ ...superseded, status: 'withdrawn' }),
+            });
+            setContentApi(api);
+            setCurriculumApi(fakeCurriculumApi());
+            const { wrapper } = await open(versionPath, DUAL_KEYS);
+
+            await wrapper.get('[data-testid="workflow-bar"] [data-action="withdraw"]').trigger('click');
+            await wrapper.get('[role="dialog"] textarea').setValue('এই সংস্করণে একটি ভুল আছে।');
+            await wrapper.get('[role="dialog"] form').trigger('submit');
+            await settle();
+
+            expect(api.withdraw).toHaveBeenCalledWith(CONTENT_VERSION_ID, 3, 'এই সংস্করণে একটি ভুল আছে।');
+            expect(wrapper.text()).toContain('The lesson has been withdrawn from every library.');
+            wrapper.unmount();
+        });
+
+        it('previews every question with its answer, and the review checklist above the review actions', async () => {
+            const preview = makePreview({
+                check_questions: (['choice', 'number', 'match', 'order', 'blank'] as const).map((type, index) =>
+                    makePreviewQuestion(type, index + 1),
+                ),
+            });
+            const api = fakeContentApi({
+                preview: vi.fn().mockResolvedValue(preview),
+                version: vi
+                    .fn()
+                    .mockResolvedValue(
+                        makeContentVersion({ status: 'in_review', is_own: false, allowed_actions: reviewActions }),
+                    ),
+                publish: vi.fn().mockResolvedValue(
+                    makeContentVersion({
+                        status: 'published',
+                        allowed_actions: {
+                            ...reviewActions,
+                            publish: false,
+                            request_changes: false,
+                            discard: false,
+                        },
+                    }),
+                ),
+            });
+            setContentApi(api);
+            const { wrapper } = await open(`${versionPath}/preview`, REVIEWER_KEYS);
+
+            const checks = wrapper.get('[data-testid="check-preview"]');
+            const items = checks.findAll('[data-testid="check-preview-question"]');
+            expect(items.map((item) => item.attributes('data-type'))).toEqual([
+                'choice',
+                'number',
+                'match',
+                'order',
+                'blank',
+            ]);
+            expect(items[0]!.get('.is-correct').text()).toContain('১২');
+            expect(items[0]!.get('.is-correct').text()).toContain('Correct answer');
+            expect(items[0]!.text()).toContain('৭ ঠিক নয়, আবার গুনে দেখো');
+            expect(items[1]!.text()).toContain('Answer:');
+            expect(items[2]!.text()).toContain('Correct pairs');
+            expect(items[2]!.text()).toContain('২ × ৩ ↔ ৬');
+            expect(items[3]!.findAll('.check-preview__order li').map((item) => item.text())).toEqual([
+                'এক',
+                'দুই',
+                'তিন',
+            ]);
+            expect(items[4]!.get('.check-preview__gap').text()).toContain('১২');
+            expect(checks.find('[lang="bn"]').exists()).toBe(true);
+
+            const checklist = wrapper.get('[data-testid="review-checklist"]');
+            expect(checklist.findAll('li')).toHaveLength(6);
+            expect(checklist.text()).toContain(
+                'no reason after a wrong answer and no hint gives away the right answer',
+            );
+            expect(checklist.text()).toContain('no animation stutters on a low-cost phone');
+            const bar = wrapper.get('[data-testid="workflow-bar"]');
+            expect(
+                checklist.element.compareDocumentPosition(bar.element) & Node.DOCUMENT_POSITION_FOLLOWING,
+            ).toBeTruthy();
+
+            await bar.get('[data-action="publish"]').trigger('click');
+            await wrapper.get('[role="dialog"] form').trigger('submit');
+            await settle();
+            expect(api.publish).toHaveBeenCalledWith(CONTENT_VERSION_ID, 3);
+            expect(wrapper.text()).toContain('The lesson has been published.');
+            wrapper.unmount();
+        });
+
+        it('plays each way of explaining as slides for the reviewer', async () => {
+            const preview = makePreview({
+                variants: [
+                    blocksVariant('primary', everyBlock()),
+                    slidesVariant('drawing', [makeImageSlide(1), makeImageSlide(2)]),
+                ],
+            });
+            setContentApi(fakeContentApi({ preview: vi.fn().mockResolvedValue(preview) }));
+            const { wrapper } = await open(`${versionPath}/preview`, ['platform.content.view']);
+
+            const toggle = wrapper.get('[data-testid="preview-as-slides"]');
+            expect(toggle.text()).toBe('View as slides');
+            expect(toggle.attributes('aria-pressed')).toBe('false');
+            expect(wrapper.find('[data-testid="slide-player"]').exists()).toBe(false);
+            expect(wrapper.find('[data-testid="review-checklist"]').exists()).toBe(false);
+
+            await toggle.trigger('click');
+            await settle();
+            expect(toggle.attributes('aria-pressed')).toBe('true');
+            const player = wrapper.get('[data-testid="slide-player"]');
+            expect(player.attributes('data-source')).toBe('blocks');
+            expect(player.attributes('data-state')).toBe('choosing');
+            await player.get('[data-testid="slide-start-manual"]').trigger('click');
+            await settle();
+            expect(wrapper.get('[data-testid="slide-player"]').attributes('data-mode')).toBe('manual');
+
+            const tabs = wrapper.findAll('[role="tab"]');
+            expect(tabs.map((tab) => tab.text())).toEqual(['Main explanation', 'With drawings']);
+            await tabs[1]!.trigger('click');
+            await settle();
+            expect(wrapper.get('[data-testid="slide-player"]').attributes('data-source')).toBe('slides');
+            // The chosen mode stays for the next deck.
+            expect(wrapper.get('[data-testid="slide-player"]').attributes('data-mode')).toBe('manual');
+            wrapper.unmount();
+        });
+
+        it('opens the preview as slides from the editor link', async () => {
+            setContentApi(fakeContentApi({ preview: vi.fn().mockResolvedValue(makePreview()) }));
+            const { wrapper } = await open(`${versionPath}/preview?view=slides`, ['platform.content.view']);
+
+            expect(wrapper.get('[data-testid="preview-as-slides"]').attributes('aria-pressed')).toBe('true');
+            expect(wrapper.find('[data-testid="slide-player"]').exists()).toBe(true);
+            wrapper.unmount();
+        });
+
+        it('filters the media page by Lottie animations and shows each at its first frame', async () => {
+            const api = fakeContentApi({ media: vi.fn().mockResolvedValue(paginated([makeLottieAsset()])) });
+            setContentApi(api);
+            const { wrapper } = await open('/admin/media');
+
+            const kind = wrapper.get('select[name="kind"]');
+            expect(kind.findAll('option').map((option) => option.text())).toEqual([
+                'All',
+                'Image',
+                'Audio',
+                'Animation',
+            ]);
+            await kind.setValue('lottie');
+            await wrapper.get('form[role="search"]').trigger('submit');
+            await settle();
+            expect(api.media).toHaveBeenLastCalledWith({ kind: 'lottie', q: undefined, page: 1 }, expect.anything());
+
+            const view = wrapper.get('[data-testid="media-list"] [data-testid="slide-lottie"]');
+            expect(view.get('[role="img"]').attributes('aria-label')).toBe('পরীক্ষার অ্যানিমেশন');
+            expect(wrapper.get('[data-testid="media-list"]').text()).toContain('Animation');
+            expect(wrapper.get('[data-testid="media-list"]').text()).toContain('2.5 s');
+            wrapper.unmount();
+        });
     });
 });

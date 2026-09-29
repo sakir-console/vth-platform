@@ -189,8 +189,7 @@
             "status": "Status",
             "since": "Member since",
             "guardiansHeading": "Your guardians",
-            "guardiansEmpty": "No verified guardian yet.",
-            "noAcademic": "Lessons and progress are not available on VTH yet."
+            "guardiansEmpty": "No verified guardian yet."
         },
         "review": {
             "navApplications": "Student applications",

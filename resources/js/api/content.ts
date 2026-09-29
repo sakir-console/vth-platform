@@ -57,10 +57,11 @@ export type BlockInput = { [T in BlockType]: BlockInputOf<T> }[BlockType];
 export interface MediaAsset {
     id: string;
     kind: MediaKind;
-    mime_type: 'image/webp' | 'audio/mpeg';
+    mime_type: 'image/webp' | 'audio/mpeg' | 'application/json';
     size_bytes: number;
     width: number | null;
     height: number | null;
+    duration_ms: number | null; // the animation's length (Phase 4 M21); null except for lottie
     label: string;
     uploaded_by: StaffRef;
     created_at: string;
@@ -127,7 +128,9 @@ export interface ContentVersionDetail {
     title: LocalizedText;
     summary: LocalizedText;
     variants: Record<Variant, EditorBlock[]>; // all five keys, [] when empty
-    media: MediaAsset[]; // every asset referenced by the blocks
+    check_questions: EditorCheckQuestion[]; // Phase 4 §5.5: both languages, with the answers
+    slides: Record<Variant, EditorSlide[]>; // all five keys, [] when empty (pre-made decks)
+    media: MediaAsset[]; // every asset referenced by the blocks and slides
     author: StaffRef;
     is_own: boolean;
     source_version_id: string | null;
@@ -170,7 +173,110 @@ export interface ContentDocumentInput {
     page_end: number | null;
     estimated_minutes: number | null;
     variants: Record<Variant, BlockInput[]>;
+    /** Absent: the version's questions are kept; present: the whole list (the Studio always sends it). */
+    check_questions?: CheckQuestionInput[];
+    /** Absent: the version's slides are kept; present: all five variant lists (the Studio always sends it). */
+    slides?: Record<Variant, SlideInput[]>;
 }
+
+// Phase 4 §9.2: check questions (mini-games) and pre-made slides.
+export type CheckQuestionType = 'choice' | 'number' | 'match' | 'order' | 'blank';
+export interface CheckQuestionTexts {
+    prompt: string | null;
+    explanation: string | null;
+    hint: string | null;
+}
+export interface CheckOptionTexts {
+    text: string | null;
+    feedback: string | null;
+}
+export interface CheckItemTexts {
+    text: string | null;
+    match_text: string | null;
+    feedback: string | null;
+}
+export interface EditorCheckOption {
+    id: string;
+    lineage_id: string;
+    position: number;
+    is_correct: boolean;
+    translations: { bn: CheckOptionTexts | null; en: CheckOptionTexts | null };
+}
+export interface EditorCheckItem {
+    id: string;
+    lineage_id: string;
+    position: number; // order: the correct position; match: the left order
+    translations: { bn: CheckItemTexts | null; en: CheckItemTexts | null };
+}
+export interface EditorCheckQuestion {
+    id: string;
+    lineage_id: string;
+    position: number;
+    type: CheckQuestionType;
+    learning_concept_id: string | null;
+    number_answer: number | null;
+    translations: { bn: CheckQuestionTexts | null; en: CheckQuestionTexts | null };
+    options: EditorCheckOption[]; // choice, blank
+    items: EditorCheckItem[]; // match, order
+}
+export interface CheckOptionInput {
+    id: string | null;
+    is_correct: boolean;
+    translations: { bn: CheckOptionTexts | null; en: CheckOptionTexts | null };
+}
+export interface CheckItemInput {
+    id: string | null;
+    translations: { bn: CheckItemTexts | null; en: CheckItemTexts | null };
+}
+export interface CheckQuestionInput {
+    id: string | null;
+    type: CheckQuestionType;
+    learning_concept_id: string | null;
+    number_answer: number | string | null;
+    translations: { bn: CheckQuestionTexts | null; en: CheckQuestionTexts | null };
+    options: CheckOptionInput[];
+    items: CheckItemInput[]; // in the correct order (order) or left order (match)
+}
+export type SlideType = 'image' | 'lottie';
+export interface SlideTexts {
+    visual_media_id: string;
+    alt: string | null;
+    caption: string | null;
+    transcript: string | null;
+    audio_media_id: string | null;
+}
+export interface EditorSlide {
+    id: string;
+    lineage_id: string;
+    position: number;
+    type: SlideType;
+    hold_seconds: number | null;
+    loop: boolean;
+    still_frame: 'first' | 'last' | null;
+    translations: { bn: SlideTexts | null; en: SlideTexts | null };
+}
+export interface SlideInput {
+    id: string | null;
+    type: SlideType;
+    hold_seconds: number | null;
+    loop: boolean;
+    still_frame: 'first' | 'last' | null;
+    translations: { bn: SlideTexts | null; en: SlideTexts | null };
+}
+export interface PreviewCheckQuestion {
+    id: string;
+    position: number;
+    type: CheckQuestionType;
+    concept: { learning_concept_id: string; key: string; name: string } | null;
+    prompt: string;
+    explanation: string;
+    hint: string | null;
+    number_answer: number | null;
+    options: { id: string; text: string; feedback: string | null; is_correct: boolean }[];
+    items: { id: string; text: string; match_text: string | null; feedback: string | null }[]; // correct order / pairs
+    sentence: { before: string; after: string } | null; // blank
+}
+export type LessonPreview = LessonDelivery & { check_questions: PreviewCheckQuestion[] };
 
 /** Filters of GET /admin/contents (§6.3 route 17). `sort: 'submitted'` is only valid with `status: 'in_review'`. */
 export interface ContentListQuery {
@@ -236,7 +342,7 @@ export function createContentApi(client: ApiClient) {
         events: (id: string, filters: Record<string, QueryValue> = {}, signal?: AbortSignal) =>
             client.get<Paginated<VersionEvent>>(`${versionPath(id)}/events`, { query: filters, signal }),
         preview: (id: string, locale?: Locale, signal?: AbortSignal) =>
-            data(client.get<DataResponse<LessonDelivery>>(`${versionPath(id)}/preview`, { query: { locale }, signal })),
+            data(client.get<DataResponse<LessonPreview>>(`${versionPath(id)}/preview`, { query: { locale }, signal })),
         media: (filters: MediaQuery = {}, signal?: AbortSignal) =>
             client.get<Paginated<MediaAsset>>('admin/media', { query: query(filters), signal }),
         uploadMedia(file: File, label: string) {

@@ -1,0 +1,33 @@
+{
+    "slides": {
+        "controls": {
+            "play": "চালু",
+            "pause": "বিরতি",
+            "next": "পরের স্লাইড",
+            "previous": "আগের স্লাইড",
+            "replay": "আবার শুরু",
+            "listen": "শোনার অংশ",
+            "captionsShow": "লেখা দেখাও",
+            "captionsHide": "লেখা বন্ধ",
+            "description": "ছবির বর্ণনা",
+            "playAnimation": "ছবি চালু",
+            "autoplay": "নিজে নিজে চলুক",
+            "manual": "এক এক করে",
+            "slideOf": "স্লাইড {current} / {total}"
+        },
+        "status": {
+            "loading": "আসছে…",
+            "audioFailed": "শোনার অংশটি এখন চালানো গেল না। লেখাটি নিচে দেওয়া আছে।",
+            "lottieFailed": "ছবিটি এখন দেখানো গেল না।",
+            "paused": "থামানো আছে",
+            "ended": "স্লাইড শেষ"
+        },
+        "deck": {
+            "label": "স্লাইড",
+            "roleDescription": "স্লাইড শো",
+            "generated": "পাঠের অংশ থেকে তৈরি স্লাইড",
+            "premade": "তৈরি স্লাইড",
+            "stillPicture": "স্থির ছবি"
+        }
+    }
+}

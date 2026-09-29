@@ -143,3 +143,245 @@ it('changes with any hashed value', function (callable $change) {
         return $s;
     }],
 ]);
+
+// ---------------------------------------------------------------------------
+// Phase 4 (spec §5.3, D-153): check questions and pre-made slides
+// ---------------------------------------------------------------------------
+
+const P4_PINNED_LESSON_SHA256 = '76680cf142c3df8ad455dc425a06c4577897c10eef556c50c6d53e94e773b0fc';
+
+/**
+ * CheckQuestionSnapshot entries: a match question and a choice question,
+ * out of order.
+ *
+ * @return list<array<string, mixed>>
+ */
+function p4HashedQuestions(): array
+{
+    return [
+        [
+            'id' => 'question-b', 'lineage_id' => 'qb', 'position' => 2, 'type' => 'match', 'number_answer' => null, 'learning_concept_id' => '01jconcepta000000000000000',
+            'translations' => ['bn' => ['prompt' => 'মিল করো', 'explanation' => 'ব্যাখ্যা', 'hint' => 'ইঙ্গিত'], 'en' => null],
+            'options' => [],
+            'items' => [
+                ['id' => 'item-1', 'lineage_id' => 'i1', 'position' => 1, 'translations' => ['bn' => ['text' => '৩ × ২', 'match_text' => '৬', 'feedback' => null], 'en' => null]],
+                ['id' => 'item-2', 'lineage_id' => 'i2', 'position' => 2, 'translations' => ['bn' => ['text' => '৩ × ৩', 'match_text' => '৯', 'feedback' => 'গুনে দেখো'], 'en' => null]],
+            ],
+        ],
+        [
+            'id' => 'question-a', 'lineage_id' => 'qa', 'position' => 1, 'type' => 'choice', 'number_answer' => null, 'learning_concept_id' => '01jconceptb000000000000000',
+            'translations' => ['bn' => ['prompt' => '৩ × ৪ কত?', 'explanation' => 'চারটি করে তিন সারি', 'hint' => null], 'en' => null],
+            'options' => [
+                ['id' => 'option-2', 'lineage_id' => 'o2', 'position' => 2, 'is_correct' => false, 'translations' => ['bn' => ['text' => '৭', 'feedback' => 'যোগ নয়, গুণ'], 'en' => null]],
+                ['id' => 'option-1', 'lineage_id' => 'o1', 'position' => 1, 'is_correct' => true, 'translations' => ['bn' => ['text' => '১২', 'feedback' => null], 'en' => null]],
+            ],
+            'items' => [],
+        ],
+    ];
+}
+
+/**
+ * SlideSnapshot entries of all five variants: a narrated picture and a
+ * Lottie, out of order.
+ *
+ * @return array<string, list<array<string, mixed>>>
+ */
+function p4HashedSlides(): array
+{
+    return [
+        'primary' => [],
+        'simpler_words' => [
+            [
+                'id' => 'slide-2', 'lineage_id' => 's2', 'position' => 2, 'type' => 'lottie', 'hold_seconds' => 4, 'loop' => false, 'still_frame' => 'last',
+                'translations' => ['bn' => ['visual_media_id' => 'lottie1', 'alt' => 'গোনা', 'caption' => null, 'transcript' => null, 'audio_media_id' => null], 'en' => null],
+            ],
+            [
+                'id' => 'slide-1', 'lineage_id' => 's1', 'position' => 1, 'type' => 'image', 'hold_seconds' => null, 'loop' => false, 'still_frame' => null,
+                'translations' => ['bn' => ['visual_media_id' => 'image1', 'alt' => 'আম', 'caption' => '৩ × ৪', 'transcript' => 'তিন সারি', 'audio_media_id' => 'audio1'], 'en' => null],
+            ],
+        ],
+        'drawing' => [],
+        'real_life' => [],
+        'small_steps' => [],
+    ];
+}
+
+/**
+ * @return array<string, mixed>
+ */
+function p4LessonWith(bool $questions, bool $slides): array
+{
+    $snapshot = lessonSnapshot();
+    $snapshot['media']['lottie1'] = str_repeat('d', 64);
+
+    if ($questions) {
+        $snapshot['check_questions'] = p4HashedQuestions();
+    }
+
+    if ($slides) {
+        $snapshot['slides'] = p4HashedSlides();
+    }
+
+    return $snapshot;
+}
+
+it('keeps the pinned Phase 3 hash with no questions and no slides', function () {
+    $empty = ['primary' => [], 'simpler_words' => [], 'drawing' => [], 'real_life' => [], 'small_steps' => []];
+
+    expect(ContentDocumentHash::hash(lessonSnapshot()))->toBe(P4_PINNED_LESSON_SHA256)
+        ->and(ContentDocumentHash::hash([...lessonSnapshot(), 'check_questions' => []]))->toBe(P4_PINNED_LESSON_SHA256)
+        ->and(ContentDocumentHash::hash([...lessonSnapshot(), 'slides' => $empty]))->toBe(P4_PINNED_LESSON_SHA256)
+        ->and(ContentDocumentHash::hash([...lessonSnapshot(), 'check_questions' => [], 'slides' => $empty]))->toBe(P4_PINNED_LESSON_SHA256)
+        ->and(ContentDocumentHash::document([...lessonSnapshot(), 'check_questions' => [], 'slides' => $empty]))->toBe(ContentDocumentHash::document(lessonSnapshot()));
+});
+
+it('appends check questions and then slides after the variants, only when present', function () {
+    $keys = fn (array $snapshot): array => array_slice(array_keys(ContentDocumentHash::document($snapshot)), -3);
+
+    expect($keys(p4LessonWith(true, false)))->toBe(['concepts', 'variants', 'check_questions'])
+        ->and($keys(p4LessonWith(false, true)))->toBe(['concepts', 'variants', 'slides'])
+        ->and($keys(p4LessonWith(true, true)))->toBe(['variants', 'check_questions', 'slides'])
+        ->and(ContentDocumentHash::document(p4LessonWith(true, true))['schema'])->toBe('vth.content.v1');
+});
+
+it('builds canonical questions and slides by position without row ids', function () {
+    $document = ContentDocumentHash::document(p4LessonWith(true, true));
+
+    expect(array_column($document['check_questions'], 'lineage_id'))->toBe(['qa', 'qb'])
+        ->and($document['check_questions'][0])->toBe([
+            'lineage_id' => 'qa', 'type' => 'choice', 'learning_concept_id' => '01jconceptb000000000000000', 'number_answer' => null,
+            'translations' => ['bn' => ['prompt' => '৩ × ৪ কত?', 'explanation' => 'চারটি করে তিন সারি', 'hint' => null], 'en' => null],
+            'options' => [
+                ['lineage_id' => 'o1', 'is_correct' => true, 'translations' => ['bn' => ['text' => '১২', 'feedback' => null], 'en' => null]],
+                ['lineage_id' => 'o2', 'is_correct' => false, 'translations' => ['bn' => ['text' => '৭', 'feedback' => 'যোগ নয়, গুণ'], 'en' => null]],
+            ],
+            'items' => [],
+        ])
+        ->and(array_column($document['check_questions'][1]['items'], 'lineage_id'))->toBe(['i1', 'i2'])
+        ->and(array_keys($document['slides']))->toBe(['primary', 'simpler_words', 'drawing', 'real_life', 'small_steps'])
+        ->and(array_column($document['slides']['simpler_words'], 'lineage_id'))->toBe(['s1', 's2'])
+        ->and($document['slides']['simpler_words'][0])->toBe([
+            'lineage_id' => 's1', 'type' => 'image', 'hold_seconds' => null, 'loop' => false, 'still_frame' => null,
+            'translations' => ['bn' => [
+                'visual' => ['media_id' => 'image1', 'sha256' => str_repeat('b', 64)], 'alt' => 'আম', 'caption' => '৩ × ৪',
+                'transcript' => 'তিন সারি', 'audio' => ['media_id' => 'audio1', 'sha256' => str_repeat('a', 64)],
+            ], 'en' => null],
+        ])
+        ->and($document['slides']['simpler_words'][1]['translations']['bn']['visual'])->toBe(['media_id' => 'lottie1', 'sha256' => str_repeat('d', 64)])
+        ->and(json_encode($document))->not->toContain('question-')->not->toContain('option-')->not->toContain('item-')->not->toContain('slide-');
+});
+
+it('changes with any question or slide field', function (callable $change) {
+    $snapshot = p4LessonWith(true, true);
+
+    expect(ContentDocumentHash::hash($change($snapshot)))->not->toBe(ContentDocumentHash::hash($snapshot));
+})->with([
+    'a prompt' => [function (array $s) {
+        $s['check_questions'][1]['translations']['bn']['prompt'] = '৩ × ৫ কত?';
+
+        return $s;
+    }],
+    'an option text' => [function (array $s) {
+        $s['check_questions'][1]['options'][0]['translations']['bn']['text'] = '৮';
+
+        return $s;
+    }],
+    'a feedback' => [function (array $s) {
+        $s['check_questions'][1]['options'][0]['translations']['bn']['feedback'] = 'আবার গোনো';
+
+        return $s;
+    }],
+    'the correct option' => [function (array $s) {
+        $s['check_questions'][1]['options'][0]['is_correct'] = true;
+        $s['check_questions'][1]['options'][1]['is_correct'] = false;
+
+        return $s;
+    }],
+    'a question lineage' => [function (array $s) {
+        $s['check_questions'][0]['lineage_id'] = 'qz';
+
+        return $s;
+    }],
+    'a concept' => [function (array $s) {
+        $s['check_questions'][0]['learning_concept_id'] = null;
+
+        return $s;
+    }],
+    'a number answer' => [function (array $s) {
+        $s['check_questions'][0]['number_answer'] = 12;
+
+        return $s;
+    }],
+    'an item text' => [function (array $s) {
+        $s['check_questions'][0]['items'][0]['translations']['bn']['text'] = '৩ × ১';
+
+        return $s;
+    }],
+    'a match text' => [function (array $s) {
+        $s['check_questions'][0]['items'][0]['translations']['bn']['match_text'] = '৩';
+
+        return $s;
+    }],
+    'the item order' => [function (array $s) {
+        $s['check_questions'][0]['items'][0]['position'] = 3;
+
+        return $s;
+    }],
+    'a slide visual' => [function (array $s) {
+        $s['slides']['simpler_words'][1]['translations']['bn']['visual_media_id'] = 'image2';
+
+        return $s;
+    }],
+    'the picture file' => [fn (array $s) => [...$s, 'media' => [...$s['media'], 'image1' => str_repeat('e', 64)]]],
+    'the Lottie file' => [fn (array $s) => [...$s, 'media' => [...$s['media'], 'lottie1' => str_repeat('e', 64)]]],
+    'an English row reusing the Bangla visual' => [function (array $s) {
+        $s['slides']['simpler_words'][1]['translations']['en'] = [...$s['slides']['simpler_words'][1]['translations']['bn'], 'alt' => 'Mangoes'];
+
+        return $s;
+    }],
+    'an alt text' => [function (array $s) {
+        $s['slides']['simpler_words'][1]['translations']['bn']['alt'] = 'আমের ছবি';
+
+        return $s;
+    }],
+    'a caption' => [function (array $s) {
+        $s['slides']['simpler_words'][1]['translations']['bn']['caption'] = null;
+
+        return $s;
+    }],
+    'a transcript' => [function (array $s) {
+        $s['slides']['simpler_words'][1]['translations']['bn']['transcript'] = 'তিনটি সারি';
+
+        return $s;
+    }],
+    'the narration' => [function (array $s) {
+        $s['slides']['simpler_words'][1]['translations']['bn']['audio_media_id'] = null;
+
+        return $s;
+    }],
+    'a hold' => [function (array $s) {
+        $s['slides']['simpler_words'][0]['hold_seconds'] = 5;
+
+        return $s;
+    }],
+    'the loop' => [function (array $s) {
+        $s['slides']['simpler_words'][0]['loop'] = true;
+
+        return $s;
+    }],
+    'the still frame' => [function (array $s) {
+        $s['slides']['simpler_words'][0]['still_frame'] = 'first';
+
+        return $s;
+    }],
+    'a slide position' => [function (array $s) {
+        $s['slides']['simpler_words'][0]['position'] = 0;
+
+        return $s;
+    }],
+    'a slide moved to another variant' => [function (array $s) {
+        $s['slides']['primary'] = [array_pop($s['slides']['simpler_words'])];
+
+        return $s;
+    }],
+]);

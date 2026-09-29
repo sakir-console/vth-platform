@@ -2,7 +2,10 @@ import { type Mock, vi } from 'vitest';
 
 import type {
     DeliveredBlock,
+    DeliveredDeck,
     DeliveredMedia,
+    DeliveredSlide,
+    DeliveredVariantEntry,
     LessonDelivery,
     LibraryApi,
     LibraryClassSubjectRow,
@@ -54,6 +57,7 @@ export function makeMedia(overrides: Partial<DeliveredMedia> = {}): DeliveredMed
         size_bytes: 2048,
         width: 64,
         height: 48,
+        duration_ms: null,
         url: `/api/v1/institutes/x/content-library/class-subjects/y/lessons/z/media/${fixtureId('MDA')}`,
         ...overrides,
     };
@@ -109,6 +113,171 @@ export function everyBlock(): DeliveredBlock[] {
     ];
 }
 
+/** Visible text of a block for the generation rule's hold time (alt text and transcripts excluded). */
+function visibleChars(block: DeliveredBlock): number {
+    const count = (text: string | null) => [...(text ?? '')].length;
+
+    switch (block.type) {
+        case 'heading':
+        case 'callout':
+            return count(block.text);
+        case 'paragraph':
+            return block.spans.reduce((sum, span) => sum + count(span.text), 0);
+        case 'steps':
+            return block.items.reduce((sum, item) => sum + count(item), 0);
+        case 'example':
+            return count(block.problem) + block.steps.reduce((sum, step) => sum + count(step), 0) + count(block.answer);
+        case 'image':
+            return count(block.caption);
+        default:
+            return 0;
+    }
+}
+
+interface SlideDraft {
+    blocks: DeliveredBlock[];
+    narration: DeliveredBlock | null;
+}
+
+/**
+ * The deck the server generates from a variant's blocks (D-186), for fixtures: a heading starts a slide, an audio
+ * block becomes the slide's narration (a second one starts a new slide), and any other block joins the slide
+ * unless it already holds 3 content blocks or the block is a second picture.
+ */
+export function blocksDeck(blocks: DeliveredBlock[]): DeliveredDeck {
+    const drafts: SlideDraft[] = [];
+    const fresh = (): SlideDraft => {
+        const draft: SlideDraft = { blocks: [], narration: null };
+        drafts.push(draft);
+
+        return draft;
+    };
+    const content = (draft: SlideDraft) => draft.blocks.filter((block) => block.type !== 'heading').length;
+
+    for (const block of blocks) {
+        const slide = drafts.at(-1) ?? fresh();
+
+        if (block.type === 'heading') {
+            (slide.blocks.length === 0 && slide.narration === null ? slide : fresh()).blocks.push(block);
+        } else if (block.type === 'audio') {
+            (slide.narration === null ? slide : fresh()).narration = block;
+        } else if (
+            content(slide) >= 3 ||
+            (block.type === 'image' && slide.blocks.some((candidate) => candidate.type === 'image'))
+        ) {
+            fresh().blocks.push(block);
+        } else {
+            slide.blocks.push(block);
+        }
+    }
+
+    return {
+        source: 'blocks',
+        slides: drafts.map((draft, index): DeliveredSlide => {
+            const chars = draft.blocks.reduce((sum, block) => sum + visibleChars(block), 0);
+            const images = draft.blocks.filter((block) => block.type === 'image').length;
+            const first = draft.blocks[0] ?? draft.narration;
+
+            return {
+                kind: 'blocks',
+                index: index + 1,
+                key: first?.lineage_id ?? '',
+                hold_ms: Math.min(60, Math.max(6, 5 + Math.ceil(chars / 6) + 4 * images)) * 1000,
+                block_lineage_ids: draft.blocks.map((block) => block.lineage_id),
+                narration_lineage_id: draft.narration?.lineage_id ?? null,
+            };
+        }),
+    };
+}
+
+/** A delivered variant made of blocks, with its generated deck. */
+export function blocksVariant(
+    variant: DeliveredVariantEntry['variant'],
+    blocks: DeliveredBlock[],
+): DeliveredVariantEntry {
+    return { variant, blocks, deck: blocksDeck(blocks) };
+}
+
+export function makeLottieMedia(overrides: Partial<DeliveredMedia> = {}): DeliveredMedia {
+    return makeMedia({
+        id: fixtureId('ANM'),
+        kind: 'lottie',
+        mime_type: 'application/json',
+        size_bytes: 18350,
+        width: 512,
+        height: 512,
+        duration_ms: 2000,
+        url: `/api/v1/admin/media/${fixtureId('ANM')}/file`,
+        ...overrides,
+    });
+}
+
+export function makeNarrationMedia(n = 1, overrides: Partial<DeliveredMedia> = {}): DeliveredMedia {
+    return makeMedia({
+        id: fixtureId('NRR', n),
+        kind: 'audio',
+        mime_type: 'audio/mpeg',
+        size_bytes: 40321,
+        width: null,
+        height: null,
+        url: `/api/v1/admin/media/${fixtureId('NRR', n)}/file`,
+        ...overrides,
+    });
+}
+
+type ImageSlide = Extract<DeliveredSlide, { kind: 'image' }>;
+type LottieSlide = Extract<DeliveredSlide, { kind: 'lottie' }>;
+
+/** A pre-made picture slide (§9.3), without narration unless one is given. */
+export function makeImageSlide(index = 1, overrides: Partial<ImageSlide> = {}): ImageSlide {
+    return {
+        kind: 'image',
+        index,
+        key: fixtureId('SDG', index),
+        hold_ms: 6000,
+        alt: `তিনটি সারিতে চারটি করে আম ${index}`,
+        caption: '৩ × ৪',
+        transcript: null,
+        visual: makeMedia({
+            id: fixtureId('SMD', index),
+            width: 1280,
+            height: 720,
+            url: `/api/v1/admin/media/${fixtureId('SMD', index)}/file`,
+        }),
+        narration: null,
+        ...overrides,
+    };
+}
+
+/** A pre-made animation slide (§9.3): a 2 s animation held for 4 s, played once, still on its last frame. */
+export function makeLottieSlide(index = 1, overrides: Partial<LottieSlide> = {}): LottieSlide {
+    return {
+        kind: 'lottie',
+        index,
+        key: fixtureId('SDG', index),
+        hold_ms: 4000,
+        alt: 'আমগুলো এক এক করে গোনা হচ্ছে',
+        caption: null,
+        transcript: null,
+        visual: makeLottieMedia({
+            id: fixtureId('ANM', index),
+            url: `/api/v1/admin/media/${fixtureId('ANM', index)}/file`,
+        }),
+        narration: null,
+        loop: false,
+        still_frame: 'last',
+        ...overrides,
+    };
+}
+
+/** A variant with a pre-made deck (`blocks: []`). */
+export function slidesVariant(
+    variant: DeliveredVariantEntry['variant'],
+    slides: DeliveredSlide[],
+): DeliveredVariantEntry {
+    return { variant, blocks: [], deck: { source: 'slides', slides } };
+}
+
 export function makeDelivery(overrides: Partial<LessonDelivery> = {}): LessonDelivery {
     return {
         content_id: LESSON_CONTENT_ID,
@@ -142,21 +311,18 @@ export function makeDelivery(overrides: Partial<LessonDelivery> = {}): LessonDel
         },
         concepts: [{ learning_concept_id: CONCEPT_ID, key: 'test_multiplication', name: 'গুণ' }],
         variants: [
-            { variant: 'primary', blocks: everyBlock() },
-            {
-                variant: 'drawing',
-                blocks: [
-                    {
-                        id: fixtureId('BK', 20),
-                        lineage_id: fixtureId('BG', 20),
-                        type: 'image',
-                        decorative: false,
-                        alt: 'আঁকা ছবি',
-                        caption: null,
-                        media: makeMedia({ id: fixtureId('MDA', 3) }),
-                    },
-                ],
-            },
+            blocksVariant('primary', everyBlock()),
+            blocksVariant('drawing', [
+                {
+                    id: fixtureId('BK', 20),
+                    lineage_id: fixtureId('BG', 20),
+                    type: 'image',
+                    decorative: false,
+                    alt: 'আঁকা ছবি',
+                    caption: null,
+                    media: makeMedia({ id: fixtureId('MDA', 3) }),
+                },
+            ]),
         ],
         ...overrides,
     };

@@ -3,10 +3,12 @@
 namespace App\Modules\Content\Actions;
 
 use App\Modules\Content\Blocks\BlockSchema;
+use App\Modules\Content\Checks\CheckQuestionWriter;
 use App\Modules\Content\Enums\ContentAnchor;
 use App\Modules\Content\Enums\ContentVersionEventType;
 use App\Modules\Content\Enums\ContentVersionStatus;
 use App\Modules\Content\Models\ContentVersion;
+use App\Modules\Content\Slides\SlideWriter;
 use App\Modules\Content\Support\AnchorMapper;
 use App\Modules\Content\Support\ContentJournal;
 use App\Modules\Content\Support\ContentLocks;
@@ -31,7 +33,10 @@ use Illuminate\Validation\ValidationException;
  * are). The draft is re-pinned to the current curriculum version (§5.9):
  * a topic by lineage (or the topic the author chose), its exercise by
  * lineage, and the concepts the current version still has. Blocks get new
- * ids and keep their lineage; texts and metadata are copied.
+ * ids and keep their lineage; texts and metadata are copied. Check
+ * questions (with options and items) and pre-made slides are copied the
+ * same way (spec §5.4); a question keeps its concept link only when the
+ * new draft keeps that concept.
  */
 final class CreateContentVersion
 {
@@ -39,6 +44,8 @@ final class CreateContentVersion
         private readonly ConcurrentTransaction $transaction,
         private readonly ContentLocks $locks,
         private readonly ContentJournal $journal,
+        private readonly CheckQuestionWriter $checks,
+        private readonly SlideWriter $slides,
     ) {}
 
     public function handle(User $actor, string $contentId, ?string $topicId): ContentVersion
@@ -182,5 +189,8 @@ final class CreateContentVersion
         foreach (array_chunk($translations, 200) as $chunk) {
             DB::table('content_block_translations')->insert($chunk);
         }
+
+        $this->checks->copy($from, $to, $concepts, $now);
+        $this->slides->copy($from, $to, $now);
     }
 }

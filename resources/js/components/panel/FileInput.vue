@@ -18,8 +18,13 @@ const props = withDefaults(
         describedBy?: string;
         invalid?: boolean;
         dataPath?: string;
+        /** Several files at once (their names are listed). */
+        multiple?: boolean;
+        disabled?: boolean;
+        /** A test id for the native input. */
+        testid?: string;
     }>(),
-    { describedBy: '', invalid: false, dataPath: undefined },
+    { describedBy: '', invalid: false, dataPath: undefined, multiple: false, disabled: false, testid: undefined },
 );
 
 const emit = defineEmits<{ change: [file: File | null, event: Event] }>();
@@ -32,8 +37,9 @@ const chosen = ref('');
 const describedBy = computed(() => [nameId, props.describedBy].filter(Boolean).join(' '));
 
 function change(event: Event): void {
-    const file = (event.target as HTMLInputElement).files?.[0] ?? null;
-    chosen.value = file?.name ?? '';
+    const files = [...((event.target as HTMLInputElement).files ?? [])];
+    const file = files[0] ?? null;
+    chosen.value = files.map((entry) => entry.name).join(', ');
     emit('change', file, event);
 }
 
@@ -50,7 +56,7 @@ function clear(): void {
     }
 }
 
-defineExpose({ clear });
+defineExpose({ clear, focus: () => input.value?.focus() });
 </script>
 
 <template>
@@ -63,6 +69,9 @@ defineExpose({ clear });
             :name="name"
             :data-path="dataPath"
             :accept="accept"
+            :multiple="multiple"
+            :disabled="disabled"
+            :data-testid="testid"
             :aria-describedby="describedBy"
             :aria-invalid="invalid ? 'true' : undefined"
             @change="change"
@@ -72,6 +81,7 @@ defineExpose({ clear });
             class="btn btn--ghost btn--sm p-file__button"
             tabindex="-1"
             aria-hidden="true"
+            :disabled="disabled"
             @click="open"
         >
             {{ t('panel.common.chooseFile') }}

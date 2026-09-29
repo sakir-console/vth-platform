@@ -32,7 +32,17 @@ it('lists every feature with its default for Global Admins only', function () {
 
     actAs($this, globalAdmin())->getJson(featurePath($institute))
         ->assertOk()
-        ->assertJsonCount(5, 'data')
+        ->assertJsonCount(6, 'data')
+        ->assertJsonPath('data.5', [
+            'key' => 'learning',
+            'enabled' => false,
+            'default_enabled' => false,
+            'version' => 0,
+            'reason' => null,
+            'changed_at' => null,
+            'changed_by' => null,
+            'permissions' => ['institute.learning.use'],
+        ])
         ->assertJsonPath('data.0', [
             'key' => 'instructor_onboarding',
             'enabled' => true,

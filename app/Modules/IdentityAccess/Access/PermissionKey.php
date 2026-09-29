@@ -61,6 +61,8 @@ enum PermissionKey: string
     case InstituteContentLibraryView = 'institute.content_library.view';
     // Published curricula and lessons of the instructor's own active assignments only.
     case InstituteAssignedContentView = 'institute.assigned_content.view';
+    // Phase 4: the student's own learning (runs, mastery, rewards), gated by the learning feature.
+    case InstituteLearningUse = 'institute.learning.use';
     case GuardianWorkspaceView = 'guardian.workspace.view';
     case GuardianChildrenView = 'guardian.children.view';
 

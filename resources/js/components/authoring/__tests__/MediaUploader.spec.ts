@@ -4,12 +4,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import MediaUploader from '@/components/authoring/MediaUploader.vue';
 import { setContentApi } from '@/composables/useContentApi';
 import { apiError } from '@/test-utils/auth';
-import { fakeContentApi, makeMediaAsset } from '@/test-utils/content';
+import { fakeContentApi, makeLottieAsset, makeMediaAsset } from '@/test-utils/content';
 import { mountWithApp } from '@/test-utils/mount';
+
+import { dotLottie } from './zipFixtures';
 
 const MB = 1024 * 1024;
 
-function mountUploader(kind: 'image' | 'audio' | null = null) {
+function mountUploader(kind: 'image' | 'audio' | 'lottie' | null = null) {
     return mountWithApp(MediaUploader, { locale: 'en', attachTo: document.body, props: { kind } });
 }
 
@@ -51,7 +53,9 @@ describe('MediaUploader', () => {
         await choose(wrapper, 'lesson.pdf', 100);
         await wrapper.get('input[name="label"]').setValue('পরীক্ষার ফাইল');
         await wrapper.get('form').trigger('submit');
-        expect(errorFor(wrapper, 'input[type="file"]')).toContain('Choose a PNG, JPEG or MP3 file.');
+        expect(errorFor(wrapper, 'input[type="file"]')).toContain(
+            'Choose a PNG, JPEG, MP3 or Lottie (.json, .lottie) file.',
+        );
 
         await choose(wrapper, 'photo.JPG', 5 * MB + 1);
         await wrapper.get('form').trigger('submit');
@@ -122,6 +126,83 @@ describe('MediaUploader', () => {
 
         expect(wrapper.get('[role="alert"]').text()).toBe('The file could not be stored. Please try again.');
         expect(wrapper.emitted('uploaded')).toBeUndefined();
+        wrapper.unmount();
+    });
+
+    it('takes a Lottie animation: .json up to 1 MiB or .lottie up to 5 MiB, checked before sending', async () => {
+        const api = fakeContentApi();
+        setContentApi(api);
+        const { wrapper } = mountUploader('lottie');
+
+        expect(wrapper.get('input[type="file"]').attributes('accept')).toBe('.json,.lottie,application/json');
+        expect(wrapper.get('h3').text()).toBe('Upload an animation');
+        await wrapper.get('input[name="label"]').setValue('অ্যানিমেশন');
+
+        await choose(wrapper, 'apples.png', 100);
+        await wrapper.get('form').trigger('submit');
+        expect(errorFor(wrapper, 'input[type="file"]')).toContain('Choose a Lottie .json or .lottie file.');
+
+        await choose(wrapper, 'counting.json', MB + 1);
+        await wrapper.get('form').trigger('submit');
+        expect(errorFor(wrapper, 'input[type="file"]')).toContain('This animation is too large');
+
+        await choose(wrapper, 'counting.lottie', 5 * MB + 1);
+        await wrapper.get('form').trigger('submit');
+        expect(errorFor(wrapper, 'input[type="file"]')).toContain('This animation is too large');
+        expect(api.uploadMedia).not.toHaveBeenCalled();
+        wrapper.unmount();
+    });
+
+    it('shows the reason the server gives for refusing an animation under the file field', async () => {
+        const api = fakeContentApi({
+            uploadMedia: vi
+                .fn()
+                .mockRejectedValue(
+                    apiError(
+                        422,
+                        'validation.failed',
+                        {},
+                        { file: ['The animation uses expressions, which are not allowed.'] },
+                    ),
+                ),
+        });
+        setContentApi(api);
+        const { wrapper } = mountUploader('lottie');
+
+        await choose(wrapper, 'counting.json', 100);
+        await wrapper.get('input[name="label"]').setValue('অ্যানিমেশন');
+        await wrapper.get('form').trigger('submit');
+        await flushPromises();
+
+        expect(errorFor(wrapper, 'input[type="file"]')).toContain(
+            'The animation uses expressions, which are not allowed.',
+        );
+        expect(wrapper.get('input[type="file"]').attributes('aria-invalid')).toBe('true');
+        expect(wrapper.emitted('uploaded')).toBeUndefined();
+        wrapper.unmount();
+    });
+
+    it('opens a .lottie archive here and uploads its single animation as JSON', async () => {
+        const asset = makeLottieAsset();
+        const api = fakeContentApi({ uploadMedia: vi.fn().mockResolvedValue(asset) });
+        setContentApi(api);
+        const { wrapper } = mountUploader('lottie');
+
+        const archive = new File([await dotLottie('counting')], 'counting.lottie');
+        const input = wrapper.get('input[type="file"]');
+        Object.defineProperty(input.element, 'files', { value: [archive], configurable: true });
+        await input.trigger('change');
+        await wrapper.get('input[name="label"]').setValue('গোনা');
+        await wrapper.get('form').trigger('submit');
+        await flushPromises();
+        await flushPromises();
+
+        const [sent, label] = api.uploadMedia.mock.calls[0]! as [File, string];
+        expect(sent.name).toBe('counting.json');
+        expect(sent.type).toBe('application/json');
+        expect(JSON.parse(await sent.text())).toMatchObject({ w: 200, h: 200 });
+        expect(label).toBe('গোনা');
+        expect(wrapper.emitted('uploaded')).toEqual([[asset]]);
         wrapper.unmount();
     });
 });

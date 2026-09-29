@@ -93,6 +93,34 @@
             "backToSubject": "Back to the curriculum",
             "openCurriculum": "Curriculum",
             "openCurriculumFor": "Curriculum for {subject}, section {section}"
+        },
+        "checks": {
+            "title": "Check questions with answers",
+            "none": "This lesson has no check questions.",
+            "questionOf": "Question {position} · {type}",
+            "types": {
+                "choice": "Tap the right answer",
+                "number": "Write a number",
+                "match": "Match the pairs",
+                "order": "Put in order",
+                "blank": "Fill in the blank"
+            },
+            "concept": "Concept",
+            "correct": "Correct answer",
+            "feedback": "Reason",
+            "answer": "Answer",
+            "pairs": "Correct pairs",
+            "matches": "matches",
+            "pairFeedback": "Note for the review",
+            "order": "Correct order",
+            "hint": "Hint",
+            "explanation": "Explanation",
+            "gap": "Gap, filled with the correct tile"
+        },
+        "preview": {
+            "asSlides": "View as slides",
+            "slidesTitle": "The lesson as slides",
+            "slidesLede": "Each way of explaining plays as the learner's slides: made from its blocks, or its ready-made slides."
         }
     }
 }

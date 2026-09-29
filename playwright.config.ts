@@ -120,6 +120,10 @@ export default defineConfig({
                 VTH_CONTENT_MEDIA_ROOT: resolve('storage/playwright/content-media'),
                 VTH_CONTENT_STAFF_ACCOUNTS_PER_HOUR: '1000',
                 VTH_CONTENT_MEDIA_UPLOADS_PER_HOUR: '1000',
+                // The learner flow and repeated runs make many learner requests from one account a minute.
+                VTH_LEARNING_WRITES_PER_MINUTE: '1000',
+                VTH_LEARNING_WRITES_PER_DAY: '100000',
+                VTH_LEARNING_READS_PER_MINUTE: '2000',
             },
             timeout: 60_000,
         },

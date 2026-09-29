@@ -70,14 +70,14 @@ it('adds only grants within the delegation ceiling', function () {
 it('ignores grants for a membership whose roles cannot receive them', function () {
     $access = EffectivePermissions::compute([role(RoleKey::Student)], [PermissionKey::InstituteInstructorApplicationsView, PermissionKey::InstituteProfileView], allFeatures());
 
-    expect($access->permissions)->toBe([PermissionKey::InstituteStudentWorkspaceView]);
+    expect($access->permissions)->toBe([PermissionKey::InstituteLearningUse, PermissionKey::InstituteStudentWorkspaceView]);
 });
 
 it('pauses permissions of disabled features and keeps core ones', function () {
     $access = EffectivePermissions::compute(
         [role(RoleKey::Instructor)],
         [PermissionKey::InstituteInstructorApplicationsView, PermissionKey::InstituteProfileView],
-        [FeatureKey::StudentOnboarding, FeatureKey::GuardianLinks, FeatureKey::Academics, FeatureKey::ContentLibrary],
+        [FeatureKey::StudentOnboarding, FeatureKey::GuardianLinks, FeatureKey::Academics, FeatureKey::ContentLibrary, FeatureKey::Learning],
     );
 
     expect($access->permissions)->toBe([PermissionKey::InstituteAssignedClassesView, PermissionKey::InstituteAssignedContentView, PermissionKey::InstituteInstructorWorkspaceView, PermissionKey::InstituteProfileView])
@@ -130,6 +130,7 @@ it('declares an explicit default for every feature and enables the current ones'
         ['guardian_links', true],
         ['academics', true],
         ['content_library', true],
+        ['learning', false],
     ]);
 });
 

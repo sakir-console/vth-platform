@@ -1,10 +1,15 @@
 import { flushPromises } from '@vue/test-utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { defineComponent, h } from 'vue';
+import { RouterView } from 'vue-router';
 
 import { CLIENT_ERROR_CODES } from '@/api';
+import { setAcademicApi } from '@/composables/useAcademicApi';
 import { setGuardianApi } from '@/composables/useGuardianApi';
 import { setInstructorApi } from '@/composables/useInstructorApi';
+import { setLearningApi } from '@/composables/useLearningApi';
 import { setAuthApi } from '@/stores/auth';
+import { fakeAcademicApi, makeStudentAcademic } from '@/test-utils/academics';
 import { apiError, fakeAuthApi } from '@/test-utils/auth';
 import {
     fakeGuardianApi,
@@ -18,6 +23,7 @@ import {
 } from '@/test-utils/guardians';
 import { INSTITUTE_ID } from '@/test-utils/institutes';
 import { directoryInstitute, fakeInstructorApi } from '@/test-utils/instructors';
+import { fakeLearningApi, makeBadgeView, makeGuardianChildLearning } from '@/test-utils/learning';
 import { mountWithApp } from '@/test-utils/mount';
 
 import LoginPage from '../../auth/LoginPage.vue';
@@ -56,6 +62,8 @@ describe('guardian and student onboarding pages', () => {
     afterEach(() => {
         setGuardianApi(null);
         setInstructorApi(null);
+        setLearningApi(null);
+        setAcademicApi(null);
         localStorage.clear();
         sessionStorage.clear();
         document.body.innerHTML = '';
@@ -200,6 +208,32 @@ describe('guardian and student onboarding pages', () => {
 
         expect(api.respondToLink).toHaveBeenCalledWith(LINK_ID, 'revoke', 2);
         expect(replace).toHaveBeenCalledWith({ name: 'guardian' });
+        wrapper.unmount();
+    });
+
+    it('shows the child’s learning card after the academic card, loaded for this child only', async () => {
+        setGuardianApi(fakeGuardianApi({ getChild: vi.fn().mockResolvedValue(makeChild()) }));
+        setAcademicApi(fakeAcademicApi({ childAcademic: vi.fn().mockResolvedValue(makeStudentAcademic()) }));
+        const learning = fakeLearningApi({
+            childLearning: vi
+                .fn()
+                .mockResolvedValue(
+                    makeGuardianChildLearning({ rewards: { stars_week: 1, badges_week: [makeBadgeView()] } }),
+                ),
+        });
+        setLearningApi(learning);
+        const Root = defineComponent({ render: () => h(RouterView) });
+        const { wrapper, router } = mountWithApp(Root, { attachTo: document.body });
+        await router.push(`/guardian/children/${STUDENT_ID}`);
+        await flushPromises();
+        await flushPromises();
+
+        expect(learning.childLearning).toHaveBeenCalledWith(STUDENT_ID, expect.any(AbortSignal));
+        const card = wrapper.get('[data-testid="child-learning-card"]');
+        expect(card.text()).toContain('এই সপ্তাহে ১টি তারা পেয়েছে');
+        expect(card.text()).toContain('প্রথম পাঠ শেষ');
+        const academic = wrapper.get('#child-academic').element.closest('section')!;
+        expect(academic.nextElementSibling).toBe(card.element);
         wrapper.unmount();
     });
 

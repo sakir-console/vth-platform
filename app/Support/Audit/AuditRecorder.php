@@ -39,6 +39,9 @@ final class AuditRecorder
         'kind',
         'locales',
         'media_id',
+        // Phase 4 (D-174): counts of a saved version's check questions and slides.
+        'question_count',
+        'slide_count',
         'reason_code',
         'topic_id',
         'variant',

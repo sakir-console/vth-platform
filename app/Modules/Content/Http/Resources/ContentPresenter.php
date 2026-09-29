@@ -87,13 +87,17 @@ final class ContentPresenter
     }
 
     /**
-     * The variants a version has blocks in, in the fixed order.
+     * The variants a version has blocks or pre-made slides in, in the fixed
+     * order.
      *
      * @return list<string>
      */
     public static function variants(string $versionId): array
     {
-        $used = DB::table('content_blocks')->where('content_version_id', $versionId)->distinct()->pluck('variant')->all();
+        $used = DB::table('content_blocks')->where('content_version_id', $versionId)->distinct()->select('variant')
+            ->union(DB::table('content_slides')->where('content_version_id', $versionId)->distinct()->select('variant'))
+            ->pluck('variant')
+            ->all();
 
         return array_values(array_filter(Variant::values(), fn (string $variant): bool => in_array($variant, $used, true)));
     }
@@ -124,7 +128,8 @@ final class ContentPresenter
 
     /**
      * The variants of many versions in one query, by version id (every given
-     * id is present), each in the fixed order.
+     * id is present), each in the fixed order; blocks and pre-made slides
+     * both count.
      *
      * @param  list<string>  $versionIds
      * @return array<string, list<string>>
@@ -134,7 +139,12 @@ final class ContentPresenter
         $used = array_fill_keys($versionIds, []);
 
         if ($versionIds !== []) {
-            foreach (DB::table('content_blocks')->whereIn('content_version_id', array_values(array_unique($versionIds)))->distinct()->get(['content_version_id', 'variant']) as $row) {
+            $ids = array_values(array_unique($versionIds));
+            $rows = DB::table('content_blocks')->whereIn('content_version_id', $ids)->distinct()->select(['content_version_id', 'variant'])
+                ->union(DB::table('content_slides')->whereIn('content_version_id', $ids)->distinct()->select(['content_version_id', 'variant']))
+                ->get();
+
+            foreach ($rows as $row) {
                 $used[(string) $row->content_version_id][] = (string) $row->variant;
             }
         }

@@ -3,9 +3,12 @@
 namespace App\Modules\Content\Support;
 
 use App\Modules\Content\Blocks\BlockSchema;
+use App\Modules\Content\Checks\CheckQuestionDocument;
 use App\Modules\Content\Enums\BlockType;
 use App\Modules\Content\Enums\MediaKind;
+use App\Modules\Content\Enums\SlideType;
 use App\Modules\Content\Enums\Variant;
+use App\Modules\Content\Slides\SlideDocument;
 use App\Support\Text\PlainText;
 use Illuminate\Validation\ValidationException;
 
@@ -17,6 +20,10 @@ use Illuminate\Validation\ValidationException;
  * occurrence is refused at its own path). Server-owned fields are refused
  * wherever they appear. Everything that needs the database (ids belonging
  * to the version, media, anchors) is checked by SaveContentDocument.
+ *
+ * Phase 4 (spec §5.1): the optional keys `check_questions` and `slides`.
+ * Absent (null here) means the stored questions or slides stay unchanged;
+ * present means the whole list (CheckQuestionDocument, SlideDocument).
  */
 final class ContentDocument
 {
@@ -30,6 +37,8 @@ final class ContentDocument
      * @param  array{bn: string|null, en: string|null}  $summary
      * @param  list<string>  $conceptIds
      * @param  array<string, list<array<string, mixed>>>  $variants  blocks by variant value
+     * @param  list<array<string, mixed>>|null  $checkQuestions  null when the key is absent
+     * @param  array<string, list<array<string, mixed>>>|null  $slides  slides by variant, null when the key is absent
      */
     private function __construct(
         public readonly array $title,
@@ -41,6 +50,8 @@ final class ContentDocument
         public readonly ?int $pageEnd,
         public readonly ?int $estimatedMinutes,
         public readonly array $variants,
+        public readonly ?array $checkQuestions = null,
+        public readonly ?array $slides = null,
     ) {}
 
     /**
@@ -92,6 +103,13 @@ final class ContentDocument
             }
         }
 
+        $checkQuestions = array_key_exists('check_questions', $input)
+            ? CheckQuestionDocument::parse($input['check_questions'], $conceptIds, $errors)
+            : null;
+        $slides = array_key_exists('slides', $input)
+            ? SlideDocument::parse($input['slides'], array_map(fn (array $blocks): bool => $blocks !== [], $variants), $errors)
+            : null;
+
         if ($errors !== []) {
             throw ValidationException::withMessages($errors);
         }
@@ -106,6 +124,8 @@ final class ContentDocument
             self::int($input['page_end'] ?? null),
             self::int($input['estimated_minutes'] ?? null),
             $variants,
+            $checkQuestions,
+            $slides,
         );
     }
 
@@ -120,8 +140,20 @@ final class ContentDocument
     }
 
     /**
-     * The media each block references, with the kind its slot needs and the
-     * field that names it.
+     * Every pre-made slide of the document, variant by variant in the fixed
+     * order (empty when the key is absent).
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function slideList(): array
+    {
+        return $this->slides === null ? [] : array_merge(...array_values($this->slides));
+    }
+
+    /**
+     * The media each block and slide references, with the kind its slot
+     * needs and the field that names it: a slide's visual is a medium of the
+     * slide's own type, its narration an audio.
      *
      * @return list<array{id: string, kind: MediaKind, field: string}>
      */
@@ -143,6 +175,28 @@ final class ContentDocument
             }
         }
 
+        foreach ($this->slideList() as $slide) {
+            foreach (['bn', 'en'] as $locale) {
+                $texts = $slide['translations'][$locale];
+
+                if ($texts === null) {
+                    continue;
+                }
+
+                if ($texts['visual_media_id'] !== null) {
+                    $references[] = [
+                        'id' => $texts['visual_media_id'],
+                        'kind' => $slide['type'] === SlideType::Lottie ? MediaKind::Lottie : MediaKind::Image,
+                        'field' => $slide['path'].".translations.{$locale}.visual_media_id",
+                    ];
+                }
+
+                if ($texts['audio_media_id'] !== null) {
+                    $references[] = ['id' => $texts['audio_media_id'], 'kind' => MediaKind::Audio, 'field' => $slide['path'].".translations.{$locale}.audio_media_id"];
+                }
+            }
+        }
+
         return $references;
     }
 
@@ -158,8 +212,8 @@ final class ContentDocument
         foreach (['bn', 'en'] as $locale) {
             $present = $this->title[$locale] !== null || $this->summary[$locale] !== null;
 
-            foreach ($this->blocks() as $block) {
-                $present = $present || $block['translations'][$locale] !== null;
+            foreach ([...$this->blocks(), ...($this->checkQuestions ?? []), ...$this->slideList()] as $node) {
+                $present = $present || $node['translations'][$locale] !== null;
             }
 
             if ($present) {

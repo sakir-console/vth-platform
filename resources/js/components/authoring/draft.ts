@@ -5,9 +5,28 @@
  * the document is sent. Blocks, list items and spans are sent in the order
  * shown and never dropped, so the index in a server error path
  * (`variants.primary.3.translations.bn.spans.0.text`) is the index on screen.
+ * Check questions (with their options and items) and pre-made slides follow
+ * the same rule (`check_questions.2.options.1.translations.en.feedback`,
+ * `slides.drawing.0.translations.bn.alt`), and the Studio always sends both
+ * lists (Phase 4 §5.1).
  */
-import type { BlockInput, ContentDocumentInput, ContentVersionDetail, EditorBlock } from '@/api/content';
+import type {
+    BlockInput,
+    CheckItemInput,
+    CheckOptionInput,
+    CheckQuestionInput,
+    CheckQuestionType,
+    ContentDocumentInput,
+    ContentVersionDetail,
+    EditorBlock,
+    EditorCheckQuestion,
+    EditorSlide,
+    SlideInput,
+    SlideTexts,
+    SlideType,
+} from '@/api/content';
 import type { BlockType, CalloutTone, Locale, LocalizedText, Variant } from '@/api/contentTypes';
+import { VARIANTS } from '@/api/contentTypes';
 import { type DraftText, parseNumber, uid } from '@/components/curriculum/draft';
 import { toLatinDigits } from '@/utils/digits';
 
@@ -72,6 +91,10 @@ export interface LessonDraft {
     page_end: string;
     estimated_minutes: string;
     variants: Record<Variant, DraftBlock[]>;
+    check_questions: CheckDraft[];
+    slides: Record<Variant, SlideDraft[]>;
+    /** Whether each way of explaining is written as blocks or as pre-made slides (never sent). */
+    sources: Record<Variant, DeckSource>;
 }
 
 export const item = (text = ''): DraftItem => ({ uid: uid(), text });
@@ -184,9 +207,11 @@ export function draftFromVersion(version: ContentVersionDetail): LessonDraft {
         variants[variant] = blocks.map(blockFrom);
     }
 
-    for (const variant of ['primary', 'simpler_words', 'drawing', 'real_life', 'small_steps'] as const) {
+    for (const variant of VARIANTS) {
         variants[variant] ??= [];
     }
+
+    const slides = slidesFrom(version);
 
     return {
         title: text(version.title),
@@ -198,6 +223,9 @@ export function draftFromVersion(version: ContentVersionDetail): LessonDraft {
         page_end: numberText(version.page_end),
         estimated_minutes: numberText(version.estimated_minutes),
         variants,
+        check_questions: checksFrom(version),
+        slides,
+        sources: sourcesOf(slides),
     };
 }
 
@@ -327,6 +355,8 @@ export function documentInput(draft: LessonDraft, version: number): ContentDocum
             real_life: draft.variants.real_life.map(blockInput),
             small_steps: draft.variants.small_steps.map(blockInput),
         },
+        check_questions: checksInput(draft),
+        slides: slidesInput(draft),
     };
 }
 
@@ -335,8 +365,15 @@ export function fingerprint(draft: LessonDraft): string {
     return JSON.stringify(documentInput(draft, 0));
 }
 
-/** Page and minute fields that are not whole numbers, by their API path, refused before sending. */
-export function numberErrors(draft: LessonDraft, message: string): Record<string, string> {
+/**
+ * Number fields that are not whole numbers, by their API path, refused before sending: pages and minutes,
+ * every slide's time on screen and every number question's answer (a sign and up to five digits).
+ */
+export function numberErrors(
+    draft: LessonDraft,
+    message: string,
+    messages: { answer?: string; hold?: string } = {},
+): Record<string, string> {
     const errors: Record<string, string> = {};
 
     for (const field of ['page_start', 'page_end', 'estimated_minutes'] as const) {
@@ -347,5 +384,408 @@ export function numberErrors(draft: LessonDraft, message: string): Record<string
         }
     }
 
+    draft.check_questions.forEach((question, index) => {
+        if (question.type === 'number' && parseAnswer(question.number_answer) === undefined) {
+            errors[`check_questions.${index}.number_answer`] = messages.answer ?? message;
+        }
+    });
+
+    for (const variant of VARIANTS) {
+        draft.slides[variant].forEach((slide, index) => {
+            const value = toLatinDigits(slide.hold_seconds.trim());
+
+            if (value !== '' && !/^\d{1,2}$/.test(value)) {
+                errors[`slides.${variant}.${index}.hold_seconds`] = messages.hold ?? message;
+            }
+        });
+    }
+
     return errors;
+}
+
+// ——— Check questions (Phase 4 §5.1, D-150, D-191) ———
+
+export const CHECK_TYPES: readonly CheckQuestionType[] = ['choice', 'number', 'match', 'order', 'blank'];
+/** A version holds at most eight questions (`vth.content.checks.max_per_version`). */
+export const MAX_CHECKS = 8;
+/** Choice and blank questions: 2–4 options (tiles), exactly one correct. */
+export const OPTION_LIMITS = { min: 2, max: 4 } as const;
+/** Match: 3–4 pairs; order: 3–5 items. */
+export const ITEM_LIMITS = { match: { min: 3, max: 4 }, order: { min: 3, max: 5 } } as const;
+/** How many options, pairs or items a new question starts with (the recommended minimum). */
+const STARTING_ENTRIES = 3;
+
+export const usesOptions = (type: CheckQuestionType): boolean => type === 'choice' || type === 'blank';
+export const usesItems = (type: CheckQuestionType): type is 'match' | 'order' => type === 'match' || type === 'order';
+/** A hint is written only for number, match and order questions (D-152). */
+export const usesHint = (type: CheckQuestionType): boolean => type === 'number' || usesItems(type);
+
+export interface CheckQuestionBody {
+    prompt: string;
+    explanation: string;
+    hint: string;
+}
+export interface CheckOptionBody {
+    text: string;
+    feedback: string;
+}
+export interface CheckItemBody {
+    text: string;
+    match_text: string;
+    feedback: string;
+}
+export interface DraftCheckOption {
+    uid: string;
+    id: string | null;
+    is_correct: boolean;
+    bn: CheckOptionBody;
+    en: CheckOptionBody;
+}
+export interface DraftCheckItem {
+    uid: string;
+    id: string | null;
+    bn: CheckItemBody;
+    en: CheckItemBody;
+}
+/**
+ * One check question. Its options and items keep both language bodies; the English ones are sent only
+ * while the question has English (`en` is not null), so turning English off and on again keeps the text.
+ */
+export interface CheckDraft {
+    uid: string;
+    id: string | null;
+    type: CheckQuestionType;
+    learning_concept_id: string;
+    number_answer: string;
+    bn: CheckQuestionBody;
+    /** Null until the author adds English. */
+    en: CheckQuestionBody | null;
+    /** Choice and blank. Kept while another type is chosen for an unsaved question, but not sent. */
+    options: DraftCheckOption[];
+    /** Match (the pairs, in left order) and order (the items, in their correct order). */
+    items: DraftCheckItem[];
+}
+
+const questionBody = (): CheckQuestionBody => ({ prompt: '', explanation: '', hint: '' });
+const optionBody = (): CheckOptionBody => ({ text: '', feedback: '' });
+const itemBody = (): CheckItemBody => ({ text: '', match_text: '', feedback: '' });
+
+export function emptyOption(isCorrect = false): DraftCheckOption {
+    return { uid: uid(), id: null, is_correct: isCorrect, bn: optionBody(), en: optionBody() };
+}
+
+export function emptyItem(): DraftCheckItem {
+    return { uid: uid(), id: null, bn: itemBody(), en: itemBody() };
+}
+
+/** Gives a question the options or items its type needs, when it has none yet. */
+export function fillEntries(question: CheckDraft): void {
+    if (usesOptions(question.type) && question.options.length === 0) {
+        question.options = Array.from({ length: STARTING_ENTRIES }, () => emptyOption());
+    }
+
+    if (usesItems(question.type) && question.items.length === 0) {
+        question.items = Array.from({ length: STARTING_ENTRIES }, emptyItem);
+    }
+}
+
+export function emptyCheck(type: CheckQuestionType, conceptId = ''): CheckDraft {
+    const question: CheckDraft = {
+        uid: uid(),
+        id: null,
+        type,
+        learning_concept_id: conceptId,
+        number_answer: '',
+        bn: questionBody(),
+        en: null,
+        options: [],
+        items: [],
+    };
+    fillEntries(question);
+
+    return question;
+}
+
+const str = (value: string | null | undefined): string => value ?? '';
+
+export function checkFrom(question: EditorCheckQuestion): CheckDraft {
+    const { bn, en } = question.translations;
+
+    return {
+        uid: uid(),
+        id: question.id,
+        type: question.type,
+        learning_concept_id: question.learning_concept_id ?? '',
+        number_answer: question.number_answer === null ? '' : String(question.number_answer),
+        bn: { prompt: str(bn?.prompt), explanation: str(bn?.explanation), hint: str(bn?.hint) },
+        en: en === null ? null : { prompt: str(en.prompt), explanation: str(en.explanation), hint: str(en.hint) },
+        options: [...question.options]
+            .sort((a, b) => a.position - b.position)
+            .map((option) => ({
+                uid: uid(),
+                id: option.id,
+                is_correct: option.is_correct,
+                bn: { text: str(option.translations.bn?.text), feedback: str(option.translations.bn?.feedback) },
+                en: { text: str(option.translations.en?.text), feedback: str(option.translations.en?.feedback) },
+            })),
+        items: [...question.items]
+            .sort((a, b) => a.position - b.position)
+            .map((entry) => ({
+                uid: uid(),
+                id: entry.id,
+                bn: {
+                    text: str(entry.translations.bn?.text),
+                    match_text: str(entry.translations.bn?.match_text),
+                    feedback: str(entry.translations.bn?.feedback),
+                },
+                en: {
+                    text: str(entry.translations.en?.text),
+                    match_text: str(entry.translations.en?.match_text),
+                    feedback: str(entry.translations.en?.feedback),
+                },
+            })),
+    };
+}
+
+export function checksFrom(version: ContentVersionDetail): CheckDraft[] {
+    return [...(version.check_questions ?? [])].sort((a, b) => a.position - b.position).map(checkFrom);
+}
+
+/**
+ * A number answer as sent: null when empty, the integer when it is one (Bengali digits accepted), and
+ * `undefined` when it is not a whole number of at most five digits.
+ */
+export function parseAnswer(value: string): number | null | undefined {
+    const text = toLatinDigits(value.trim()).replace(/^[−–]/, '-');
+
+    if (text === '') {
+        return null;
+    }
+
+    return /^-?\d{1,5}$/.test(text) ? Number(text) : undefined;
+}
+
+/** The question as the API expects it (§5.1): only the fields and lists its type has. */
+export function checkInput(question: CheckDraft): CheckQuestionInput {
+    const english = question.en !== null;
+    const hint = usesHint(question.type);
+    const match = question.type === 'match';
+    const texts = (body: CheckQuestionBody) => ({
+        prompt: orNull(body.prompt),
+        explanation: orNull(body.explanation),
+        hint: hint ? orNull(body.hint) : null,
+    });
+    const option = (entry: DraftCheckOption): CheckOptionInput => ({
+        id: entry.id,
+        is_correct: entry.is_correct,
+        translations: {
+            bn: { text: orNull(entry.bn.text), feedback: orNull(entry.bn.feedback) },
+            en: english ? { text: orNull(entry.en.text), feedback: orNull(entry.en.feedback) } : null,
+        },
+    });
+    const itemTexts = (body: CheckItemBody) => ({
+        text: orNull(body.text),
+        match_text: match ? orNull(body.match_text) : null,
+        feedback: match ? orNull(body.feedback) : null,
+    });
+    const item = (entry: DraftCheckItem): CheckItemInput => ({
+        id: entry.id,
+        translations: { bn: itemTexts(entry.bn), en: english ? itemTexts(entry.en) : null },
+    });
+    const answer = question.type === 'number' ? parseAnswer(question.number_answer) : null;
+
+    return {
+        id: question.id,
+        type: question.type,
+        learning_concept_id: question.learning_concept_id === '' ? null : question.learning_concept_id,
+        // A value the editor cannot read is sent as typed, so the server names the field.
+        number_answer: answer === undefined ? question.number_answer.trim() : answer,
+        translations: { bn: texts(question.bn), en: question.en === null ? null : texts(question.en) },
+        options: usesOptions(question.type) ? question.options.map(option) : [],
+        items: usesItems(question.type) ? question.items.map(item) : [],
+    };
+}
+
+export function checksInput(draft: LessonDraft): CheckQuestionInput[] {
+    return draft.check_questions.map(checkInput);
+}
+
+/**
+ * A blank question's prompt split at its one gap (`___`), as the child sees it; null unless it has exactly
+ * one gap of three underscores and no other underscore.
+ */
+export function blankSentence(prompt: string): { before: string; after: string } | null {
+    const parts = prompt.split('___');
+
+    return parts.length === 2 && !parts.join('').includes('_') ? { before: parts[0]!, after: parts[1]! } : null;
+}
+
+// ——— Pre-made slides (Phase 4 §5.1, §5.7, D-185, D-187) ———
+
+export type DeckSource = 'blocks' | 'slides';
+/** At most 30 slides per way of explaining and 60 per version (D-185). */
+export const MAX_SLIDES_PER_VARIANT = 30;
+export const MAX_SLIDES_PER_VERSION = 60;
+/** A refresher has only a main explanation of at most 12 slides. */
+export const MAX_REFRESHER_SLIDES = 12;
+/** `hold_seconds` is 3–60 (§5.1). */
+export const HOLD_LIMITS = { min: 3, max: 60 } as const;
+
+export interface SlideBody {
+    visual_media_id: string;
+    alt: string;
+    caption: string;
+    transcript: string;
+    audio_media_id: string;
+}
+export interface SlideDraft {
+    uid: string;
+    id: string | null;
+    type: SlideType;
+    hold_seconds: string;
+    loop: boolean;
+    still_frame: 'first' | 'last';
+    bn: SlideBody;
+    /** Null until the author adds English. */
+    en: SlideBody | null;
+    /** The English row shows the Bangla picture ("ইংরেজিতেও একই ছবি"). */
+    same_visual: boolean;
+}
+
+export const emptySlideBody = (visual = ''): SlideBody => ({
+    visual_media_id: visual,
+    alt: '',
+    caption: '',
+    transcript: '',
+    audio_media_id: '',
+});
+
+export function emptySlide(type: SlideType, visual = '', hold = ''): SlideDraft {
+    return {
+        uid: uid(),
+        id: null,
+        type,
+        hold_seconds: hold,
+        loop: false,
+        still_frame: 'last',
+        bn: emptySlideBody(visual),
+        en: null,
+        same_visual: true,
+    };
+}
+
+/** The time on screen a new animation slide starts with: its length in whole seconds, within 3–60. */
+export function holdFor(durationMs: number | null | undefined): string {
+    if (durationMs === null || durationMs === undefined || !Number.isFinite(durationMs)) {
+        return '';
+    }
+
+    return String(Math.max(HOLD_LIMITS.min, Math.min(HOLD_LIMITS.max, Math.ceil(durationMs / 1000))));
+}
+
+function slideBodyFrom(texts: SlideTexts | null): SlideBody | null {
+    return texts === null
+        ? null
+        : {
+              visual_media_id: texts.visual_media_id,
+              alt: str(texts.alt),
+              caption: str(texts.caption),
+              transcript: str(texts.transcript),
+              audio_media_id: str(texts.audio_media_id),
+          };
+}
+
+export function slideFrom(slide: EditorSlide): SlideDraft {
+    const bn = slideBodyFrom(slide.translations.bn) ?? emptySlideBody();
+    const en = slideBodyFrom(slide.translations.en);
+
+    return {
+        uid: uid(),
+        id: slide.id,
+        type: slide.type,
+        hold_seconds: slide.hold_seconds === null ? '' : String(slide.hold_seconds),
+        loop: slide.type === 'lottie' && slide.loop,
+        still_frame: slide.still_frame ?? 'last',
+        bn,
+        en,
+        same_visual: en === null || en.visual_media_id === bn.visual_media_id,
+    };
+}
+
+export function slidesFrom(version: ContentVersionDetail): Record<Variant, SlideDraft[]> {
+    const slides = {} as Record<Variant, SlideDraft[]>;
+
+    for (const variant of VARIANTS) {
+        slides[variant] = [...(version.slides?.[variant] ?? [])].sort((a, b) => a.position - b.position).map(slideFrom);
+    }
+
+    return slides;
+}
+
+function sourcesOf(slides: Record<Variant, SlideDraft[]>): Record<Variant, DeckSource> {
+    const sources = {} as Record<Variant, DeckSource>;
+
+    for (const variant of VARIANTS) {
+        sources[variant] = slides[variant].length > 0 ? 'slides' : 'blocks';
+    }
+
+    return sources;
+}
+
+/** The slide as the API expects it: animation settings only on an animation slide. */
+export function slideInput(slide: SlideDraft): SlideInput {
+    const hold = toLatinDigits(slide.hold_seconds.trim());
+    const lottie = slide.type === 'lottie';
+    const texts = (body: SlideBody, visual: string): SlideTexts => ({
+        visual_media_id: visual,
+        alt: orNull(body.alt),
+        caption: orNull(body.caption),
+        // A transcript without narration is still sent, so the server points at the missing recording.
+        transcript: orNull(body.transcript),
+        audio_media_id: body.audio_media_id === '' ? null : body.audio_media_id,
+    });
+
+    return {
+        id: slide.id,
+        type: slide.type,
+        hold_seconds: /^\d{1,2}$/.test(hold) ? Number(hold) : null,
+        loop: lottie && slide.loop,
+        still_frame: lottie ? slide.still_frame : null,
+        translations: {
+            bn: texts(slide.bn, slide.bn.visual_media_id),
+            en:
+                slide.en === null
+                    ? null
+                    : texts(slide.en, slide.same_visual ? slide.bn.visual_media_id : slide.en.visual_media_id),
+        },
+    };
+}
+
+export function slidesInput(draft: LessonDraft): Record<Variant, SlideInput[]> {
+    const slides = {} as Record<Variant, SlideInput[]>;
+
+    for (const variant of VARIANTS) {
+        slides[variant] = draft.slides[variant].map(slideInput);
+    }
+
+    return slides;
+}
+
+export function slideTotal(slides: Record<Variant, SlideDraft[]>): number {
+    return VARIANTS.reduce((sum, variant) => sum + slides[variant].length, 0);
+}
+
+/**
+ * How many slides one import may still add to a way of explaining:
+ * `min(30, 30 − the variant's slides, 60 − the version's slides)` (D-189).
+ */
+export function slideCap(variantSlides: number, versionSlides: number): number {
+    return Math.max(
+        0,
+        Math.min(
+            MAX_SLIDES_PER_VARIANT,
+            MAX_SLIDES_PER_VARIANT - variantSlides,
+            MAX_SLIDES_PER_VERSION - versionSlides,
+        ),
+    );
 }

@@ -58,8 +58,10 @@ final class ContentJournal
 
     /**
      * @param  list<string>  $locales  the languages the saved lesson has text in
+     * @param  int  $questionCount  check questions of the version after the save (D-174)
+     * @param  int  $slideCount  pre-made slides of the version after the save (D-174)
      */
-    public function saved(User $actor, ContentVersion $version, int $blockCount, array $locales): void
+    public function saved(User $actor, ContentVersion $version, int $blockCount, array $locales, int $questionCount = 0, int $slideCount = 0): void
     {
         $this->audit->record('content_version.saved', $actor, 'content_version', $version->id, [
             'content_id' => $version->content_id,
@@ -69,6 +71,8 @@ final class ContentJournal
             'version' => $version->version,
             'block_count' => $blockCount,
             'locales' => $locales,
+            'question_count' => $questionCount,
+            'slide_count' => $slideCount,
         ]);
     }
 

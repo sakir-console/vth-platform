@@ -559,7 +559,9 @@ it('refuses every write on a status that does not allow it', function (string $s
         $cases["publish on {$status}"] = [$status, 'publish', 'reviewer'];
     }
 
-    foreach (['draft', 'in_review', 'superseded', 'withdrawn', 'discarded'] as $status) {
+    // Phase 4 (D-159, D-173): a superseded version can be withdrawn
+    // (CheckQuestionReviewTest proves it).
+    foreach (['draft', 'in_review', 'withdrawn', 'discarded'] as $status) {
         $cases["withdraw on {$status}"] = [$status, 'withdraw', 'reviewer'];
     }
 
@@ -585,7 +587,7 @@ it('previews a lesson in each language with Studio media URLs', function () {
     $blocks = $published['variants']['primary'];
     $mediaShape = fn ($asset) => [
         'id' => $asset->id, 'kind' => $asset->kind->value, 'mime_type' => $asset->mime_type, 'size_bytes' => $asset->size_bytes,
-        'width' => $asset->width, 'height' => $asset->height, 'url' => "/api/v1/admin/media/{$asset->id}/file",
+        'width' => $asset->width, 'height' => $asset->height, 'duration_ms' => null, 'url' => "/api/v1/admin/media/{$asset->id}/file",
     ];
 
     $english = $this->getJson(lessonPath($inReview['id'], 'preview').'?locale=en')
@@ -617,7 +619,14 @@ it('previews a lesson in each language with Studio media URLs', function () {
             ['id' => $blocks[2]['id'], 'lineage_id' => $blocks[2]['lineage_id'], 'type' => 'image', 'decorative' => false, 'alt' => 'Four apples', 'caption' => null, 'media' => $mediaShape($image)],
             ['id' => $blocks[3]['id'], 'lineage_id' => $blocks[3]['lineage_id'], 'type' => 'audio', 'transcript' => 'A story', 'media' => $mediaShape($audio)],
             ['id' => $blocks[4]['id'], 'lineage_id' => $blocks[4]['lineage_id'], 'type' => 'callout', 'tone' => 'remember', 'text' => 'Remember'],
-        ]]]);
+        ],
+            // Phase 4 (D-198): one generated slide; 47 visible characters and one image hold 5 + 8 + 4 s.
+            'deck' => ['source' => 'blocks', 'slides' => [[
+                'kind' => 'blocks', 'index' => 1, 'key' => $blocks[0]['lineage_id'], 'hold_ms' => 17000,
+                'block_lineage_ids' => [$blocks[0]['lineage_id'], $blocks[1]['lineage_id'], $blocks[2]['lineage_id'], $blocks[4]['lineage_id']],
+                'narration_lineage_id' => $blocks[3]['lineage_id'],
+            ]]],
+        ]]);
 
     $bangla = $this->getJson(lessonPath($inReview['id'], 'preview').'?locale=bn')->assertOk()->json('data');
 
@@ -670,7 +679,11 @@ it('previews a lesson version in every status', function (string $status) {
 
     expect($preview['version_id'])->toBe($version->id)
         ->and($preview['title'])->toBe('পরীক্ষামূলক পাঠ')
-        ->and($preview['variants'])->toBe([['variant' => 'primary', 'blocks' => [['id' => $block->id, 'lineage_id' => $block->lineage_id, 'type' => 'heading', 'text' => 'গুণ কী']]]])
+        ->and($preview['variants'])->toBe([['variant' => 'primary', 'blocks' => [['id' => $block->id, 'lineage_id' => $block->lineage_id, 'type' => 'heading', 'text' => 'গুণ কী']],
+            'deck' => ['source' => 'blocks', 'slides' => [[
+                'kind' => 'blocks', 'index' => 1, 'key' => $block->lineage_id, 'hold_ms' => 6000, 'block_lineage_ids' => [$block->lineage_id], 'narration_lineage_id' => null,
+            ]]],
+        ]])
         ->and($preview['textbook']['topic']['id'])->toBe($this->outline['topics'][0]->id);
 })->with(['draft', 'in_review', 'published', 'superseded', 'withdrawn', 'discarded']);
 

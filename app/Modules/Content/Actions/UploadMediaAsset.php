@@ -32,6 +32,8 @@ use Throwable;
  *    reservation that is gone (removed by the cleanup) answers 409 and the
  *    file is deleted.
  *
+ * A Lottie animation (Phase 4) also records its length in `duration_ms`.
+ *
  * A crash between steps leaves an "uploading" row or an unreferenced file,
  * which the hourly cleanup removes.
  */
@@ -147,6 +149,7 @@ final class UploadMediaAsset
                 'source_sha256' => $inspected->sourceSha256,
                 'width' => $inspected->width,
                 'height' => $inspected->height,
+                'duration_ms' => $inspected->durationMs,
                 'label' => $label,
                 'uploaded_by_user_id' => $actor->id,
             ])->save();

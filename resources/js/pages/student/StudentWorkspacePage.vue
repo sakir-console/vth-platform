@@ -2,14 +2,15 @@
 /**
  * The student panel for the institute in the URL: the institute, the
  * student's own profile and membership, and verified guardians by name and
- * relationship. The API never takes another student's identifier. Class and
- * lesson data arrive in a later phase; nothing here is simulated.
+ * relationship, with the way into the learning pages (Phase 4). The API never
+ * takes another student's identifier; nothing here is simulated.
  */
 import { computed, onMounted } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { RouterLink, useRoute } from 'vue-router';
 
 import LoadState from '@/components/panel/LoadState.vue';
+import PanelAlert from '@/components/panel/PanelAlert.vue';
 import StatusBadge from '@/components/panel/StatusBadge.vue';
 import StudentAcademicCard from '@/components/panel/StudentAcademicCard.vue';
 import { useDateFormat } from '@/composables/useDateFormat';
@@ -17,6 +18,7 @@ import { useGuardianApi } from '@/composables/useGuardianApi';
 import { useLoader } from '@/composables/useLoader';
 import { useRouteScope } from '@/composables/useRouteScope';
 import PanelLayout from '@/layouts/PanelLayout.vue';
+import { useAuthStore } from '@/stores/auth';
 import { localizedName } from '@/utils/institutes';
 import { instituteLocation } from '@/utils/instructors';
 
@@ -24,6 +26,7 @@ const { t, locale } = useI18n();
 const { formatDate } = useDateFormat();
 const route = useRoute();
 const api = useGuardianApi();
+const auth = useAuthStore();
 
 const id = computed(() => String(route.params.instituteId));
 const {
@@ -34,6 +37,16 @@ const {
 } = useLoader((signal) => api.getStudentWorkspace(id.value, signal), {
     scope: useRouteScope('instituteId'),
 });
+
+/** The learning pages, from /me: a link when permitted, a note while the institute has paused them. */
+const learningAllowed = computed(() => auth.hasInstitutePermission(id.value, 'institute.learning.use'));
+const learningPaused = computed(() =>
+    auth.instituteContexts.some(
+        (context) =>
+            context.institute_id.toLowerCase() === id.value.toLowerCase() &&
+            (context.paused_permissions ?? []).includes('institute.learning.use'),
+    ),
+);
 
 onMounted(run);
 </script>
@@ -61,7 +74,6 @@ onMounted(run);
                             <dd>{{ instituteLocation(workspace.institute, t) }}</dd>
                         </div>
                     </dl>
-                    <p class="p-note">{{ t('guardians.student.noAcademic') }}</p>
                 </section>
 
                 <section class="panel-card" aria-labelledby="student-profile">
@@ -107,6 +119,20 @@ onMounted(run);
                             <dd>{{ formatDate(workspace.membership.activated_at) }}</dd>
                         </div>
                     </dl>
+                </section>
+
+                <section v-if="learningAllowed || learningPaused" class="panel-card" aria-labelledby="student-learning">
+                    <h2 id="student-learning" class="panel-card__title">{{ t('learning.workspace.title') }}</h2>
+                    <p v-if="learningAllowed">{{ t('learning.workspace.text') }}</p>
+                    <PanelAlert v-else tone="info" :message="t('learning.workspace.paused')" />
+                    <div v-if="learningAllowed" class="p-actions">
+                        <RouterLink
+                            class="btn btn--brand btn--sm"
+                            data-testid="workspace-learn"
+                            :to="{ name: 'student-learn', params: { instituteId: id } }"
+                            >{{ t('learning.workspace.go') }}</RouterLink
+                        >
+                    </div>
                 </section>
 
                 <StudentAcademicCard

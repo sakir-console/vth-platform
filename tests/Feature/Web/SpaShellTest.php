@@ -94,6 +94,13 @@ it('serves institute registration and the panels as noindex shell pages', functi
     'library lesson' => ['/institute/01jabcdefghjkmnpqrstvwxyz0/library/01jabcdefghjkmnpqrstvwxyz1/lessons/01jabcdefghjkmnpqrstvwxyz2', 'institutePanel'],
     'instructor class curriculum' => ['/instructor/01jabcdefghjkmnpqrstvwxyz0/classes/01jabcdefghjkmnpqrstvwxyz1/curriculum', 'instructorPanel'],
     'instructor class lesson' => ['/instructor/01jabcdefghjkmnpqrstvwxyz0/classes/01jabcdefghjkmnpqrstvwxyz1/lessons/01jabcdefghjkmnpqrstvwxyz2', 'instructorPanel'],
+    'learning home' => ['/student/01jabcdefghjkmnpqrstvwxyz0/learn', 'studentPanel'],
+    'learning progress' => ['/student/01jabcdefghjkmnpqrstvwxyz0/learn/progress', 'studentPanel'],
+    'learning subject' => ['/student/01jabcdefghjkmnpqrstvwxyz0/learn/subjects/01jabcdefghjkmnpqrstvwxyz1', 'studentPanel'],
+    'learning lesson' => ['/student/01jabcdefghjkmnpqrstvwxyz0/learn/subjects/01jabcdefghjkmnpqrstvwxyz1/lessons/01jabcdefghjkmnpqrstvwxyz2', 'studentPanel'],
+    'learning run' => ['/student/01jabcdefghjkmnpqrstvwxyz0/learn/runs/01JABCDEFGHJKMNPQRSTVWXYZ3', 'studentPanel'],
+    'learning remediation' => ['/student/01jabcdefghjkmnpqrstvwxyz0/learn/remediations/01jabcdefghjkmnpqrstvwxyz4', 'studentPanel'],
+    'learning rewards' => ['/student/01jabcdefghjkmnpqrstvwxyz0/learn/rewards', 'studentPanel'],
 ]);
 
 it('answers 404 for panel addresses with malformed record identifiers', function (string $uri) {
@@ -105,6 +112,11 @@ it('answers 404 for panel addresses with malformed record identifiers', function
     '/admin/curricula/123',
     '/admin/content-versions/x/preview',
     '/institute/01jabcdefghjkmnpqrstvwxyz0/library/not-a-ulid',
+    '/student/01jabcdefghjkmnpqrstvwxyz0/learn/runs/not-a-ulid',
+    '/student/01jabcdefghjkmnpqrstvwxyz0/learn/runs/01jabcdefghjkmnpqrstvwxyzu',
+    '/student/01jabcdefghjkmnpqrstvwxyz0/learn/remediations/123',
+    '/student/01jabcdefghjkmnpqrstvwxyz0/learn/subjects/not-a-ulid/lessons/01jabcdefghjkmnpqrstvwxyz2',
+    '/student/not-a-ulid/learn',
 ]);
 
 it('applies the stored theme before first paint', function () {

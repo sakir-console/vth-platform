@@ -25,6 +25,28 @@ trait CommittedTestData
      * @var list<string>
      */
     private const COMMITTED_DATA_TABLES = [
+        // Phase 4 learning, in the reserved erasure order (spec §3.0), then
+        // the slides and check questions of content versions.
+        'learning_badge_awards',
+        'learning_star_events',
+        'learning_remediation_steps',
+        'learning_concept_mastery',
+        'learning_concept_evidence',
+        'learning_confusions',
+        'learning_responses',
+        'learning_run_questions',
+        'learning_runs',
+        'learning_remediations',
+        'learning_profiles',
+        'content_slide_translations',
+        'content_slides',
+        'content_check_item_translations',
+        'content_check_items',
+        'content_check_option_translations',
+        'content_check_options',
+        'content_check_question_concepts',
+        'content_check_question_translations',
+        'content_check_questions',
         // Phase 3 curriculum and content (both source_version_id columns are
         // nulled first, because the versions refer to each other).
         'content_version_events',
