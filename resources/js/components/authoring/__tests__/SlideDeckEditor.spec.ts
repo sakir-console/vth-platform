@@ -84,6 +84,11 @@ async function chooseFiles(wrapper: VueWrapper, selector: string, files: File[])
     await settle();
 }
 
+/** The file name a FileInput shows beside its button (the first id its native input is described by). */
+function chosenName(wrapper: VueWrapper, selector: string): string | null | undefined {
+    return document.getElementById(wrapper.get(selector).attributes('aria-describedby')!.split(' ')[0]!)?.textContent;
+}
+
 function drawingVersion(): ContentVersionDetail {
     return makeContentVersion({
         slides: {
@@ -318,6 +323,8 @@ describe('SlideDeckEditor', () => {
         expect(deck(wrapper, 'drawing').get('[data-testid="slide-import-status"]').text()).toBe(
             '2 picture slides added.',
         );
+        // Done: the field is back to its first state, like the PDF importer; the status line alone says what was added.
+        expect(chosenName(wrapper, '[data-testid="slide-import-images"]')).toBe('No file chosen');
     });
 
     it('opens a .lottie in the browser and uploads its animation as JSON, or shows the server reason', async () => {
@@ -347,6 +354,7 @@ describe('SlideDeckEditor', () => {
         ).toBe('The animation uses expressions, which are not allowed.');
         expect(wrapper.get(input).attributes('aria-invalid')).toBe('true');
         expect(draft.slides.real_life).toHaveLength(0);
+        expect(chosenName(wrapper, input)).toBe('No file chosen');
 
         await chooseFiles(wrapper, input, [new File([await dotLottie('counting')], 'counting.lottie')]);
         const [sent, label] = api.uploadMedia.mock.calls[1]! as [File, string];
@@ -357,6 +365,8 @@ describe('SlideDeckEditor', () => {
         expect(draft.slides.real_life.map((slide) => [slide.type, slide.hold_seconds, slide.still_frame])).toEqual([
             ['lottie', '3', 'last'],
         ]);
+        expect(wrapper.get('[data-testid="slide-import-status"]').text()).toContain('Animation slide added');
+        expect(chosenName(wrapper, input)).toBe('No file chosen');
 
         // Too large before any upload.
         await chooseFiles(wrapper, input, [
@@ -376,12 +386,9 @@ describe('SlideDeckEditor', () => {
             }),
         });
         setContentApi(api);
-        const pdfDocument = {
-            numPages: 40,
-            getPage: vi.fn(async (page: number) => ({ page })),
-            destroy: vi.fn(async () => undefined),
-        };
-        vi.mocked(openPdf).mockResolvedValue({ document: pdfDocument as never, numPages: 40 });
+        const pdfDocument = { numPages: 40, getPage: vi.fn(async (page: number) => ({ page })) };
+        const close = vi.fn(async () => undefined);
+        vi.mocked(openPdf).mockResolvedValue({ document: pdfDocument as never, numPages: 40, close });
         vi.mocked(renderPages).mockImplementation(async (_document, range) =>
             Array.from({ length: range.last - range.first + 1 }, (_, index) => ({
                 page: range.first + index,
@@ -439,6 +446,110 @@ describe('SlideDeckEditor', () => {
             ['image', '8', ''],
         ]);
         expect(deck(wrapper, 'small_steps').findAll('[data-testid="pdf-page"]')).toHaveLength(0);
+
+        // Done: the importer is back to its first state; the menu's status line alone says what it added.
+        const importer = deck(wrapper, 'small_steps').get('[data-testid="pdf-importer"]');
+        expect(importer.get('[data-testid="pdf-status"]').text()).toBe('');
+        expect(importer.text()).not.toContain('added');
+        expect(importer.get('[data-testid="file-name"]').text()).toBe('No file chosen');
+        expect(importer.text()).not.toContain('The PDF has 40 pages');
+        expect(importer.text()).not.toContain('Uploading page');
+        expect(importer.find('[data-testid="pdf-upload"]').exists()).toBe(false);
+        expect(close).toHaveBeenCalled();
+        expect(deck(wrapper, 'small_steps').get('[data-testid="slide-import-status"]').text()).toBe(
+            '5 slides added from the PDF.',
+        );
+    });
+
+    it('resets the PDF importer on cancel and on errors, and a failed upload never adds a page twice', async () => {
+        let calls = 0;
+        const api = fakeContentApi({
+            uploadMedia: vi.fn(async (_sent: File, label: string) => {
+                calls++;
+
+                if (calls === 2) {
+                    throw apiError(500, 'server_error');
+                }
+
+                return makeMediaAsset({ id: fixtureId('PDFPG', calls), label });
+            }),
+        });
+        setContentApi(api);
+        const pdfDocument = { numPages: 3, getPage: vi.fn(async (page: number) => ({ page })) };
+        // Releasing the PDF may take its time; the importer never waits for it.
+        const close = vi.fn(() => new Promise<void>(() => undefined));
+        vi.mocked(openPdf).mockResolvedValue({ document: pdfDocument as never, numPages: 3, close });
+        vi.mocked(renderPages).mockImplementation(async (_document, range) =>
+            Array.from({ length: range.last - range.first + 1 }, (_, index) => ({
+                page: range.first + index,
+                width: 990,
+                height: 1280,
+                blob: new Blob([new Uint8Array([0xff, 0xd8, 0xff])], { type: 'image/jpeg' }),
+            })),
+        );
+        const { wrapper, draft } = mountEditor(
+            makeContentVersion({
+                slides: {
+                    primary: [],
+                    simpler_words: [],
+                    drawing: [],
+                    real_life: [],
+                    small_steps: [makeEditorSlide(1)],
+                },
+            }),
+        );
+        await settle();
+        const importer = () => deck(wrapper, 'small_steps').get('[data-testid="pdf-importer"]');
+        const choosePdf = () =>
+            chooseFiles(wrapper, '[data-testid="slide-import-pdf"]', [
+                file('three.pdf', 'application/pdf', '%PDF-1.4'),
+            ]);
+
+        // Cancel: no pages, no page-count note, no progress line, no file name.
+        await choosePdf();
+        expect(importer().findAll('[data-testid="pdf-page"]')).toHaveLength(3);
+        expect(importer().get('[data-testid="file-name"]').text()).toBe('three.pdf');
+        await importer()
+            .findAll('button')
+            .find((button) => button.text() === 'Cancel')!
+            .trigger('click');
+        await settle();
+        expect(importer().findAll('[data-testid="pdf-page"]')).toHaveLength(0);
+        expect(importer().text()).not.toContain('The PDF has 3 pages');
+        expect(importer().get('[data-testid="pdf-status"]').text()).toBe('');
+        expect(importer().get('[data-testid="file-name"]').text()).toBe('No file chosen');
+        expect(importer().text()).not.toContain('added');
+
+        // An upload that fails on page 2: page 1 is a slide already, pages 2 and 3 stay for another try.
+        await choosePdf();
+        await importer().get('[data-testid="pdf-upload"]').trigger('click');
+        await settle();
+        expect(draft.slides.small_steps).toHaveLength(2);
+        expect(importer().text()).toContain('1 pages were uploaded; then an upload failed');
+        expect(importer().get('[data-testid="pdf-status"]').text()).toBe('');
+        expect(
+            importer()
+                .findAll('[data-testid="pdf-page"]')
+                .map((page) => page.attributes('data-page')),
+        ).toEqual(['2', '3']);
+        await importer().get('[data-testid="pdf-upload"]').trigger('click');
+        await settle();
+        expect(draft.slides.small_steps).toHaveLength(4);
+        expect(deck(wrapper, 'small_steps').get('[data-testid="slide-import-status"]').text()).toBe(
+            '2 slides added from the PDF.',
+        );
+        expect(importer().text()).not.toContain('added');
+        expect(importer().findAll('[data-testid="pdf-page"]')).toHaveLength(0);
+
+        // A PDF that cannot be read: the error stays, everything else is back to the start.
+        vi.mocked(openPdf).mockRejectedValueOnce(Object.assign(new Error('bad'), { name: 'PdfUnreadable' }));
+        await choosePdf();
+        expect(importer().text()).toContain('This PDF cannot be read.');
+        expect(importer().get('[data-testid="pdf-status"]').text()).toBe('');
+        expect(importer().get('[data-testid="file-name"]').text()).toBe('No file chosen');
+        expect(importer().text()).not.toContain('added');
+        expect(importer().find('[data-testid="pdf-upload"]').exists()).toBe(false);
+        wrapper.unmount();
     });
 
     it('keeps a server error on its slide when slides move, and names it in the summary', async () => {

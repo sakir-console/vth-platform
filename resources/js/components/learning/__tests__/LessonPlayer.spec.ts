@@ -22,6 +22,7 @@ import {
     makeRewardDelta,
     makeRunResult,
     makeRunState,
+    REMEDIATION_ID,
     RUN_ID,
 } from '@/test-utils/learning';
 import { mountWithApp } from '@/test-utils/mount';
@@ -31,7 +32,7 @@ import { mountWithApp } from '@/test-utils/mount';
  * and in which mode, lets the test pick a mode as the start card would, and
  * renders the end-card slot.
  */
-const pauses = vi.hoisted(() => ({ count: 0 }));
+const pauses = vi.hoisted(() => ({ count: 0, decks: 0 }));
 
 vi.mock('@/components/slides/SlidePlayer.vue', async () => {
     const { defineComponent, h } = await import('vue');
@@ -42,6 +43,8 @@ vi.mock('@/components/slides/SlidePlayer.vue', async () => {
             props: ['variant', 'lang', 'mode', 'labels'],
             emits: ['update:mode', 'ended'],
             setup(props, { emit, expose, slots }) {
+                // Each deck the player starts is a new instance: count them.
+                pauses.decks++;
                 expose({ pause: () => pauses.count++ });
 
                 return () =>
@@ -128,6 +131,7 @@ describe('LessonPlayer', () => {
     beforeEach(() => {
         vi.stubGlobal('scrollTo', vi.fn());
         pauses.count = 0;
+        pauses.decks = 0;
     });
 
     afterEach(() => {
@@ -161,10 +165,39 @@ describe('LessonPlayer', () => {
         });
         expect(byTestId(wrapper, 'slide-player').attributes('data-variant')).toBe('drawing');
         expect(byTestId(wrapper, 'slide-player').attributes('data-mode')).toBe('manual');
-        expect(wrapper.get('.variant-notice').text()).toBe('এবার আরও সহজ কথায় বলি');
+        expect(wrapper.get('.variant-notice').text()).toBe('এবার অন্যভাবে বলি');
         expect(wrapper.get('.variant-notice').attributes('aria-live')).toBe('polite');
         expect(document.activeElement).toBe(byTestId(wrapper, 'variant-heading').element);
         expect(byTestId(wrapper, 'variant-heading').text()).toBe('ছবি এঁকে');
+    });
+
+    it('starts the deck again at slide 1 when "I didn\'t understand" returns the same explanation', async () => {
+        // A lesson with only its primary explanation: L7 keeps delivering primary (VariantSequence).
+        const api = fakeLearningApi({
+            explainAgain: vi
+                .fn()
+                .mockResolvedValue(
+                    makeConfusionResult({ run: makeRunState(), variant: makeDeliveredVariant('primary') }),
+                ),
+        });
+        setLearningApi(api);
+        const wrapper = mountPlayer(makeLearningRun());
+        await byTestId(wrapper, 'fake-manual').trigger('click');
+        expect(pauses.decks).toBe(1);
+
+        await byTestId(wrapper, 'explain-again').trigger('click');
+        await flushPromises();
+
+        expect(byTestId(wrapper, 'slide-player').attributes('data-variant')).toBe('primary');
+        expect(byTestId(wrapper, 'slide-player').attributes('data-mode')).toBe('manual');
+        expect(pauses.decks).toBe(2);
+        expect(wrapper.get('.variant-notice').text()).toBe('এবার অন্যভাবে বলি');
+
+        // Again, also from the end card's copy of the button.
+        await wrapper.get('.fake-end .learn-explain-bar button').trigger('click');
+        await flushPromises();
+        expect(api.explainAgain).toHaveBeenCalledTimes(2);
+        expect(pauses.decks).toBe(3);
     });
 
     it('offers no help before the first tap, then help alongside a button that stays', async () => {
@@ -273,7 +306,7 @@ describe('LessonPlayer', () => {
         expect(byTestId(wrapper, 'check-question').attributes('data-type')).toBe('number');
     });
 
-    it('shows noStarRepeat for a right answer without a correct_answer award, even when the round wrote completion stars', async () => {
+    it("clears the last answer's feedback once the result is shown: completion stars appear only in the result", async () => {
         setLearningApi(
             fakeLearningApi({
                 answer: vi.fn().mockResolvedValue(
@@ -295,10 +328,13 @@ describe('LessonPlayer', () => {
 
         await chooseAndSubmit(wrapper, 1);
 
-        const celebration = byTestId(wrapper, 'celebration');
-        expect(celebration.text()).toContain('এবার এই প্রশ্নে তারা নেই — নতুন প্রশ্নে তারা পাবে');
-        expect(celebration.text()).not.toContain('তারা!');
         expect(stage(wrapper)).toBe('completed');
+        // No per-question line ("no star for this question") above "+3 stars!".
+        expect(byTestId(wrapper, 'celebration').exists()).toBe(false);
+        expect(byTestId(wrapper, 'answer-feedback').exists()).toBe(false);
+        expect(wrapper.text()).not.toContain('এবার এই প্রশ্নে তারা নেই');
+        expect(byTestId(wrapper, 'run-rewards').text()).toContain('পাঠ শেষ: +৩');
+        expect(document.activeElement).toBe(wrapper.get('#run-result-title').element);
     });
 
     it('shows completion stars and new badges only in the completed view, also after a mistake closes a passed round', async () => {
@@ -330,13 +366,11 @@ describe('LessonPlayer', () => {
         await chooseAndSubmit(wrapper, 0);
 
         expect(stage(wrapper)).toBe('completed');
-        const feedback = byTestId(wrapper, 'answer-feedback');
-        expect(feedback.attributes('role')).toBe('status');
-        expect(feedback.text()).toContain('এখনও হয়নি — চলো কারণটা দেখি');
-        expect(feedback.text()).toContain('সাতটি নয়, আবার গুনে দেখো।');
-        expect(feedback.text()).not.toContain('তারা');
-        expect(feedback.text()).not.toContain('প্রথম পাঠ শেষ');
+        // The mistake's feedback gives way to the result; its reason is in the answer review.
+        expect(byTestId(wrapper, 'answer-feedback').exists()).toBe(false);
+        expect(wrapper.text()).not.toContain('এখনও হয়নি — চলো কারণটা দেখি');
         expect(byTestId(wrapper, 'celebration').exists()).toBe(false);
+        expect(document.activeElement).toBe(wrapper.get('#run-result-title').element);
         // No simpler explanation once the run is complete.
         expect(byTestId(wrapper, 'simpler-after-mistake').exists()).toBe(false);
 
@@ -393,7 +427,7 @@ describe('LessonPlayer', () => {
         expect(stage(wrapper)).toBe('checking');
         expect(byTestId(wrapper, 'lesson-player').attributes('data-substage')).toBe('explain');
         expect(byTestId(wrapper, 'slide-player').attributes('data-variant')).toBe('drawing');
-        expect(wrapper.get('.variant-notice').text()).toBe('এবার আরও সহজ কথায় বলি');
+        expect(wrapper.get('.variant-notice').text()).toBe('এবার অন্যভাবে বলি');
         expect(document.activeElement).toBe(byTestId(wrapper, 'variant-heading').element);
 
         await byTestId(wrapper, 'back-to-questions').trigger('click');
@@ -556,6 +590,18 @@ describe('LessonPlayer', () => {
         expect(wrapper.find(`a[href="${base}/subjects/${LEARNING_CLASS_SUBJECT_ID}"]`).exists()).toBe(true);
     });
 
+    it('names a walk run’s concept as what the walk is on now, never as an earlier step (it may be the root)', () => {
+        setLearningApi(fakeLearningApi());
+        const wrapper = mountPlayer(
+            makeLearningRun({ remediation_id: REMEDIATION_ID, focus_concept: makeConceptRef() }),
+        );
+
+        const banner = wrapper.get('.lesson-player__banner');
+        expect(banner.text()).toBe('আগের ধাপে ফিরে দেখা · এখন: গুণ');
+        expect(banner.text()).not.toContain('আগের ধাপ: গুণ');
+        expect(banner.get('a').attributes('href')).toBe(`${base}/remediations/${REMEDIATION_ID}`);
+    });
+
     describe('pending writes', () => {
         it('sends one confusion for a double click and disables the controls until the answer arrives', async () => {
             const pending = deferred<ReturnType<typeof makeConfusionResult>>();
@@ -617,6 +663,55 @@ describe('LessonPlayer', () => {
             );
             await flushPromises();
             expect(byTestId(wrapper, 'celebration').exists()).toBe(true);
+        });
+
+        it('sends a changed answer under a new key after a lost reply, and a retry of the same answer under the old one', async () => {
+            const api = fakeLearningApi({
+                answer: vi
+                    .fn()
+                    .mockRejectedValueOnce(apiError(0, 'client.network_error'))
+                    .mockRejectedValueOnce(apiError(0, 'client.network_error'))
+                    .mockResolvedValueOnce(
+                        makeAnswerResult({
+                            question: answered(true),
+                            run: makeRunState({ status: 'checking', rounds_used: 1, round: round(1) }),
+                        }),
+                    ),
+            });
+            setLearningApi(api);
+            const wrapper = mountPlayer(checkingRun());
+
+            await chooseAndSubmit(wrapper, 1);
+            expect(wrapper.find('[role="alert"]').exists()).toBe(true);
+            await chooseAndSubmit(wrapper, 1);
+            await chooseAndSubmit(wrapper, 0);
+
+            const keys = api.answer.mock.calls.map((call) => call[2].request_key);
+            expect(api.answer.mock.calls.map((call) => call[2].option_key)).toEqual([2, 2, 1]);
+            expect(keys[1]).toBe(keys[0]);
+            expect(keys[2]).not.toBe(keys[0]);
+            expect(byTestId(wrapper, 'celebration').exists()).toBe(true);
+        });
+
+        it('reloads the run after 422 key_reused instead of refusing every later submit', async () => {
+            const recorded = makeLearningRun({ status: 'checking', rounds_used: 1, round: round(1) });
+            const api = fakeLearningApi({
+                answer: vi.fn().mockRejectedValue(apiError(422, 'learning.key_reused')),
+                run: vi.fn().mockResolvedValue(recorded),
+            });
+            setLearningApi(api);
+            const wrapper = mountPlayer(checkingRun());
+            expect(byTestId(wrapper, 'check-question').attributes('data-type')).toBe('choice');
+
+            await chooseAndSubmit(wrapper, 1);
+
+            expect(api.run).toHaveBeenCalledTimes(1);
+            expect(wrapper.find('[role="alert"]').exists()).toBe(false);
+            expect(wrapper.get('.lesson-player__note').text()).toBe(
+                'কিছু একটা গোলমাল হয়েছিল, তাই আবার মিলিয়ে দেখেছি। এখান থেকে চালিয়ে যাও।',
+            );
+            // The recorded answer closed question 1: the child carries on with question 2.
+            expect(wrapper.get('.learn-round__counter').text()).toBe('প্রশ্ন ২ / ৩');
         });
 
         it('reloads the run once after a 409 invalid_step and explains gently in a status region', async () => {

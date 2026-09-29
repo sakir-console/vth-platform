@@ -19,7 +19,7 @@
             "classLine": "{class}, section {section} · {session}",
             "continueHeading": "Where you stopped",
             "continue": "Carry on",
-            "walk": "Going over earlier steps for: {concept}",
+            "walk": "Going over the earlier steps that make “{concept}” easier",
             "walkNext": "Next step: {concept}",
             "walkContinue": "Carry on",
             "refreshersHeading": "Today's refreshers",
@@ -63,10 +63,10 @@
                 "real_life": "With an everyday example",
                 "small_steps": "In small steps"
             },
-            "newExplanation": "Let me say it more simply",
+            "newExplanation": "Here it is another way",
             "reExplained": "Let's look at it another way",
             "explanationAgain": "Show the explanation again",
-            "walkBanner": "Earlier step: {concept}",
+            "walkBanner": "Going back a step · now: {concept}",
             "checkOnly": "Let's see how much you remember about {concept}",
             "withdrawn": "This lesson has been taken down. Choose another lesson from the subject page.",
             "closed": {
@@ -140,6 +140,7 @@
             "streakRest": "On a rest day your run of days keeps going",
             "studiedToday": "You learnt today",
             "newStart": "Start a new run of days today",
+            "firstStart": "Make today your first day of learning!",
             "day": {
                 "studied": "Learnt",
                 "rest": "Rest day",
@@ -210,13 +211,14 @@
             "explanation": "Why",
             "itemRight": "Right",
             "itemNotYet": "Not yet",
-            "pair": "Pair"
+            "pair": "Pair",
+            "dotsAfterRefresher": "The dots grow after tomorrow's short refresher"
         },
         "next": {
             "heading": "What next?",
             "nextLesson": "Next lesson: {title}",
             "startNextLesson": "Start the next lesson",
-            "foundationOffer": "Let's first go over an earlier step: {concept}",
+            "foundationOffer": "Let's find which earlier step makes “{concept}” easier",
             "startFoundation": "Let's go back a step",
             "continueRemediation": "Your earlier-step practice is still going.",
             "toRemediation": "Back to the earlier steps",
@@ -331,7 +333,7 @@
             "runUnavailable": "This lesson is no longer open. Please start it again.",
             "runInvalidStep": "This page was a little out of date, so here it is again.",
             "questionAnswered": "This question was already answered, so here is the page again.",
-            "keyReused": "Something got mixed up. Please try again.",
+            "keyReused": "Something got mixed up, so we checked again. Carry on from here.",
             "noMaterial": "There are no questions or lessons for this yet.",
             "reviewNotDue": "This refresher is for later.",
             "remediationNotNeeded": "There is no need to go back a step right now.",

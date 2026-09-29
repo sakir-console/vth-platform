@@ -54,10 +54,10 @@ export interface PdfPage {
     getTextContent(): Promise<{ items: unknown[] }>;
     cleanup?(): void;
 }
+/** pdf.js 6 has no `PDFDocumentProxy.destroy()`: a document is released through its loading task (`OpenedPdf.close`). */
 export interface PdfDocument {
     numPages: number;
     getPage(pageNumber: number): Promise<PdfPage>;
-    destroy(): Promise<void>;
 }
 export interface PdfLoadingTask {
     promise: Promise<PdfDocument>;
@@ -111,6 +111,8 @@ export async function loadPdfjs(): Promise<PdfjsApi> {
 export interface OpenedPdf {
     document: PdfDocument;
     numPages: number;
+    /** Releases the document and its worker (the loading task's `destroy()`); never rejects. */
+    close(): Promise<void>;
 }
 
 /** Opens a PDF of at most 20 MB; its page count is read before anything is rendered. */
@@ -134,8 +136,15 @@ export async function openPdf(
 
     try {
         const document = await task.promise;
+        const close = async (): Promise<void> => {
+            try {
+                await task.destroy();
+            } catch {
+                // Already released.
+            }
+        };
 
-        return { document, numPages: document.numPages };
+        return { document, numPages: document.numPages, close };
     } catch {
         throw new PdfDeckError(passwordAsked ? 'PdfEncrypted' : 'PdfUnreadable');
     }

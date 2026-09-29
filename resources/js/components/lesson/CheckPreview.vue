@@ -87,17 +87,28 @@ const numberText = (value: number | null, lang: Locale) =>
                 <div v-if="question.type === 'match'" class="check-preview__answer">
                     <p class="check-preview__label">{{ t('lessons.checks.pairs') }}</p>
                     <ul class="check-preview__pairs" :lang="lang">
-                        <li v-for="item in question.items" :key="item.id">
-                            <span>{{ item.text }}</span>
+                        <li
+                            v-for="item in question.items"
+                            :key="item.id"
+                            class="check-preview__pair"
+                            data-testid="check-preview-pair"
+                        >
+                            <span class="check-preview__pair-line">
+                                <span>{{ item.text }}</span>
+                                <span
+                                    class="check-preview__arrow"
+                                    role="img"
+                                    :aria-label="t('lessons.checks.matches')"
+                                    :lang="locale"
+                                    >{{ ' ↔ ' }}</span
+                                >
+                                <span>{{ item.match_text }}</span>
+                            </span>
                             <span
-                                class="check-preview__arrow"
-                                role="img"
-                                :aria-label="t('lessons.checks.matches')"
-                                :lang="locale"
-                                >{{ ' ↔ ' }}</span
+                                v-if="item.feedback"
+                                class="check-preview__feedback lesson-text"
+                                data-testid="check-preview-pair-note"
                             >
-                            <span>{{ item.match_text }}</span>
-                            <span v-if="item.feedback" class="check-preview__feedback lesson-text">
                                 <span class="check-preview__label" :lang="locale">{{
                                     `${t('lessons.checks.pairFeedback')}: `
                                 }}</span>
@@ -109,8 +120,18 @@ const numberText = (value: number | null, lang: Locale) =>
 
                 <div v-if="question.type === 'order'" class="check-preview__answer">
                     <p class="check-preview__label">{{ t('lessons.checks.order') }}</p>
-                    <ol class="check-preview__order" :lang="lang">
-                        <li v-for="item in question.items" :key="item.id">{{ item.text }}</li>
+                    <ol class="check-preview__order">
+                        <li
+                            v-for="(item, index) in question.items"
+                            :key="item.id"
+                            class="check-preview__step"
+                            data-testid="check-preview-step"
+                        >
+                            <span class="check-preview__step-no" aria-hidden="true">{{
+                                formatInteger(index + 1)
+                            }}</span>
+                            <span class="check-preview__step-text" :lang="lang">{{ item.text }}</span>
+                        </li>
                     </ol>
                 </div>
 

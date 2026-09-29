@@ -54,6 +54,8 @@ describe('learning utilities', () => {
     it('treats only refusals of an out-of-date screen as stale', () => {
         expect(isStaleLearnerWrite(error(409, 'learning_run.invalid_step'))).toBe(true);
         expect(isStaleLearnerWrite(error(409, 'learning_run.question_answered'))).toBe(true);
+        // A reused key can never succeed under that key again: the record is reloaded instead.
+        expect(isStaleLearnerWrite(error(422, 'learning.key_reused'))).toBe(true);
         expect(isStaleLearnerWrite(error(409, 'learning.no_material'))).toBe(false);
         expect(isStaleLearnerWrite(error(0, CLIENT_ERROR_CODES.network))).toBe(false);
     });

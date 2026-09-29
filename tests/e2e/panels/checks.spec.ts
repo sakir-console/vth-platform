@@ -327,8 +327,20 @@ test.describe('Phase 4 check questions and mini-games (full stack)', () => {
         await expect(pairs.nth(1)).toContainText('blue');
         await expect(pairs.nth(1)).toContainText('নীল');
         await expect(pairs.nth(1)).toContainText(MATCH.pairs[1]!.feedback!);
-        // The correct order.
-        await expect(questions.nth(3).locator('.check-preview__order li')).toHaveText(ORDER.items);
+        // The note is its own labelled line under the pair, never run into the pair's text.
+        const note = pairs.nth(1).getByTestId('check-preview-pair-note');
+        await expect(note).toHaveText(`পর্যালোচনার টীকা: ${MATCH.pairs[1]!.feedback!}`);
+        await expect(pairs.nth(1).locator('.check-preview__pair-line')).not.toContainText(MATCH.pairs[1]!.feedback!);
+        const line = await pairs.nth(1).locator('.check-preview__pair-line').boundingBox();
+        expect((await note.boundingBox())!.y, 'the note starts below the pair').toBeGreaterThanOrEqual(
+            line!.y + line!.height - 0.5,
+        );
+        // The correct order: numbered cards, like the pairs above.
+        const steps = questions.nth(3).getByTestId('check-preview-step');
+        await expect(steps.locator('.check-preview__step-text')).toHaveText(ORDER.items);
+        await expect(steps.locator('.check-preview__step-no')).toHaveText(
+            ORDER.items.map((_, index) => '১২৩৪৫৬৭৮'[index]!),
+        );
         // The sentence with the right tile in its gap.
         await expect(questions.nth(4).locator('.check-preview__gap')).toContainText(BLANK.tiles[0]!.text);
         await expect(page.getByTestId('review-checklist')).toContainText('প্রকাশের আগে মিলিয়ে দেখুন');

@@ -50,9 +50,10 @@ describe('NextStepCard', () => {
                 next: { type: 'foundation_offer', class_subject_id: LEARNING_CLASS_SUBJECT_ID, concept },
             },
         });
-        const push = vi.spyOn(router, 'push');
+        // Stubbed: a real navigation would load the walk page after this test has ended.
+        const push = vi.spyOn(router, 'push').mockResolvedValue(undefined);
 
-        expect(wrapper.text()).toContain('চলো আগে একটা আগের ধাপ ঝালিয়ে নিই: নামতা');
+        expect(wrapper.text()).toContain('চলো দেখি “নামতা”-এর আগের কোন ধাপটা ঝালিয়ে নিলে সহজ হবে');
         await wrapper.get('button').trigger('click');
         await flushPromises();
 

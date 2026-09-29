@@ -17,6 +17,27 @@ this file does not repeat them. It contains no secrets.
   (guardian-led enrolment and student/guardian panels), **1D-D** (institute
   feature control and Instructor delegation) and **1E** (five-panel usability).
   Do not start the next phase until the owner approves it.
+- **Phase 4 — learning, gamified slides and rewards: built and reviewed
+  (HEAD `2ee4f67` plus the review fixes), awaiting the owner's approval and
+  the migration checkpoint.** Students learn their own class's placed lessons
+  as slides that play by themselves or at the child's pace (pre-made picture,
+  Lottie and PDF-converted decks, or decks generated from the blocks), answer
+  server-graded mini-games (`choice`, `number`, `match`, `order`, `blank`),
+  get "I didn't understand" and a simpler explanation after a mistake, build
+  mastery from append-only evidence (later-day confirmation), get next-day
+  refreshers and an offered foundation walk, and earn stars, 11 badges and a
+  day streak with a Friday rest day. Guardians get one simple card; staff see
+  no learner data; there is no leaderboard. New `Learning` module, Content
+  additions (check questions, slides, Lottie media with a strict validator),
+  feature `learning` **off by default**, permission `institute.learning.use`,
+  16 learner endpoints (L1–L16), 9 error codes, 7 learner pages, and the two
+  owner-approved packages `lottie-web` 5.13.0 (light build, lazy) and
+  `pdfjs-dist` 6.3.289 (Studio only, lazy). Decisions D-149…D-198
+  (D-177…D-184 are owner decisions). 27 migrations that have run **only on
+  `vth_platform_test`** (`database-safety.md`, "Phase 4 migration
+  checkpoint"). Details in `architecture.md` "Learning, gamified slides and
+  rewards (Phase 4)". The Phase 3 migration checkpoint must run before the
+  Phase 4 one.
 - **Phase 3 — curriculum and content: implemented (HEAD `a359b76` plus the
   review fixes), awaiting the owner's approval and the migration checkpoint.**
   Started on the owner's instruction of 2026-09-26, which waived Phase 2
@@ -155,12 +176,15 @@ this file does not repeat them. It contains no secrets.
 - [`architecture.md`](architecture.md) — authentication, access control,
   institute registration, instructor and student/guardian onboarding,
   academic structure, curriculum and content (lock order, locking reads,
-  runtime requirements), documents, audit, bootstrap, schedule
+  runtime requirements), learning, gamified slides and rewards (runs,
+  grading, mastery, walks, the player, Lottie validation, privacy, learner
+  lock order), documents, audit, bootstrap, schedule
 - [`api-conventions.md`](api-conventions.md) — endpoints, abilities, error codes
-- [`decisions.md`](decisions.md) — owner answers and decisions (D-001…D-148, open items)
+  (Phase 4: L1–L16, changed Phase 3 endpoints, learner idempotency)
+- [`decisions.md`](decisions.md) — owner answers and decisions (D-001…D-198, open items)
 - [`database-safety.md`](database-safety.md) — rules, migration protocol,
-  Phase 1D-B, 1D-C, 1D-D, Phase 2 and Phase 3 migrations, the Phase 3
-  checkpoint, fix-forward recovery, `CommittedTestData`
+  Phase 1D-B, 1D-C, 1D-D, Phase 2, Phase 3 and Phase 4 migrations, the Phase 3
+  and Phase 4 checkpoints, fix-forward recovery, `CommittedTestData`
 - [`localization.md`](localization.md), [`design-migration.md`](design-migration.md),
   [`english-copy-review.md`](english-copy-review.md)
 - Master product specification: not in the repository; the owner's phase
@@ -198,19 +222,54 @@ this file does not repeat them. It contains no secrets.
   the owner's checkpoint (`database-safety.md`: backup, `migrate:status`,
   `--pretend` review, approval, read-only verification to 64 run and catalog
   7/48/52). Until then, exercise Phase 3 only against `vth_platform_test`.
+- **Phase 4 (27 migrations: 20 learning, check-question and slide tables, four
+  additive unique indexes on `student_enrollments`, `class_subjects`,
+  `curricula` and `content_blocks`, the feature CHECK widened to v4 for
+  `learning`, `media_assets` widened for Lottie, and the `institute.learning.use`
+  catalog rows) has not run on `vth_platform` either.** Its checkpoint comes
+  strictly **after** the Phase 3 checkpoint (`database-safety.md`: backup,
+  `migrate:status` with 64 run and 27 pending, `--pretend` review, approval,
+  read-only verification to 91 run and catalog 7/49/53), and its exit
+  criteria are the owner's answers on where `learning` is enabled first and
+  on learner-data retention. `learning` defaults off, so no learner data can be
+  collected until a Global Admin enables it.
 - The owner has real Global Admin, Institute Admin and instructor data from
   manual testing. **Do not assume the database is empty**; row counts are
   unknown. Never record or print credentials.
 - `vth_platform_test`: test data only (Pest and Playwright). Pest's schema
   tests and Playwright's setup (`migrate` with `DB_DATABASE=vth_platform_test`)
-  exercise all 64 migrations. Note: `migrate:status --env=testing` reports
+  exercise all 91 migrations. Note: `migrate:status --env=testing` reports
   `vth_platform`, not the test database, so do not use it to check the test
   schema.
 - Never against `vth_platform`: `migrate:fresh`, `migrate:refresh`,
   `migrate:reset`, `migrate:rollback`, `db:wipe`, seeders, test-account
   commands. If a migration fails part-way, stop and propose a fix-forward repair.
 
-## Latest automated results (Phase 3, after the review fixes)
+## Latest automated results (Phase 4, after the review fixes)
+
+Pest **2400 passed** (full suite, against `vth_platform_test`; schema,
+authorization matrix, answer-leak, append-only, evidence, mastery replay,
+walk replay, rewards, streaks, a seeded fuzz of the Lottie validator and
+concurrency cases committed on a second connection) · Vitest **610 passed**
+(including the learner tone word list, the package-import source scan, the
+slide playback state machine with fake timers, the games, the `.lottie` reader
+and the PDF importer against injected fakes) · type-check, Pint and Prettier
+clean · `npm run build` done · Playwright `panels` Phase 4 specs
+(`tests/e2e/panels/checks.spec.ts`, `decks.spec.ts`, `learning.spec.ts`,
+`--grep "Phase 4"`) **22/22 passed (setup included), twice in a row**, with
+axe on every captured state, the build-manifest isolation check (no pdf.js on
+student pages, lottie only as a dynamic chunk) and a request log proving the
+learner flow fetched the lottie chunk only from the first Lottie slide and
+never pdf.js; the Phase 2, Phase 3 and guardian-onboarding `panels` specs
+were rerun after the changes (30 passed, setup included). **64 screenshots**
+(32 views, each at 1440 and 375 px) with an index at
+`storage/playwright/screenshots/phase-4/index.html` (gitignored).
+
+Review: an independent review of Phase 4 raised 9 findings; **6 were
+confirmed and fixed**, the other 3 were not confirmed. The full `e2e`/parity
+matrix was not rerun (no homepage or login change).
+
+## Earlier: Phase 3 (after the review fixes)
 
 Pest **1530 passed** (full suite, 11647 assertions, against
 `vth_platform_test`), including new tests that commit the competing change on a
@@ -339,6 +398,36 @@ reviewed).
 
 ## Open items
 
+- **Phase 4 migrations pending** on `vth_platform` (27), after the Phase 3
+  checkpoint (24), which must come first; `learning` stays off on
+  `vth_platform` until the owner answers where and when it is enabled (Q3)
+  and how long learner history is kept (Q9) — both are exit criteria of the
+  Phase 4 checkpoint (D-149).
+- Phase 4 owner questions (full list in `decisions.md` open items): the star
+  amounts and 11 badges, the Friday rest day, the `config/vth.php` learning thresholds as pilot
+  values, whether guardians see stars and badges, an institute switch to hide
+  rewards, slide, Lottie and PDF limits for low-data families, per-language
+  slide pictures, recalled revealed answers confirming `mastered`, mastery
+  global per child or per institute, a minimal instructor "needs help" flag
+  before Phase 5, and an owner review of the Bangla child-facing copy.
+- Phase 4 accepted limits: content is the bottleneck (mastery, refreshers and
+  walks move only when lessons carry tagged questions); learner history grows
+  with every tap until a retention rule exists (bounded by the per-day write
+  cap); the guardian card and future staff views fold one institute's evidence,
+  so after a transfer they can differ from the child's own global view; PDFs
+  with JPX/JBIG2 pictures or unembedded fonts may render incompletely in the
+  Studio (no wasm decoders or font files are served); the Lottie flashing rule
+  is conservative and reviewers still check what it cannot see (the preview's
+  reviewer checklist); a stored PDF deck adds one picture per page and stored
+  media are still never removed.
+- Deferred to Phase 5: the question bank, misconceptions, assessments, new
+  question types (fractions, images, audio prompts), 5-minute practice and
+  spaced reviews beyond the next day, teacher and Institute Admin learner
+  views scoped by assignment, questions in the coverage view and the library,
+  and weekly voice summaries. Later: offline packages, a sibling switcher,
+  remembered play mode and other per-child preferences, video, Lottie text and
+  pictures, streak freezes, and learner-data export and erasure (the erasure
+  order is fixed). A class leaderboard is never built (D-181).
 - Phase 3 polish (done after `8837e89`): the concept coverage column was
   mislabelled, not miscounted — it lists lessons made for the concept (spec
   §5.9), so it is now "এই ধারণার জন্য আলাদা পাঠ" with an explanatory note;
@@ -397,17 +486,24 @@ reviewed).
 
 ## Next
 
-1. Owner review and approval of Phase 3 (curriculum and content), including
-   the provisional decisions D-121…D-148 and the open questions in
-   `decisions.md`. Do not start Phase 4 (learning) until the owner approves
-   Phase 3 and briefs it; Phase 4 must first settle how mastery works before
-   Phase 5 questions exist.
-2. The Phase 3 migration checkpoint on `vth_platform`, only with the owner's
-   approval and a fresh backup (`database-safety.md`), then the deployment
-   settings for media (`memory_limit` ≥ 256M on uploads, web-server body caps,
-   one `VTH_CONTENT_MEDIA_ROOT` per environment).
-3. Owner manual testing and acceptance of Phase 2.
-4. (Done) The intermittent `/account` overflow at 375px is fixed; see Open items.
+1. Owner review and approval of Phase 4 (learning, gamified slides and
+   rewards): the provisional decisions D-149…D-198 (D-177…D-184 are already
+   owner decisions), the open questions in `decisions.md`, the Bangla
+   child-facing copy and the 64 screenshots in
+   `storage/playwright/screenshots/phase-4/index.html`. Commit the review
+   fixes first if they are not yet committed.
+2. Owner review and approval of Phase 3 (curriculum and content), including
+   D-121…D-148 and its open questions, if not already given.
+3. The Phase 3 migration checkpoint on `vth_platform` (24 migrations), only
+   with the owner's approval and a fresh backup (`database-safety.md`), then
+   the deployment settings for media (`memory_limit` ≥ 256M on uploads,
+   web-server body caps, one `VTH_CONTENT_MEDIA_ROOT` per environment).
+4. Then the Phase 4 migration checkpoint (27 migrations), with a fresh backup,
+   and the owner's recorded answers on enabling `learning` (Q3) and retention
+   (Q9) before any institute enables it.
+5. Phase 5 (assessment and analytics) only after the owner approves Phase 4
+   and briefs Phase 5. Do not start it before then.
+6. Owner manual testing and acceptance of Phase 2.
 
 ## Working rules
 

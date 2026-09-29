@@ -424,6 +424,109 @@ Notes and risks:
    `--pretend` creates the `migrations` table itself.
 7. `php artisan migrate` only after every check passed.
 
+## Phase 4 migrations
+
+Twenty-seven new migrations (prefix `2026_09_29_1000NN_`, one table or one
+change per migration): **20 new tables** (9 Content, 11 Learning), 4 additive
+unique indexes on existing tables, 1 feature-CHECK replacement, 1
+catalog-data migration and 1 widening of `media_assets`. They run on
+`vth_platform_test` in every Pest and Playwright run. **They have NOT run on
+`vth_platform`.** They reference Phase 3 tables, so they wait for their own
+owner checkpoint, strictly **after** the Phase 3 checkpoint (below); until
+then they may still be corrected in place, and after they run they are
+fix-forward only.
+
+| NN | Migration | Creates or changes |
+| --- | --- | --- |
+| 01 | `add_learning_scope_unique_to_student_enrollments` | **existing table (Phase 2, holds real data on `vth_platform`)**: unique `student_enrollments_learning_scope_unique` (id, student_user_id, institute_id, academic_session_id, session_class_id); index only, a superset of the primary key, so it cannot fail on existing rows |
+| 02 | `add_learning_scope_unique_to_class_subjects` | **existing table (Phase 2, real data)**: unique `class_subjects_learning_scope_unique` (id, session_class_id, academic_session_id, institute_id, academic_level_id, subject_id); index only |
+| 03 | `add_offering_scope_unique_to_curricula` | **existing table (Phase 3)**: unique `curricula_offering_scope_unique` (id, academic_level_id, subject_id); index only |
+| 04 | `add_variant_scope_unique_to_content_blocks` | **existing table (Phase 3)**: unique `content_blocks_variant_scope_unique` (content_version_id, lineage_id, variant), a superset of `content_blocks_lineage_unique`; index only |
+| 05 | `create_content_check_questions_table` | check questions of a lesson version (type, position, number answer, lineage; scope uniques targeted by learner FKs) |
+| 06 | `create_content_check_question_translations_table` | prompt, explanation and hint per locale |
+| 07 | `create_content_check_question_concepts_table` | the question's one concept, FK to the lesson's `content_version_concepts` |
+| 08 | `create_content_check_options_table` | options and word tiles of `choice` and `blank` questions (`is_correct`, generated unique: at most one correct option) |
+| 09 | `create_content_check_option_translations_table` | option text and feedback per locale |
+| 10 | `create_learning_profiles_table` | one serialisation row per student |
+| 11 | `create_learning_remediations_table` | foundation walks (scope FKs, generated unique: one active walk per student and subject) |
+| 12 | `create_learning_runs_table` | runs (scope and content FKs, generated `open_target` unique: one open run per student and target) |
+| 13 | `create_learning_run_questions_table` | questions drawn into a round (insert-only) |
+| 14 | `create_learning_responses_table` | append-only answers (option FK proves correctness; `is_evidence`) |
+| 15 | `create_learning_confusions_table` | append-only "I didn't understand" and automatic re-explanations |
+| 16 | `create_learning_concept_evidence_table` | append-only mastery evidence, one row per run, round and concept |
+| 17 | `create_learning_concept_mastery_table` | the mastery projection (a fold of the evidence) |
+| 18 | `create_learning_remediation_steps_table` | append-only walk steps |
+| 19 | `widen_institute_feature_states_feature_check_for_learning` | **existing table**: one `ALTER TABLE` that adds `institute_feature_states_feature_key_v4_check` (the five existing keys plus `learning`) and drops `…_v3_check`, wider first (D-115 pattern) |
+| 20 | `insert_learning_access_catalog` | rows only: permission `institute.learning.use` (scope institute) and the link `student → institute.learning.use`. Idempotent; `down()` removes only its own rows |
+| 21 | `widen_media_assets_for_lottie` | **existing table (Phase 3)**: one `ALTER TABLE` that adds the nullable column `duration_ms`, adds `media_assets_kind_v2_check`, `media_assets_type_v2_check`, `media_assets_dimensions_v2_check` and `media_assets_duration_check`, and drops `media_assets_kind_check`, `media_assets_type_check` and `media_assets_dimensions_check` (wider first). No column type changes: the new kind `lottie` fits `kind varchar(8)` |
+| 22 | `create_content_check_items_table` | pairs of `match` and items of `order` questions |
+| 23 | `create_content_check_item_translations_table` | item text, match text and pair feedback per locale |
+| 24 | `create_content_slides_table` | pre-made slides per variant (type, position, hold, Lottie loop and still frame) |
+| 25 | `create_content_slide_translations_table` | per-language visual, alt text, caption, narration and transcript (FKs to `media_assets` with kind scope) |
+| 26 | `create_learning_star_events_table` | the append-only star ledger (one award per student, reason and reference) |
+| 27 | `create_learning_badge_awards_table` | append-only badges (each once; topic badges FK to a real topic lineage) |
+
+Notes and risks:
+
+- **Existing tables touched:** `student_enrollments`, `class_subjects`,
+  `curricula` and `content_blocks` (one additive unique index each, M01–M04),
+  `institute_feature_states` (feature CHECK v3 → v4, M19), the catalog rows
+  (M20) and `media_assets` (one nullable column, three CHECK replacements and
+  one new CHECK, M21). No existing column, row or constraint meaning changes
+  for existing rows, and nothing is backfilled.
+- **Metadata locks.** M01 and M02 alter Phase 2 tables that hold real data on
+  `vth_platform`, M19 alters `institute_feature_states`, and M21 alters
+  `media_assets` (which holds real media once the Phase 3 checkpoint has run)
+  and validates every existing row against the new CHECKs. Each statement
+  takes a metadata lock and waits behind any open transaction or long query on
+  that table, however few rows it holds (Phase 2 measured 73–78 ms for small
+  tables): run them when the application is quiet.
+- **Partial apply.** Each create migration issues several DDL statements
+  (table, then indexes, CHECKs and foreign keys) and MySQL commits DDL
+  implicitly, so a failure can leave one migration half applied. M21 is a
+  single `ALTER TABLE` that MySQL 8.4 applies atomically. Recovery is
+  fix-forward (inspect what exists, then a new migration); never roll back,
+  drop or recreate a real table.
+- `down()` of M01–M04 fails while a Phase 4 foreign key uses its index;
+  `down()` of M19 fails while a `learning` feature row exists; `down()` of M21
+  fails while a `lottie` row exists. None is ever run on `vth_platform`.
+- After the run the catalog has **7 roles, 49 permissions (platform 16,
+  institute 31, account 2) and 53 links** (student 2). No learner, question,
+  slide or reward rows are created, and `learning` resolves as **disabled** by
+  default, so every Student keeps `institute.learning.use` paused until a
+  Global Admin enables the feature for an institute (D-156).
+- New MySQL usage beyond Phase 3: `regexp_like` CHECKs (request keys, star
+  references, answer arrangements) and `timestamp(6)` learner times. The schema
+  tests prove each on MySQL 8.4.3.
+
+### Phase 4 migration checkpoint (for the owner)
+
+The **Phase 3 checkpoint comes first** (its 24 migrations, to 64 run and
+catalog 7/48/52). Only then:
+
+1. Code committed; working tree clean; resolved database confirmed as
+   `vth_platform` by name, without printing credentials.
+2. A fresh backup of `vth_platform` taken by the owner.
+3. `php artisan migrate:status`: the 64 earlier migrations run and exactly
+   these 27 pending.
+4. `php artisan migrate --pretend` reviewed statement by statement (the 20
+   tables with their indexes, CHECKs and foreign keys, the four unique indexes,
+   the `institute_feature_states` CHECK replacement, the `media_assets`
+   `ALTER TABLE` and the catalog inserts).
+5. A read-only baseline of row counts and per-table content hashes.
+6. Owner approval, then `php artisan migrate` when the application is quiet
+   (never `--force` against a shared database).
+7. Read-only verification: 91 run, 0 pending; the 20 new tables empty with
+   their generated columns, uniques, CHECKs and foreign keys; the four new
+   unique indexes present beside the keys they extend; the v4 feature CHECK
+   present and v3 gone; `media_assets.duration_ms` and the four new CHECKs
+   present and the three old ones gone; catalog 7/49/53; all other tables
+   unchanged by content hash except `migrations`, `permissions` and
+   `role_permissions`.
+8. **Exit criteria (D-149):** the owner's recorded answers on where and when
+   `learning` is enabled (Q3) and on learner-data retention (Q9). No institute
+   enables `learning` on `vth_platform` before both exist.
+
 ## Destructive operation guard
 
 `App\Support\Database\DestructiveDatabaseGuard` permits destructive operations

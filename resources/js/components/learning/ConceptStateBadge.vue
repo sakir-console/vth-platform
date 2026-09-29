@@ -2,7 +2,9 @@
 /**
  * A concept's mastery state as text with a row of 0–3 filled dots (C42):
  * dots, never stars, because stars mean rewards only. The dots are
- * decorative; the text names the state.
+ * decorative; the text names the state. `struggling` shares one dot with
+ * `learning`, so its open dots are drawn as dotted rings (learning.css) and
+ * the two differ in shape as well as in words.
  */
 import '@css/panel/learning.css';
 

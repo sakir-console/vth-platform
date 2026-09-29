@@ -71,6 +71,8 @@ final class LearningHomePresenter
                 'class_subject_id' => $classSubject->id,
                 'subject' => $overview['subject'],
                 'curriculum' => LibraryPresenter::rowCurriculum($overview['curriculum'], $overview['current'], $locale, $this->placement),
+                // The placed contents of kind `lesson` (never a refresher): the count lessons_finished is out of, as on L3.
+                'lessons_placed' => count($overview['lessons']),
                 'lessons_finished' => $overview['lessons_finished'],
                 'concepts' => $overview['counts'],
             ];

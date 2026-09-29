@@ -33,7 +33,7 @@ it('answers the exact LearningHome shape with every list filled', function () {
         'today',
         'current_class' => ['enrollment_id', 'session' => ['id', 'name'], 'level' => ['id', 'key', 'level_number', 'name', 'name_en'], 'section' => ['id', 'name']],
         'continue_run' => ['id', 'kind', 'class_subject_id', 'subject' => P4_SUBJECT, 'content_id', 'title', 'lang', 'focus_concept', 'last_activity_at'],
-        'subjects' => ['*' => ['class_subject_id', 'subject' => P4_SUBJECT, 'curriculum', 'lessons_finished', 'concepts' => ['not_started', 'learning', 'provisional', 'mastered', 'struggling']]],
+        'subjects' => ['*' => ['class_subject_id', 'subject' => P4_SUBJECT, 'curriculum', 'lessons_placed', 'lessons_finished', 'concepts' => ['not_started', 'learning', 'provisional', 'mastered', 'struggling']]],
         'refreshers_due' => ['*' => ['class_subject_id', 'subject' => P4_SUBJECT, 'concept' => P4_CONCEPT_REF, 'due_on', 'estimated_minutes']],
         'refreshers_due_total',
         'remediations',
@@ -50,6 +50,7 @@ it('answers the exact LearningHome shape with every list filled', function () {
         ->assertJsonPath('data.continue_run.focus_concept', null)
         ->assertJsonPath('data.subjects.0.class_subject_id', $this->world['classSubject']->id)
         ->assertJsonPath('data.subjects.0.curriculum.lesson_count', 1)
+        ->assertJsonPath('data.subjects.0.lessons_placed', 1)
         ->assertJsonPath('data.subjects.0.lessons_finished', 1)
         ->assertJsonPath('data.subjects.0.concepts', ['not_started' => 1, 'learning' => 1, 'provisional' => 0, 'mastered' => 0, 'struggling' => 1])
         // The struggling concept has no material of its own: no refresher, but an offer (its prerequisite can be probed).

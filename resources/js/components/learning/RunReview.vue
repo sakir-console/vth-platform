@@ -1,10 +1,11 @@
 <script setup lang="ts">
 /**
  * The end-of-run review of a completed lesson or review run, on the day it
- * ended only (D-154): each question with the child's answer beside the right
- * one and its explanation; for a match the right pairs beside the child's
- * (with a pair's own feedback where the child chose another text), for an
- * order the right order beside the child's. Questions still waiting in
+ * ended only (D-154): each question with its explanation and, for every
+ * type in the same order, first the child's answer ("তোমার উত্তর"), then the
+ * right one ("সঠিক উত্তর"): for a match the child's pairs (with a pair's own
+ * feedback where the child chose another text) before the right ones, for an
+ * order the child's order before the right one. Questions still waiting in
  * another open lesson are left out and counted in one line.
  */
 import '@css/panel/learning.css';
@@ -59,22 +60,22 @@ function number(value: number | null): string {
                 </p>
 
                 <dl v-if="question.type === 'choice' || question.type === 'blank'" class="p-facts">
-                    <div>
+                    <div data-answer="given">
                         <dt>{{ t('learning.result.yourAnswer') }}</dt>
                         <dd :lang="question.lang">{{ optionText(question, question.given.option_key) }}</dd>
                     </div>
-                    <div v-if="!question.given.correct">
+                    <div v-if="!question.given.correct" data-answer="right">
                         <dt>{{ t('learning.result.rightAnswer') }}</dt>
                         <dd :lang="question.lang">{{ rightOption(question) }}</dd>
                     </div>
                 </dl>
 
                 <dl v-else-if="question.type === 'number'" class="p-facts">
-                    <div>
+                    <div data-answer="given">
                         <dt>{{ t('learning.result.yourAnswer') }}</dt>
                         <dd>{{ number(question.given.number) }}</dd>
                     </div>
-                    <div v-if="!question.given.correct">
+                    <div v-if="!question.given.correct" data-answer="right">
                         <dt>{{ t('learning.result.rightAnswer') }}</dt>
                         <dd>{{ number(question.correct_number) }}</dd>
                     </div>
@@ -84,15 +85,14 @@ function number(value: number | null): string {
                     <thead>
                         <tr>
                             <th scope="col">{{ t('learning.result.pair') }}</th>
-                            <th scope="col">{{ t('learning.result.rightAnswer') }}</th>
-                            <th scope="col">{{ t('learning.result.yourAnswer') }}</th>
+                            <th scope="col" data-answer="given">{{ t('learning.result.yourAnswer') }}</th>
+                            <th scope="col" data-answer="right">{{ t('learning.result.rightAnswer') }}</th>
                         </tr>
                     </thead>
                     <tbody>
                         <tr v-for="(pair, index) in question.correct_items" :key="index">
                             <th scope="row" :lang="question.lang">{{ pair.text }}</th>
-                            <td :lang="question.lang">{{ pair.match_text }}</td>
-                            <td>
+                            <td data-answer="given">
                                 <span :lang="question.lang">{{ question.given.item_texts?.[index] ?? '' }}</span>
                                 <span
                                     v-if="pair.feedback && question.given.item_texts?.[index] !== pair.match_text"
@@ -101,20 +101,13 @@ function number(value: number | null): string {
                                     >{{ pair.feedback }}</span
                                 >
                             </td>
+                            <td :lang="question.lang" data-answer="right">{{ pair.match_text }}</td>
                         </tr>
                     </tbody>
                 </table>
 
                 <div v-else-if="question.type === 'order'" class="run-review__orders">
-                    <div>
-                        <p class="run-review__label">{{ t('learning.result.rightAnswer') }}</p>
-                        <ol class="run-review__order">
-                            <li v-for="(item, index) in question.correct_items" :key="index" :lang="question.lang">
-                                {{ item.text }}
-                            </li>
-                        </ol>
-                    </div>
-                    <div>
+                    <div data-answer="given">
                         <p class="run-review__label">{{ t('learning.result.yourAnswer') }}</p>
                         <ol class="run-review__order">
                             <li
@@ -123,6 +116,14 @@ function number(value: number | null): string {
                                 :lang="question.lang"
                             >
                                 {{ text }}
+                            </li>
+                        </ol>
+                    </div>
+                    <div data-answer="right">
+                        <p class="run-review__label">{{ t('learning.result.rightAnswer') }}</p>
+                        <ol class="run-review__order">
+                            <li v-for="(item, index) in question.correct_items" :key="index" :lang="question.lang">
+                                {{ item.text }}
                             </li>
                         </ol>
                     </div>

@@ -67,7 +67,7 @@ function select(chosen: MediaAsset): void {
                 <LottieView
                     v-else
                     v-model:play="playing"
-                    class="authoring-slide-visual__thumb"
+                    class="authoring-slide-visual__anim"
                     :url="asset.url"
                     :alt="alt || asset.label"
                     :lang="lang"

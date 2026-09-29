@@ -133,6 +133,7 @@ export interface LearnerSubjectRow {
     class_subject_id: string;
     subject: Subject;
     curriculum: LibraryClassSubjectRow['curriculum']; // LibraryPresenter::rowCurriculum, unchanged
+    lessons_placed: number; // placed contents of kind `lesson` (never a refresher), as LearnerProgress `lessons.placed`
     lessons_finished: number;
     concepts: MasteryCounts; // over the current version's concepts
 }

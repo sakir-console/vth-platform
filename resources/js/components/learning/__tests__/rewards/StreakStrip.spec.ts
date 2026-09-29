@@ -65,4 +65,15 @@ describe('StreakStrip', () => {
         expect(text).not.toContain('সবচেয়ে লম্বা');
         expect(text).not.toMatch(/হারিয়েছ|হারিয়ে|ভেঙে/);
     });
+
+    it('invites a child who never had a day in a row to a first day, not to start again', () => {
+        const days = LEARNING_WEEK.map((date) => ({ date, studied: false, rest: false }));
+        const { wrapper } = mountWithApp(StreakStrip, {
+            props: { streak: streak({ current: 0, best: 0, studied_today: false, days }), today: LEARNING_TODAY },
+        });
+        const text = wrapper.text();
+
+        expect(text).toContain('আজ তোমার প্রথম শেখার দিন হোক!');
+        expect(text).not.toContain('নতুন করে শুরু');
+    });
 });

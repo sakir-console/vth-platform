@@ -58,6 +58,12 @@ const resultRoot = ref<HTMLElement | null>(null);
 const questionId = ref<string | null>(null);
 const lastAnswer = shallowRef<AnsweredQuestion | null>(null);
 const deckShown = ref(false);
+/**
+ * Counts the explanations delivered in this player. The slide player is keyed on it, so every new
+ * explanation starts again at slide 1 in the chosen mode, also when the server sends the same variant
+ * again (a lesson with one explanation, or the last alternative repeated).
+ */
+const deckRound = ref(0);
 
 type Stage = LearningRunStatus | 'withdrawn';
 
@@ -192,6 +198,7 @@ async function explainAgain(): Promise<void> {
 
     if (outcome.ok) {
         apply(outcome.value.run, outcome.value.variant);
+        deckRound.value++;
         lastAnswer.value = state.value.status === 'checking' ? lastAnswer.value : null;
         deckShown.value = state.value.status === 'checking';
         announce(t('learning.player.newExplanation'));
@@ -233,7 +240,8 @@ async function answer(question: CheckQuestionView, payload: AnswerPayload): Prom
         return;
     }
 
-    const outcome = await write(`answer:${question.id}`, (request_key) =>
+    // A changed answer is a new action with its own key; a retry of the same answer replays under the old one.
+    const outcome = await write(`answer:${question.id}:${JSON.stringify(payload)}`, (request_key) =>
         api.answer(props.instituteId, state.value.id, { request_key, run_question_id: question.id, ...payload }),
     );
 
@@ -249,11 +257,12 @@ async function answer(question: CheckQuestionView, payload: AnswerPayload): Prom
         if (result.run.status === 'explaining') {
             // A round that was not passed is explained again another way (D-160).
             deckShown.value = false;
+            deckRound.value++;
             announce(t('learning.player.reExplained'));
         } else if (result.run.status !== 'checking') {
-            void nextTick(() =>
-                resultRoot.value?.querySelector<HTMLElement>('.celebration, .answer-feedback')?.focus(),
-            );
+            // The run is complete: the last answer's feedback gives way to the result, which takes focus.
+            lastAnswer.value = null;
+            void nextTick(focusResult);
         }
     } else if (outcome.stale) {
         await reload();
@@ -351,17 +360,12 @@ function focusResult(): void {
         </section>
 
         <template v-else>
-            <!-- The answer that closed a round stays in view with the next stage (feedback only; never the answer). -->
+            <!--
+                The result replaces the last question's feedback: that answer's stars are in the result and its
+                explanation in the answer review, so no per-question line is left above the result.
+            -->
             <div v-if="stage === 'completed' && state.result" ref="resultRoot" class="lesson-player__result">
-                <div v-if="lastAnswer && lastAnswer.question.answer" class="lesson-player__last">
-                    <Celebration v-if="lastAnswer.question.answer.correct" :rewards="lastAnswer.rewards" />
-                    <AnswerFeedback
-                        :answer="lastAnswer.question.answer"
-                        :lang="lastAnswer.question.lang"
-                        :lesson-again="lessonAgain"
-                    />
-                </div>
-                <RunResult :result="state.result" />
+                <RunResult :result="state.result" :walk="state.remediation_id !== null" />
                 <RunReview :review="state.review" :withheld="state.review_withheld" />
                 <NextStepCard :next="state.result.next" :institute-id="instituteId" />
             </div>
@@ -379,6 +383,7 @@ function focusResult(): void {
                         {{ t(`learning.player.variantShown.${entry.variant}`) }}
                     </h2>
                     <SlidePlayer
+                        :key="deckRound"
                         ref="player"
                         :variant="entry"
                         :lang="lessonLang"

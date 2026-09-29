@@ -1,7 +1,10 @@
 <script setup lang="ts">
 /**
  * One subject of the child's class: its textbook, the lessons finished of
- * those placed, and how many ideas are in each state (icon + text).
+ * the lessons placed, and how many ideas are in each state (icon + text). A
+ * subject without placed lessons says that its lessons are still being made,
+ * with or without a textbook, and shows no counts until the child has
+ * started one of its ideas.
  */
 import '@css/panel/learning.css';
 
@@ -22,6 +25,11 @@ const { formatInteger } = useLocaleFormat();
 
 const ORDER: MasteryState[] = ['mastered', 'provisional', 'learning', 'struggling', 'not_started'];
 const counts = computed(() => ORDER.filter((state) => props.row.concepts[state] > 0));
+const hasLessons = computed(() => props.row.curriculum !== null && props.row.lessons_placed > 0);
+/** Without lessons, only ideas the child has already started (for example from an earlier lesson) are counted. */
+const shownCounts = computed(() =>
+    hasLessons.value ? counts.value : counts.value.filter((state) => state !== 'not_started'),
+);
 const headingId = computed(() => `learn-subject-${props.row.class_subject_id}`);
 </script>
 
@@ -30,27 +38,25 @@ const headingId = computed(() => `learn-subject-${props.row.class_subject_id}`);
         <h3 :id="headingId" class="learn-subject__title">
             {{ localizedName(locale, row.subject.name, row.subject.name_en) }}
         </h3>
-        <template v-if="row.curriculum">
-            <p class="learn-card__meta">{{ row.curriculum.textbook_title }}</p>
-            <p>
-                {{
-                    t('learning.home.lessonsFinished', {
-                        finished: formatInteger(row.lessons_finished),
-                        placed: formatInteger(row.curriculum.lesson_count),
-                    })
-                }}
-            </p>
-            <ul v-if="counts.length" class="learn-counts" :aria-label="t('learning.home.conceptCounts')">
-                <li v-for="state in counts" :key="state" class="learn-counts__item">
-                    <ConceptStateBadge :state="state" />
-                    {{ ' '
-                    }}<span class="learn-counts__number">{{
-                        t('learning.home.conceptCount', { count: formatInteger(row.concepts[state]) })
-                    }}</span>
-                </li>
-            </ul>
-        </template>
-        <p v-else class="p-note">{{ t('learning.home.noTextbook') }}</p>
+        <p v-if="row.curriculum" class="learn-card__meta">{{ row.curriculum.textbook_title }}</p>
+        <p v-if="hasLessons">
+            {{
+                t('learning.home.lessonsFinished', {
+                    finished: formatInteger(row.lessons_finished),
+                    placed: formatInteger(row.lessons_placed),
+                })
+            }}
+        </p>
+        <p v-else class="p-note" data-testid="subject-no-lessons">{{ t('learning.home.noTextbook') }}</p>
+        <ul v-if="shownCounts.length" class="learn-counts" :aria-label="t('learning.home.conceptCounts')">
+            <li v-for="state in shownCounts" :key="state" class="learn-counts__item">
+                <ConceptStateBadge :state="state" />
+                {{ ' '
+                }}<span class="learn-counts__number">{{
+                    t('learning.home.conceptCount', { count: formatInteger(row.concepts[state]) })
+                }}</span>
+            </li>
+        </ul>
         <div class="p-actions">
             <RouterLink
                 class="btn btn--ghost learn-action"

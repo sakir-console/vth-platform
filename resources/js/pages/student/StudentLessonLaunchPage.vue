@@ -25,14 +25,21 @@ const instituteId = computed(() => String(route.params.instituteId));
 const classSubjectId = computed(() => String(route.params.classSubjectId));
 const contentId = computed(() => String(route.params.contentId));
 const nav = useLearnerNav(instituteId);
+const launchRoute = route.name;
 
 let requestKey = newSubmissionKey();
 
 const { loading, error, run } = useLoader(
-    async () => {
+    async (signal) => {
         const started = await api.startLesson(instituteId.value, classSubjectId.value, contentId.value, {
             request_key: requestKey,
         });
+
+        // The child may have left this page (or opened another lesson) while the start was on its way:
+        // the run stays open for later, and the page they chose now is never replaced.
+        if (signal.aborted || router.currentRoute.value.name !== launchRoute) {
+            return started;
+        }
 
         await router.replace({
             name: 'student-learn-run',

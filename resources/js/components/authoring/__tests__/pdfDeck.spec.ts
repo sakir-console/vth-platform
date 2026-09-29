@@ -57,7 +57,6 @@ function fakePdfjs(options: FakeOptions = {}) {
 
             return page(number);
         }),
-        destroy: vi.fn(async () => undefined),
     };
 
     let reject: (reason: unknown) => void = () => undefined;
@@ -143,6 +142,17 @@ describe('pdfDeck (§5.10)', () => {
         }
         // The page count is known before any page is rendered.
         expect(pdfjs.order).toEqual(['numPages']);
+    });
+
+    it('closes the PDF through its loading task (pdf.js 6 documents have no destroy), and never rejects', async () => {
+        const pdfjs = fakePdfjs({ numPages: 3 });
+        const opened = await openPdf(bytes(), { loadPdfjs: pdfjs.loadPdfjs });
+        expect(opened.document).not.toHaveProperty('destroy');
+
+        await expect(opened.close()).resolves.toBeUndefined();
+        expect(pdfjs.task.destroy).toHaveBeenCalledTimes(1);
+        pdfjs.task.destroy.mockRejectedValueOnce(new Error('Worker was destroyed'));
+        await expect(opened.close()).resolves.toBeUndefined();
     });
 
     it('refuses a password-protected PDF by destroying the task, never unlocking it', async () => {

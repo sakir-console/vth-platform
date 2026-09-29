@@ -47,6 +47,8 @@
 .concept-state__dots { width: 2.5rem; height: .75rem; flex: none; }
 .concept-state__dot { fill: none; stroke: var(--learn-dot); stroke-width: 1.5; }
 .concept-state__dot.is-filled { fill: var(--learn-dot); }
+/* "Needs a little help" has the same one dot as "learning"; its open dots are dotted rings (●◌◌), so the two differ in shape, not only in words. */
+.concept-state--struggling .concept-state__dot:not(.is-filled) { stroke-dasharray: 1.6 1.2; stroke-width: 1.6; }
 .learn-concepts { display: grid; gap: .5rem; padding: 0; list-style: none; }
 .learn-concept {
   display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .9rem; min-width: 0;

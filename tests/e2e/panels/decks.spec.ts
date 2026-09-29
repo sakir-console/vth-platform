@@ -22,6 +22,7 @@ import {
     watchSentBodies,
 } from '../support/learning';
 import { pngImage, silentMp3 } from '../support/media';
+import { expectLottieContained } from '../support/layout';
 import { capture, overflowProblems, writeIndex } from '../support/screenshots';
 import { dotLottie, lottieJson, pdfDocument } from '../support/slides';
 
@@ -188,6 +189,8 @@ test.describe('Phase 4 slide decks in the Studio (full stack)', () => {
         const rows = editor.getByTestId('slide-row');
         await expect(rows).toHaveCount(2);
         await expect(editor.getByTestId('slide-import-status')).toHaveText('২টি ছবির স্লাইড যোগ হয়েছে।');
+        // Done: the field is back to “no file chosen”, as in the PDF importer; the status line says what was added.
+        await expect(editor.getByTestId('file-name').first()).toHaveText('কোনো ফাইল বেছে নেওয়া হয়নি');
         await expect(rows.nth(0).locator('.authoring-choice__label')).toHaveText('slide-2');
         await expect(rows.nth(1).locator('.authoring-choice__label')).toHaveText('slide-10');
         await expect(rows.nth(0)).toHaveAttribute('data-type', 'image');
@@ -264,6 +267,7 @@ test.describe('Phase 4 slide decks in the Studio (full stack)', () => {
         await expect(row).toHaveCount(1);
         await expect(row).toHaveAttribute('data-type', 'lottie');
         await expect(editor.getByTestId('slide-import-status')).toContainText('অ্যানিমেশন স্লাইড যোগ হয়েছে');
+        await expect(fieldBox.getByTestId('file-name')).toHaveText('কোনো ফাইল বেছে নেওয়া হয়নি');
         const animation = row.getByTestId('slide-lottie');
         await expect(animation).not.toHaveAttribute('data-animation', 'loading', { timeout: 20_000 });
         await expect(animation).toHaveAttribute('data-animation', 'still');
@@ -289,6 +293,16 @@ test.describe('Phase 4 slide decks in the Studio (full stack)', () => {
         );
         expect(lottie).toMatchObject({ kind: 'lottie', duration_ms: 2000 });
         await expect(row.getByTestId('slide-lottie')).toHaveAttribute('data-animation', 'still');
+        // The preview stays in its 14rem × 10rem thumbnail box, above the description and caption fields.
+        const thumbnail = row
+            .locator('.authoring-slide-visual__current')
+            .filter({ has: page.getByTestId('slide-lottie') });
+        await expectLottieContained(page, row.getByTestId('slide-lottie'), thumbnail, { height: 160, maxWidth: 224 });
+        const described = await field(page, 'slides.real_life.0.translations.bn.alt').boundingBox();
+        const preview = await row.getByTestId('slide-lottie').boundingBox();
+        expect(preview!.y + preview!.height, 'the preview ends above the description field').toBeLessThanOrEqual(
+            described!.y,
+        );
         await editor.scrollIntoViewIfNeeded();
         await shot(
             page,
@@ -349,6 +363,14 @@ test.describe('Phase 4 slide decks in the Studio (full stack)', () => {
         const rows = editor.getByTestId('slide-row');
         await expect(rows).toHaveCount(3, { timeout: 60_000 });
         await expect(editor.getByTestId('slide-import-status')).toContainText('PDF থেকে ৩টি স্লাইড যোগ হয়েছে।');
+        // Done: the importer is back to its first state; the menu's status line alone says what it added.
+        const importer = editor.getByTestId('pdf-importer');
+        await expect(importer).not.toContainText('যোগ হয়েছে');
+        await expect(importer.getByTestId('pdf-status')).toHaveText('');
+        await expect(importer.getByTestId('file-name')).toHaveText('কোনো ফাইল বেছে নেওয়া হয়নি');
+        await expect(importer.getByTestId('pdf-page')).toHaveCount(0);
+        await expect(importer).not.toContainText('PDF-এ ৩টি পাতা আছে');
+        await expect(importer).not.toContainText('আপলোড হচ্ছে');
         await expect(field(page, 'slides.small_steps.0.translations.bn.alt')).toHaveValue(PDF_ALTS[0]!);
         await expect(field(page, 'slides.small_steps.1.translations.bn.alt')).toHaveValue(altTwo);
         await expect(field(page, 'slides.small_steps.2.translations.bn.alt')).toHaveValue(PDF_ALTS[2]!);

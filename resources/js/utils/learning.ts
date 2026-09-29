@@ -37,9 +37,13 @@ export function learningErrorMessage(error: unknown, t: Translate): string {
 
 /**
  * Refusals that only a screen out of date can meet (a second tab, a late
- * duplicate): the page reloads the record and explains gently (§10.5).
+ * duplicate): the page reloads the record and explains gently (§10.5). A
+ * reused request key counts too: an action whose reply was lost and was then
+ * changed can never succeed under its old key, so its keys are dropped and the
+ * record is reloaded instead of refusing every retry.
  */
 const STALE_CODES = new Set([
+    'learning.key_reused',
     'learning_run.invalid_step',
     'learning_run.question_answered',
     'learning_run.unavailable',

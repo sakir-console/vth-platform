@@ -1,7 +1,8 @@
 <script setup lang="ts">
 /**
  * The child's own stars and days in a row on the home page, linking to the
- * rewards page. Only the child's own figures: never a comparison.
+ * rewards page. Only the child's own figures: never a comparison. A child
+ * with no stars yet is invited to a first day, never to "start again".
  */
 import '@css/panel/learning.css';
 
@@ -33,7 +34,9 @@ const { formatInteger } = useLocaleFormat();
                 <span>{{
                     rewards.streak > 0
                         ? t('learning.rewards.streak', { count: formatInteger(rewards.streak) })
-                        : t('learning.rewards.newStart')
+                        : rewards.stars_total === 0 && !rewards.studied_today
+                          ? t('learning.rewards.firstStart')
+                          : t('learning.rewards.newStart')
                 }}</span>
             </li>
             <li v-if="rewards.studied_today" class="reward-summary__figure">

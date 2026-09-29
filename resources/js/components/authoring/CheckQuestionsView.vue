@@ -95,21 +95,45 @@ const sorted = <T extends { position: number }>(list: T[]): T[] => [...list].sor
                     </ul>
 
                     <ul v-if="question.type === 'match'" class="check-preview__pairs">
-                        <li v-for="item in sorted(question.items)" :key="item.id">
-                            <span :lang="lang">{{ item.translations[lang]?.text ?? '—' }}</span>
-                            <span class="check-preview__arrow" role="img" :aria-label="t('lessons.checks.matches')">{{
-                                ' ↔ '
-                            }}</span>
-                            <span :lang="lang">{{ item.translations[lang]?.match_text ?? '—' }}</span>
-                            <span v-if="item.translations[lang]?.feedback" class="check-preview__feedback">
+                        <li
+                            v-for="item in sorted(question.items)"
+                            :key="item.id"
+                            class="check-preview__pair"
+                            data-testid="check-preview-pair"
+                        >
+                            <span class="check-preview__pair-line">
+                                <span :lang="lang">{{ item.translations[lang]?.text ?? '—' }}</span>
+                                <span
+                                    class="check-preview__arrow"
+                                    role="img"
+                                    :aria-label="t('lessons.checks.matches')"
+                                    >{{ ' ↔ ' }}</span
+                                >
+                                <span :lang="lang">{{ item.translations[lang]?.match_text ?? '—' }}</span>
+                            </span>
+                            <span
+                                v-if="item.translations[lang]?.feedback"
+                                class="check-preview__feedback"
+                                data-testid="check-preview-pair-note"
+                            >
                                 <span class="check-preview__label">{{ `${t('lessons.checks.pairFeedback')}: ` }}</span>
                                 <span class="lesson-text" :lang="lang">{{ item.translations[lang]?.feedback }}</span>
                             </span>
                         </li>
                     </ul>
                     <ol v-if="question.type === 'order'" class="check-preview__order">
-                        <li v-for="item in sorted(question.items)" :key="item.id" :lang="lang">
-                            {{ item.translations[lang]?.text ?? '—' }}
+                        <li
+                            v-for="(item, index) in sorted(question.items)"
+                            :key="item.id"
+                            class="check-preview__step"
+                            data-testid="check-preview-step"
+                        >
+                            <span class="check-preview__step-no" aria-hidden="true">{{
+                                formatInteger(index + 1)
+                            }}</span>
+                            <span class="check-preview__step-text" :lang="lang">{{
+                                item.translations[lang]?.text ?? '—'
+                            }}</span>
                         </li>
                     </ol>
 

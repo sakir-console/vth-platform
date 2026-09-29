@@ -510,7 +510,8 @@ test.describe('Phase 2 academic structure and assignments (full stack)', () => {
         await expectRowActionReachableOnPhone(
             page,
             page.locator('.data-table-wrap').filter({ has: sessionRow }),
-            sessionRow.getByRole('cell').last(),
+            // The status badge inside the last cell, not the whole cell, whose edge is the table's own.
+            sessionRow.getByRole('cell').last().locator('.status-badge'),
         );
 
         await page.getByRole('link', { name: SESSION_B, exact: true }).click();

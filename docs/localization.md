@@ -153,6 +153,78 @@ language means adding it in both places plus its translation files.
 - Staff views always return both languages (`{bn, en}`) so authors see what
   is missing.
 
+## Phase 4 (implemented)
+
+- **Namespaces.** Two new interface namespaces in `locales/{bn,en}/`, both
+  registered by glob:
+  - `learning` (`learning.json`): everything the child and the guardian read
+    in the learner area — `nav`, `home`, `subject`, `launch`, `player`,
+    `check`, `games`, `feedback`, `celebrate`, `rewards`, `result`, `next`,
+    `help`, `remediation`, `progress`, `states`, `stateHelp`, `workspace`,
+    `guardian` and `errors`. English is complete (`messages.spec.ts` requires
+    identical key sets).
+  - `slides` (`slides.json`): the tone-neutral player and deck strings
+    (`controls`, `status`, `deck`) shared by the learner player, the Studio
+    preview and the library's static deck. Learner-only texts of the player
+    (the start card, the end card's questions button) stay in `learning.json`
+    and are passed to `SlidePlayer` as `labels`.
+  - Additions elsewhere: `authoring.json` (`checks.*`, `slides.*`, the
+    reviewer checklist `preview.checklist.*`, Lottie uploader texts),
+    `studio.json` (the new check and slide problem codes), `lessons.json`
+    (preview labels for questions with answers and "play as slides"),
+    `features.json` (`learning`: "শেখা ও অগ্রগতি" / "Learning and progress"),
+    and `guardians.json` (the "not available yet" note for the child page was
+    removed). Backend: `lang/{bn,en}/learning.php` (field names and learner
+    validation messages such as "Write a whole number, like 12." and "Use
+    every card once."), the nine learner error codes in `api.php` (written
+    with তুমি), the 22 Lottie refusal reasons in `media.php` (`lottie.*`, with
+    `invalid_file` reworded to name Lottie) and the slide and question
+    messages in `content.php`.
+- **Learner tone.** Child-facing copy uses তুমি, guardian copy আপনি, staff
+  copy আপনি; the shared `slides` strings avoid addressing anyone (plain nouns
+  such as "বিরতি" / "Pause", "পরের স্লাইড" / "Next slide"). Copy never scolds and
+  never compares: a wrong answer reads "এখনও হয়নি — চলো কারণটা দেখি" /
+  "Not yet — let's see why", a weak concept is "আরেকটু সাহায্য লাগবে" / "Needs
+  a little help", a failed probe "আরেকটু অনুশীলন দরকার" / "Needs a little more
+  practice", and nothing says right-answer words after a mistake. The word-list
+  test `i18n/__tests__/learning-tone.spec.ts` checks every string value of the
+  `learning` and `slides` namespaces and fails on words such as wrong,
+  incorrect, fail, bad, lazy, careless, stupid, lost, rank, leaderboard and
+  beat in English, and "ভুল করেছ", "পারোনি", "খারাপ", "ব্যর্থ", "অলস", "বোকা",
+  "হারিয়েছ", "র‍্যাংক", "মেধাক্রম", "প্রথম হয়েছ" in Bangla. Concept states are
+  shown as text with dots (not stars, which mean rewards only), and correctness
+  always as icon plus text, never colour alone.
+- **Error wording.** i18n keys never contain dots, so the nine learner error
+  codes map to camelCase keys under `learning.errors` through the allow-list
+  `LEARNING_ERROR_KEYS` (`resources/js/utils/learning.ts`), with a generic
+  fallback. Refusals only a stale screen can meet reload the run and show a
+  gentle `role="status"` note rather than an alert.
+- **Bengali digits.** Numbers the child sees follow the interface language
+  through `useLocaleFormat` (question counters "প্রশ্ন ১ / ৩", star counts
+  "+১ তারা!", streak lengths, guardian figures, order-game positions), and
+  dates through `useDateFormat` in Asia/Dhaka. The number game accepts Bengali
+  or Latin digits (`inputmode="numeric"`) and shows what was typed in the
+  interface language's digits; the server normalises with
+  `BengaliDigits::toLatin` before grading, so "১২" and "12" are the same
+  answer. The subject page's textbook page search accepts Bengali digits as in
+  Phase 3. Bangla server messages keep Bengali digits in placeholders (Phase
+  1C).
+- **Friday rest day.** The streak's rest weekday is configuration
+  (`vth.learning.streak_rest_weekdays`, default `[5]` = Friday), so no string
+  names Friday: the day strip labels each of the last seven days with the
+  localised short weekday (`Intl.DateTimeFormat`, `bn-BD` / `en-BD`), marks a
+  rest day without study as "বিশ্রাম" / "Rest day", and explains
+  "বিশ্রামের দিনে না শিখলেও ধারা থামে না" / "On a rest day your run of days
+  keeps going". A broken streak is never announced as lost; the page says only
+  "আজ থেকে নতুন করে শুরু করো" / "Start a new run of days today".
+- **Author content in slides and questions.** Question texts, slide alt texts,
+  captions and transcripts follow the Phase 3 rules (Bangla required, English
+  all-or-nothing per version, D-137 and D-187). A slide's picture is per
+  language, so a picture with Bangla text is never shown as English; a
+  delivered deck is entirely in the resolved language, and author text keeps
+  its own `lang` inside the player while controls keep the interface
+  language.
+
 ## Known limitations
 
 - The Bangla validation, API and sign-in wording (Phases 1A and 1C) needs

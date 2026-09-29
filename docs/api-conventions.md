@@ -477,6 +477,154 @@ a Bangla and an English message in `lang/*/api.php`. Extra fields:
 `current_curriculum_version_id`, `field`, `media_id`. A body above the
 document limit answers 413 with the existing `http.error`.
 
+## Endpoints (Phase 4)
+
+Learner endpoints live under **I** = `/institutes/{institute}/learning`
+(routes in `app/Modules/Learning/routes/api_v1.php`, named
+`api.v1.institutes.learning.…`). Middleware in order: `auth:sanctum`,
+`account.active`, `account.locale`, `password.current`, `institute.member`,
+then `ability:institute:read` + `throttle:learning-reads` (GET) or
+`ability:institute:write` + `throttle:learning-writes` (POST; per minute and
+per day, keyed by the user). No new token ability. Every Form Request
+authorises `institute.learning.use` (403 `auth.forbidden`, or 403
+`institute.feature_disabled` with `feature: "learning"` while the feature is
+paused, which is its default), then validates (422), then resolves the
+student's own current enrolment scope (404). Writers re-check the permission
+inside their transaction.
+
+Learner conventions:
+
+- **Idempotency.** Every learner POST carries `request_key`, a UUID lower-cased
+  by the Form Request (`start_key` on the stored run or walk). It is a
+  per-tap command key, not a form submission (`submission_key` stays the
+  Phase 1D-C name). A repeat of the same key and payload answers the stored
+  result with `Idempotent-Replayed: true` (first responses `false`); the same
+  key with another payload answers 422 `learning.key_reused`. L4, L5 and L13
+  share one run key space. L8 and L14 are state-idempotent and send no header.
+- **No client scope.** `student_user_id`, `institute_id`, enrolment,
+  `content_version_id`, `curriculum_version_id`, `status`, `outcome`,
+  `is_correct`, `is_evidence`, `state`, `kind`, `mode`, `version`,
+  `option_id`, `item_id`, `positions`, `reason`, `amount`, `badge_key`,
+  `stars` and a `class_subject_id` already in the path are **prohibited**
+  (422). Learners answer by the shown keys only.
+- **Caching.** Every learner and guardian JSON response is `{data: …}` with
+  `Cache-Control: no-store, private` and `Pragma: no-cache`. Learner media (L10)
+  keep the Phase 3 stream headers (`private, no-cache`, ETag, Range).
+- **No answer leaks.** Before a question is answered nothing in a response
+  carries its correctness, answer, hint, explanation or feedback; after it,
+  only `answer.correct` and the chosen option's feedback (or the hint). The
+  end-of-run `review` appears only for a completed `lesson` or `review` run on
+  the Asia/Dhaka date it ended, minus questions waiting in another open run
+  (`review_withheld` counts them). Option and item row ids, lineages and
+  positions never appear. A run whose pinned version was withdrawn answers
+  `content_withdrawn: true` with no texts or answers of that version.
+- **Refusal precedence** (every learner write): middleware (401, account or
+  password 403, membership 404/403, ability 403), Form Request (403, 422),
+  then in the Action: profile lock, authority re-check (403), current enrolment
+  (404), start-key replay (L4, L5, L11, L13), record in scope (404), key
+  replay (L7, L9), run or walk usability (409), already answered (L9), state
+  (409 `learning_run.invalid_step`), database validation (422), domain
+  refusals. A stale walk is ended and committed before the 409.
+
+### Learner (signed-in student; `institute.learning.use`)
+
+| # | Method | Path | Ability | Notes |
+| --- | --- | --- | --- | --- |
+| L1 | GET | **I** | `institute:read` | `LearningHome`: current class, subjects, the open run to continue, due refreshers (≤ 3 plus the total), active walks and foundation offers, the child's reward summary; `current_class: null` without a current enrolment |
+| L2 | GET | **I**`/class-subjects/{classSubject}` | `institute:read` | `LearnerSubject`: the curriculum tree with lesson statuses, refreshers, walk or offer; `textbook_page` 1–999 (Bengali digits accepted) |
+| L3 | GET | **I**`/progress` | `institute:read` | `LearnerProgress`: per subject, lessons finished of placed and concept states |
+| L4 | POST | **I**`/class-subjects/{classSubject}/lessons/{content}/runs` | `institute:write` | `request_key`; starts or resumes a lesson run of a placed lesson; 201 new, 200 resumed or replayed |
+| L5 | POST | **I**`/class-subjects/{classSubject}/reviews` | `institute:write` | `request_key`, `learning_concept_id`; starts or resumes a refresher run for a due concept; 409 `learning_review.not_due` + `due_on`, 409 `learning.no_material` |
+| L6 | GET | **I**`/runs/{learningRun}` | `institute:read` | `LearningRun`: state, delivered variants with decks, the open round, result, same-day review |
+| L7 | POST | **I**`/runs/{learningRun}/confusions` | `institute:write` | "I didn't understand": `request_key`, `from_variant`, `block_lineage_id?`; allowed while `explaining`, and while `checking` for `full` runs; answers the next variant with its deck |
+| L8 | POST | **I**`/runs/{learningRun}/checks` | `institute:write` | "Got it? Then show me": `request_key`, `round_number` (1–2); opens the round, or completes a question-less lesson as `read` after its minimum reading time |
+| L9 | POST | **I**`/runs/{learningRun}/answers` | `institute:write` | `request_key`, `run_question_id` and exactly one of `option_key` (1–4), `number` (Bengali digits accepted) or `arrangement` (3–5 keys); answers `AnswerResult` with the graded answer, the run, the next variant after a failed round and the `rewards` written; 409 `learning_run.question_answered` + `run_question_id` |
+| L10 | GET | **I**`/runs/{learningRun}/media/{mediaAsset}` | `institute:read` | streams a picture, narration or Lottie JSON of the run's pinned, non-withdrawn version only; throttle `content-media-streams` |
+| L11 | POST | **I**`/class-subjects/{classSubject}/remediations` | `institute:write` | starts a foundation walk: `request_key`, `learning_concept_id`; 201 created, 200 existing or replayed; 422 `learning_remediation.not_needed` + `reason`, 409 `learning_remediation.active_exists` + `remediation_id` |
+| L12 | GET | **I**`/remediations/{learningRemediation}` | `institute:read` | `Remediation`: path, steps, pointer, `stale` |
+| L13 | POST | **I**`/remediations/{learningRemediation}/runs` | `institute:write` | `request_key`; starts or resumes the walk's next probe or lesson run (201 / 200), or answers `run: null` when the walk ended; 409 `learning_remediation.inactive` + `status` |
+| L14 | POST | **I**`/remediations/{learningRemediation}/leave` | `institute:write` | `request_key`; ends the walk (`abandoned` / `left`); an ended walk answers 200 |
+| L16 | GET | **I**`/rewards` | `institute:read` | `LearnerRewards`: the child's own star total, this week, recent stars, streak (current, best, the last 7 days with rest days) and badges; works without a current class |
+
+Actors: an Instructor or Institute Admin gets 403 `auth.forbidden` on L1–L14
+and L16; a Global Admin or content staff member (no membership) and a student
+of another institute get 404; a student without a current enrolment gets 200
+with empty lists on L1, L3 and L16 and 404 elsewhere.
+
+### Guardian
+
+| # | Method | Path | Ability | Notes |
+| --- | --- | --- | --- | --- |
+| L15 | GET | `/guardian/children/{student}/learning` | `guardian:read` | `guardian.child` middleware + `guardian.children.view`, like the child's class card (D-104); not feature-gated (`paused: true` instead); `available`, this week's active days and lessons finished, ≤ 3 "doing well" and ≤ 3 "needs help" concept names per subject, refreshers waiting, this week's stars and ≤ 3 badges, all recorded at the link's institute only; throttle `learning-reads` |
+
+### Changed Phase 3 endpoints (same routes and names)
+
+- `PUT /admin/content-versions/{contentVersion}/document` accepts two
+  optional keys: `check_questions` (the whole list; absent = unchanged; types
+  `choice`, `number`, `match`, `order`, `blank`, with `options` or `items`)
+  and `slides` (pre-made slides per variant; absent = unchanged). A variant
+  holding both blocks and slides is refused (422
+  `content.validation.variant_mixed`).
+- Every response that returns `ContentVersionDetail` (POST `/admin/contents`,
+  POST `/admin/contents/{content}/versions`, GET
+  `/admin/content-versions/{contentVersion}`, the document PUT, and POST
+  `…/submit`, `…/request-changes`, `…/publish`, `…/withdraw`, `…/discard`) adds
+  `check_questions` (with answers, for staff) and `slides` per variant, and
+  lists slide media under `media`. Draft `problems` gain the new check and
+  slide problem codes.
+- POST `…/withdraw` also accepts a `superseded` version, and
+  `allowed_actions.withdraw` is true for it (reviewers), so a faulty old
+  version can be taken away from open learner runs.
+- GET `…/preview` answers `LessonPreview`: a `LessonDelivery` whose variants
+  carry `deck` and whose media carry `duration_ms`, plus `check_questions`
+  with answers, feedback, hints and the correct pairs or order (staff only).
+- GET `/admin/media` accepts `kind=lottie`; GET and POST `/admin/media`
+  answer `MediaAsset` with `duration_ms` (null except for Lottie); POST
+  accepts a `.json` Lottie (≤ 1 MiB, validated by `LottieValidator`; a
+  refusal is 422 `validation.failed` on `file` with one of the 22
+  `media.lottie.<reason>` messages). `.lottie` archives and PDFs are never
+  uploaded: the Studio converts them in the browser. The upload limit is 300
+  an hour (was 60).
+- GET `/admin/media/{mediaAsset}/file` and the two library media routes stream
+  Lottie as `application/json`.
+- GET `/institutes/{institute}/content-library/class-subjects/{classSubject}/lessons/{content}`
+  and GET `/institutes/{institute}/my-classes/{instructorAssignment}/lessons/{content}`
+  answer `LessonDelivery` with `deck` on every variant (pre-made slide variants
+  now appear, with `blocks: []`) and `duration_ms` on media.
+- Values only: the Studio contents list, the coverage view and the library
+  subject pages count slide variants in their `variants` lists.
+- A save or publish whose referenced stored Lottie fails the current rules
+  answers the existing 422 `media.unavailable` with `media_id`, `field` and
+  `reason`.
+- `content_version.saved` audit entries gain `question_count` and
+  `slide_count`. Every other Phase 3 response is unchanged.
+
+### Error codes added in Phase 4
+
+| Code | HTTP | Extra fields |
+| --- | --- | --- |
+| `learning_run.unavailable` | 409 | `reason` (`enrollment_changed`, `class_subject_unavailable`, `content_withdrawn`, `remediation_ended`, `content_unplaced`, `idle`) |
+| `learning_run.invalid_step` | 409 | `status`, `current_variant` |
+| `learning_run.question_answered` | 409 | `run_question_id` |
+| `learning.key_reused` | 422 | — |
+| `learning.no_material` | 409 | — |
+| `learning_review.not_due` | 409 | `due_on` (null when the concept has no mastery row) |
+| `learning_remediation.not_needed` | 422 | `reason` (`not_in_curriculum`, `not_struggling`, `no_prerequisites`, `no_material`, `cooldown`) |
+| `learning_remediation.active_exists` | 409 | `remediation_id` |
+| `learning_remediation.inactive` | 409 | `status` |
+
+Nine codes (`App\Support\Api\ApiErrorCode`), each with a Bangla (তুমি) and an
+English message in `lang/*/api.php`. Reused codes: `resource.not_found`,
+`resource.conflict`, `auth.*`, `validation.failed`,
+`institute.feature_disabled`, `institute.membership_inactive`,
+`guardian_link.inactive`, `http.rate_limited`, `media.unavailable` (now with
+`reason` for a stored Lottie). Mini-game answers, slide documents and Lottie
+uploads are refused by field validation, never by new codes, and rewards are
+never a refusal. The web client maps the nine codes to camelCase message keys
+through an allow-list (`LEARNING_ERROR_KEYS` in `resources/js/utils/learning.ts`)
+with a generic fallback; the codes only a stale screen can meet reload the
+record and explain gently instead of refusing.
+
 ## CORS
 
 The SPA is same-origin and native apps are not subject to CORS, so no

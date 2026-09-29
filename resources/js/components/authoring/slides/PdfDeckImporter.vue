@@ -8,6 +8,9 @@
  * (with pdf.js) is loaded only once a PDF is chosen. One import takes at most
  * as many pages as the deck still has room for. A second PDF with the same
  * number of pages can supply the English pictures of the deck's slides.
+ * After an import, a refusal or "বাতিল" the importer is back to its first
+ * state (no pages, no progress line, no file name). What an import added is
+ * said once, in the import menu's status line, as for pictures and Lottie.
  */
 import { computed, nextTick, onBeforeUnmount, ref, shallowRef, useId } from 'vue';
 import { useI18n } from 'vue-i18n';
@@ -103,10 +106,33 @@ function clearPages(): void {
     pages.value = [];
 }
 
-async function reset(): Promise<void> {
+/**
+ * Forgets the opened PDF and its pages at once. pdf.js releases the document
+ * in the background: the importer never waits for it, so it cannot be left
+ * showing a finished import.
+ */
+function reset(): void {
     clearPages();
-    await opened.value?.document.destroy().catch(() => undefined);
+    const pdf = opened.value;
     opened.value = null;
+    rangeError.value = '';
+    void pdf?.close();
+}
+
+/**
+ * Back to its first state after an import, a refusal or "বাতিল": no pages,
+ * no page-count note, no progress line and no chosen file name (the native
+ * input is already empty). `message` is the error to keep, if any.
+ */
+function restart(message = ''): void {
+    reset();
+    error.value = message;
+    say('');
+    fileInput.value?.clear();
+}
+
+function cancel(): void {
+    restart();
 }
 
 async function choose(event: Event): Promise<void> {
@@ -114,21 +140,20 @@ async function choose(event: Event): Promise<void> {
     const file = input.files?.[0] ?? null;
     input.value = '';
     error.value = '';
-    rangeError.value = '';
-    await reset();
+    reset();
 
     if (file === null) {
         return;
     }
 
     if (!/\.pdf$/i.test(file.name)) {
-        error.value = t('authoring.slides.pdfNotPdf');
+        restart(t('authoring.slides.pdfNotPdf'));
 
         return;
     }
 
     if (file.size > PDF_MAX_BYTES) {
-        error.value = t('authoring.slides.pdfTooLarge');
+        restart(t('authoring.slides.pdfTooLarge'));
 
         return;
     }
@@ -142,11 +167,12 @@ async function choose(event: Event): Promise<void> {
         deckLabel.value = baseName(file.name);
 
         if (target.value === 'english' && opened.value.numPages !== props.slideCount) {
-            error.value = t('authoring.slides.pdf.englishCount', {
-                pages: formatInteger(opened.value.numPages),
-                slides: formatInteger(props.slideCount),
-            });
-            await reset();
+            restart(
+                t('authoring.slides.pdf.englishCount', {
+                    pages: formatInteger(opened.value.numPages),
+                    slides: formatInteger(props.slideCount),
+                }),
+            );
 
             return;
         }
@@ -155,16 +181,14 @@ async function choose(event: Event): Promise<void> {
         last.value = String(Math.max(1, limit.value));
 
         if (limit.value === 0) {
-            error.value = t('authoring.slides.import.full');
+            restart(t('authoring.slides.import.full'));
 
             return;
         }
 
         await render(1, limit.value);
     } catch (reason) {
-        error.value = messageOf(reason);
-        say('');
-        await reset();
+        restart(messageOf(reason));
     } finally {
         busy.value = false;
     }
@@ -182,14 +206,19 @@ async function render(from: number, to: number): Promise<void> {
 
     try {
         const { renderPages } = await pdfDeck();
-        const rendered = await renderPages(pdf.document, { first: from, last: to }, undefined, (done, total) =>
-            say(t('authoring.slides.pdf.rendering', { done: formatInteger(done), total: formatInteger(total) })),
+        const rendered = await renderPages(pdf.document, { first: from, last: to }, undefined, (drawn, total) =>
+            say(t('authoring.slides.pdf.rendering', { done: formatInteger(drawn), total: formatInteger(total) })),
         );
         pages.value = rendered.map((page) => ({ ...page, url: URL.createObjectURL(page.blob), alt: '' }));
         say(t('authoring.slides.pdf.ready', { count: formatInteger(rendered.length) }));
     } catch (reason) {
-        error.value = messageOf(reason);
-        say('');
+        if (pdf.numPages > limit.value) {
+            // Another, shorter range can still be chosen from the same PDF.
+            error.value = messageOf(reason);
+            say('');
+        } else {
+            restart(messageOf(reason));
+        }
     } finally {
         busy.value = false;
     }
@@ -256,7 +285,9 @@ async function uploadPages(): Promise<void> {
 
     busy.value = true;
     error.value = '';
-    const done: ImportedPage[] = [];
+    const english = target.value === 'english';
+    const uploaded: ImportedPage[] = [];
+    let failure = '';
 
     try {
         const { PDF_SLIDE_HOLD } = await pdfDeck();
@@ -273,34 +304,47 @@ async function uploadPages(): Promise<void> {
                 file,
                 t('authoring.slides.pdf.pageLabel', { deck: deckLabel.value, page: formatInteger(row.page) }),
             );
-            done.push({ visual_media_id: asset.id, alt: row.alt.trim(), hold: PDF_SLIDE_HOLD });
+            uploaded.push({ visual_media_id: asset.id, alt: row.alt.trim(), hold: PDF_SLIDE_HOLD });
         }
     } catch (reason) {
-        error.value = t('authoring.slides.pdf.uploadFailed', {
-            count: formatInteger(done.length),
+        failure = t('authoring.slides.pdf.uploadFailed', {
+            count: formatInteger(uploaded.length),
             reason: uploadRefusal(reason, t),
         });
     } finally {
         busy.value = false;
     }
 
-    if (done.length > 0) {
-        if (target.value === 'english') {
-            emit('english', done);
+    if (uploaded.length > 0) {
+        if (english) {
+            emit('english', uploaded);
         } else {
-            emit('pages', done);
+            emit('pages', uploaded);
         }
     }
 
-    if (error.value === '') {
-        await reset();
-        await nextTick();
-        fileInput.value?.focus();
+    if (failure !== '') {
+        // The progress line goes; the pages not yet sent stay for another try. New slides already added are
+        // dropped from the list so a retry never adds them twice; English pictures are matched by position,
+        // so every page stays and a retry sets them all again.
+        say('');
+        error.value = failure;
+
+        if (!english && uploaded.length > 0) {
+            rows.slice(0, uploaded.length).forEach((row) => URL.revokeObjectURL(row.url));
+            pages.value = rows.slice(uploaded.length);
+        }
+
+        return;
     }
+
+    restart();
+    await nextTick();
+    fileInput.value?.focus();
 }
 
 onBeforeUnmount(() => {
-    void reset();
+    reset();
 });
 </script>
 
@@ -339,7 +383,7 @@ onBeforeUnmount(() => {
                 @change="(_file, event) => choose(event)"
             />
         </FormField>
-        <p class="authoring-slide-import__status" role="status">{{ status }}</p>
+        <p class="authoring-slide-import__status" role="status" data-testid="pdf-status">{{ status }}</p>
 
         <template v-if="opened">
             <p class="p-note">
@@ -421,7 +465,7 @@ onBeforeUnmount(() => {
                 >
                     {{ busy ? t('authoring.uploader.uploading') : t('authoring.slides.pdf.upload') }}
                 </button>
-                <button type="button" class="btn btn--ghost btn--sm" :disabled="busy" @click="reset">
+                <button type="button" class="btn btn--ghost btn--sm" :disabled="busy" @click="cancel">
                     {{ t('panel.common.cancel') }}
                 </button>
             </div>

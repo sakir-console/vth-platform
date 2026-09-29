@@ -2,7 +2,8 @@
 /**
  * Days in a row (D-195): the last seven days as icon + text (studied, rest
  * day, not yet), the current and the best run of days. A broken run is never
- * announced as lost: it only invites a new start.
+ * announced as lost: it only invites a new start. A child who has never
+ * had a day in a row is invited to a first day instead.
  */
 import '@css/panel/learning.css';
 
@@ -50,7 +51,9 @@ const hasRest = computed(() => props.streak.days.some((day) => day.rest));
             <span>{{
                 streak.current > 0
                     ? t('learning.rewards.streak', { count: formatInteger(streak.current) })
-                    : t('learning.rewards.newStart')
+                    : streak.best === 0
+                      ? t('learning.rewards.firstStart')
+                      : t('learning.rewards.newStart')
             }}</span>
         </p>
         <p v-if="streak.current > 0 && streak.best > 0" class="learn-card__meta">

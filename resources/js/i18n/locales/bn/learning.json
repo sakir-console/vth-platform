@@ -19,7 +19,7 @@
             "classLine": "{class}, শাখা {section} · {session}",
             "continueHeading": "যেখানে থেমেছিলে",
             "continue": "আবার শুরু করো",
-            "walk": "আগের ধাপগুলো দেখা চলছে: {concept}",
+            "walk": "“{concept}” সহজ করতে আগের ধাপগুলো দেখা চলছে",
             "walkNext": "এর পরের ধাপ: {concept}",
             "walkContinue": "চালিয়ে যাও",
             "refreshersHeading": "আজকের ঝালাই",
@@ -63,10 +63,10 @@
                 "real_life": "জীবনের উদাহরণে",
                 "small_steps": "ছোট ছোট ধাপে"
             },
-            "newExplanation": "এবার আরও সহজ কথায় বলি",
+            "newExplanation": "এবার অন্যভাবে বলি",
             "reExplained": "চলো, আরেকভাবে বুঝি",
             "explanationAgain": "ব্যাখ্যাটা আবার দেখাও",
-            "walkBanner": "আগের ধাপ: {concept}",
+            "walkBanner": "আগের ধাপে ফিরে দেখা · এখন: {concept}",
             "checkOnly": "চলো দেখি {concept} কতটা মনে আছে",
             "withdrawn": "এই পাঠটি সরিয়ে নেওয়া হয়েছে। বিষয়ের পাতা থেকে অন্য পাঠ বেছে নাও।",
             "closed": {
@@ -140,6 +140,7 @@
             "streakRest": "বিশ্রামের দিনে না শিখলেও ধারা থামে না",
             "studiedToday": "আজ শিখেছ",
             "newStart": "আজ থেকে নতুন করে শুরু করো",
+            "firstStart": "আজ তোমার প্রথম শেখার দিন হোক!",
             "day": {
                 "studied": "শিখেছ",
                 "rest": "বিশ্রাম",
@@ -210,13 +211,14 @@
             "explanation": "ব্যাখ্যা",
             "itemRight": "ঠিক হয়েছে",
             "itemNotYet": "এখনও হয়নি",
-            "pair": "জোড়া"
+            "pair": "জোড়া",
+            "dotsAfterRefresher": "কালকের ছোট ঝালাইয়ের পরে দাগ বাড়বে"
         },
         "next": {
             "heading": "এরপর কী?",
             "nextLesson": "পরের পাঠ: {title}",
             "startNextLesson": "পরের পাঠ শুরু করো",
-            "foundationOffer": "চলো আগে একটা আগের ধাপ ঝালিয়ে নিই: {concept}",
+            "foundationOffer": "চলো দেখি “{concept}”-এর আগের কোন ধাপটা ঝালিয়ে নিলে সহজ হবে",
             "startFoundation": "আগের ধাপে চলো",
             "continueRemediation": "আগের ধাপগুলো দেখা এখনো চলছে।",
             "toRemediation": "আগের ধাপে ফিরে যাও",
@@ -331,7 +333,7 @@
             "runUnavailable": "এই পাঠটি এখন আর খোলা নেই। পাঠটি আবার শুরু করো।",
             "runInvalidStep": "পাতাটা একটু পুরোনো হয়ে গিয়েছিল, তাই নতুন করে দেখাচ্ছি।",
             "questionAnswered": "এই প্রশ্নের উত্তর আগেই দেওয়া হয়েছে, তাই পাতাটা নতুন করে দেখাচ্ছি।",
-            "keyReused": "কিছু একটা গোলমাল হয়েছে। আবার চেষ্টা করো।",
+            "keyReused": "কিছু একটা গোলমাল হয়েছিল, তাই আবার মিলিয়ে দেখেছি। এখান থেকে চালিয়ে যাও।",
             "noMaterial": "এর জন্য এখনো প্রশ্ন বা পাঠ তৈরি হয়নি।",
             "reviewNotDue": "এই ঝালাইটা পরে করবে।",
             "remediationNotNeeded": "এখন আগের ধাপ দেখার দরকার নেই।",

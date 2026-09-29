@@ -827,11 +827,9 @@ describe('lesson studio pages', () => {
             expect(items[1]!.text()).toContain('Answer:');
             expect(items[2]!.text()).toContain('Correct pairs');
             expect(items[2]!.text()).toContain('২ × ৩ ↔ ৬');
-            expect(items[3]!.findAll('.check-preview__order li').map((item) => item.text())).toEqual([
-                'এক',
-                'দুই',
-                'তিন',
-            ]);
+            expect(
+                items[3]!.findAll('.check-preview__order .check-preview__step-text').map((item) => item.text()),
+            ).toEqual(['এক', 'দুই', 'তিন']);
             expect(items[4]!.get('.check-preview__gap').text()).toContain('১২');
             expect(checks.find('[lang="bn"]').exists()).toBe(true);
 

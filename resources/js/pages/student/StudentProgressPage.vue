@@ -73,7 +73,7 @@ onMounted(run);
                     <h2 :id="`progress-${subject.class_subject_id}`" class="panel-card__title">
                         {{ localizedName(locale, subject.subject.name, subject.subject.name_en) }}
                     </h2>
-                    <p>
+                    <p v-if="subject.lessons.placed > 0">
                         {{
                             t('learning.home.lessonsFinished', {
                                 finished: formatInteger(subject.lessons.finished),
@@ -81,6 +81,8 @@ onMounted(run);
                             })
                         }}
                     </p>
+                    <!-- As on the learn home: a subject without placed lessons says so instead of "0 of 0". -->
+                    <p v-else class="p-note" data-testid="subject-no-lessons">{{ t('learning.home.noTextbook') }}</p>
                     <ConceptProgressList :concepts="subject.concepts" :today="data.today" />
                     <div class="p-actions">
                         <RouterLink

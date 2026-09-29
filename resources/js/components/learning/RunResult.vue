@@ -3,7 +3,10 @@
  * A finished run (§10.5): its outcome in kind words, how each idea moved, and
  * what the run earned (its stars by reason and its new badges), with the
  * small star pop for a passed or read run. Never a score, a percentage or a
- * sad animation.
+ * sad animation. A foundation walk changes no mastery state (D-164): after a
+ * passed lesson of a walk whose next step is tomorrow's refresher, each idea
+ * that has not moved says that its dots grow after that refresher, so the
+ * kind headline and an unchanged "needs a little help" never disagree.
  */
 import '@css/panel/learning.css';
 
@@ -18,7 +21,7 @@ import BadgeName from './rewards/BadgeName.vue';
 import StarIcon from './rewards/StarIcon.vue';
 import ConceptStateBadge from './ConceptStateBadge.vue';
 
-const props = defineProps<{ result: RunResult }>();
+const props = withDefaults(defineProps<{ result: RunResult; walk?: boolean }>(), { walk: false });
 
 const { t } = useI18n();
 const { formatInteger } = useLocaleFormat();
@@ -44,6 +47,10 @@ const byReason = computed(() =>
 
 const celebrate = computed(() => props.result.outcome === 'passed' || props.result.outcome === 'read');
 const lessonDone = computed(() => props.result.rewards.awards.some((award) => award.reason === 'lesson_finished'));
+/** A passed walk lesson: its ideas are confirmed by tomorrow's refresher, not by this run (D-164). */
+const afterRefresher = computed(
+    () => props.walk && props.result.outcome === 'passed' && props.result.next.type === 'refresher_tomorrow',
+);
 const hasRewards = computed(() => props.result.rewards.stars > 0 || props.result.rewards.badges.length > 0);
 </script>
 
@@ -59,6 +66,12 @@ const hasRewards = computed(() => props.result.rewards.stars > 0 || props.result
                     entry.concept.name || entry.concept.key
                 }}</span>
                 {{ ' ' }}<ConceptStateBadge :state="entry.state_after" />
+                <span
+                    v-if="afterRefresher && entry.state_after !== 'mastered'"
+                    class="learn-concept__meta"
+                    data-testid="dots-after-refresher"
+                    >{{ t('learning.result.dotsAfterRefresher') }}</span
+                >
             </li>
         </ul>
 

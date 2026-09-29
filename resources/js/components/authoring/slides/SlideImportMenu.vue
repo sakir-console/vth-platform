@@ -6,7 +6,9 @@
  * single animation is extracted here and uploaded as `.json`), or the pages
  * of a PDF (converted here, never uploaded). The server checks every file and
  * decides; the local checks only save a wasted upload. Progress is announced
- * in a status region, and a refused file says why under its field.
+ * in a status region, and a refused file says why under its field. Like the
+ * PDF importer, the picture and Lottie fields go back to "no file chosen"
+ * once an import has ended; the status line alone says what was added.
  */
 import { computed, nextTick, ref, useId } from 'vue';
 import { useI18n } from 'vue-i18n';
@@ -111,6 +113,7 @@ async function importImages(event: Event): Promise<void> {
 
     busy.value = false;
     imageErrors.value = problems;
+    imageInput.value?.clear();
     say(t('authoring.slides.import.imagesDone', { count: formatInteger(added) }));
 
     if (added > 0) {
@@ -139,12 +142,14 @@ async function importLottie(event: Event): Promise<void> {
 
     if (extension !== 'json' && extension !== 'lottie') {
         lottieError.value = t('authoring.uploader.invalidLottie');
+        lottieInput.value?.clear();
 
         return;
     }
 
     if (file.size > (extension === 'json' ? LOTTIE_JSON_MAX_BYTES : DOT_LOTTIE_MAX_BYTES)) {
         lottieError.value = t('authoring.uploader.lottieTooLarge');
+        lottieInput.value?.clear();
 
         return;
     }
@@ -174,6 +179,7 @@ async function importLottie(event: Event): Promise<void> {
         lottieInput.value?.focus();
     } finally {
         busy.value = false;
+        lottieInput.value?.clear();
     }
 }
 

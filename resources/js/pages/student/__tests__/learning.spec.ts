@@ -121,7 +121,8 @@ describe('learner pages', () => {
         expect(wrapper.text()).toContain('তোমার শিক্ষককে জিজ্ঞেস করো');
         const summary = wrapper.get('[data-testid="reward-summary"]');
         expect(summary.text()).toContain('মোট ০টি তারা');
-        expect(summary.text()).toContain('আজ থেকে নতুন করে শুরু করো');
+        expect(summary.text()).toContain('আজ তোমার প্রথম শেখার দিন হোক!');
+        expect(summary.text()).not.toContain('নতুন করে শুরু');
         expect(summary.get('a').attributes('href')).toBe(`${base}/rewards`);
         // The learner navigation: learn, progress, rewards and my page.
         expect(wrapper.get('.panel-nav').text()).toContain('তারা ও ব্যাজ');
@@ -147,7 +148,7 @@ describe('learner pages', () => {
         expect(wrapper.text()).toContain('যেখানে থেমেছিলে');
         expect(wrapper.find(`a[href="${base}/runs/${RUN_ID}"]`).exists()).toBe(true);
         expect(wrapper.get('[data-testid="foundation-offer"]').text()).toContain(
-            'চলো আগে একটা আগের ধাপ ঝালিয়ে নিই: গুণ',
+            'চলো দেখি “গুণ”-এর আগের কোন ধাপটা ঝালিয়ে নিলে সহজ হবে',
         );
         const subject = wrapper.get('.learn-subject');
         expect(subject.text()).toContain('গণিত');
@@ -234,6 +235,34 @@ describe('learner pages', () => {
         expect(api.startLesson).toHaveBeenCalledTimes(2);
     });
 
+    it('launcher: a start that arrives after the child has left never takes them to the run', async () => {
+        let resolveStart!: (run: ReturnType<typeof makeLearningRun>) => void;
+        const api = fakeLearningApi({
+            startLesson: vi.fn().mockReturnValue(
+                new Promise((resolve) => {
+                    resolveStart = resolve;
+                }),
+            ),
+            subject: vi.fn().mockResolvedValue(makeLearnerSubject()),
+            run: vi.fn().mockResolvedValue(makeLearningRun()),
+        });
+        setLearningApi(api);
+        const { router } = await open(`${base}/subjects/${LEARNING_CLASS_SUBJECT_ID}/lessons/${LEARNING_CONTENT_ID}`);
+        expect(api.startLesson).toHaveBeenCalledTimes(1);
+
+        // The child goes back to the subject while the start is still on its way.
+        await router.push(`${base}/subjects/${LEARNING_CLASS_SUBJECT_ID}`);
+        await settle();
+        const replace = vi.spyOn(router, 'replace');
+
+        resolveStart(makeLearningRun());
+        await settle();
+
+        expect(replace).not.toHaveBeenCalled();
+        expect(router.currentRoute.value.fullPath).toBe(`${base}/subjects/${LEARNING_CLASS_SUBJECT_ID}`);
+        expect(api.run).not.toHaveBeenCalled();
+    });
+
     it('progress: lessons finished of placed and each idea with its state and refresher day', async () => {
         const api = fakeLearningApi({
             progress: vi.fn().mockResolvedValue(
@@ -248,6 +277,12 @@ describe('learner pages', () => {
                                 makeConceptProgress({ concept: makeFoundationConcept(), state: 'learning' }),
                             ],
                         },
+                        {
+                            class_subject_id: 'CS-NO-LESSONS',
+                            subject: makeLearnerSubject().class_subject.subject,
+                            lessons: { finished: 0, placed: 0 },
+                            concepts: [],
+                        },
                     ],
                 }),
             ),
@@ -261,6 +296,11 @@ describe('learner pages', () => {
         expect(concepts[0]!.text()).toContain('আরেকটু সাহায্য লাগবে');
         expect(concepts[0]!.text()).toContain('ঝালাই আগামীকাল');
         expect(concepts[1]!.text()).toContain('২য় শ্রেণির ধাপ');
+        expect(subject.find('[data-testid="subject-no-lessons"]').exists()).toBe(false);
+        // A subject without placed lessons says so, as on the learn home, never "0 of 0".
+        const empty = wrapper.findAll('[data-testid="progress-subject"]')[1]!;
+        expect(empty.get('[data-testid="subject-no-lessons"]').text()).toBe('এই বিষয়ের পাঠ এখনো তৈরি হচ্ছে।');
+        expect(empty.text()).not.toContain('০টি পাঠের');
         expect(wrapper.text()).not.toMatch(/%|র‍্যাংক/);
     });
 

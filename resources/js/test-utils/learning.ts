@@ -147,6 +147,7 @@ export function makeLearnerSubjectRow(overrides: Partial<LearnerSubjectRow> = {}
         class_subject_id: LEARNING_CLASS_SUBJECT_ID,
         subject: LEARNING_SUBJECT,
         curriculum: row.curriculum,
+        lessons_placed: 2,
         lessons_finished: 1,
         concepts: { not_started: 1, learning: 1, provisional: 0, mastered: 0, struggling: 0 },
         ...overrides,

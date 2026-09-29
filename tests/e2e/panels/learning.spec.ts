@@ -44,6 +44,7 @@ import {
     uploadMedia,
     watchLearnerResponses,
 } from '../support/learning';
+import { expectLottieContained } from '../support/layout';
 import { pngImage, silentMp3 } from '../support/media';
 import { capture, overflowProblems, writeIndex } from '../support/screenshots';
 import { lottieJson } from '../support/slides';
@@ -91,7 +92,7 @@ const SLIDE_1 = {
 const SLIDE_2_ALT = 'একটি নীল বল এক এক করে তিনটি শব্দের কার্ডের ওপর দিয়ে গড়িয়ে যায়';
 const SLIDE_3_ALT = 'তিনটি কার্ডে You, drink, milk লেখা';
 const SIMPLER = {
-    heading: 'আরও সহজ করে বলি',
+    heading: 'বাক্য কী?',
     first: 'বাক্য মানে কয়েকটি শব্দ, যা মিলে একটি কথা বলে।',
     second: 'I eat rice মানে আমি ভাত খাই।',
 };
@@ -450,12 +451,17 @@ test.describe('Phase 4 learning, gamified slides and rewards (full stack)', () =
         await expect(page).toHaveURL(new RegExp(`/student/${instituteId}/learn$`));
         await expect(page.getByRole('heading', { level: 1 })).toHaveText('শেখা');
         await expect(page.getByTestId('reward-summary')).toContainText('মোট ০টি তারা');
-        await expect(page.getByTestId('reward-summary')).toContainText('আজ থেকে নতুন করে শুরু করো');
+        // A first-time child is invited to a first day, never to “start again”.
+        await expect(page.getByTestId('reward-summary')).toContainText('আজ তোমার প্রথম শেখার দিন হোক!');
+        await expect(page.getByTestId('reward-summary')).not.toContainText('নতুন করে শুরু');
         const englishCard = page
             .locator('section.learn-subject')
             .filter({ has: page.getByRole('heading', { level: 3, name: ENGLISH, exact: true }) });
         await expect(englishCard).toContainText(curriculum.textbookTitle);
-        await expect(englishCard).toContainText(/টি পাঠের ০টি শেষ/);
+        // Placed lessons only (the refresher is not a lesson), the same count as on the progress page.
+        await expect(englishCard).toContainText('৩টি পাঠের ০টি শেষ');
+        // A subject without placed lessons says so the same way whether or not it has a textbook.
+        await expect(page.locator('section.learn-subject').filter({ hasText: '০টি পাঠের' })).toHaveCount(0);
         await expect(page.getByText(`${CLASS_3}, শাখা ক`, { exact: false })).toBeVisible();
         await shot(page, 'student-learn-home', 'Learn: the subjects of this year’s class', STUDENT_ROLE);
 
@@ -577,7 +583,7 @@ test.describe('Phase 4 learning, gamified slides and rewards (full stack)', () =
         const simpler = (await (await confusion).json()).data;
         expect(simpler.variant.variant).toBe('simpler_words');
         expect(simpler.variant.deck.source).toBe('blocks');
-        await expect(page.locator('.variant-notice')).toHaveText('এবার আরও সহজ কথায় বলি');
+        await expect(page.locator('.variant-notice')).toHaveText('এবার অন্যভাবে বলি');
         await expect(page.getByTestId('variant-heading')).toHaveText('আরও সহজ কথায়');
         await expect(page.getByTestId('variant-heading')).toBeFocused();
         await expect(player(page)).toHaveAttribute('data-source', 'blocks');
@@ -897,6 +903,10 @@ test.describe('Phase 4 learning, gamified slides and rewards (full stack)', () =
         await expect(result.getByRole('heading', { level: 2 })).toHaveText(
             'এখনও পুরোটা হয়নি — আরেকটু অনুশীলন করলেই হবে',
         );
+        await expect(result.getByRole('heading', { level: 2 })).toBeFocused();
+        // The last question's feedback gives way to the result; its reason is in the answer review below.
+        await expect(page.getByTestId('answer-feedback')).toHaveCount(0);
+        await expect(page.getByTestId('celebration')).toHaveCount(0);
         await expect(result.locator('.learn-concept').filter({ hasText: curriculum.concepts.C.name })).toContainText(
             'আরেকটু সাহায্য লাগবে',
         );
@@ -905,13 +915,23 @@ test.describe('Phase 4 learning, gamified slides and rewards (full stack)', () =
         const review = page.getByTestId('run-review');
         await expect(review).toContainText('উত্তরগুলো আজকের দিন শেষ হওয়া পর্যন্ত এখানে দেখা যাবে।');
         const orderReview = review.locator('.run-review__item[data-type="order"]');
-        await expect(orderReview.locator('.run-review__order').nth(0).locator('li')).toHaveText(
+        // Every type shows the child's answer first, then the right one.
+        await expect(orderReview.locator('.run-review__orders .run-review__label')).toHaveText([
+            'তোমার উত্তর',
+            'সঠিক উত্তর',
+        ]);
+        await expect(orderReview.locator('[data-answer="given"] .run-review__order li')).toHaveText(arranged);
+        await expect(orderReview.locator('[data-answer="right"] .run-review__order li')).toHaveText(
             ANSWERS.get(orderPrompt) as string[],
         );
-        await expect(orderReview.locator('.run-review__order').nth(1).locator('li')).toHaveText(arranged);
+        for (const item of await review.locator('.run-review__item').all()) {
+            await expect(item.locator('[data-answer]').first()).toHaveAttribute('data-answer', 'given');
+        }
         const next = page.getByTestId('next-step');
         await expect(next).toHaveAttribute('data-next', 'foundation_offer');
-        await expect(next).toContainText(`চলো আগে একটা আগের ধাপ ঝালিয়ে নিই: ${curriculum.concepts.C.name}`);
+        await expect(next).toContainText(
+            `চলো দেখি “${curriculum.concepts.C.name}”-এর আগের কোন ধাপটা ঝালিয়ে নিলে সহজ হবে`,
+        );
         await shot(
             page,
             'run-result-foundation-offer',
@@ -984,7 +1004,7 @@ test.describe('Phase 4 learning, gamified slides and rewards (full stack)', () =
         const probeB = await onRunPage(page);
         await expect(lessonPlayer(page)).toHaveAttribute('data-stage', 'checking');
         await expect(page.locator('.lesson-player__heading')).toHaveText(`চলো দেখি ${B.name} কতটা মনে আছে`);
-        await expect(page.locator('.lesson-player__banner')).toContainText(`আগের ধাপ: ${B.name}`);
+        await expect(page.locator('.lesson-player__banner')).toHaveText(`আগের ধাপে ফিরে দেখা · এখন: ${B.name}`);
         await answer(page, probeB, 'wrong');
         // A probe teaches through the walk: no simpler explanation, no lesson link.
         await expect(page.getByTestId('simpler-after-mistake')).toHaveCount(0);
@@ -1035,6 +1055,8 @@ test.describe('Phase 4 learning, gamified slides and rewards (full stack)', () =
         await backToWalk(page);
 
         const relearn = await openWalkStep(page, `এবার ${C.name} আবার দেখি`);
+        // The relearn is the root itself: the banner names it as what the walk is on now, not as an earlier step.
+        await expect(page.locator('.lesson-player__banner')).toHaveText(`আগের ধাপে ফিরে দেখা · এখন: ${C.name}`);
         await page.getByTestId('show-me').click();
         const fixed = await playRound(page, relearn, 'right', 3);
         expect(fixed.run.outcome).toBe('passed');
@@ -1046,8 +1068,16 @@ test.describe('Phase 4 learning, gamified slides and rewards (full stack)', () =
         expect(fixed.run.result.rewards.badges.map((badge: { key: string }) => badge.key)).toEqual([
             'foundation_fixed',
         ]);
-        // Same-day repeats earn no new answer star.
-        await expect(page.getByTestId('celebration').first()).toContainText('এবার এই প্রশ্নে তারা নেই');
+        // No per-question line ("no star for this question") is left above the result's stars.
+        await expect(page.getByTestId('celebration')).toHaveCount(0);
+        await expect(lessonPlayer(page)).not.toContainText('এবার এই প্রশ্নে তারা নেই');
+        // The walk changed no state (D-164): the unchanged idea says its dots grow after tomorrow's refresher.
+        const rootRow = page.getByTestId('run-result').locator('.learn-concept').filter({ hasText: C.name });
+        await expect(page.getByTestId('run-result').getByRole('heading', { level: 2 })).toHaveText(
+            'দারুণ! তুমি পাঠটা বুঝে গেছ',
+        );
+        await expect(rootRow).toContainText('আরেকটু সাহায্য লাগবে');
+        await expect(rootRow.getByTestId('dots-after-refresher')).toHaveText('কালকের ছোট ঝালাইয়ের পরে দাগ বাড়বে');
         const rewards = page.getByTestId('run-rewards');
         await expect(rewards).toContainText('+৬ তারা!');
         await expect(rewards).toContainText('পাঠ শেষ: +৩');
@@ -1099,6 +1129,14 @@ test.describe('Phase 4 learning, gamified slides and rewards (full stack)', () =
             await expect(concept(name)).toContainText('ঝালাই আগামীকাল');
         }
 
+        // "Learning" and "needs a little help" share one dot but differ in shape: the latter's open dots are dotted rings.
+        const openDot = (state: string) =>
+            page
+                .locator('.learn-legend .concept-state[data-state="' + state + '"] .concept-state__dot:not(.is-filled)')
+                .first()
+                .evaluate((dot) => getComputedStyle(dot).strokeDasharray);
+        expect(await openDot('learning')).toBe('none');
+        expect(await openDot('struggling')).not.toBe('none');
         await shot(page, 'student-progress', 'My progress: ideas and tomorrow’s refresher', STUDENT_ROLE);
 
         markStep('30');
@@ -1191,6 +1229,8 @@ test.describe('Phase 4 learning, gamified slides and rewards (full stack)', () =
         await expect(animation).toHaveAttribute('data-animation', 'still');
         await expect(animation.getByRole('button', { name: 'ছবি চালু' })).toBeVisible();
         await expect(player(page)).toHaveAttribute('data-state', 'paused');
+        // The stage stays a square inside the player, with the animation contained in it, at 1440 and 375 px.
+        await expectLottieContained(page, animation, player(page), { square: true });
         await shot(page, 'lesson-player-dark', 'The slide player in the dark theme, with reduced motion', STUDENT_ROLE);
         await page.emulateMedia({ colorScheme: 'light' });
         await session.finish();

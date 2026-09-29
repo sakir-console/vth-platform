@@ -119,6 +119,11 @@ it('gives every placed content its status by precedence, plain and walk runs ali
     expect($paged)->toBe($expected);
 
     // lessons_finished counts content kind `lesson` passed or read, the walk's lesson included, never the refresher.
-    p4Home($this, $this->world)->assertJsonPath('data.subjects.0.lessons_finished', 4);
+    // lessons_placed is out of the same lessons (nine), never the refresher that the library's lesson_count includes;
+    // the progress page (L3) counts the same nine.
+    p4Home($this, $this->world)->assertJsonPath('data.subjects.0.lessons_finished', 4)
+        ->assertJsonPath('data.subjects.0.lessons_placed', 9)
+        ->assertJsonPath('data.subjects.0.curriculum.lesson_count', 10);
+    p4Progress($this, $this->world)->assertJsonPath('data.subjects.0.lessons', ['finished' => 4, 'placed' => 9]);
     expect(DB::table('learning_runs')->count())->toBe(13);
 });

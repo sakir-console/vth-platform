@@ -4,10 +4,13 @@ VTH (Virtual Tutorial Home) is a curriculum-aligned digital tutor for primary
 students in Bangladesh, starting with NCTB Class 3. This document describes the
 technical shape of the platform and is updated at the end of every phase.
 
-**Current phase:** 3 — curriculum and content (implemented; its 24
-migrations have run only on `vth_platform_test` and wait for the owner's
-migration checkpoint on `vth_platform`; awaiting the owner's approval).
-Phase 2 (academic structure and assignments) ran on `vth_platform` as batch 6;
+**Current phase:** 4 — learning, gamified slides and rewards (implemented
+and reviewed; its 27 migrations have run only on `vth_platform_test` and wait
+for the owner's Phase 4 migration checkpoint on `vth_platform`, which follows
+the Phase 3 checkpoint; awaiting the owner's approval). Phase 3 (curriculum
+and content) is implemented and awaits the owner's approval; its 24
+migrations have run only on `vth_platform_test` and wait for their own
+checkpoint. Phase 2 (academic structure and assignments) ran on `vth_platform` as batch 6;
 the owner's instruction of 2026-09-26 to continue waived its acceptance as a
 precondition of Phase 3 (D-121). Phases 1A (foundation), 1B (design migration,
 see `docs/design-migration.md`), 1C (password authentication), 1D-A (Global
@@ -47,8 +50,18 @@ Flutter app (future) ──Bearer tokens─────┘      /api/v1 (REST, J
 | Browser tests | @playwright/test, playwright-core, Chromium headless shell | 1.62.1, 1.62.1, 151.0.7922.34 |
 | Accessibility tests | @axe-core/playwright, axe-core | 4.13.0, 4.13.0 |
 | Font | Hind Siliguri 400/500/600/700 (self-hosted WOFF2, SIL OFL 1.1) | Google Fonts v14 files |
+| Animation (student slides and Studio previews; lazy chunk) | lottie-web, light build `lottie_light` only (MIT) | 5.13.0 |
+| PDF conversion (Studio only; lazy chunk; optional Node-only dependency `@napi-rs/canvas` 1.0.9 recorded in the lock file, never bundled) | pdfjs-dist (Apache-2.0) | 6.3.289 |
 
-No dependency was added in Phases 1D-A, 1D-B and 1D-C.
+No dependency was added in Phases 1D-A, 1D-B and 1D-C. Phase 4 added exactly
+the two packages above, both approved by the owner (D-183) and pinned without
+a range (`npm install --save-exact`, D-197); the owner also confirmed that
+pdf.js's optional `@napi-rs/canvas` may be recorded in `package-lock.json`.
+Both load only as lazy chunks: `lottie_light` (≈ 168 KB minified, no
+expression engine) the first time a Lottie slide is shown, and pdf.js
+(≈ 459 KB plus a ≈ 1.27 MB same-origin worker) only when an author chooses a
+PDF in the Studio. No student page can reach pdf.js (source scan and build
+manifest check), and Vite needed no configuration change.
 
 ## Repository layout
 
@@ -80,6 +93,11 @@ app/
                              review workflow; Contracts/ReportsCurriculumUsage (the only extension point)
   Modules/Content/           3: lessons and refreshers, versions, blocks (Blocks/BlockSchema),
                              media library (Media/), coverage, institute library, delivery
+                             4: check questions, Slides/ (SlideDeck, SlideTiming), Media/LottieValidator,
+                             StoredLottieCheck, vth:content-media:check-lottie
+  Modules/Learning/          4: runs, rounds, answers, confusions, evidence, mastery, walks, rewards;
+                             Support/ (pure rules: VariantSequence, RoundDraw, RoundScorer, MasteryMachine,
+                             RemediationWalker, OptionOrder, ItemOrder, GameGrader, RewardRules, StreakCalendar)
   Support/Text/              3: PlainText (cleaning), CleansPlainTextInput (Form Requests)
   Support/Hashing/           3: CanonicalJson (document hashes)
 bootstrap/app.php            routing, middleware, exception rendering
@@ -108,8 +126,8 @@ docs/                        architecture, conventions, decisions, handoff
 | Institute | 1D-A, 1D-B, 1D-C | institute applications and documents, institutes, memberships and their roles, institute directory, instructor applications, instructor accounts and workspace, student applications, guardian–student links, student and guardian accounts and workspaces |
 | Academic | 2 | sessions, academic levels, sections, subjects, assignments, enrolments |
 | Curriculum | 3 | curricula per catalog offering, versions (draft → in review → published → superseded, or discarded), chapters, topics, textbook exercises, the per-subject concept registry, version concepts, topic–concept links and the prerequisite graph; never imports `Content` (D-142) |
-| Content | 3 | lessons and refreshers, versions with five variants, blocks and their translations, the media library, coverage, lesson placement, the institute library and lesson delivery |
-| Learning | 4 | lesson player progress, confusion records, mastery, remediation |
+| Content | 3, 4 | lessons and refreshers, versions with five variants, blocks and their translations, the media library, coverage, lesson placement, the institute library and lesson delivery; (4) check questions and mini-games, pre-made slides and generated decks (`Slides/`), Lottie media (`Media/LottieValidator`) |
+| Learning | 4 | learner runs, check rounds and answers, confusion records, append-only mastery evidence and the mastery projection, next-day refreshers, the foundation walk (remediation), stars, badges and streaks, the guardian learning card |
 | Assessment | 5 | questions, misconceptions, assessments, attempts |
 | Analytics | 5 | reporting read models |
 
@@ -131,7 +149,8 @@ Rules:
 **Browser page load** — a known path (`/`, sign-in and account pages,
 `/institutes/register`, `/applications/...`, `/admin/...`,
 `/institute/{ULID}/...`, `/instructors/register`, `/instructor/applications/...`,
-`/instructor/{ULID}`, `/guardians/register`, `/guardian/...`, `/student/{ULID}`)
+`/instructor/{ULID}`, `/guardians/register`, `/guardian/...`, `/student/{ULID}`,
+`/student/{ULID}/learn/...`)
 → `SpaPageController` → Blade shell with route
 metadata (no session) → Vue boots, the router resolves the page. Panel paths
 with malformed record IDs and unknown paths receive the shell with HTTP 404.
@@ -163,8 +182,9 @@ Exceptions become the error envelope (`api-conventions.md`).
   first passwords are never stored in Pinia or browser storage.
 - **i18n**: namespaces `common`, `home`, `auth`, `meta`, `panel`,
   `applications`, `admin`, `institute`, `instructors`, `guardians`,
-  `features`, `academics` and (Phase 3) `studio`, `curriculum`, `authoring`,
-  `lessons`, `staff`; Bangla source, English secondary, Bangla fallback.
+  `features`, `academics`, (Phase 3) `studio`, `curriculum`, `authoring`,
+  `lessons`, `staff` and (Phase 4) `learning`, `slides`; Bangla source,
+  English secondary, Bangla fallback.
   Since Phase 3 every `locales/<locale>/*.json` file is registered by glob,
   and every `router/areas/*.ts` route module likewise, so a new namespace or
   route area needs no edit to a shared file (D-144). Division and district keys are shared with the API
@@ -755,10 +775,299 @@ snapshot to prove each of these.
 - One `VTH_CONTENT_MEDIA_ROOT` per environment, never shared between
   environments or with another disk (the default is
   `storage/app/private/content-media`). The cleanup only ever touches
-  `{image|audio}/{ULID}` paths, but a shared root would mix two databases'
-  media.
+  `{image|audio|lottie}/{ULID}` paths (Lottie since Phase 4), but a shared
+  root would mix two databases' media.
 - The scheduler must run (`vth:content-media:clean` is hourly).
 - Malware scanning (`scan_status = not_scanned`) is required before production.
+
+## Learning, gamified slides and rewards (Phase 4)
+
+Students learn their own class's placed lessons as slides that play, answer
+short game-like check questions graded on the server, build mastery from
+append-only evidence, get a next-day refresher, can walk back to an earlier
+foundation, and earn stars, badges and a day streak. Everything is rule-based
+(no AI, D-184). Decisions D-149…D-198; D-177…D-184 are owner decisions, the
+rest provisional. Content changes live in the `Content` module; everything
+about learners lives in the new `Learning` module, whose rules
+(`App\Modules\Learning\Support`) are pure classes unit-tested over datasets.
+
+**Feature and access.** New feature `learning`, **off by default** (D-156):
+nothing about a child is collected until a Global Admin enables it for an
+institute, which is not allowed on `vth_platform` before the owner records the
+pilot (Q3) and retention (Q9) decisions (D-149). It gates one permission,
+`institute.learning.use` (Student baseline and ceiling; not core, not
+delegable); catalog 7 roles, 49 permissions, 53 links. Rewards need no
+permission of their own. Learner routes (`/institutes/{institute}/learning…`)
+run `auth:sanctum`, `account.active`, `account.locale`, `password.current`,
+`institute.member`, the `institute:read` / `institute:write` ability and a
+per-student limiter (`learning-reads`, `learning-writes` per minute and per
+day). Every Form Request authorises `institute.learning.use` (403, or 403
+`institute.feature_disabled` + `feature: learning` while paused), and every
+writer re-checks it inside its transaction.
+
+**Scope (D-158).** `LearnerScope` re-resolves on every request: the signed-in
+student's own **current** enrolment at the path institute, the active class
+subjects of its class, the current published curriculum version and the
+lessons placed under it (the Phase 3 `LibraryScope` and `LessonPlacement`).
+Runs and walks are reachable only within that enrolment's session class;
+anything else answers 404. No client-supplied student, institute, enrolment,
+content version or row id is ever read (rule 10); the Form Requests prohibit
+them.
+
+**Runs.** A run is one pass through a lesson (`lesson`), a next-day refresher
+(`review`) or a foundation probe (`probe`). It pins the enrolment, class
+subject, curriculum, curriculum version, content and content version, which
+four additive composite uniques on existing tables let the database prove
+(D-168). One open run per student and target is a generated-column unique. A
+superseded version keeps serving its open runs; a run becomes **unusable**
+(409 `learning_run.unavailable` + `reason`) when its version is withdrawn
+(a `superseded` version can now be withdrawn too, D-159), the enrolment's
+class changes, the class subject is archived, its walk ended or went stale,
+its content is unplaced, or it has been idle for 24 hours. Starting the same
+target again expires it. Every write carries a lower-case UUID `request_key`
+(`start_key` on the stored run); repeats are replayed with
+`Idempotent-Replayed: true`, a key reused for something else answers 422
+`learning.key_reused`, and the player disables its write buttons while a
+request is pending.
+
+**Explaining and "I didn't understand" (D-160, D-192).** A run delivers only
+the variants the child has been shown, each as a slide deck. "I didn't
+understand" moves through the non-empty variants in the fixed D-134 order,
+cycling through the alternatives, and records an append-only confusion (never
+mastery). After a wrong answer in a `full` run the feedback card offers
+"আরও সহজ করে বুঝি", which shows the next, simpler deck while the round stays
+open; a failed first round re-explains automatically. Once every variant was
+shown and the child asked at least once per alternative, a foundation offer or
+"ask a grown-up" appears **beside** the button, never instead of it.
+
+**Check questions and mini-games (D-150…D-153, D-191).** Questions are part
+of the lesson version: saved by the whole-document PUT (`check_questions`,
+absent = unchanged), reviewed four-eyes, hashed and immutable once published.
+Each assesses one concept of its own lesson (FK-proven). Five types, all
+answered by taps, keys or a typed whole number, never by dragging or free
+text: `choice` (tap the right answer), `number` (Bengali digits accepted),
+`match` (3–4 pairs), `order` (3–5 items) and `blank` (one gap, 2–4 word
+tiles). A lesson has 0 or 2–8 questions, a refresher 0–3. The document hash
+adds `check_questions` and `slides` only when non-empty and keeps
+`vth.content.v1`, so every Phase 3 hash is unchanged (pinned SHA test).
+
+**Rounds and grading without leaks (D-154, D-155, D-161).** "Got it? Then show
+me" opens a round of up to 3 questions (probes 2), drawn by a fixed ranking
+that puts last any question waiting in another open run, then questions
+already drawn in this run, revealed to this child, answered today or answered
+recently. Grading is server-side and all-or-nothing, one boolean per
+question. Options, order items and right-hand pair texts are shown in a
+hashed per-question order (`OptionOrder`, `ItemOrder`; an order is never shown
+already solved) under keys 1–n; option and item row ids, lineages and
+positions never reach a learner or guardian. After an answer the child sees
+only right or not-yet and the chosen option's feedback or the question's hint,
+never the right answer. Correct answers and explanations appear only in the
+end-of-run review of a completed `lesson` or `review` run, only on the
+Asia/Dhaka date the run ended, and never for a question whose lineage waits
+unanswered in another open, usable run of the child (`review_withheld`);
+probe runs never reveal. A withdrawn version's texts and answers are never
+sent again (`content_withdrawn: true`). Learner delivery reuses the Phase 3
+`DeliveryPresenter` (D-147) and sends `document_sha256: null`, because the
+document hash commits to answer keys.
+
+**Mastery (D-162) and thresholds (D-169).** Mastery is per student ×
+`learning_concepts.id`, so it survives new textbook editions. Each round writes
+at most one append-only `learning_concept_evidence` row per concept, counting
+only **evidence** answers: the first answer of a question lineage on that
+Asia/Dhaka date, not repeated inside the run, and not answered or revealed
+elsewhere while it waited (D-155). A concept passes a round when
+`3 × correct ≥ 2 × answered`. A pass makes it `provisional`; `mastered` needs
+another pass on a **later** local date; two consecutive failed evidence rounds
+make it `struggling`; a fail from `mastered` returns it to `provisional`.
+`learning_concept_mastery` is a projection that equals `MasteryMachine::fold`
+of the evidence (replay tests). Thresholds live in `config/vth.php` and are
+pinned by `LearningConfigTest` and `SlideConfigTest`:
+
+| Setting (`vth.learning`) | Default |
+| --- | --- |
+| `round_size`, `probe_size` | 3, 2 |
+| `lesson_max_rounds`, `refresher_max_rounds` | 2, 1 |
+| `pass_numerator` / `pass_denominator` | 2 / 3 |
+| `struggle_after_failed_rounds` | 2 |
+| `review_delay_days` | 1 |
+| `run_idle_hours` | 24 |
+| `read_min_seconds` (cap of a question-less lesson's minimum reading time) | 60 |
+| `remediation_max_depth`, `remediation_max_probes`, `remediation_learn_attempts` | 3, 8, 2 |
+| `rewards` (stars) | correct answer 1, lesson finished 3, refresher passed 2, concept mastered 5, foundation fixed 3 |
+| `streak_rest_weekdays` | `[5]` (Friday) |
+| `writes_per_minute`, `writes_per_day`, `reads_per_minute` | 120, 3000, 240 (env overrides) |
+| `timezone` | `Asia/Dhaka` |
+
+Values held by a CHECK (rounds 1–2, round size ≤ 5, star amounts 1–20, and
+the question, slide and Lottie bounds) can go beyond their bound only with a
+fix-forward CHECK migration.
+
+**Refreshers (D-163).** Every concept with evidence that is not mastered is
+due on the day after its latest evidence, computed on read (no scheduler, no
+table), and listed only while review material exists under the current
+curriculum version. A refresher run uses a placed refresher with questions for
+the concept, otherwise the concept's questions from a placed lesson (a
+`check_only` run whose wrong-answer card links back to that lesson). Overdue
+refreshers are never shown as late.
+
+**Foundation walk (D-164).** For a `struggling` concept whose current-version
+prerequisites include one that is not mastered and has probe material, the
+child is **offered** a walk and starts it. `RemediationWalker` runs a
+deterministic depth-first walk over the pinned version's prerequisites
+(depth ≤ 3, ≤ 8 probes): mastered or material-less prerequisites are skipped,
+a failed 2-question probe descends, a weak concept is taught with its lesson
+(≤ 2 attempts), and the walk climbs back to relearn the root. Every decision
+is an append-only `learning_remediation_steps` row and the stored pointer is
+a pure replay of them. A walk changes no mastery state; the root is confirmed
+by its next-day refresher. One active walk per student and subject; a walk
+left behind in an earlier class or under an older curriculum version is ended
+by the next start, and a stale walk is ended and **committed** before a write
+is refused. A cooldown blocks a new walk for the same root until newer failed
+evidence exists.
+
+**Slide decks and the player (D-178…D-190, D-198).** Every explanation
+variant is played as a deck. A variant with blocks is a **generated** deck
+(`SlideDeck::fromBlocks`, computed at delivery: a heading starts a slide, an
+audio block becomes its narration, at most 3 content blocks and one picture
+per slide, hold `min(60, max(6, 5 + ⌈chars ÷ 6⌉ + 4 × images))` s); a variant
+with `content_slides` rows is a **pre-made** deck (picture or Lottie slides
+with per-language visual, alt text, caption and narration with its
+transcript). A variant never mixes both (D-185). Pre-made slides are rows of
+the version, reviewed and hashed with it; reviewers play every deck in the
+preview's "play as slides" mode before publishing. `.lottie` archives and PDFs
+are opened only in the author's browser: a small built-in ZIP reader extracts
+the animation, and pdf.js renders each PDF page (≤ 20 MB, ≤ 30 pages per
+import, 15 s per page, no scripting, XFA or annotation layers, encrypted files
+refused) to a 1280 px JPEG uploaded through the Phase 3 image pipeline; the
+server never parses a PDF or a ZIP (D-189). `SlidePlayer` is shared by the
+learner run and the Studio preview; the library shows pre-made decks as a
+static deck. Before the first deck the child picks "নিজে নিজে চলুক"
+(autoplay: a slide advances when its hold time has passed and its narration
+has ended, then 800 ms later, stopping at the end card) or "আমি নিজে এগোব"
+(manual); the choice lives in memory for the run. Pause/play, previous, next
+and "I didn't understand" are always there; a hidden page pauses; a narrated
+slide shows its whole transcript until captions are hidden; under
+`prefers-reduced-motion` a Lottie shows its still frame until the child
+presses play. Only the next slide is looked ahead, only in autoplay and never
+under Save-Data. **Nothing about playback is sent to the server.**
+
+**Lottie validation (D-188).** Lottie is a new private media kind `lottie`
+(`application/json` at `lottie/{id}`, streamed like every medium, `.json`
+uploads only). `Content\Media\LottieValidator` is pure and refuses, with one
+of 22 reasons (`lang/{bn,en}/media.php` `lottie.*`): files over 1 MiB, JSON
+deeper than 48 or with more than 200 000 values, frame rates outside 1–60,
+more than 60 seconds, sides outside 16–2048 px, 3D, image, text, audio,
+video, camera or other non-shape layers, more than 150 layer definitions or
+300 rendered instances, **expressions**, effects, layer styles and repeaters,
+image or font assets, any URL, data URI or escape in any string, strings under
+unknown keys, colours other than `#rrggbb`, duplicate asset ids, dangling or
+cyclic precompositions and parenting, time remapping, and anything that
+flashes more than three times a second by a conservative rule (WCAG 2.3.1).
+It normalises the JSON (drops `meta`, `props` and the DOM hooks `ln`, `cl`,
+`tg` everywhere), stores the normalised bytes and records `width`, `height`
+and `duration_ms`. Every save and publish re-validates the stored bytes of
+referenced Lottie media (`StoredLottieCheck`), and
+`php artisan vth:content-media:check-lottie` (report-only, not scheduled) lists
+stored Lottie media that fail the current rules. The player uses only
+`lottie_light` (no expression engine) with the SVG renderer and parsed
+`animationData`, never a path, so lottie-web makes no request of its own; one
+animation is live at a time.
+
+**Rewards (D-193…D-196).** Stars are an append-only ledger
+(`learning_star_events`, unique per student, reason and reference, written in
+the transaction that earns them): +1 for a correct **evidence** answer, once
+per question lineage ever; +3 the first time a lesson is finished; +2 for a
+refresher passed on evidence (once per concept and day); +5 the first time a
+concept is mastered; +3 when a walk fixes a foundation (once per root). The
+total is a sum, never stored. Eleven badges (`first_lesson`, `lessons_5`,
+`lessons_20`, `first_mastered`, `mastered_10`, `refreshers_5`,
+`foundation_fixed`, `streak_3`, `streak_7`, `streak_30`, and `topic_mastered`
+per topic lineage, named by the topic's reviewed title) are awarded once each
+(`learning_badge_awards`). A study day is an Asia/Dhaka date with an answer or
+a completed run; the streak counts unbroken study days, a Friday without study
+neither breaks nor extends it, it is computed on read, and a broken streak is
+never announced as lost. Celebrations are client-side, never sad, and still
+under reduced motion. Nothing is ever ranked or compared.
+
+**Privacy.**
+
+- **Per-student scoping.** Every learner row belongs to one student, and
+  every learner writer serialises on that student's `learning_profiles` row.
+  Learner tables hold ids, enums, option ids, small integers, short position
+  lists (`2,3,1`), dates and timestamps: no free text from children, no IP,
+  user agent, device or location, and no playback data (D-166). Learner
+  actions, stars and badges never enter `audit_logs`. Learner and guardian
+  JSON answers `Cache-Control: no-store, private` and `Pragma: no-cache`, and
+  no learner data goes into Pinia or browser storage.
+- **Guardian scope (D-157, D-196).** A verified guardian sees one icon-led card
+  on the child's page (`GET /guardian/children/{student}/learning`, the D-104
+  path, not feature-gated; it says `paused` instead): days active this week,
+  lessons finished, at most 3 "doing well" and 3 "needs a little help"
+  concept names, refreshers waiting, and this week's stars and badges.
+  Every figure comes from data recorded **at the link's institute**; concept
+  states are folded from that institute's evidence, never read from the
+  child's global projection, and a badge is shown only when every fact behind
+  it was recorded there. No answers, scores, percentages, rankings or other
+  institutes.
+- **No staff access until Phase 5 (D-165).** Instructors and Institute Admins
+  get 403 on every learner route, Global Admins and content staff 404; no
+  staff page shows learner data. Phase 5 read models will scope by
+  `learning_runs.class_subject_id` and the instructor's active assignment and
+  will fold evidence by institute, never read `learning_concept_mastery`.
+- **No leaderboard (D-181).** No endpoint returns another child's records or
+  rewards, and nothing compares children; the tone test refuses ranking
+  words.
+- Mastery, stars, badges and streaks belong to the child across institutes;
+  the erasure order for a future retention decision is fixed children-first
+  (`learning_badge_awards` … `learning_profiles`) and reserved for
+  `app/Modules/Learning/Erasure/`.
+
+**Frontend.** Seven lazy learner pages under `/student/{institute}/learn…`
+(`router/areas/learning.ts`, metaKey `studentPanel`): home, subject (with the
+curriculum tree and textbook page search), lesson launcher, run player,
+walk, progress and the child's own stars-and-badges page. `LessonPlayer`
+drives the stages (explaining, checking, completed, expired, withdrawn); the
+games are native radio groups and buttons with legends and live
+announcements, never drag-only. The student workspace links to learning, and
+the guardian's child page gains `ChildLearningCard`. Pages under
+`pages/student`, `pages/guardian`, `components/learning` and
+`components/slides` may not import Studio code (source scan).
+
+**Lock order (D-167, extending D-141 and D-119).**
+
+```
+learning_profiles (the student's own row: the FIRST lock of every learner transaction)
+users → platform_role_assignments
+  ─┬─ institute chain (D-119) … → student_enrollments → …
+   │     └─ learner chain: learning_remediations → learning_runs → learning_run_questions
+   │           → learning_responses → learning_confusions → learning_concept_evidence
+   │           → learning_concept_mastery (ascending concept id) → learning_remediation_steps
+   │           → learning_star_events → learning_badge_awards
+   └─ content chain (D-141) … → content_blocks → content_block_translations
+         → content_check_questions → … → content_check_items → … → content_slides
+         → content_slide_translations → media_assets
+      learner writers: SHARED locks only, after their learner rows —
+      curricula → curriculum_versions → contents → content_versions (right before a run or walk insert)
+```
+
+Every learner writer: `LearnerLocks::ensureProfile()` before the transaction,
+then the profile FOR UPDATE as the first statement, one strictly increasing
+`$now` (`max(now, profile.updated_at + 1 µs)`, written back), the
+`InstituteAuthority` re-check, the current enrolment with a shared lock, its
+own learner rows with plain reads (exact, because only this student's writers
+touch them and they hold the profile lock), the run or walk FOR UPDATE by
+primary key, and the four content parents shared before a run or walk insert.
+No locking read that can miss a row is used, so no gap lock can deadlock two
+students. Content and curriculum writers take no learner or institute-chain
+lock, so learner writers and content writers can meet only in the content
+chain, in chain order, with the learner asking only for shared locks. A
+withdrawal or curriculum publish committed during an in-flight learner write
+is seen by the student's next request (an accepted, tested window).
+`LearningConcurrencyTest` proves each case on a second connection.
+
+**Runtime notes.** `application/json` responses (including Lottie data) should
+be compressed by the web server; `uploads_per_hour` for content media rose
+from 60 to 300 because a PDF deck uploads one picture per page.
 
 ## Documents (Phase 1D-A)
 
@@ -834,7 +1143,9 @@ only; no endpoint):
 `routes/console.php` schedules `sanctum:prune-expired --hours=24` (daily),
 `model:prune` for `LoginHistory` (daily, 180-day retention) and
 `vth:institute-documents:clean` (hourly) and, since Phase 3,
-`vth:content-media:clean` (hourly), each without overlapping.
+`vth:content-media:clean` (hourly), each without overlapping. Phase 4
+schedules nothing: refreshers and streaks are computed on read, and
+`vth:content-media:check-lottie` is a report-only command run by hand.
 
 The schedule runs only when the server's scheduler calls Laravel every minute.
 This is configured by the server operator, not by project tooling:
@@ -858,7 +1169,7 @@ This is configured by the server operator, not by project tooling:
 | Production build | Vite | `npm run build` |
 | Browser: design parity, interactions, routes, accessibility | Playwright + axe | `npm run build && npm run test:e2e` |
 | Browser: full-stack password sign-in (test database) | Playwright | `npm run test:e2e -- --project=auth` |
-| Browser: institute, instructor, guardian and student onboarding and panels, academic structure, curriculum and content (test database) | Playwright + axe | `npm run test:e2e -- --project=panels` |
+| Browser: institute, instructor, guardian and student onboarding and panels, academic structure, curriculum and content, check questions, slide decks and learning (test database) | Playwright + axe | `npm run test:e2e -- --project=panels` (Phase 4 only: add `--grep "Phase 4"`) |
 
 Browser tests need the Chromium headless shell once: `npm run test:e2e:install`.
 They start a read-only server for `D:\VTH-Frontend` and `php artisan serve`
