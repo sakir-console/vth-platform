@@ -7,6 +7,8 @@
  */
 
 /* ---------------------------------------------------------------- Player -- */
+/* Latin runs in slide text use VTH Latin, so I is never read as a danda (base/fonts.css). */
+.slide-player, .slide-deck { font-family: var(--font-lesson); }
 .slide-player {
     display: grid;
     gap: var(--sp-4);

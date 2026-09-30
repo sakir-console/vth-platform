@@ -38,6 +38,23 @@ this file does not repeat them. It contains no secrets.
   checkpoint"). Details in `architecture.md` "Learning, gamified slides and
   rewards (Phase 4)". The Phase 3 migration checkpoint must run before the
   Phase 4 one.
+- Phase 4 addition, owner decision **O-10** (after `7f6fb98`, uncommitted):
+  direct PowerPoint (`.pptx`) upload in the Studio, converted in the
+  author's browser into picture slides (`PptxDeckImporter.vue`,
+  `pptxDeck.ts`, `pptxPackage.ts`, shared `zipReader.ts`), with the two
+  owner-approved packages `@aiden0z/pptx-renderer` 1.3.0 and
+  `html-to-image` 1.11.13 (Studio-only lazy chunks, exact pins). Speaker
+  notes pre-fill each slide's Bangla caption; Bijoy (*MJ) text and notes
+  are warned about before upload; unembedded Unicode Bangla typefaces map
+  to Hind Siliguri; `.ppt` is refused; external links and pictures are
+  stripped before rendering. The fixture is
+  `tests/Fixtures/pptx/bangla-notes.pptx`, written by
+  `node scripts/make-pptx-fixture.mjs` (byte-identical on every run).
+  The same change fixed seven review items (Bangla digits on badge medals,
+  the match table's type size, subject-card buttons on the card bottom, a
+  Latin font for Latin letters in lesson text so "I" is not a danda, the
+  refresher line, the checklist ticks, and "এখনো" in learner copy).
+  No migration. Details in `architecture.md` and `decisions.md` (O-10).
 - **Phase 3 — curriculum and content: implemented (HEAD `a359b76` plus the
   review fixes), awaiting the owner's approval and the migration checkpoint.**
   Started on the owner's instruction of 2026-09-26, which waived Phase 2
@@ -245,7 +262,23 @@ this file does not repeat them. It contains no secrets.
   `migrate:reset`, `migrate:rollback`, `db:wipe`, seeders, test-account
   commands. If a migration fails part-way, stop and propose a fix-forward repair.
 
-## Latest automated results (Phase 4, after the review fixes)
+## Latest automated results (Phase 4 with the PowerPoint importer, O-10)
+
+Pest **2400 passed** (full suite, serial, `vth_platform_test`) · Vitest
+**655 passed** (96 files; new: `pptxPackage`, `pptxDeck` with an injected
+fake renderer and rasteriser, `pptxLoader`, the importer in
+`SlideDeckEditor.spec.ts`, the extended package-import scan, badge digits
+and the learner-copy spelling) · type-check, Pint and Prettier clean ·
+`npm run build` done · Playwright `panels --grep "Phase 4 "` **23/23
+passed (setup included), twice in a row**, including the new `.pptx` step
+in `decks.spec.ts` (no other origin asked, the `.pptx` never sent, three
+PNG uploads, notes saved as captions) and the extended bundle-isolation
+check · Phase 3 and Phase 2 `panels` specs **23 passed** · homepage
+four-state parity smoke **21 passed**. **66 screenshots** (33 views,
+new `08-studio-slides-pptx`; decks are now 04–10 and the learner flow
+11–33) with the index at `storage/playwright/screenshots/phase-4/`.
+
+## Earlier: Phase 4, after the review fixes
 
 Pest **2400 passed** (full suite, against `vth_platform_test`; schema,
 authorization matrix, answer-leak, append-only, evidence, mastery replay,

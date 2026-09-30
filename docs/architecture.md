@@ -52,6 +52,8 @@ Flutter app (future) ──Bearer tokens─────┘      /api/v1 (REST, J
 | Font | Hind Siliguri 400/500/600/700 (self-hosted WOFF2, SIL OFL 1.1) | Google Fonts v14 files |
 | Animation (student slides and Studio previews; lazy chunk) | lottie-web, light build `lottie_light` only (MIT) | 5.13.0 |
 | PDF conversion (Studio only; lazy chunk; optional Node-only dependency `@napi-rs/canvas` 1.0.9 recorded in the lock file, never bundled) | pdfjs-dist (Apache-2.0) | 6.3.289 |
+| PowerPoint (.pptx) conversion (Studio only; lazy chunk; brings echarts 6.1.0 and zrender 6.1.0 (Apache-2.0), jszip 3.10.2 (MIT or GPL-3.0, used under MIT) and mtx-decompressor 1.8.0 (MPL-2.0, unmodified)) | @aiden0z/pptx-renderer (Apache-2.0) | 1.3.0 |
+| Slide rasterising for the .pptx importer (Studio only; lazy chunk; no dependencies) | html-to-image (MIT) | 1.11.13 |
 
 No dependency was added in Phases 1D-A, 1D-B and 1D-C. Phase 4 added exactly
 the two packages above, both approved by the owner (D-183) and pinned without
@@ -62,6 +64,29 @@ expression engine) the first time a Lottie slide is shown, and pdf.js
 (≈ 459 KB plus a ≈ 1.27 MB same-origin worker) only when an author chooses a
 PDF in the Studio. No student page can reach pdf.js (source scan and build
 manifest check), and Vite needed no configuration change.
+
+Owner decision O-10 later approved two more packages for direct PowerPoint
+upload, pinned the same way: `@aiden0z/pptx-renderer` 1.3.0 and
+`html-to-image` 1.11.13. Only `components/authoring/slides/pptxDeck.ts`
+imports them, each through `import()`, and `pptxDeck.ts` itself is loaded
+only when an author chooses a `.pptx`: the renderer chunk (≈ 1.2 MB
+minified with echarts, jszip and mtx-decompressor inside it) and
+html-to-image (≈ 13 KB) are Studio-only dynamic entries. The source scan
+(`packageImports.spec.ts`) and the build manifest walk
+(`assertBundleIsolation`, which also looks for the packages' own messages
+in every student-reachable script) prove no student page reaches them.
+`vitest.config.ts` gained `assetsInclude: ['**/*.pptx']` so the tests can
+read the committed fixtures. `vite.config.ts` gained the build's licence
+files (the importer sends the executable form of MPL-2.0 and Apache-2.0
+code to authors): Vite's `build.license` writes
+`build/third-party-licenses.md` (the licence text of every bundled
+package), a small plugin writes `build/third-party-notices.md` (the
+renderer's third-party notices with the source location and MPL-2.0 text
+of the mtx-decompressor 1.4.2 bundled inside it, the ECMA notice, the
+ECharts NOTICE and d3 licence, and the pako licence inside JSZip's browser
+build), and every chunk with third-party code starts with a
+`/*! … */` banner pointing to both. The renderer chunk is above Vite's 500 KB advisory size; it is
+never on a learner's path.
 
 ## Repository layout
 
@@ -939,7 +964,47 @@ are opened only in the author's browser: a small built-in ZIP reader extracts
 the animation, and pdf.js renders each PDF page (≤ 20 MB, ≤ 30 pages per
 import, 15 s per page, no scripting, XFA or annotation layers, encrypted files
 refused) to a 1280 px JPEG uploaded through the Phase 3 image pipeline; the
-server never parses a PDF or a ZIP (D-189). `SlidePlayer` is shared by the
+server never parses a PDF or a ZIP (D-189).
+PowerPoint files (O-10) are converted in the author's browser too
+(`PptxDeckImporter`, `pptxDeck.ts`, `pptxPackage.ts`): ≤ 30 MB, opened
+with the renderer's `RECOMMENDED_ZIP_LIMITS` and lazy media, at most the
+deck's room (≤ 30 slides per variant) per import, 20 s per slide; hidden
+slides are left out and a legacy binary `.ppt` (or a password-protected
+presentation, also an OLE file) is refused with "save as .pptx". Before
+the model is built every `TargetMode="External"` relationship is removed
+(hyperlinks, pictures and media linked from the internet), no navigation
+callback is given and the PDF.js fallback is off; each drawn slide is
+sanitised (links unwrapped, media, frames, forms and scripts removed, only
+`blob:`/`data:image` and `#fragment` URLs kept), placed in a closed shadow
+root of an off-screen, inert host and rasterised by html-to-image (an SVG
+image, where nothing runs or loads) to a PNG whose longer side is 1600 px
+(a JPEG when the PNG would pass 5 MB). Unicode Bangla typefaces a deck
+names without embedding (Nikosh, Kalpurush, SolaimanLipi, Siyam Rupali,
+Vrinda, Nirmala UI, …) are drawn with the self-hosted Hind Siliguri, and
+every font list ends with a Bangla-only Hind Siliguri face. The package
+reader (no package: the built-in ZIP reader and `DOMParser`) reads each
+slide's speaker notes (the notes page's body placeholder only), which
+pre-fill the slide's Bangla caption (≤ 250 characters, editable; a
+transcript needs a narration recording, so notes never go there), and
+flags text or notes in a legacy Bijoy font (SutonnyMJ, any *MJ font,
+Bijoy) with a warning before anything is uploaded. The importer states
+that PowerPoint animations, transitions and recorded narration are not
+carried over (narration = an MP3 per slide, movement = Lottie). Because the
+renderer copies colour values into CSS gradients as written and draws each
+slide attached to the page's body (to measure text) before the sanitiser
+runs, every colour in every XML part is normalised first (six hex digits,
+or a plain colour name). Pictures reach html-to-image as `data:` URLs read
+per slide, so its never-emptied module cache keeps nothing. Opening stops
+at its next step when the author stops or leaves the page; a slide list
+longer than 2000 or naming a slide twice is refused, and reading slides
+gives the page back every 16 ms. Every shell page carries a
+Content-Security-Policy with fetch directives only (`img-src`,
+`media-src`, `font-src` and `connect-src`: `'self' blob: data:`, plus a
+configured asset origin or the running Vite dev server) and
+`Referrer-Policy: same-origin`, so a URL smuggled past the importers is
+still never requested; scripts and styles are not restricted by it. Media
+and document downloads keep `default-src 'none'; sandbox`.
+`SlidePlayer` is shared by the
 learner run and the Studio preview; the library shows pre-made decks as a
 static deck. Before the first deck the child picks "নিজে নিজে চলুক"
 (autoplay: a slide advances when its hold time has passed and its narration
@@ -1067,7 +1132,8 @@ is seen by the student's next request (an accepted, tested window).
 
 **Runtime notes.** `application/json` responses (including Lottie data) should
 be compressed by the web server; `uploads_per_hour` for content media rose
-from 60 to 300 because a PDF deck uploads one picture per page.
+from 60 to 300 because a PDF deck uploads one picture per page (a PowerPoint
+import likewise uploads one picture per slide).
 
 ## Documents (Phase 1D-A)
 

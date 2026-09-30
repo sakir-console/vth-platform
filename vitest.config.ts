@@ -6,6 +6,8 @@ import { defineConfig } from 'vitest/config';
 // public/hot when a Vite server starts, which tests must not do.
 export default defineConfig({
     plugins: [vue()],
+    // The .pptx importer tests read the committed fixture through `?inline` (tests/Fixtures/pptx).
+    assetsInclude: ['**/*.pptx'],
     resolve: {
         alias: {
             '@': fileURLToPath(new URL('./resources/js', import.meta.url)),

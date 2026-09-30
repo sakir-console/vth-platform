@@ -2,32 +2,36 @@
 /**
  * The picture of one of the 11 badges (D-194), drawn inline. Always
  * decorative and always beside the badge's text name. A badge not yet
- * earned is drawn as an outline.
+ * earned is drawn as an outline. The number on a count medal is written in
+ * the interface language's digits (৫ on a Bangla page, 5 in English).
  */
 import { computed } from 'vue';
 
 import type { BadgeKey } from '@/api/learning';
+import { useLocaleFormat } from '@/composables/useLocaleFormat';
 
 const props = withDefaults(defineProps<{ badge: BadgeKey; earned?: boolean }>(), { earned: true });
 
 type Glyph = 'book' | 'star' | 'steps' | 'sun' | 'flag';
 
 /** Each badge: its glyph and, for count badges, the number shown on the medal. */
-const BADGES: Record<BadgeKey, { glyph: Glyph; count: string | null }> = {
+const BADGES: Record<BadgeKey, { glyph: Glyph; count: number | null }> = {
     first_lesson: { glyph: 'book', count: null },
-    lessons_5: { glyph: 'book', count: '5' },
-    lessons_20: { glyph: 'book', count: '20' },
+    lessons_5: { glyph: 'book', count: 5 },
+    lessons_20: { glyph: 'book', count: 20 },
     first_mastered: { glyph: 'star', count: null },
-    mastered_10: { glyph: 'star', count: '10' },
+    mastered_10: { glyph: 'star', count: 10 },
     topic_mastered: { glyph: 'flag', count: null },
     foundation_fixed: { glyph: 'steps', count: null },
-    refreshers_5: { glyph: 'star', count: '5' },
-    streak_3: { glyph: 'sun', count: '3' },
-    streak_7: { glyph: 'sun', count: '7' },
-    streak_30: { glyph: 'sun', count: '30' },
+    refreshers_5: { glyph: 'star', count: 5 },
+    streak_3: { glyph: 'sun', count: 3 },
+    streak_7: { glyph: 'sun', count: 7 },
+    streak_30: { glyph: 'sun', count: 30 },
 };
 
+const { formatInteger } = useLocaleFormat();
 const look = computed(() => BADGES[props.badge]);
+const count = computed(() => (look.value.count === null ? null : formatInteger(look.value.count)));
 </script>
 
 <template>
@@ -59,6 +63,6 @@ const look = computed(() => BADGES[props.badge]);
             />
             <circle v-else cx="24" cy="20" r="6" />
         </g>
-        <text v-if="look.count" class="badge-icon__count" x="24" y="33" text-anchor="middle">{{ look.count }}</text>
+        <text v-if="count" class="badge-icon__count" x="24" y="33" text-anchor="middle">{{ count }}</text>
     </svg>
 </template>

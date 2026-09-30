@@ -11,6 +11,8 @@
   padding: .7rem 1rem; border-radius: var(--r-md);
   background: var(--brand-soft); color: var(--text-2); font-size: var(--fs-sm);
 }
+/* Latin runs in lesson text use VTH Latin, so I is never read as a danda (base/fonts.css). */
+.lesson-article, .check-preview { font-family: var(--font-lesson); }
 .lesson-article {
   display: grid; gap: var(--sp-5); min-width: 0;
   padding: clamp(1.1rem, 2.5vw, 1.75rem);

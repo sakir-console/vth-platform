@@ -31,6 +31,9 @@
 }
 .learn-grid { display: grid; gap: var(--sp-4); grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr)); }
 .learn-subject__title { font-size: var(--fs-h4); font-weight: 800; }
+/* Cards in a row share its height; the "open" button sits on each card's bottom edge, so the buttons line up. */
+.learn-subject { display: flex; flex-direction: column; }
+.learn-subject > .p-actions { margin-top: auto; }
 .learn-icon {
   display: inline-block; flex: none; width: 1.35em; height: 1.35em; vertical-align: -0.3em;
   fill: currentColor; stroke: currentColor; stroke-width: 0;
@@ -85,6 +88,8 @@
 .learn-explain-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3); }
 .learn-explain-bar .btn[aria-disabled="true"] { opacity: .65; cursor: not-allowed; }
 .learn-explain-bar__hint { flex-basis: 100%; font-size: var(--fs-sm); color: var(--text-muted); }
+/* Latin runs in questions, answers and help use VTH Latin, so I is never read as a danda (base/fonts.css). */
+.learn-round, .learn-question, .learn-help, .answer-feedback, .run-review { font-family: var(--font-lesson); }
 .learn-help {
   display: flex; gap: var(--sp-3); align-items: flex-start; padding: var(--sp-4);
   border: 1px solid var(--line); border-inline-start: 4px solid var(--gold); border-radius: var(--r-md);
@@ -177,9 +182,11 @@
 .run-review__mark.is-not-yet { color: var(--warning-text); }
 .run-review__mark .learn-icon path { fill: none; stroke-width: 2.6; stroke-linecap: round; }
 .run-review__label { font-size: var(--fs-sm); font-weight: 700; color: var(--text-muted); }
-.run-review__table { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); table-layout: fixed; }
-.run-review__table th, .run-review__table td { padding: .4rem .5rem; border-bottom: 1px solid var(--line); text-align: start; vertical-align: top; overflow-wrap: anywhere; }
-.run-review__feedback { display: block; margin-top: .2rem; color: var(--text-2); }
+/* The match table reads like the other answers (.p-facts): small muted headings, answers at body size. */
+.run-review__table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.run-review__table th, .run-review__table td { padding: .4rem .5rem; border-bottom: 1px solid var(--line); text-align: start; vertical-align: top; overflow-wrap: anywhere; font-weight: 600; }
+.run-review__table thead th { font-size: var(--fs-xs); font-weight: 700; color: var(--text-muted); }
+.run-review__feedback { display: block; margin-top: .2rem; color: var(--text-2); font-weight: 500; }
 .run-review__orders { display: grid; gap: var(--sp-3); grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); }
 .run-review__order { padding-inline-start: 1.4rem; }
 .run-review__order:lang(bn) { list-style-type: bengali; }

@@ -183,7 +183,7 @@ language means adding it in both places plus its translation files.
 - **Learner tone.** Child-facing copy uses তুমি, guardian copy আপনি, staff
   copy আপনি; the shared `slides` strings avoid addressing anyone (plain nouns
   such as "বিরতি" / "Pause", "পরের স্লাইড" / "Next slide"). Copy never scolds and
-  never compares: a wrong answer reads "এখনও হয়নি — চলো কারণটা দেখি" /
+  never compares: a wrong answer reads "এখনো হয়নি — চলো কারণটা দেখি" /
   "Not yet — let's see why", a weak concept is "আরেকটু সাহায্য লাগবে" / "Needs
   a little help", a failed probe "আরেকটু অনুশীলন দরকার" / "Needs a little more
   practice", and nothing says right-answer words after a mistake. The word-list

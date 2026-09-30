@@ -1,5 +1,7 @@
 <?php
 
+use App\Support\Web\SpaShell;
+
 beforeEach(function () {
     $this->withoutVite();
 });
@@ -174,4 +176,37 @@ it('never answers API, Sanctum or health paths with the shell', function () {
     $this->get('/sanctum/unknown')->assertNotFound()->assertDontSee('<div id="app"></div>', false);
     $this->get('/sanctum/csrf-cookie')->assertNoContent();
     $this->get('/up')->assertOk()->assertDontSee('<div id="app"></div>', false);
+});
+
+it('limits what every page may fetch to its own origin, blob: and data: URLs', function (string $uri) {
+    $response = $this->get($uri);
+    $policy = (string) $response->headers->get('Content-Security-Policy');
+    $directives = collect(explode(';', $policy))
+        ->mapWithKeys(fn (string $directive) => [strtok(trim($directive), ' ') => array_slice(explode(' ', trim($directive)), 1)]);
+
+    foreach (['img-src', 'media-src', 'font-src', 'connect-src'] as $name) {
+        expect($directives->get($name))->toContain("'self'", 'blob:', 'data:')
+            ->and(collect($directives->get($name))->reject(fn (string $source) => in_array($source, ["'self'", 'blob:', 'data:'], true))
+                ->every(fn (string $source) => str_starts_with($source, 'http://localhost') || str_starts_with($source, 'http://127.0.0.1') || str_starts_with($source, 'http://[::1]') || str_starts_with($source, 'ws://')))
+            ->toBeTrue();
+    }
+
+    // Scripts and styles are left to the page: no default-src, script-src or style-src.
+    expect($directives->keys()->all())->not->toContain('default-src', 'script-src', 'style-src');
+    $response->assertHeader('Referrer-Policy', 'same-origin');
+})->with(['/', '/login', '/admin/content-versions/01jabcdefghjkmnpqrstvwxyz0', '/does-not-exist']);
+
+it('adds the asset origin and the running Vite dev server (with its socket) to the policy', function () {
+    expect(SpaShell::contentSecurityPolicy())->toBe(
+        "img-src 'self' blob: data:; media-src 'self' blob: data:; font-src 'self' blob: data:; connect-src 'self' blob: data:",
+    );
+    expect(SpaShell::contentSecurityPolicy('http://[::1]:5173', 'https://cdn.example.test/assets/'))->toBe(
+        "img-src 'self' blob: data: https://cdn.example.test http://[::1]:5173; "
+        ."media-src 'self' blob: data: https://cdn.example.test http://[::1]:5173; "
+        ."font-src 'self' blob: data: https://cdn.example.test http://[::1]:5173; "
+        ."connect-src 'self' blob: data: https://cdn.example.test http://[::1]:5173 ws://[::1]:5173",
+    );
+    // Anything that is not an http(s) origin is never added.
+    expect(SpaShell::contentSecurityPolicy('javascript:alert(1)', 'https://x.test; img-src *'))
+        ->not->toContain('javascript')->not->toContain('*');
 });

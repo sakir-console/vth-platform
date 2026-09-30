@@ -72,4 +72,14 @@ describe('learner tone', () => {
             'আরেকটু অনুশীলন দরকার',
         );
     });
+
+    it.each(['learning', 'slides'])('spells এখনো one way in bn/%s.json', (namespace) => {
+        expect(file('bn', namespace).filter(([, value]) => value.includes('এখনও'))).toEqual([]);
+    });
+
+    it('promises the dots only when the refresher goes well', () => {
+        expect(file('bn', 'learning').find(([key]) => key.endsWith('result.dotsAfterRefresher'))?.[1]).toBe(
+            'কালকের ছোট ঝালাইটা ঠিক হলে দাগ বাড়বে',
+        );
+    });
 });

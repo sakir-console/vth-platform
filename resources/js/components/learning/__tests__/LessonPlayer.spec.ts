@@ -368,7 +368,7 @@ describe('LessonPlayer', () => {
         expect(stage(wrapper)).toBe('completed');
         // The mistake's feedback gives way to the result; its reason is in the answer review.
         expect(byTestId(wrapper, 'answer-feedback').exists()).toBe(false);
-        expect(wrapper.text()).not.toContain('এখনও হয়নি — চলো কারণটা দেখি');
+        expect(wrapper.text()).not.toContain('এখনো হয়নি — চলো কারণটা দেখি');
         expect(byTestId(wrapper, 'celebration').exists()).toBe(false);
         expect(document.activeElement).toBe(wrapper.get('#run-result-title').element);
         // No simpler explanation once the run is complete.

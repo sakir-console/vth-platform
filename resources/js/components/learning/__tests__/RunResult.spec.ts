@@ -23,7 +23,7 @@ describe('RunResult', () => {
         expect(wrapper.get('#run-result-title').text()).toBe('দারুণ! তুমি পাঠটা বুঝে গেছ');
         const row = wrapper.get('.learn-concept');
         expect(row.text()).toContain('আরেকটু সাহায্য লাগবে');
-        expect(row.get('[data-testid="dots-after-refresher"]').text()).toBe('কালকের ছোট ঝালাইয়ের পরে দাগ বাড়বে');
+        expect(row.get('[data-testid="dots-after-refresher"]').text()).toBe('কালকের ছোট ঝালাইটা ঠিক হলে দাগ বাড়বে');
     });
 
     it.each([

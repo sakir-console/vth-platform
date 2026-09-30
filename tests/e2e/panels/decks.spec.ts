@@ -10,6 +10,7 @@ import {
     type P4Curriculum,
     paragraph,
     pdfjsFiles,
+    pptxFiles,
     publishCurriculum,
     readSentBodies,
     recordRequests,
@@ -33,9 +34,13 @@ import { dotLottie, lottieJson, pdfDocument } from '../support/slides';
  * and a transcript; a Lottie animation from a `.lottie` archive (an
  * animation with an expression is refused and names the reason); and the
  * pages of a PDF converted in the browser, where pdf.js loads only now and
- * the PDF itself never leaves the browser. The preview plays the primary
- * explanation as slides generated from its blocks, and the reviewer plays
- * the narrated pre-made deck before publishing. Screenshots 04–09.
+ * the PDF itself never leaves the browser; and the slides of a PowerPoint
+ * converted in the browser too (owner decision O-10), with their speaker
+ * notes as captions and a warning about text in an old Bijoy font, where the
+ * renderer loads only now and the .pptx itself never leaves the browser.
+ * The preview plays the primary explanation as slides generated from its
+ * blocks, and the reviewer plays the narrated pre-made deck before
+ * publishing. Screenshots 04–10.
  */
 const PHASE = 4;
 const INDEX_TITLE = 'Phase 4 — Learning, gamified slides and rewards';
@@ -65,6 +70,24 @@ const DRAWING = {
     alt2: 'একটি মেয়ে গ্লাস থেকে দুধ খাচ্ছে',
 };
 const LOTTIE_ALT = 'একটি নীল বল বাঁ দিক থেকে ডান দিকে গড়িয়ে যাচ্ছে';
+/** The fixture written by scripts/make-pptx-fixture.mjs. */
+const PPTX_FIXTURE = 'tests/Fixtures/pptx/bangla-notes.pptx';
+/** The same deck with colour values that are CSS `url(…)` layers (scripts/make-pptx-fixture.mjs). */
+const PPTX_PAYLOADS = 'tests/Fixtures/pptx/colour-payloads.pptx';
+const PPTX = {
+    limits: 'PowerPoint-এর অ্যানিমেশন, ট্রানজিশন ও ভেতরে রেকর্ড করা বর্ণনা আসে না। বর্ণনার জন্য প্রতিটি স্লাইডে MP3 বর্ণনা-অডিও দিন, আর নড়াচড়ার জন্য Lottie অ্যানিমেশন ব্যবহার করুন। ইন্টারনেট থেকে লিঙ্ক করা ছবি ও লিঙ্কও আসে না; ছবি ফাইলের ভেতরেই রাখুন।',
+    notes1: 'দুটি আপেলের সঙ্গে আরও তিনটি আপেল যোগ করলে পাঁচটি আপেল হয়। আঙুল গুনে দেখাও।',
+    notes2: 'এই স্লাইডের লেখা পুরোনো বিজয় ফন্টে লেখা।',
+    bijoyNotes: 'Avwg cÖwZw`b fvZ LvB|',
+    outsidePictures:
+        'নিরাপত্তার জন্য ইন্টারনেট থেকে লিঙ্ক করা ১টি ছবি এই স্লাইড থেকে বাদ দেওয়া হয়েছে। ছবিটি দেখাতে চাইলে সেটি আপলোড করে ছবির স্লাইড হিসেবে যোগ করুন।',
+    caption3: 'আমরা প্রতিদিন ভাত খাই।',
+    alts: [
+        'নীল রেখার নিচে লেখা: যোগ করি, ২ + ৩ = ৫',
+        'শিরোনাম: বিজয় ফন্টের লেখা; নিচে পুরোনো ফন্টে লেখা একটি বাক্য',
+        'I eat rice. আমি ভাত খাই। পাশে একটি নীল বর্গ',
+    ],
+};
 const PDF_ALTS = [
     'প্রথম পাতা: নীল আয়তক্ষেত্রের ওপরে লেখা Test page 1',
     '',
@@ -178,7 +201,12 @@ test.describe('Phase 4 slide decks in the Studio (full stack)', () => {
         const editor = await premade(page, 'ছবি এঁকে', 'drawing');
         await expect(editor.getByTestId('slide-row')).toHaveCount(0);
         // The file controls speak the interface language, not the browser's "Choose Files / No file chosen".
-        await expect(editor.locator('.p-file__button')).toHaveText(['ফাইল বেছে নিন', 'ফাইল বেছে নিন', 'ফাইল বেছে নিন']);
+        await expect(editor.locator('.p-file__button')).toHaveText([
+            'ফাইল বেছে নিন',
+            'ফাইল বেছে নিন',
+            'ফাইল বেছে নিন',
+            'ফাইল বেছে নিন',
+        ]);
         await expect(editor.getByTestId('file-name').first()).toHaveText('কোনো ফাইল বেছে নেওয়া হয়নি');
 
         // Chosen together, uploaded in file-name order: slide 2 before slide 10.
@@ -428,6 +456,293 @@ test.describe('Phase 4 slide decks in the Studio (full stack)', () => {
                     entry.parts.some((part) => part.type === 'application/pdf' || isPdf(part.head)),
             ),
         ).toEqual([]);
+    });
+
+    test('a PowerPoint becomes picture slides with its speaker notes as captions, after a warning about Bijoy text', async ({
+        page,
+    }) => {
+        test.setTimeout(180_000);
+        // The renderer's own English placeholder for a picture it cannot find ("Image not found") is text it
+        // sets on a box of its own: any such text set anywhere in the page is recorded.
+        await page.addInitScript(() => {
+            const placeholders: string[] = [];
+            (window as unknown as { vthPlaceholders: string[] }).vthPlaceholders = placeholders;
+            const text = Object.getOwnPropertyDescriptor(Node.prototype, 'textContent')!;
+            Object.defineProperty(Node.prototype, 'textContent', {
+                ...text,
+                set(this: Node, value: string | null) {
+                    if (
+                        typeof value === 'string' &&
+                        /image not found|missing image reference|no image data/i.test(value)
+                    ) {
+                        placeholders.push(value);
+                    }
+
+                    text.set!.call(this, value);
+                },
+            });
+        });
+        const log = recordRequests(page);
+        await watchSentBodies(page);
+        const chunks = pptxFiles();
+        await openDraft(page);
+        const editor = await premade(page, 'ছোট ছোট ধাপে', 'small_steps');
+        await expect(editor.getByTestId('slide-row')).toHaveCount(3);
+        const pptxRequests = () => log.filter((request) => chunks.some((file) => request.url.endsWith(file)));
+        expect(pptxRequests(), 'no PowerPoint importer chunk before a file is chosen').toEqual([]);
+        const importer = editor.getByTestId('pptx-importer');
+        await expect(importer.getByTestId('pptx-limits')).toHaveText(PPTX.limits);
+
+        const firstRequest = log.length;
+        await editor.getByTestId('slide-import-pptx').setInputFiles(PPTX_FIXTURE);
+        const slides = importer.getByTestId('pptx-slide');
+        await expect(slides).toHaveCount(3, { timeout: 90_000 });
+        await expect(importer.getByTestId('pptx-status')).toHaveText(
+            '৩টি স্লাইড তৈরি। আপলোডের আগে প্রতিটি মিলিয়ে দেখুন।',
+        );
+
+        for (const thumbnail of await slides.locator('img').all()) {
+            await expect.poll(() => thumbnail.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBe(1600);
+        }
+
+        // The picture inside the file (a blue PNG at 9.4–12.4 in × 1.0–3.25 in on slide 3) is drawn: pictures reach
+        // the rasteriser as data URLs read for the slide, never through html-to-image's own session cache.
+        const pixel = await slides
+            .nth(2)
+            .locator('img')
+            .evaluate((img: HTMLImageElement) => {
+                const canvas = document.createElement('canvas');
+                canvas.width = img.naturalWidth;
+                canvas.height = img.naturalHeight;
+                const context = canvas.getContext('2d')!;
+                context.drawImage(img, 0, 0);
+
+                return [...context.getImageData(1308, 255, 1, 1).data.slice(0, 3)];
+            });
+        expect(pixel).toEqual([0x44, 0x72, 0xc4]);
+
+        // The picture linked from the internet (9.4–12.4 in × 3.9–6.15 in on slide 3) is left out for safety: its
+        // place is the plain white slide, never the renderer's grey "Image not found" box, and the slide says so.
+        const linkedArea = await slides
+            .nth(2)
+            .locator('img')
+            .evaluate((img: HTMLImageElement) => {
+                const canvas = document.createElement('canvas');
+                canvas.width = img.naturalWidth;
+                canvas.height = img.naturalHeight;
+                const context = canvas.getContext('2d')!;
+                context.drawImage(img, 0, 0);
+                const at = (x: number, y: number) => [...context.getImageData(x, y, 1, 1).data.slice(0, 3)];
+
+                return [at(1128, 468), at(1140, 480), at(1308, 603), at(1480, 730)];
+            });
+        expect(linkedArea).toEqual([
+            [255, 255, 255],
+            [255, 255, 255],
+            [255, 255, 255],
+            [255, 255, 255],
+        ]);
+        expect(await page.evaluate(() => (window as unknown as { vthPlaceholders: string[] }).vthPlaceholders)).toEqual(
+            [],
+        );
+        await expect(importer).not.toContainText('Image not found');
+        await expect(slides.nth(2).getByTestId('pptx-outside-pictures')).toHaveText(PPTX.outsidePictures);
+        await expect(slides.nth(0).getByTestId('pptx-outside-pictures')).toHaveCount(0);
+        await expect(slides.nth(1).getByTestId('pptx-outside-pictures')).toHaveCount(0);
+
+        // The renderer and the rasteriser come from the application's own origin, now; nothing in the file (a
+        // linked picture and a hyperlink on example.invalid) is ever fetched, and no other origin is asked.
+        const loaded = pptxRequests();
+        expect(loaded.length, 'the importer chunks were fetched').toBeGreaterThanOrEqual(3);
+        expect(loaded.every((request) => request.url.startsWith(`${ORIGIN}/build/`))).toBe(true);
+        const elsewhere = log
+            .slice(firstRequest)
+            .filter((request) => /^https?:/.test(request.url) && !request.url.startsWith(`${ORIGIN}/`));
+        expect(elsewhere.map((request) => request.url)).toEqual([]);
+
+        // The speaker notes fill the captions; the Bijoy text and notes are named before anything is sent.
+        await expect(importer.locator('textarea[name="pptx-slide-1-caption"]')).toHaveValue(PPTX.notes1);
+        await expect(importer.locator('textarea[name="pptx-slide-2-caption"]')).toHaveValue(PPTX.notes2);
+        await expect(importer.locator('textarea[name="pptx-slide-3-caption"]')).toHaveValue(PPTX.bijoyNotes);
+        const warning = importer.getByTestId('pptx-bijoy-warning');
+        await expect(warning).toHaveAttribute('role', 'alert');
+        await expect(warning).toContainText(
+            '২, ৩ নম্বর স্লাইডে পুরোনো (ইউনিকোড নয়) বিজয় ফন্টের লেখা আছে (SutonnyMJ)',
+        );
+        await expect(slides.nth(1).getByTestId('pptx-legacy-text')).toContainText('SutonnyMJ');
+        await expect(slides.nth(2).getByTestId('pptx-legacy-notes')).toContainText('SutonnyMJ');
+        await expect(slides.nth(0)).not.toHaveAttribute('data-legacy', 'true');
+
+        await slides.nth(0).getByRole('button', { name: '১ নম্বর স্লাইডের লেখা বসান' }).click();
+        await expect(importer.locator('textarea[name="pptx-slide-1-alt"]')).toHaveValue('যোগ করি\n২ + ৩ = ৫');
+        await importer.locator('textarea[name="pptx-slide-1-alt"]').fill(PPTX.alts[0]!);
+        await importer.locator('textarea[name="pptx-slide-2-alt"]').fill(PPTX.alts[1]!);
+        await importer.locator('textarea[name="pptx-slide-3-alt"]').fill(PPTX.alts[2]!);
+        // The author follows the warning for the notes and writes the caption in Unicode.
+        await importer.locator('textarea[name="pptx-slide-3-caption"]').fill(PPTX.caption3);
+        // The capture shows the page at rest: no focus ring on the field just typed in.
+        await importer.locator('textarea[name="pptx-slide-3-caption"]').blur();
+        await importer.scrollIntoViewIfNeeded();
+        await shot(
+            page,
+            'studio-slides-pptx',
+            'PowerPoint to slides in the browser: each slide with its speaker notes as the caption, and a warning about old Bijoy text',
+            AUTHOR_ROLE,
+        );
+
+        const firstUpload = log.length;
+        await importer.getByTestId('pptx-upload').click();
+        const rows = editor.getByTestId('slide-row');
+        await expect(rows).toHaveCount(6, { timeout: 60_000 });
+        await expect(editor.getByTestId('slide-import-status')).toHaveText('PowerPoint থেকে ৩টি স্লাইড যোগ হয়েছে।');
+        // Done: the importer is back to its first state; the menu's status line alone says what it added.
+        await expect(importer.getByTestId('pptx-slide')).toHaveCount(0);
+        await expect(importer.getByTestId('pptx-bijoy-warning')).toHaveCount(0);
+        await expect(importer.getByTestId('pptx-status')).toHaveText('');
+        await expect(importer.getByTestId('file-name')).toHaveText('কোনো ফাইল বেছে নেওয়া হয়নি');
+        await expect(field(page, 'slides.small_steps.3.translations.bn.caption')).toHaveValue(PPTX.notes1);
+        await expect(field(page, 'slides.small_steps.4.translations.bn.caption')).toHaveValue(PPTX.notes2);
+        await expect(field(page, 'slides.small_steps.5.translations.bn.caption')).toHaveValue(PPTX.caption3);
+        await expect(field(page, 'slides.small_steps.5.translations.bn.alt')).toHaveValue(PPTX.alts[2]!);
+        await expect(field(page, 'slides.small_steps.3.hold_seconds')).toHaveValue(/^(8|৮)$/);
+
+        await saveLesson(page);
+        const saved = await detail(page);
+        const deckSlides = saved.slides.small_steps as {
+            type: string;
+            hold_seconds: number;
+            translations: { bn: { alt: string; caption: string | null } };
+        }[];
+        expect(
+            deckSlides
+                .slice(3)
+                .map((slide) => [
+                    slide.type,
+                    slide.hold_seconds,
+                    slide.translations.bn.alt,
+                    slide.translations.bn.caption,
+                ]),
+        ).toEqual([
+            ['image', 8, PPTX.alts[0], PPTX.notes1],
+            ['image', 8, PPTX.alts[1], PPTX.notes2],
+            ['image', 8, PPTX.alts[2], PPTX.caption3],
+        ]);
+
+        // Three PNG pictures went up as ordinary pictures; the .pptx itself never left the browser.
+        const uploads = log
+            .slice(firstUpload)
+            .filter((request) => request.method === 'POST' && request.url === MEDIA_URL);
+        expect(uploads).toHaveLength(3);
+        const sent = await readSentBodies(page);
+        const slideUploads = sent.filter((entry) => entry.method === 'POST' && entry.url === MEDIA_URL).slice(-3);
+
+        for (const upload of slideUploads) {
+            const files = upload.parts.filter((part) => part.name === 'file');
+            expect(files).toHaveLength(1);
+            expect(files[0]!.type).toBe('image/png');
+            expect(files[0]!.head?.slice(0, 4)).toEqual([0x89, 0x50, 0x4e, 0x47]);
+        }
+
+        const zipHead = [0x50, 0x4b, 0x03, 0x04]; // PK\3\4: a .pptx is a ZIP
+        const isZip = (head: number[] | null) => head !== null && zipHead.every((byte, index) => head[index] === byte);
+        expect(log.filter((request) => (request.contentType ?? '').includes('presentationml'))).toEqual([]);
+        expect(
+            sent.filter(
+                (entry) =>
+                    isZip(entry.bodyHead) ||
+                    entry.parts.some((part) => (part.type ?? '').includes('presentationml') || isZip(part.head)),
+            ),
+        ).toEqual([]);
+    });
+
+    test('colours in a PowerPoint that are CSS make the Studio fetch nothing, not even a request the page policy blocks', async ({
+        page,
+    }) => {
+        test.setTimeout(180_000);
+        // Any request the page's Content-Security-Policy blocks never reaches the network, so its violations
+        // are collected too: the importer must not even try.
+        await page.addInitScript(() => {
+            const violations: string[] = [];
+            (window as unknown as { vthViolations: string[] }).vthViolations = violations;
+            window.addEventListener(
+                'securitypolicyviolation',
+                (event) => violations.push(`${event.effectiveDirective} ${event.blockedURI}`),
+                true,
+            );
+        });
+        const log = recordRequests(page);
+        await openDraft(page);
+        const policy = await page.evaluate(async () =>
+            (await fetch(location.href, { credentials: 'same-origin' })).headers.get('content-security-policy'),
+        );
+        expect(policy).toContain("img-src 'self' blob: data:");
+        expect(policy).toContain("connect-src 'self' blob: data:");
+        const editor = await premade(page, 'ছোট ছোট ধাপে', 'small_steps');
+        const rowsBefore = await editor.getByTestId('slide-row').count();
+        const importer = editor.getByTestId('pptx-importer');
+
+        const firstRequest = log.length;
+        await editor.getByTestId('slide-import-pptx').setInputFiles(PPTX_PAYLOADS);
+        const slides = importer.getByTestId('pptx-slide');
+        await expect(slides).toHaveCount(3, { timeout: 90_000 });
+        await expect(importer.getByTestId('pptx-status')).toHaveText(
+            '৩টি স্লাইড তৈরি। আপলোডের আগে প্রতিটি মিলিয়ে দেখুন।',
+        );
+
+        for (const thumbnail of await slides.locator('img').all()) {
+            await expect.poll(() => thumbnail.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBe(1600);
+        }
+
+        // Slide background, text run, shape and theme colours each carried `url(http://payload.invalid/…)`.
+        const elsewhere = log
+            .slice(firstRequest)
+            .filter((request) => /^https?:/.test(request.url) && !request.url.startsWith(`${ORIGIN}/`));
+        expect(elsewhere.map((request) => request.url)).toEqual([]);
+        expect(await page.evaluate(() => (window as unknown as { vthViolations: string[] }).vthViolations)).toEqual([]);
+
+        // Nothing is added: the author cancels.
+        await importer.getByRole('button', { name: 'বাতিল' }).click();
+        await expect(slides).toHaveCount(0);
+        await expect(editor.getByTestId('slide-row')).toHaveCount(rowsBefore);
+    });
+
+    test('the build carries the licences and notices of the third-party code it sends to authors', async ({
+        request,
+    }) => {
+        const licences = await request.get(`${ORIGIN}/build/third-party-licenses.md`);
+        expect(licences.ok()).toBe(true);
+        const licenceText = await licences.text();
+
+        for (const bundled of [
+            '@aiden0z/pptx-renderer - 1.3.0 (Apache-2.0)',
+            'html-to-image - 1.11.13 (MIT)',
+            'echarts - ',
+            'zrender - ',
+            'jszip - ',
+        ]) {
+            expect(licenceText).toContain(`## ${bundled}`);
+        }
+
+        const notices = await request.get(`${ORIGIN}/build/third-party-notices.md`);
+        expect(notices.ok()).toBe(true);
+        const noticeText = await notices.text();
+        // MPL-2.0 §3.2(a): where the source of the bundled mtx-decompressor is, and the licence itself.
+        expect(noticeText).toContain('## mtx-decompressor 1.4.2');
+        expect(noticeText).toContain(
+            'https://github.com/ChristopherVR/mtx-decompressor/archive/refs/tags/v1.4.2.tar.gz',
+        );
+        expect(noticeText).toContain('Mozilla Public License Version 2.0');
+        // Apache-2.0 §4(d): the NOTICE of ECharts.
+        expect(noticeText).toContain('This product includes software developed at\nThe Apache Software Foundation');
+        expect(noticeText).toContain('JSZip uses the library pako released under the MIT license');
+
+        // Every chunk of the importer says where they are.
+        for (const chunk of pptxFiles().filter((file) => !file.includes('pptxDeck'))) {
+            const body = await (await request.get(`${ORIGIN}${chunk}`)).text();
+            expect(body.startsWith('/*! Third-party software: licences in ../third-party-licenses.md'), chunk).toBe(
+                true,
+            );
+        }
     });
 
     test('the preview plays the primary blocks as generated slides, one per heading', async ({ page }) => {

@@ -6,6 +6,7 @@ import type { ContentVersionDetail, MediaAsset } from '@/api/content';
 import { documentInput, draftFromVersion, type LessonDraft, slideInput } from '@/components/authoring/draft';
 import LessonDocumentEditor from '@/components/authoring/LessonDocumentEditor.vue';
 import { openPdf, pageText, renderPages } from '@/components/authoring/slides/pdfDeck';
+import { openPptx, type OpenedPptx, type RenderedSlide, renderSlides } from '@/components/authoring/slides/pptxDeck';
 import { loadLottie } from '@/components/slides/lottie';
 import { setContentApi } from '@/composables/useContentApi';
 import { useAuthStore } from '@/stores/auth';
@@ -35,6 +36,11 @@ vi.mock('@/components/authoring/slides/pdfDeck', async (importOriginal) => ({
     openPdf: vi.fn(),
     renderPages: vi.fn(),
     pageText: vi.fn(),
+}));
+vi.mock('@/components/authoring/slides/pptxDeck', async (importOriginal) => ({
+    ...(await importOriginal<typeof import('@/components/authoring/slides/pptxDeck')>()),
+    openPptx: vi.fn(),
+    renderSlides: vi.fn(),
 }));
 
 async function settle(): Promise<void> {
@@ -154,6 +160,8 @@ describe('SlideDeckEditor', () => {
         vi.mocked(openPdf).mockReset();
         vi.mocked(renderPages).mockReset();
         vi.mocked(pageText).mockReset();
+        vi.mocked(openPptx).mockReset();
+        vi.mocked(renderSlides).mockReset();
     });
 
     it('switches a way of explaining to ready-made slides only after confirming the removal of its blocks', async () => {
@@ -550,6 +558,133 @@ describe('SlideDeckEditor', () => {
         expect(importer().text()).not.toContain('added');
         expect(importer().find('[data-testid="pdf-upload"]').exists()).toBe(false);
         wrapper.unmount();
+    });
+
+    it('turns a PowerPoint into picture slides with its speaker notes as captions, warning about Bijoy text first', async () => {
+        const uploads: [File, string][] = [];
+        setContentApi(
+            fakeContentApi({
+                uploadMedia: vi.fn(async (sent: File, label: string) => {
+                    uploads.push([sent, label]);
+
+                    return makeMediaAsset({ id: fixtureId('PPTXS', uploads.length), label });
+                }),
+            }),
+        );
+        const info = (number: number, hidden = false) => ({
+            number,
+            path: `ppt/slides/slide${number}.xml`,
+            hidden,
+            text: `লেখা ${number}`,
+            notes: '',
+            legacyFonts: [],
+            notesLegacyFonts: [],
+        });
+        const close = vi.fn();
+        const slides = [info(1), info(2, true), info(3), info(4)];
+        vi.mocked(openPptx).mockResolvedValue({
+            width: 1280,
+            height: 720,
+            slides,
+            visible: slides.filter((slide) => !slide.hidden),
+            close,
+        } as unknown as OpenedPptx);
+        const drawn = (number: number, caption: string, legacyFonts: string[] = []): RenderedSlide => ({
+            number,
+            width: 1600,
+            height: 900,
+            blob: new Blob([new Uint8Array([0x89, 0x50])], { type: 'image/png' }),
+            notes: caption,
+            caption,
+            captionCut: false,
+            text: `লেখা ${number}`,
+            legacyFonts,
+            notesLegacyFonts: [],
+            outsidePictures: 0,
+        });
+        vi.mocked(renderSlides).mockImplementation(async (_opened, chosen, _deps, onSlide) => {
+            onSlide?.(chosen.length, chosen.length);
+
+            return [drawn(1, 'প্রথম নোট'), drawn(3, '', ['SutonnyMJ']), drawn(4, 'শেষ নোট')];
+        });
+        const { wrapper, draft } = mountEditor(
+            makeContentVersion({
+                slides: {
+                    primary: [],
+                    simpler_words: [],
+                    drawing: [],
+                    real_life: [],
+                    small_steps: [makeEditorSlide(1)],
+                },
+            }),
+        );
+        await settle();
+        const importer = () => deck(wrapper, 'small_steps').get('[data-testid="pptx-importer"]');
+        expect(importer().get('[data-testid="slide-import-pptx"]').attributes('accept')).toBe(
+            '.pptx,application/vnd.openxmlformats-officedocument.presentationml.presentation',
+        );
+        expect(importer().get('[data-testid="pptx-limits"]').text()).toContain('animations, transitions');
+
+        // A legacy .ppt is refused without being opened.
+        await chooseFiles(wrapper, '[data-testid="slide-import-pptx"]', [
+            file('old.ppt', 'application/vnd.ms-powerpoint'),
+        ]);
+        expect(openPptx).not.toHaveBeenCalled();
+        expect(importer().text()).toContain('This is an old .ppt file');
+
+        await chooseFiles(wrapper, '[data-testid="slide-import-pptx"]', [
+            file('deck.pptx', 'application/vnd.openxmlformats-officedocument.presentationml.presentation'),
+        ]);
+
+        expect(openPptx).toHaveBeenCalledTimes(1);
+        expect(vi.mocked(renderSlides).mock.calls[0]![1].map((slide) => slide.number)).toEqual([1, 3, 4]);
+        expect(importer().text()).toContain('1 hidden slides were left out.');
+        const rows = importer().findAll('[data-testid="pptx-slide"]');
+        expect(rows.map((row) => row.attributes('data-slide'))).toEqual(['1', '3', '4']);
+        expect(rows.map((row) => (row.get('textarea').element as HTMLTextAreaElement).value)).toEqual([
+            'প্রথম নোট',
+            '',
+            'শেষ নোট',
+        ]);
+        const warning = importer().get('[data-testid="pptx-bijoy-warning"]');
+        expect(warning.attributes('role')).toBe('alert');
+        expect(warning.text()).toContain('Slides 3 have text in an old (non-Unicode) Bijoy font (SutonnyMJ)');
+        expect(rows[1]!.attributes('data-legacy')).toBe('true');
+        expect(importer().get('[data-testid="pptx-upload"]').attributes('aria-describedby')).toBe(
+            warning.attributes('id'),
+        );
+
+        await rows[0]!.get('[data-action="insert-slide-text"]').trigger('click');
+        await settle();
+        expect((rows[0]!.get('textarea[name="pptx-slide-1-alt"]').element as HTMLTextAreaElement).value).toBe('লেখা 1');
+        await rows[1]!.get('textarea[name="pptx-slide-3-caption"]').setValue('দ্বিতীয় ক্যাপশন');
+
+        await importer().get('[data-testid="pptx-upload"]').trigger('click');
+        await settle();
+
+        expect(uploads.map(([sent, label]) => [sent.name, sent.type, label])).toEqual([
+            ['slide-1.png', 'image/png', 'deck — slide 1'],
+            ['slide-3.png', 'image/png', 'deck — slide 3'],
+            ['slide-4.png', 'image/png', 'deck — slide 4'],
+        ]);
+        expect(
+            draft.slides.small_steps
+                .slice(1)
+                .map((slide) => [slide.type, slide.hold_seconds, slide.bn.alt, slide.bn.caption]),
+        ).toEqual([
+            ['image', '8', 'লেখা 1', 'প্রথম নোট'],
+            ['image', '8', '', 'দ্বিতীয় ক্যাপশন'],
+            ['image', '8', '', 'শেষ নোট'],
+        ]);
+        // Done: one message in the menu's status line; the importer is back to its first state.
+        expect(deck(wrapper, 'small_steps').get('[data-testid="slide-import-status"]').text()).toBe(
+            '3 slides added from PowerPoint.',
+        );
+        expect(importer().findAll('[data-testid="pptx-slide"]')).toHaveLength(0);
+        expect(importer().find('[data-testid="pptx-bijoy-warning"]').exists()).toBe(false);
+        expect(importer().get('[data-testid="pptx-status"]').text()).toBe('');
+        expect(importer().get('[data-testid="file-name"]').text()).toBe('No file chosen');
+        expect(close).toHaveBeenCalled();
     });
 
     it('keeps a server error on its slide when slides move, and names it in the summary', async () => {

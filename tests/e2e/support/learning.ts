@@ -1015,6 +1015,18 @@ export function pdfjsFiles(): string[] {
         .map((file) => `/build/${file}`);
 }
 
+/** The emitted chunks of the PowerPoint importer (pptxDeck.ts, the renderer and html-to-image), as served under /build/. */
+export function pptxFiles(): string[] {
+    return Object.entries(manifest())
+        .filter(
+            ([key]) =>
+                key === 'resources/js/components/authoring/slides/pptxDeck.ts' ||
+                key.startsWith('node_modules/@aiden0z/pptx-renderer/') ||
+                key.startsWith('node_modules/html-to-image/'),
+        )
+        .map(([, entry]) => `/build/${entry.file}`);
+}
+
 /** The emitted lottie-web chunk, as served under /build/. */
 export function lottieFile(): string {
     const entry = Object.entries(manifest()).find(([key]) => key.startsWith('node_modules/lottie-web/'));
@@ -1022,6 +1034,26 @@ export function lottieFile(): string {
 
     return `/build/${entry![1].file}`;
 }
+
+/** Manifest keys that belong to the Studio's PowerPoint importer only (O-10). */
+const STUDIO_ONLY_KEYS = [
+    'node_modules/@aiden0z/pptx-renderer/',
+    'node_modules/html-to-image/',
+    'node_modules/echarts/',
+    'node_modules/zrender/',
+    'node_modules/jszip/',
+    'node_modules/mtx-decompressor/',
+    'resources/js/components/authoring/slides/pptxDeck.ts',
+];
+
+/** Messages only these packages' code contains: the renderer, jszip, mtx-decompressor, html-to-image, echarts. */
+const STUDIO_ONLY_SIGNATURES = [
+    'PPTX zip limit exceeded',
+    'Corrupted zip',
+    'MTX data too small',
+    'Error inlining remote css file',
+    'echarts',
+];
 
 /**
  * Walks every chunk reachable from the student pages through imports,
@@ -1031,6 +1063,12 @@ export function lottieFile(): string {
  * application entry is the shell every page already has loaded; its dynamic
  * imports are the lazy pages of every area, so only its static imports are
  * followed.
+ *
+ * The PowerPoint importer's packages (O-10) are Studio-only: no manifest key
+ * of `@aiden0z/pptx-renderer`, `html-to-image`, echarts, zrender, jszip or
+ * mtx-decompressor, nor `pptxDeck.ts`, is reachable, both package entries
+ * are dynamic entries, and no reachable emitted script contains one of their
+ * own messages (which would show their code bundled into a shared chunk).
  */
 export function assertBundleIsolation(): void {
     const chunks = manifest();
@@ -1080,6 +1118,27 @@ export function assertBundleIsolation(): void {
         reachable.filter((name) => name.includes('pdfjs-dist') || name.includes('pdf.worker')),
         'no pdf.js chunk or worker is reachable from a student page',
     ).toEqual([]);
+
+    const studioOnly = STUDIO_ONLY_KEYS.flatMap((prefix) => [...seen].filter((key) => key.startsWith(prefix)));
+    expect(studioOnly, 'no PowerPoint importer chunk is reachable from a student page').toEqual([]);
+
+    for (const prefix of ['node_modules/@aiden0z/pptx-renderer/', 'node_modules/html-to-image/']) {
+        const entry = Object.entries(chunks).find(([key]) => key.startsWith(prefix));
+        expect(entry, `the build has a chunk for ${prefix}`).toBeTruthy();
+        expect(entry![1].isDynamicEntry, `${prefix} is loaded only through import()`).toBe(true);
+        expect(files.has(entry![1].file), `${prefix} is not reachable from a student page`).toBe(false);
+    }
+
+    const bundled = [...files]
+        .filter((file) => file.endsWith('.js'))
+        .flatMap((file) => {
+            const code = readFileSync(`public/build/${file}`, 'utf8');
+
+            return STUDIO_ONLY_SIGNATURES.filter((signature) => code.includes(signature)).map(
+                (signature) => `${file}: ${signature}`,
+            );
+        });
+    expect(bundled, 'no student-reachable script contains the PowerPoint importer packages').toEqual([]);
 
     const lottieKey = Object.keys(chunks).find((key) => key.startsWith('node_modules/lottie-web/'));
     expect(lottieKey, 'the lottie chunk exists').toBeTruthy();

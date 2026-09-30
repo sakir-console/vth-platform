@@ -6,7 +6,11 @@ import { describe, expect, it } from 'vitest';
  * `components/authoring/slides/pdfDeck.ts` may import `pdfjs-dist`, never its viewer layers or sandbox;
  * `loadAnimation` is called only by `LottieView.vue`, with the SVG renderer and never a path; no element
  * carries the class or attribute that lottie-web's own start-up scan would load by itself; and learner code
- * never reaches the Studio. Tests are excluded, since they name the patterns they look for.
+ * never reaches the Studio. Only `components/authoring/slides/pptxDeck.ts` may import
+ * `@aiden0z/pptx-renderer` and `html-to-image`, and only through `import()` (O-10); no file names
+ * the renderer's own dependencies (echarts, zrender, jszip, mtx-decompressor), and `pptxDeck.ts` itself
+ * is reached only through `import()` (or `import type`). Tests are excluded, since they name the
+ * patterns they look for.
  */
 const FILES = import.meta.glob<string>('/resources/js/**/*.{vue,ts}', {
     eager: true,
@@ -22,6 +26,14 @@ const SOURCES: [path: string, source: string][] = Object.entries(FILES)
 const LOTTIE_LOADER = 'components/slides/lottie.ts';
 const PDF_LOADER = 'components/authoring/slides/pdfDeck.ts';
 const LOTTIE_VIEW = 'components/slides/LottieView.vue';
+const PPTX_LOADER = 'components/authoring/slides/pptxDeck.ts';
+const PPTX_PACKAGES = ['@aiden0z/pptx-renderer', 'html-to-image'];
+const PPTX_DEPENDENCIES = ['echarts', 'zrender', 'jszip', 'mtx-decompressor'];
+
+/** Whether a specifier names a package or one of its files. */
+function names(specifier: string, pkg: string): boolean {
+    return specifier === pkg || specifier.startsWith(`${pkg}/`);
+}
 const LEARNER_AREAS = ['pages/student/', 'pages/guardian/', 'components/learning/', 'components/slides/'];
 
 interface Import {
@@ -133,6 +145,7 @@ describe('package isolation (§10.9)', () => {
 
         expect(paths).toContain(LOTTIE_LOADER);
         expect(paths).toContain(LOTTIE_VIEW);
+        expect(paths).toContain(PPTX_LOADER);
         expect(paths.length).toBeGreaterThan(100);
     });
 
@@ -171,6 +184,44 @@ describe('package isolation (§10.9)', () => {
                 .map(({ specifier }) => `${path}: ${specifier}`),
         );
         expect(viewers).toEqual([]);
+    });
+
+    it('imports the PowerPoint renderer and html-to-image only in pptxDeck.ts, and only dynamically', () => {
+        const importers = SOURCES.filter(([, source]) =>
+            importsOf(source).some((entry) => PPTX_PACKAGES.some((pkg) => names(entry.specifier, pkg))),
+        ).map(([path]) => path);
+
+        expect(importers).toEqual([PPTX_LOADER]);
+
+        const loader = importsOf(SOURCES.find(([path]) => path === PPTX_LOADER)![1]).filter((entry) =>
+            PPTX_PACKAGES.some((pkg) => names(entry.specifier, pkg)),
+        );
+        expect(loader).toEqual([
+            { specifier: '@aiden0z/pptx-renderer', dynamic: true, typeOnly: false },
+            { specifier: 'html-to-image', dynamic: true, typeOnly: false },
+        ]);
+
+        const dependencies = SOURCES.flatMap(([path, source]) =>
+            importsOf(source)
+                .filter(({ specifier }) => PPTX_DEPENDENCIES.some((pkg) => names(specifier, pkg)))
+                .map(({ specifier }) => `${path}: ${specifier}`),
+        );
+        expect(dependencies).toEqual([]);
+    });
+
+    it('reaches pptxDeck.ts only through import() or import type', () => {
+        const offenders = SOURCES.flatMap(([path, source]) =>
+            importsOf(source)
+                .filter((entry) => /(^|\/)pptxDeck(\.ts)?$/.test(entry.specifier) && !entry.dynamic && !entry.typeOnly)
+                .map(({ specifier }) => `${path}: ${specifier}`),
+        );
+
+        expect(offenders).toEqual([]);
+        expect(
+            SOURCES.some(([, source]) =>
+                importsOf(source).some((entry) => entry.specifier === './pptxDeck' && entry.dynamic),
+            ),
+        ).toBe(true);
     });
 
     it('calls loadAnimation only in LottieView, with the svg renderer and never a path or assets path', () => {

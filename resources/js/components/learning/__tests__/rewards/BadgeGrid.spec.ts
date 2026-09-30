@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import BadgeGrid from '@/components/learning/rewards/BadgeGrid.vue';
+import BadgeIcon from '@/components/learning/rewards/BadgeIcon.vue';
 import { makeBadgeView, makeLearnerRewards } from '@/test-utils/learning';
 import { mountWithApp } from '@/test-utils/mount';
 
@@ -43,5 +44,20 @@ describe('BadgeGrid', () => {
         expect(wrapper.text()).toContain('Finish your first lesson to get your first badge!');
         expect(wrapper.text()).toContain('First lesson finished');
         expect(wrapper.text()).not.toMatch(/\b(rank|ranked|ranking|leaderboard|beat)\b/i);
+    });
+
+    it('writes the number on a count medal in the interface language’s digits', () => {
+        const count = (locale: 'bn' | 'en') =>
+            mountWithApp(BadgeIcon, { locale, props: { badge: 'streak_30' } })
+                .wrapper.get('.badge-icon__count')
+                .text();
+
+        expect(count('bn')).toBe('৩০');
+        expect(count('en')).toBe('30');
+        expect(
+            mountWithApp(BadgeIcon, { props: { badge: 'first_lesson' } })
+                .wrapper.find('.badge-icon__count')
+                .exists(),
+        ).toBe(false);
     });
 });

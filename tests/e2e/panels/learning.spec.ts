@@ -690,7 +690,7 @@ test.describe('Phase 4 learning, gamified slides and rewards (full stack)', () =
             feedback: feedbackFor(choicePrompt, wrongChoice),
         });
         const feedback = page.getByTestId('answer-feedback');
-        await expect(feedback).toContainText('এখনও হয়নি — চলো কারণটা দেখি');
+        await expect(feedback).toContainText('এখনো হয়নি — চলো কারণটা দেখি');
         await expect(feedback).toContainText(feedbackFor(choicePrompt, wrongChoice)!);
         await expect(feedback).toBeFocused();
         // Nothing on the page names or marks the right answer.
@@ -901,7 +901,7 @@ test.describe('Phase 4 learning, gamified slides and rewards (full stack)', () =
         await expect(lessonPlayer(page)).toHaveAttribute('data-stage', 'completed');
         const result = page.getByTestId('run-result');
         await expect(result.getByRole('heading', { level: 2 })).toHaveText(
-            'এখনও পুরোটা হয়নি — আরেকটু অনুশীলন করলেই হবে',
+            'এখনো পুরোটা হয়নি — আরেকটু অনুশীলন করলেই হবে',
         );
         await expect(result.getByRole('heading', { level: 2 })).toBeFocused();
         // The last question's feedback gives way to the result; its reason is in the answer review below.
@@ -1077,7 +1077,7 @@ test.describe('Phase 4 learning, gamified slides and rewards (full stack)', () =
             'দারুণ! তুমি পাঠটা বুঝে গেছ',
         );
         await expect(rootRow).toContainText('আরেকটু সাহায্য লাগবে');
-        await expect(rootRow.getByTestId('dots-after-refresher')).toHaveText('কালকের ছোট ঝালাইয়ের পরে দাগ বাড়বে');
+        await expect(rootRow.getByTestId('dots-after-refresher')).toHaveText('কালকের ছোট ঝালাইটা ঠিক হলে দাগ বাড়বে');
         const rewards = page.getByTestId('run-rewards');
         await expect(rewards).toContainText('+৬ তারা!');
         await expect(rewards).toContainText('পাঠ শেষ: +৩');
