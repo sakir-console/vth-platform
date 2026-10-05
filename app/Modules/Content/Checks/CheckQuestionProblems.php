@@ -11,6 +11,14 @@ use App\Modules\Content\Enums\ContentKind;
  * the content kind; texts are required in Bangla and, once the version has
  * any English, in English too (all-or-nothing). Wrong-option feedback is
  * required, feedback on the correct option and a pair's feedback are not.
+ *
+ * Phase 5 (spec §5.2): the lesson and refresher counts apply to those
+ * kinds only (a question set needs at least one question; a practice
+ * set's count is a practice problem); a wrong number equal to the answer
+ * is `check_trap_equals_answer`, and a link whose misconception is
+ * catalogued under a concept that is neither the question's concept nor a
+ * direct prerequisite of it in the pinned version is
+ * `check_misconception_concept`.
  */
 final class CheckQuestionProblems
 {
@@ -24,6 +32,18 @@ final class CheckQuestionProblems
     {
         $limits = (array) config('vth.content.checks');
         $count = count($state['check_questions'] ?? []);
+
+        if ($state['kind'] === ContentKind::QuestionSet->value) {
+            if ($count === 0) {
+                $add('question_set_empty');
+            }
+
+            return;
+        }
+
+        if ($state['kind'] === ContentKind::Practice->value) {
+            return;
+        }
 
         if ($state['kind'] === ContentKind::Refresher->value) {
             if ($count > (int) $limits['refresher_max']) {
@@ -80,6 +100,77 @@ final class CheckQuestionProblems
                 $add('check_concept_missing', $ids);
             }
         }
+    }
+
+    /**
+     * Phase 5: problems of the misconception links. `misconception_concepts`
+     * (misconception → its concept in the pinned version) and
+     * `prerequisites` (concept → its direct prerequisites there) come from
+     * ContentProblems::state().
+     *
+     * @param  array<string, mixed>  $state
+     * @param  callable(string, array<string, string>=): void  $add
+     */
+    public static function links(array $state, callable $add): void
+    {
+        $concepts = (array) ($state['misconception_concepts'] ?? []);
+        $prerequisites = (array) ($state['prerequisites'] ?? []);
+
+        foreach ($state['check_questions'] ?? [] as $question) {
+            $ids = ['check_question_id' => $question['id']];
+            $linked = [];
+
+            foreach ($question['wrong_numbers'] ?? [] as $wrong) {
+                $linked[] = $wrong['learning_misconception_id'];
+
+                if ($question['number_answer'] !== null && (int) $wrong['value'] === (int) $question['number_answer']) {
+                    $add('check_trap_equals_answer', $ids);
+                }
+            }
+
+            foreach ($question['options'] as $option) {
+                if (($option['learning_misconception_id'] ?? null) !== null) {
+                    $linked[] = $option['learning_misconception_id'];
+                }
+            }
+
+            $concept = $question['learning_concept_id'];
+
+            if ($concept === null) {
+                continue;
+            }
+
+            foreach (array_values(array_unique($linked)) as $misconceptionId) {
+                $home = $concepts[$misconceptionId] ?? null;
+
+                if ($home !== null && $home !== $concept && ! in_array($home, (array) ($prerequisites[$concept] ?? []), true)) {
+                    $add('check_misconception_concept', [...$ids, 'learning_misconception_id' => $misconceptionId]);
+                }
+            }
+        }
+    }
+
+    /**
+     * Whether a question carries a link (a wrong option or a wrong number)
+     * to the misconception.
+     *
+     * @param  array<string, mixed>  $question  a CheckQuestionSnapshot entry
+     */
+    public static function linksTo(array $question, string $misconceptionId): bool
+    {
+        foreach ($question['options'] as $option) {
+            if (($option['learning_misconception_id'] ?? null) === $misconceptionId) {
+                return true;
+            }
+        }
+
+        foreach ($question['wrong_numbers'] ?? [] as $wrong) {
+            if ($wrong['learning_misconception_id'] === $misconceptionId) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**

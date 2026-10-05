@@ -29,8 +29,8 @@ use Illuminate\Support\Facades\DB;
  * - `round` is the open round while checking; for completed and expired
  *   runs the last round, only on the Asia/Dhaka date the run ended (or last
  *   moved); otherwise null.
- * - `review` (the answers and explanations) only for a completed lesson or
- *   review run, on the date it ended, without the questions whose lineage
+ * - `review` (the answers and explanations) only for a completed lesson,
+ *   review or (Phase 5) practice run, on the date it ended, without the questions whose lineage
  *   waits unanswered in another open, usable run of the child
  *   (`review_withheld`); probes never reveal.
  * - `result` for completed runs: the outcome, the concept states before and
@@ -188,6 +188,7 @@ final class LearningRunPresenter
             'title' => $withdrawn ? '' : $content->title(),
             'lang' => $content->locale,
             'focus_concept' => $this->refs->ref($run->curriculum_version_id, $run->focus_learning_concept_id, $locale),
+            'focus_misconception' => $this->refs->misconception($run->curriculum_version_id, $run->focus_misconception_id, $locale),
             'remediation_id' => $run->learning_remediation_id,
             'content_withdrawn' => $withdrawn,
             'available_variants' => $available,
@@ -276,7 +277,7 @@ final class LearningRunPresenter
      */
     private function review(LearningRun $run, RunContent $content, array $drawn, array $responses, ?StudentEnrollment $current, CarbonImmutable $instant, string $today, string $timezone): array
     {
-        if ($run->status->value !== 'completed' || ! in_array($run->kind->value, ['lesson', 'review'], true) || $content->withdrawn()
+        if ($run->status->value !== 'completed' || ! in_array($run->kind->value, ['lesson', 'review', 'practice'], true) || $content->withdrawn()
             || $run->ended_at === null || LearnerClock::dateOf($run->ended_at, $timezone) !== $today || $drawn === []) {
             return ['review' => [], 'review_withheld' => 0];
         }

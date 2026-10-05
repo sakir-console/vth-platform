@@ -6,6 +6,7 @@ import { RouterView } from 'vue-router';
 import { CLIENT_ERROR_CODES } from '@/api';
 import { setAcademicApi } from '@/composables/useAcademicApi';
 import { setGuardianApi } from '@/composables/useGuardianApi';
+import { setInsightsApi } from '@/composables/useInsightsApi';
 import { setInstructorApi } from '@/composables/useInstructorApi';
 import { setLearningApi } from '@/composables/useLearningApi';
 import { setAuthApi } from '@/stores/auth';
@@ -21,6 +22,7 @@ import {
     STUDENT_APPLICATION_ID,
     STUDENT_ID,
 } from '@/test-utils/guardians';
+import { fakeInsightsApi, makeGuardianWeeklySummary } from '@/test-utils/insights';
 import { INSTITUTE_ID } from '@/test-utils/institutes';
 import { directoryInstitute, fakeInstructorApi } from '@/test-utils/instructors';
 import { fakeLearningApi, makeBadgeView, makeGuardianChildLearning } from '@/test-utils/learning';
@@ -63,6 +65,7 @@ describe('guardian and student onboarding pages', () => {
         setGuardianApi(null);
         setInstructorApi(null);
         setLearningApi(null);
+        setInsightsApi(null);
         setAcademicApi(null);
         localStorage.clear();
         sessionStorage.clear();
@@ -222,6 +225,7 @@ describe('guardian and student onboarding pages', () => {
                 ),
         });
         setLearningApi(learning);
+        setInsightsApi(fakeInsightsApi({ weeklySummary: vi.fn().mockResolvedValue(makeGuardianWeeklySummary()) }));
         const Root = defineComponent({ render: () => h(RouterView) });
         const { wrapper, router } = mountWithApp(Root, { attachTo: document.body });
         await router.push(`/guardian/children/${STUDENT_ID}`);
@@ -232,8 +236,11 @@ describe('guardian and student onboarding pages', () => {
         const card = wrapper.get('[data-testid="child-learning-card"]');
         expect(card.text()).toContain('এই সপ্তাহে ১টি তারা পেয়েছে');
         expect(card.text()).toContain('প্রথম পাঠ শেষ');
+        // Phase 5: the weekly summary sits between the academic card and the learning card.
         const academic = wrapper.get('#child-academic').element.closest('section')!;
-        expect(academic.nextElementSibling).toBe(card.element);
+        const weekly = wrapper.get('[data-testid="weekly-summary-card"]');
+        expect(academic.nextElementSibling).toBe(weekly.element);
+        expect(weekly.element.nextElementSibling).toBe(card.element);
         wrapper.unmount();
     });
 

@@ -11,6 +11,8 @@
 const P4_APPEND_ONLY_TABLES = [
     'learning_run_questions', 'learning_responses', 'learning_confusions', 'learning_concept_evidence',
     'learning_remediation_steps', 'learning_star_events', 'learning_badge_awards',
+    // Phase 5 (D-204): the misconception observations.
+    'learning_misconception_observations',
 ];
 
 /**
@@ -45,7 +47,7 @@ function learningSources(): array
  */
 function appendOnlyModelNames(): array
 {
-    return ['LearningRunQuestion', 'LearningResponse', 'LearningConfusion', 'LearningConceptEvidence', 'LearningRemediationStep', 'LearningStarEvent', 'LearningBadgeAward'];
+    return ['LearningRunQuestion', 'LearningResponse', 'LearningConfusion', 'LearningConceptEvidence', 'LearningRemediationStep', 'LearningStarEvent', 'LearningBadgeAward', 'LearningMisconceptionObservation'];
 }
 
 it('scans the Learning module', function () {
@@ -98,7 +100,8 @@ it('uses insertOrIgnore only in LearnerLocks::ensureProfile', function () {
 it('makes every Learning model read-only', function () {
     $models = glob(dirname(__DIR__, 3).'/app/Modules/Learning/Models/*.php') ?: [];
 
-    expect($models)->toHaveCount(11);
+    // Eleven Phase 4 models and the Phase 5 LearningMisconceptionObservation (B1).
+    expect($models)->toHaveCount(12);
 
     foreach ($models as $path) {
         $source = (string) file_get_contents($path);

@@ -32,6 +32,9 @@ final class VersionConcepts
     /** @var array<string, string> */
     private array $locales = [];
 
+    /** @var array<string, array<string, mixed>> the catalogue by registry id, in position order */
+    private array $misconceptions = [];
+
     /**
      * @param  array<string, mixed>  $outline  a CurriculumOutline
      */
@@ -86,6 +89,10 @@ final class VersionConcepts
                     'links' => $links,
                 ];
             }
+        }
+
+        foreach ($outline['misconceptions'] ?? [] as $misconception) {
+            $this->misconceptions[(string) $misconception['learning_misconception_id']] = $misconception;
         }
     }
 
@@ -221,5 +228,112 @@ final class VersionConcepts
         }
 
         return null;
+    }
+
+    /*
+    | Misconception catalogue (Phase 5, spec §5.4). Every view and offer names
+    | a misconception from the catalogue of one version (normally the class
+    | subject's current version); a registry id missing from it is ignored.
+    */
+
+    /**
+     * @return list<string> the catalogued registry ids in position order
+     */
+    public function misconceptionIds(): array
+    {
+        return array_keys($this->misconceptions);
+    }
+
+    public function hasMisconception(string $misconceptionId): bool
+    {
+        return isset($this->misconceptions[$misconceptionId]);
+    }
+
+    public function misconceptionPosition(string $misconceptionId): int
+    {
+        return (int) ($this->misconceptions[$misconceptionId]['position'] ?? PHP_INT_MAX);
+    }
+
+    /**
+     * The concept a catalogued misconception sits under, or null.
+     */
+    public function misconceptionConcept(string $misconceptionId): ?string
+    {
+        $entry = $this->misconceptions[$misconceptionId] ?? null;
+
+        return $entry === null ? null : (string) $entry['learning_concept_id'];
+    }
+
+    /**
+     * A LearnerMisconception (§8.3): the reviewed learner title only, in the
+     * curriculum's resolved language (D-228), or null outside the catalogue.
+     *
+     * @return array{learning_misconception_id: string, learner_title: string, lang: string}|null
+     */
+    public function learnerMisconception(string $misconceptionId, string $requested): ?array
+    {
+        $entry = $this->misconceptions[$misconceptionId] ?? null;
+
+        if ($entry === null) {
+            return null;
+        }
+
+        $locale = $this->locale($requested);
+
+        return [
+            'learning_misconception_id' => $misconceptionId,
+            'learner_title' => LocaleResolver::pick($entry['learner_title'], $locale) ?? '',
+            'lang' => $locale,
+        ];
+    }
+
+    /**
+     * A guardian's returning mistake (§8.2): the learner title and the home
+     * tip only (D-228), or null outside the catalogue.
+     *
+     * @return array{learner_title: string, guardian_tip: string, lang: string}|null
+     */
+    public function guardianMisconception(string $misconceptionId, string $requested): ?array
+    {
+        $entry = $this->misconceptions[$misconceptionId] ?? null;
+
+        if ($entry === null) {
+            return null;
+        }
+
+        $locale = $this->locale($requested);
+
+        return [
+            'learner_title' => LocaleResolver::pick($entry['learner_title'], $locale) ?? '',
+            'guardian_tip' => LocaleResolver::pick($entry['guardian_tip'], $locale) ?? '',
+            'lang' => $locale,
+        ];
+    }
+
+    /**
+     * A StaffMisconceptionRef (§8.1): staff texts and the learner title, for
+     * teachers only; never sent to a child or a guardian (D-228).
+     *
+     * @return array{learning_misconception_id: string, key: string, title: string, teacher_tip: string|null, learner_title: string, lang: string, learning_concept_id: string}|null
+     */
+    public function staffMisconception(string $misconceptionId, string $requested): ?array
+    {
+        $entry = $this->misconceptions[$misconceptionId] ?? null;
+
+        if ($entry === null) {
+            return null;
+        }
+
+        $locale = $this->locale($requested);
+
+        return [
+            'learning_misconception_id' => $misconceptionId,
+            'key' => (string) $entry['key'],
+            'title' => LocaleResolver::pick($entry['title'], $locale) ?? '',
+            'teacher_tip' => LocaleResolver::pick($entry['teacher_tip'], $locale),
+            'learner_title' => LocaleResolver::pick($entry['learner_title'], $locale) ?? '',
+            'lang' => $locale,
+            'learning_concept_id' => (string) $entry['learning_concept_id'],
+        ];
     }
 }

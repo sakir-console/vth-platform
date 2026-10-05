@@ -32,9 +32,12 @@ it('answers the exact LearnerSubject shape', function () {
         'refreshers_due' => ['*' => ['class_subject_id', 'subject' => P4_SUBJECT, 'concept' => P4_CONCEPT_REF, 'due_on', 'estimated_minutes']],
         'remediation',
         'foundation_offers' => ['*' => ['class_subject_id', 'subject' => P4_SUBJECT, 'concept' => P4_CONCEPT_REF]],
+        // Phase 5 (spec §7.3): the mistakes that keep coming back (none here; PracticeOfferTest pins their shape).
+        'mistakes',
     ]]);
 
-    $response->assertJsonPath('data.class_subject.id', $this->world['classSubject']->id)
+    $response->assertJsonPath('data.mistakes', [])
+        ->assertJsonPath('data.class_subject.id', $this->world['classSubject']->id)
         ->assertJsonPath('data.textbook_page', null)
         ->assertJsonPath('data.curriculum.version_id', $this->world['curriculumVersion']->id)
         ->assertJsonPath('data.lesson_progress', [$this->world['content']->id => 'not_yet'])

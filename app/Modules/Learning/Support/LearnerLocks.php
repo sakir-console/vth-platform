@@ -41,20 +41,22 @@ final class LearnerLocks
      * Runs a learner write: ensureProfile, then W0 and the body inside one
      * ConcurrentTransaction. A body that returns a LearnerRefusal commits
      * and then refuses; a unique-key race after rollback is mapped by
-     * LearningIdempotency.
+     * LearningIdempotency. The re-checked permission defaults to
+     * institute.learning.use; student assessment writers pass
+     * institute.assessments.take (D-232).
      *
      * @template T
      *
      * @param  Closure(CarbonImmutable, StudentEnrollment): (T|LearnerRefusal)  $body
      * @return T
      */
-    public function write(User $student, string $instituteId, Closure $body): mixed
+    public function write(User $student, string $instituteId, Closure $body, PermissionKey $permission = PermissionKey::InstituteLearningUse): mixed
     {
         $this->ensureProfile($student->id);
 
-        $attempt = fn (): mixed => $this->transactions->run(function () use ($student, $instituteId, $body): mixed {
+        $attempt = fn (): mixed => $this->transactions->run(function () use ($student, $instituteId, $body, $permission): mixed {
             $now = $this->profile($student->id);
-            $this->authority->recheck($student, $instituteId, PermissionKey::InstituteLearningUse);
+            $this->authority->recheck($student, $instituteId, $permission);
 
             return $body($now, $this->currentEnrollment($student->id, $instituteId));
         });

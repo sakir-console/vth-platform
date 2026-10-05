@@ -103,6 +103,21 @@ it('serves institute registration and the panels as noindex shell pages', functi
     'learning run' => ['/student/01jabcdefghjkmnpqrstvwxyz0/learn/runs/01JABCDEFGHJKMNPQRSTVWXYZ3', 'studentPanel'],
     'learning remediation' => ['/student/01jabcdefghjkmnpqrstvwxyz0/learn/remediations/01jabcdefghjkmnpqrstvwxyz4', 'studentPanel'],
     'learning rewards' => ['/student/01jabcdefghjkmnpqrstvwxyz0/learn/rewards', 'studentPanel'],
+    'misconception catalogue' => ['/admin/curricula/01jabcdefghjkmnpqrstvwxyz0/misconceptions', 'contentPanel'],
+    'practice launcher' => ['/student/01jabcdefghjkmnpqrstvwxyz0/learn/subjects/01jabcdefghjkmnpqrstvwxyz1/practice/01JABCDEFGHJKMNPQRSTVWXYZ5', 'studentPanel'],
+    'student class checks' => ['/student/01jabcdefghjkmnpqrstvwxyz0/assessments', 'studentPanel'],
+    'student class check' => ['/student/01jabcdefghjkmnpqrstvwxyz0/assessments/01jabcdefghjkmnpqrstvwxyz6', 'studentPanel'],
+    'class insights' => ['/instructor/01jabcdefghjkmnpqrstvwxyz0/classes/01jabcdefghjkmnpqrstvwxyz1/insights', 'instructorPanel'],
+    'student insight' => ['/instructor/01jabcdefghjkmnpqrstvwxyz0/classes/01jabcdefghjkmnpqrstvwxyz1/insights/students/01jabcdefghjkmnpqrstvwxyz2', 'instructorPanel'],
+    'practice sheet' => ['/instructor/01jabcdefghjkmnpqrstvwxyz0/classes/01jabcdefghjkmnpqrstvwxyz1/misconceptions/01jabcdefghjkmnpqrstvwxyz5/practice-sheet', 'instructorPanel'],
+    'instructor class checks' => ['/instructor/01jabcdefghjkmnpqrstvwxyz0/classes/01jabcdefghjkmnpqrstvwxyz1/assessments', 'instructorPanel'],
+    'instructor class check' => ['/instructor/01jabcdefghjkmnpqrstvwxyz0/classes/01jabcdefghjkmnpqrstvwxyz1/assessments/01jabcdefghjkmnpqrstvwxyz6', 'instructorPanel'],
+    'class check results' => ['/instructor/01jabcdefghjkmnpqrstvwxyz0/classes/01jabcdefghjkmnpqrstvwxyz1/assessments/01jabcdefghjkmnpqrstvwxyz6/results', 'instructorPanel'],
+    'paper marks' => ['/instructor/01jabcdefghjkmnpqrstvwxyz0/classes/01jabcdefghjkmnpqrstvwxyz1/assessments/01jabcdefghjkmnpqrstvwxyz6/marks', 'instructorPanel'],
+    'printed questions' => ['/instructor/01jabcdefghjkmnpqrstvwxyz0/classes/01jabcdefghjkmnpqrstvwxyz1/assessments/01jabcdefghjkmnpqrstvwxyz6/print/questions', 'instructorPanel'],
+    'printed answer key' => ['/instructor/01jabcdefghjkmnpqrstvwxyz0/classes/01jabcdefghjkmnpqrstvwxyz1/assessments/01jabcdefghjkmnpqrstvwxyz6/print/key', 'instructorPanel'],
+    'learning overview' => ['/institute/01jabcdefghjkmnpqrstvwxyz0/learning-overview', 'institutePanel'],
+    'class checks oversight' => ['/institute/01jabcdefghjkmnpqrstvwxyz0/assessments', 'institutePanel'],
 ]);
 
 it('answers 404 for panel addresses with malformed record identifiers', function (string $uri) {
@@ -119,6 +134,20 @@ it('answers 404 for panel addresses with malformed record identifiers', function
     '/student/01jabcdefghjkmnpqrstvwxyz0/learn/remediations/123',
     '/student/01jabcdefghjkmnpqrstvwxyz0/learn/subjects/not-a-ulid/lessons/01jabcdefghjkmnpqrstvwxyz2',
     '/student/not-a-ulid/learn',
+    '/admin/curricula/123/misconceptions',
+    '/student/01jabcdefghjkmnpqrstvwxyz0/learn/subjects/01jabcdefghjkmnpqrstvwxyz1/practice/not-a-ulid',
+    '/student/01jabcdefghjkmnpqrstvwxyz0/assessments/01jabcdefghjkmnpqrstvwxyzu',
+    '/student/not-a-ulid/assessments',
+    '/instructor/01jabcdefghjkmnpqrstvwxyz0/classes/01jabcdefghjkmnpqrstvwxyz1/insights/students/123',
+    '/instructor/01jabcdefghjkmnpqrstvwxyz0/classes/not-a-ulid/insights',
+    '/instructor/01jabcdefghjkmnpqrstvwxyz0/classes/01jabcdefghjkmnpqrstvwxyz1/misconceptions/not-a-ulid/practice-sheet',
+    '/instructor/01jabcdefghjkmnpqrstvwxyz0/classes/01jabcdefghjkmnpqrstvwxyz1/assessments/not-a-ulid',
+    '/instructor/01jabcdefghjkmnpqrstvwxyz0/classes/01jabcdefghjkmnpqrstvwxyz1/assessments/123/results',
+    '/instructor/01jabcdefghjkmnpqrstvwxyz0/classes/01jabcdefghjkmnpqrstvwxyz1/assessments/x/marks',
+    '/instructor/01jabcdefghjkmnpqrstvwxyz0/classes/01jabcdefghjkmnpqrstvwxyz1/assessments/not-a-ulid/print/questions',
+    '/instructor/01jabcdefghjkmnpqrstvwxyz0/classes/01jabcdefghjkmnpqrstvwxyz1/assessments/01jabcdefghjkmnpqrstvwxyz6/print/answers',
+    '/institute/not-a-ulid/learning-overview',
+    '/institute/123/assessments',
 ]);
 
 it('applies the stored theme before first paint', function () {

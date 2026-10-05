@@ -63,6 +63,12 @@ enum PermissionKey: string
     case InstituteAssignedContentView = 'institute.assigned_content.view';
     // Phase 4: the student's own learning (runs, mastery, rewards), gated by the learning feature.
     case InstituteLearningUse = 'institute.learning.use';
+    // Phase 5 (D-211): staff insights and class checks, gated by class_insights and assessments (both off by default).
+    case InstituteClassInsightsView = 'institute.class_insights.view';
+    case InstituteLearningOverviewView = 'institute.learning_overview.view';
+    case InstituteAssessmentsManage = 'institute.assessments.manage';
+    case InstituteAssessmentsOversee = 'institute.assessments.oversee';
+    case InstituteAssessmentsTake = 'institute.assessments.take';
     case GuardianWorkspaceView = 'guardian.workspace.view';
     case GuardianChildrenView = 'guardian.children.view';
 

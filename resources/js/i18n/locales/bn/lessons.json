@@ -9,7 +9,9 @@
         },
         "kinds": {
             "lesson": "পাঠ",
-            "refresher": "ঝালাই"
+            "refresher": "ঝালাই",
+            "practice": "অনুশীলন-সেট",
+            "question_set": "প্রশ্ন-সংকলন"
         },
         "languages": {
             "bn": "বাংলা",
@@ -115,7 +117,13 @@
             "order": "সঠিক ক্রম",
             "hint": "ইঙ্গিত",
             "explanation": "ব্যাখ্যা",
-            "gap": "ফাঁকা ঘর, সঠিক টাইল দিয়ে পূরণ করা"
+            "gap": "ফাঁকা ঘর, সঠিক টাইল দিয়ে পূরণ করা",
+            "mistake": "ভুল ধারণা: {title}",
+            "mistakeLabel": "ভুল ধারণা",
+            "wrongNumber": "ভুল উত্তর {value} → {title}",
+            "wrongNumberLabel": "ভুল উত্তর {value} →",
+            "practiceTarget": "অনুশীলনের লক্ষ্য",
+            "practiceLearnerTitle": "শিশু দেখবে"
         },
         "preview": {
             "asSlides": "স্লাইড হিসেবে দেখুন",

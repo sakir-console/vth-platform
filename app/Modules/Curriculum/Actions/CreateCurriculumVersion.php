@@ -25,6 +25,9 @@ use Illuminate\Support\Str;
  * draft copies it: chapters, topics and exercises get new ids and keep
  * their lineage; translations, version concepts, topic links and edges are
  * copied too.
+ *
+ * Phase 5 (spec §5.1, D-201): the misconception catalogue and its texts
+ * are copied as well (the same registry ids, new row ids).
  */
 final class CreateCurriculumVersion
 {
@@ -182,6 +185,27 @@ final class CreateCurriculumVersion
         self::insert('curriculum_concept_prerequisites', DB::table('curriculum_concept_prerequisites')->where('curriculum_version_id', $from->id)->get()
             ->map(fn (object $row): array => [
                 'curriculum_version_id' => $to->id, 'learning_concept_id' => $row->learning_concept_id, 'prerequisite_concept_id' => $row->prerequisite_concept_id, 'created_at' => $now,
+            ])
+            ->all());
+
+        // Phase 5: the misconception catalogue (C2) and its texts (C3).
+        $misconceptionIds = [];
+        $rows = [];
+
+        foreach (DB::table('curriculum_version_misconceptions')->where('curriculum_version_id', $from->id)->orderBy('position')->get() as $misconception) {
+            $misconceptionIds[$misconception->id] = self::ulid();
+            $rows[] = [
+                'id' => $misconceptionIds[$misconception->id], 'curriculum_version_id' => $to->id, 'subject_id' => $to->subject_id,
+                'learning_misconception_id' => $misconception->learning_misconception_id, 'learning_concept_id' => $misconception->learning_concept_id,
+                'position' => $misconception->position, 'created_at' => $now, 'updated_at' => $now,
+            ];
+        }
+
+        self::insert('curriculum_version_misconceptions', $rows);
+        self::insert('curriculum_misconception_translations', $misconceptionIds === [] ? [] : DB::table('curriculum_misconception_translations')->whereIn('curriculum_version_misconception_id', array_keys($misconceptionIds))->get()
+            ->map(fn (object $row): array => [
+                'curriculum_version_misconception_id' => $misconceptionIds[$row->curriculum_version_misconception_id], 'locale' => $row->locale, 'title' => $row->title,
+                'learner_title' => $row->learner_title, 'teacher_tip' => $row->teacher_tip, 'guardian_tip' => $row->guardian_tip, 'created_at' => $now, 'updated_at' => $now,
             ])
             ->all());
     }

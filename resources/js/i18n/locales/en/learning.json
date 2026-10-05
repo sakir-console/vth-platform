@@ -339,7 +339,95 @@
             "remediationNotNeeded": "There is no need to go back a step right now.",
             "remediationActiveExists": "Finish the earlier-step practice you already started.",
             "remediationInactive": "This earlier-step practice is no longer open.",
-            "generic": "Something did not work. Please try again."
+            "generic": "Something did not work. Please try again.",
+            "assessmentNotOpen": "This check is not open right now.",
+            "attemptClosed": "Answers can no longer be given: the time is over, or you have handed in.",
+            "itemAnswered": "You have already answered this question.",
+            "itemUnavailable": "This question is no longer available. Go on to the next one.",
+            "practiceNotOffered": {
+                "not_recurring": "This practice isn’t open right now. Look again later.",
+                "practised_today": "Today’s practice is done — we’ll look again tomorrow",
+                "daily_limit": "That’s plenty of practice for today!"
+            }
+        },
+        "practice": {
+            "heading": "A little practice",
+            "cardTitle": "{minutes}-minute practice",
+            "cardBody": "Let’s practise ‘{title}’ a little more",
+            "start": "Start practising",
+            "continue": "Carry on practising",
+            "practisedToday": "Today’s practice is done — we’ll look again tomorrow",
+            "dailyLimit": "That’s plenty of practice for today!",
+            "runHeader": "{minutes}-minute practice · {title}",
+            "runHeaderPlain": "Practice · {title}",
+            "notOffered": "This practice isn’t open right now. Look again later.",
+            "launchTitle": "Opening the practice",
+            "opening": "Opening the practice…",
+            "startAgain": "Start the practice again",
+            "resultPassed": "Well done! The practice went well",
+            "resultNotYet": "A little more practice will do it — we’ll look again later"
+        },
+        "mistakes": {
+            "title": "What I’ll practise a little",
+            "fadingTitle": "What isn’t hard any more"
+        },
+        "nextSteps": {
+            "practice_offer": "Shall we practise ‘{title}’ a little now?"
+        },
+        "assessments": {
+            "title": "Class checks",
+            "lede": "Short checks from your teacher.",
+            "phases": {
+                "upcoming": "Opening soon",
+                "open": "Open",
+                "ended": "Finished"
+            },
+            "states": {
+                "notStarted": "Not started yet",
+                "inProgress": "In progress",
+                "handedIn": "Handed in"
+            },
+            "groups": {
+                "open": "Open now",
+                "upcoming": "Coming up",
+                "ended": "Finished checks"
+            },
+            "opensOn": "Opens on {date}",
+            "closesOn": "Open until {date}",
+            "endedOn": "Finished on {date}",
+            "questionCount": "Questions: {count}",
+            "open": "Open the check",
+            "intro": "Once you answer, you can’t change it; when the check is over you’ll see how many were right",
+            "start": "Let’s start",
+            "notYetOpen": "This check opens on {date}.",
+            "answer": "Answer",
+            "confirm": "Give this answer?",
+            "confirmYes": "Yes, give it",
+            "confirmNo": "Let me look again",
+            "saved": "Your answer is saved",
+            "progress": "{answered} of {total}",
+            "previous": "Previous question",
+            "next": "Next question",
+            "review": "All questions",
+            "answered": "Answered",
+            "notAnswered": "Not answered yet",
+            "goTo": "Question {number}",
+            "handIn": "Hand in",
+            "handInTitle": "Hand it in?",
+            "handInConfirm": "Questions without an answer yet: {count}. Once you hand in, you can’t answer any more.",
+            "handInConfirmAll": "You’ve answered every question. Once you hand in, answers can’t be changed.",
+            "handedIn": "Handed in! When the check is over you’ll see how many were right.",
+            "handedInShort": "Handed in",
+            "result": "{correct} of {total} right",
+            "removed": "This question was taken out",
+            "notTaken": "The time for this check is over.",
+            "practiceHeading": "Now a little practice",
+            "empty": "There are no checks right now.",
+            "homeCount": "Checks open now: {count}",
+            "homeNone": "No checks are open right now.",
+            "toList": "See the checks",
+            "workspaceText": "Take the checks your teacher gives you here.",
+            "back": "Back to the checks"
         }
     }
 }

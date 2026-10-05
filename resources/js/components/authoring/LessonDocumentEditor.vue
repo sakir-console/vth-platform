@@ -5,6 +5,10 @@
  * questions, saved together as one document. Server errors arrive by document path; each is shown at its
  * field, and the summary at the top lists them all with a button that opens
  * the right tab and moves focus to the field.
+ *
+ * Phase 5: a question set has no explanation and no minutes, only its place,
+ * concepts and up to twenty questions; a practice set has the main
+ * explanation only, one to five minutes and its target misconception.
  */
 import '@css/panel/authoring.css';
 
@@ -12,7 +16,7 @@ import { computed, nextTick, provide, ref, shallowRef, useId, watch } from 'vue'
 import { useI18n } from 'vue-i18n';
 import type { RouteLocationRaw } from 'vue-router';
 
-import type { MediaAsset } from '@/api/content';
+import type { AvailableMisconception, MediaAsset } from '@/api/content';
 import type { ContentAnchor, ContentKind, LocalizedText, Variant } from '@/api/contentTypes';
 import { VARIANTS } from '@/api/contentTypes';
 import type { CurriculumVersionDetail } from '@/api/curriculum';
@@ -23,10 +27,11 @@ import { textOf } from '@/utils/studio';
 
 import AnchorPicker from './AnchorPicker.vue';
 import CheckQuestionsEditor, { type ConceptChoice } from './CheckQuestionsEditor.vue';
-import type { LessonDraft } from './draft';
+import { type LessonDraft, maxChecksFor, primaryOnly } from './draft';
 import TextField from './fields/TextField.vue';
 import { createMediaIndex, MEDIA_INDEX } from './media';
 import { describePath } from './paths';
+import PracticeTargetField from './PracticeTargetField.vue';
 import VariantEditorTabs from './VariantEditorTabs.vue';
 
 const props = withDefaults(
@@ -38,13 +43,23 @@ const props = withDefaults(
         media?: MediaAsset[];
         /** The concepts the version names, for their names when the outline is not loaded. */
         concepts?: { learning_concept_id: string; key: string; name: LocalizedText }[];
+        /** The misconceptions wrong answers and a practice target may name (Phase 5). */
+        misconceptions?: AvailableMisconception[];
         /** The preview page, linked from a way of explaining made from blocks ("see it as slides"). */
         previewTo?: RouteLocationRaw | null;
         errors?: Record<string, string>;
         saving?: boolean;
         dirty?: boolean;
     }>(),
-    { media: () => [], concepts: () => [], previewTo: null, errors: () => ({}), saving: false, dirty: false },
+    {
+        media: () => [],
+        concepts: () => [],
+        misconceptions: () => [],
+        previewTo: null,
+        errors: () => ({}),
+        saving: false,
+        dirty: false,
+    },
 );
 const emit = defineEmits<{ save: [] }>();
 
@@ -87,6 +102,17 @@ const conceptChoices = computed<ConceptChoice[]>(() =>
 
         return { id, label: known ? textOf(locale.value, known.name) || known.key : id };
     }),
+);
+
+const questionSet = computed(() => props.kind === 'question_set');
+/** Refreshers and practice sets need their minutes (1–5); lessons may leave them out. */
+const minutesRequired = computed(() => primaryOnly(props.kind));
+const minutesHint = computed(() =>
+    props.kind === 'practice'
+        ? t('authoring.fields.minutesHintPractice')
+        : props.kind === 'refresher'
+          ? t('authoring.fields.minutesHintRefresher')
+          : t('authoring.fields.minutesHint'),
 );
 
 const summary = computed(() =>
@@ -218,19 +244,23 @@ watch(
                     optional
                 />
                 <TextField
+                    v-if="!questionSet"
                     v-model="draft.estimated_minutes"
                     :label="t('authoring.fields.minutes')"
-                    :hint="
-                        kind === 'refresher'
-                            ? t('authoring.fields.minutesHintRefresher')
-                            : t('authoring.fields.minutesHint')
-                    "
+                    :hint="minutesHint"
                     path="estimated_minutes"
                     :errors="fieldErrors"
                     numeric
-                    :optional="kind !== 'refresher'"
+                    :optional="!minutesRequired"
                 />
             </div>
+            <PracticeTargetField
+                v-if="kind === 'practice'"
+                v-model="draft.practice_target"
+                :misconceptions="misconceptions"
+                :concept-ids="draft.learning_concept_ids"
+                :errors="fieldErrors"
+            />
         </section>
 
         <section class="panel-card" aria-labelledby="lesson-place-title">
@@ -245,7 +275,10 @@ watch(
             />
         </section>
 
-        <section class="panel-card" aria-labelledby="lesson-variants-title">
+        <section v-if="questionSet" class="panel-card" data-testid="question-set-note">
+            <p class="p-note">{{ t('authoring.questionSet.explanationHidden') }}</p>
+        </section>
+        <section v-else class="panel-card" aria-labelledby="lesson-variants-title">
             <h2 id="lesson-variants-title" class="panel-card__title">{{ t('authoring.editor.variants') }}</h2>
             <p class="panel-card__lede">{{ t('authoring.editor.variantsLede') }}</p>
             <VariantEditorTabs
@@ -261,7 +294,13 @@ watch(
 
         <section class="panel-card" aria-labelledby="lesson-checks-title">
             <h2 id="lesson-checks-title" class="panel-card__title">{{ t('authoring.checks.title') }}</h2>
-            <CheckQuestionsEditor :questions="draft.check_questions" :concepts="conceptChoices" :errors="fieldErrors" />
+            <CheckQuestionsEditor
+                :questions="draft.check_questions"
+                :concepts="conceptChoices"
+                :errors="fieldErrors"
+                :misconceptions="misconceptions"
+                :max="maxChecksFor(kind)"
+            />
         </section>
 
         <div class="authoring-savebar">

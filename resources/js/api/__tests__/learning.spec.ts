@@ -167,6 +167,25 @@ describe('learning API', () => {
         }
     });
 
+    it('starts a targeted practice run with its request key and misconception (P1)', async () => {
+        const run = makeLearningRun({ kind: 'practice', max_rounds: 1 });
+        const { api, calls } = setup([{ status: 201, body: { data: run } }]);
+        const misconception = '01JKMSCN000000000000000001';
+
+        expect(
+            await api.startPractice(INSTITUTE, LEARNING_CLASS_SUBJECT_ID, {
+                request_key: KEY,
+                learning_misconception_id: misconception,
+            }),
+        ).toEqual(run);
+
+        expect(calls.map((call) => [call.init.method, call.url])).toEqual([
+            ['POST', `${BASE}/class-subjects/${LEARNING_CLASS_SUBJECT_ID}/practice-runs`],
+        ]);
+        expect(body(calls[0]!)).toEqual({ request_key: KEY, learning_misconception_id: misconception });
+        expect(new Headers(calls[0]!.init.headers).get('X-XSRF-TOKEN')).toBe('token-value');
+    });
+
     it('sends exactly the answer field of the question type: option_key, number or arrangement', async () => {
         const { api, calls } = setup([ok(makeAnswerResult()), ok(makeAnswerResult()), ok(makeAnswerResult())]);
         const question = '01JKQST0000000000000000002';

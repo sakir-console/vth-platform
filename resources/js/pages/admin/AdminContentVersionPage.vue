@@ -383,6 +383,13 @@ async function transition(action: StudioTransition, input: TransitionInput): Pro
     }
 }
 
+/** A misconception of the version's catalogue by its staff title (Phase 5). */
+function misconceptionName(id: string): string {
+    const found = (data.value?.available_misconceptions ?? []).find((entry) => entry.learning_misconception_id === id);
+
+    return found ? textOf(locale.value, found.title) || found.key : t('authoring.misconceptions.unknown');
+}
+
 /**
  * Where a problem is: the way of explaining with its block or slide, or the check question with its option,
  * pair or item, and the language it names.
@@ -442,6 +449,10 @@ function describe(problem: Problem): string {
         if (item >= 0) {
             parts.push(t('authoring.paths.checkItem', { position: position(item) }));
         }
+    }
+
+    if (problem.learning_misconception_id) {
+        parts.push(misconceptionName(problem.learning_misconception_id));
     }
 
     if (problem.locale === 'bn' || problem.locale === 'en') {
@@ -683,6 +694,7 @@ onBeforeUnmount(() => window.removeEventListener('beforeunload', onBeforeUnload)
                     :outline="outline"
                     :media="data.media"
                     :concepts="data.concepts"
+                    :misconceptions="data.available_misconceptions ?? []"
                     :preview-to="previewAsSlides"
                     :errors="errors"
                     :saving="saving"
@@ -715,6 +727,16 @@ onBeforeUnmount(() => window.removeEventListener('beforeunload', onBeforeUnload)
                                 }}
                             </dd>
                         </div>
+                        <div v-if="data.kind === 'practice'" data-testid="practice-target-summary">
+                            <dt>{{ t('authoring.practice.target') }}</dt>
+                            <dd>
+                                {{
+                                    data.practice_target
+                                        ? misconceptionName(data.practice_target.learning_misconception_id)
+                                        : t('authoring.practice.noTarget')
+                                }}
+                            </dd>
+                        </div>
                         <div v-for="entry in blockCounts" :key="entry.variant">
                             <dt>{{ t(`lessons.variants.${entry.variant}`) }}</dt>
                             <dd>{{ entry.label }}</dd>
@@ -725,7 +747,11 @@ onBeforeUnmount(() => window.removeEventListener('beforeunload', onBeforeUnload)
                 <template v-if="!draft">
                     <section class="panel-card" aria-labelledby="content-checks-title" data-testid="checks-read-only">
                         <h2 id="content-checks-title" class="panel-card__title">{{ t('authoring.checks.title') }}</h2>
-                        <CheckQuestionsView :questions="data.check_questions ?? []" :concepts="data.concepts" />
+                        <CheckQuestionsView
+                            :questions="data.check_questions ?? []"
+                            :concepts="data.concepts"
+                            :misconceptions="data.available_misconceptions ?? []"
+                        />
                     </section>
                     <section
                         v-if="decks.length"

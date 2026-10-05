@@ -752,3 +752,68 @@ html:has(.authoring-savebar) {
     border-width: 0 3px 3px 0;
     transform: rotate(45deg);
 }
+
+/* Phase 5: wrong-answer links, wrong numbers and the practice target (never colour alone: every link is a labelled select or a chip with words). */
+.authoring-links {
+    display: grid;
+    gap: var(--sp-3);
+    min-width: 0;
+    margin: 0;
+    padding: var(--sp-3);
+    border: 1px dashed var(--line);
+    border-radius: var(--r-md);
+}
+.authoring-links > .btn {
+    justify-self: start;
+}
+.authoring-links__row {
+    display: grid;
+    gap: var(--sp-2);
+    min-width: 0;
+}
+.authoring-links__row--number {
+    grid-template-columns: minmax(6rem, 10rem) auto minmax(0, 1fr) auto;
+    align-items: end;
+}
+.authoring-links__arrow {
+    padding-bottom: 0.7rem;
+    font-weight: 800;
+    color: var(--text-muted);
+}
+.authoring-practice-target {
+    display: grid;
+    gap: 0.35rem;
+    margin-top: var(--sp-3);
+    max-width: 36rem;
+}
+.check-preview__chip {
+    display: inline-block;
+    justify-self: start;
+    padding: 0.15rem 0.55rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--surface-2);
+    font-size: var(--fs-sm);
+    font-weight: 700;
+    color: var(--text-2);
+    overflow-wrap: anywhere;
+}
+.check-preview__wrong-numbers {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    list-style: none;
+    padding: 0;
+}
+.check-preview__target {
+    margin-bottom: var(--sp-3);
+}
+
+@media (max-width: 640px) {
+    .authoring-links__row--number {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .authoring-links__arrow {
+        display: none;
+    }
+}

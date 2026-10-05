@@ -9,12 +9,14 @@
  * number, match and order questions. Reasons and hints explain the mistake
  * without giving the answer, because the child may meet the question again.
  * A saved question keeps its type. Questions are added, moved and removed
- * with buttons, and every change is announced.
+ * with buttons, and every change is announced. Phase 5: each question's
+ * wrong answers may name the misconception they come from
+ * (`MisconceptionLinksEditor`), and a question set holds up to twenty.
  */
 import { computed, nextTick, ref, useId } from 'vue';
 import { useI18n } from 'vue-i18n';
 
-import type { CheckQuestionType } from '@/api/content';
+import type { AvailableMisconception, CheckQuestionType } from '@/api/content';
 import type { Locale } from '@/api/contentTypes';
 import ConfirmDialog from '@/components/panel/ConfirmDialog.vue';
 import FormField from '@/components/panel/FormField.vue';
@@ -37,6 +39,7 @@ import {
     usesOptions,
 } from './draft';
 import TextField from './fields/TextField.vue';
+import MisconceptionLinksEditor from './MisconceptionLinksEditor.vue';
 
 export interface ConceptChoice {
     id: string;
@@ -48,8 +51,16 @@ const QUESTION_LEVEL = ['', '.id', '.type', '.translations', '.translations.bn',
 const OPTION_LEVEL = ['', '.id', '.is_correct', '.translations', '.translations.bn', '.translations.en'];
 
 const props = withDefaults(
-    defineProps<{ questions: CheckDraft[]; concepts?: ConceptChoice[]; errors?: Record<string, string> }>(),
-    { concepts: () => [], errors: () => ({}) },
+    defineProps<{
+        questions: CheckDraft[];
+        concepts?: ConceptChoice[];
+        errors?: Record<string, string>;
+        /** The misconceptions wrong answers may name (the version's `available_misconceptions`). */
+        misconceptions?: AvailableMisconception[];
+        /** How many questions the content may hold: eight, or twenty in a question set. */
+        max?: number;
+    }>(),
+    { concepts: () => [], errors: () => ({}), misconceptions: () => [], max: MAX_CHECKS },
 );
 
 const { t } = useI18n();
@@ -63,7 +74,7 @@ const pathOf = (index: number) => `check_questions.${index}`;
 const typeName = (type: CheckQuestionType) => t(`authoring.checks.types.${type}`);
 const languagesOf = (question: CheckDraft): Locale[] => (question.en === null ? ['bn'] : ['bn', 'en']);
 const conceptKnown = (id: string) => id === '' || props.concepts.some((concept) => concept.id === id);
-const full = computed(() => props.questions.length >= MAX_CHECKS);
+const full = computed(() => props.questions.length >= props.max);
 
 function announce(message: string): void {
     announcement.value = '';
@@ -154,6 +165,8 @@ function setCorrect(question: CheckDraft, chosen: DraftCheckOption): void {
     question.options.forEach((option) => {
         option.is_correct = option === chosen;
     });
+    // The correct answer never names a misconception.
+    chosen.misconception = '';
 }
 
 function addOption(question: CheckDraft, index: number): void {
@@ -476,6 +489,13 @@ function collect(prefix: string, suffixes: string[]): string[] {
                 </button>
             </fieldset>
 
+            <MisconceptionLinksEditor
+                :question="question"
+                :path="pathOf(index)"
+                :misconceptions="misconceptions"
+                :errors="errors"
+            />
+
             <CheckItemsEditor
                 v-if="usesItems(question.type)"
                 :question="question"
@@ -536,7 +556,7 @@ function collect(prefix: string, suffixes: string[]): string[] {
             >
                 {{ t('authoring.checks.add') }}
             </button>
-            <p v-if="full" class="p-note">{{ t('authoring.checks.limit', { count: formatInteger(MAX_CHECKS) }) }}</p>
+            <p v-if="full" class="p-note">{{ t('authoring.checks.limit', { count: formatInteger(max) }) }}</p>
         </div>
 
         <ConfirmDialog

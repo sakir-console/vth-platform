@@ -38,6 +38,17 @@ final class ConceptRefPresenter
     }
 
     /**
+     * A LearnerMisconception (the reviewed learner title only, D-228) from a
+     * curriculum version's catalogue, or null.
+     *
+     * @return array{learning_misconception_id: string, learner_title: string, lang: string}|null
+     */
+    public function misconception(string $versionId, ?string $misconceptionId, string $requestedLocale): ?array
+    {
+        return $misconceptionId === null ? null : $this->version($versionId)->learnerMisconception($misconceptionId, $requestedLocale);
+    }
+
+    /**
      * @return array<string, mixed>|null
      */
     public static function learnerClass(?StudentEnrollment $enrollment): ?array
@@ -76,6 +87,7 @@ final class ConceptRefPresenter
             'title' => $snapshot['title'][$locale] ?? '',
             'lang' => $locale,
             'focus_concept' => $this->ref($run->curriculum_version_id, $run->focus_learning_concept_id, $requestedLocale),
+            'focus_misconception' => $this->misconception($run->curriculum_version_id, $run->focus_misconception_id, $requestedLocale),
             'last_activity_at' => LearnerTime::iso($run->last_activity_at),
         ];
     }

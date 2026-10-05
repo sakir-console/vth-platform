@@ -87,11 +87,16 @@ enum RoleKey: string
                 PermissionKey::InstituteInstructorWorkspaceView,
                 PermissionKey::InstituteAssignedClassesView,
                 PermissionKey::InstituteAssignedContentView,
+                // Phase 5 (D-211): gated by class_insights and assessments, both off by default.
+                PermissionKey::InstituteClassInsightsView,
+                PermissionKey::InstituteAssessmentsManage,
             ],
             self::Student => [
                 PermissionKey::InstituteStudentWorkspaceView,
                 // Phase 4: gated by the learning feature, which is off by default.
                 PermissionKey::InstituteLearningUse,
+                // Phase 5: gated by the assessments feature, which is off by default.
+                PermissionKey::InstituteAssessmentsTake,
             ],
             // Never sufficient for a child on its own: every child request also
             // needs an active, institute-verified guardian link.
@@ -136,11 +141,15 @@ enum RoleKey: string
                 PermissionKey::InstituteProfileView,
                 PermissionKey::InstituteInstructorApplicationsView,
                 PermissionKey::InstituteInstructorApplicationsRequestInformation,
+                PermissionKey::InstituteClassInsightsView,
+                PermissionKey::InstituteAssessmentsManage,
             ],
             self::Student => [
                 PermissionKey::InstituteStudentWorkspaceView,
                 // Phase 4: gated by the learning feature, which is off by default.
                 PermissionKey::InstituteLearningUse,
+                // Phase 5: gated by the assessments feature, which is off by default.
+                PermissionKey::InstituteAssessmentsTake,
             ],
             self::Guardian => [
                 PermissionKey::GuardianWorkspaceView,
@@ -181,6 +190,9 @@ enum RoleKey: string
             PermissionKey::InstituteInstructorAssignmentsView,
             PermissionKey::InstituteInstructorAssignmentsManage,
             PermissionKey::InstituteContentLibraryView,
+            // Phase 5 (D-211): aggregates only, gated by class_insights and assessments.
+            PermissionKey::InstituteLearningOverviewView,
+            PermissionKey::InstituteAssessmentsOversee,
         ];
     }
 }

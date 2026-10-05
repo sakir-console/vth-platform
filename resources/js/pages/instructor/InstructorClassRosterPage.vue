@@ -10,12 +10,14 @@ import { RouterLink, useRoute, useRouter } from 'vue-router';
 
 import LoadState from '@/components/panel/LoadState.vue';
 import PaginationNav from '@/components/panel/PaginationNav.vue';
+import PanelAlert from '@/components/panel/PanelAlert.vue';
 import { useAcademicApi } from '@/composables/useAcademicApi';
 import { useLoader } from '@/composables/useLoader';
 import { useRouteScope } from '@/composables/useRouteScope';
 import { vScrollRegion } from '@/directives/scrollRegion';
 import PanelLayout from '@/layouts/PanelLayout.vue';
 import { useAuthStore } from '@/stores/auth';
+import { pausedClassTools } from '@/utils/assessments';
 import { localizedName } from '@/utils/institutes';
 
 const { t, locale } = useI18n();
@@ -31,6 +33,12 @@ const page = computed(() => Number(route.query.page ?? 1));
 const canViewCurriculum = computed(() =>
     auth.hasInstitutePermission(instituteId.value, 'institute.assigned_content.view'),
 );
+
+/** Phase 5 class tools, each behind its own permission from /me (§9.2); navigation only. */
+const canViewInsights = computed(() => auth.hasInstitutePermission(instituteId.value, 'institute.class_insights.view'));
+const canManageChecks = computed(() => auth.hasInstitutePermission(instituteId.value, 'institute.assessments.manage'));
+/** Class tools the institute has paused (D-101): explained instead of silently missing. */
+const pausedTools = computed(() => pausedClassTools(auth.instituteContexts, instituteId.value));
 
 const { data, loading, error, run } = useLoader(
     () => api.myClassStudents(instituteId.value, assignmentId.value, { page: page.value }),
@@ -64,13 +72,36 @@ onMounted(run);
             }}</RouterLink>
         </template>
 
-        <template v-if="canViewCurriculum" #actions>
+        <template v-if="canViewCurriculum || canViewInsights || canManageChecks" #actions>
             <RouterLink
+                v-if="canViewCurriculum"
                 class="btn btn--ghost btn--sm"
                 :to="{ name: 'instructor-class-curriculum', params: { instituteId, assignmentId } }"
                 >{{ t('lessons.library.openCurriculum') }}</RouterLink
             >
+            <RouterLink
+                v-if="canViewInsights"
+                class="btn btn--ghost btn--sm"
+                :to="{ name: 'instructor-class-insights', params: { instituteId, assignmentId } }"
+                data-testid="class-insights-link"
+                >{{ t('insights.nav.classInsights') }}</RouterLink
+            >
+            <RouterLink
+                v-if="canManageChecks"
+                class="btn btn--ghost btn--sm"
+                :to="{ name: 'instructor-assessments', params: { instituteId, assignmentId } }"
+                data-testid="class-checks-link"
+                >{{ t('assessments.nav') }}</RouterLink
+            >
         </template>
+
+        <PanelAlert
+            v-for="feature in pausedTools"
+            :key="feature"
+            tone="warning"
+            :message="t('features.paused.staff', { feature: t(`features.names.${feature}`) })"
+            data-testid="class-tool-paused"
+        />
 
         <LoadState :loading="loading" :error="error" @retry="run">
             <template v-if="data">

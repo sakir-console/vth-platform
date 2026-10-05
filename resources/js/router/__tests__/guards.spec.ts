@@ -25,7 +25,9 @@ describe('auth route guards', () => {
         window.localStorage.clear();
     });
 
-    it('never asks the API about the session on public pages', async () => {
+    // The first navigation loads the home page module cold; in a full, saturated run that
+    // transform can exceed Vitest's 5 s default.
+    it('never asks the API about the session on public pages', { timeout: 20_000 }, async () => {
         const { router, api } = setup();
 
         await router.push('/');

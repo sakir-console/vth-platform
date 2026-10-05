@@ -73,8 +73,8 @@ function rawEvent(CurriculumVersion $version, string $actorId, string $event, ar
     ]);
 }
 
-it('creates exactly the fourteen curriculum tables', function () {
-    $tables = collect(DB::select("select table_name as name from information_schema.tables where table_schema = database() and (table_name like 'curricul%' or table_name = 'learning_concepts')"))
+it('creates exactly the fourteen curriculum tables (the Phase 5 catalogue tables are pinned by Phase5SchemaTest)', function () {
+    $tables = collect(DB::select("select table_name as name from information_schema.tables where table_schema = database() and (table_name like 'curricul%' or table_name = 'learning_concepts') and table_name not in ('curriculum_version_misconceptions', 'curriculum_misconception_translations')"))
         ->pluck('name')->sort()->values()->all();
 
     expect($tables)->toBe(CURRICULUM_TABLES);

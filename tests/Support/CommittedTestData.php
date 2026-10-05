@@ -25,8 +25,19 @@ trait CommittedTestData
      * @var list<string>
      */
     private const COMMITTED_DATA_TABLES = [
+        // Phase 5 learner and assessment rows (the erasure order of spec
+        // §3.8 extended): observations, paper marks and sheets, answers,
+        // attempts, items and assessments first.
+        'learning_misconception_observations',
+        'assessment_paper_marks',
+        'assessment_paper_sheets',
+        'assessment_answers',
+        'assessment_attempts',
+        'assessment_items',
+        'assessments',
         // Phase 4 learning, in the reserved erasure order (spec §3.0), then
-        // the slides and check questions of content versions.
+        // the Phase 5 practice targets and wrong-answer links, and the
+        // slides and check questions of content versions.
         'learning_badge_awards',
         'learning_star_events',
         'learning_remediation_steps',
@@ -38,6 +49,8 @@ trait CommittedTestData
         'learning_runs',
         'learning_remediations',
         'learning_profiles',
+        'content_practice_targets',
+        'content_check_misconception_links',
         'content_slide_translations',
         'content_slides',
         'content_check_item_translations',
@@ -57,6 +70,10 @@ trait CommittedTestData
         'content_versions',
         'contents',
         'media_assets',
+        // Phase 5 misconception catalogue and registry.
+        'curriculum_misconception_translations',
+        'curriculum_version_misconceptions',
+        'learning_misconceptions',
         'curriculum_version_events',
         'curriculum_concept_prerequisites',
         'curriculum_topic_concepts',
@@ -121,6 +138,8 @@ trait CommittedTestData
     {
         DB::table('content_versions')->whereNotNull('source_version_id')->update(['source_version_id' => null]);
         DB::table('curriculum_versions')->whereNotNull('source_version_id')->update(['source_version_id' => null]);
+        // A move (ManageEnrollments::move) links the new enrolment to the one it ended.
+        DB::table('student_enrollments')->whereNotNull('previous_enrollment_id')->update(['previous_enrollment_id' => null]);
 
         foreach (self::COMMITTED_DATA_TABLES as $table) {
             DB::table($table)->delete();

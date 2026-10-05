@@ -28,6 +28,11 @@ final class LearningIdempotency
         'learning_remediations_start_key_unique',
         'learning_responses_question_unique',
         'learning_remediations_active_unique',
+        // Phase 5 student assessment writers (§6.6), under the same profile lock.
+        'assessment_attempts_student_unique',
+        'assessment_attempts_start_key_unique',
+        'assessment_answers_item_unique',
+        'assessment_answers_key_unique',
     ];
 
     /**

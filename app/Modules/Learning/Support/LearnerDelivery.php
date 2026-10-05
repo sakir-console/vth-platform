@@ -120,7 +120,7 @@ final class LearnerDelivery
         }
 
         $current = CurriculumVersion::query()->find($run->curriculum_version_id);
-        $placement = $current === null ? null : $this->placement->topicPlacements($run->curriculum_id, $current->id, $run->content_id)->first();
+        $placement = $current === null ? null : $this->placement->topicPlacements($run->curriculum_id, $current->id, $run->content_id, LessonPlacement::RUN_KINDS)->first();
 
         if ($current === null || $placement === null) {
             return null;

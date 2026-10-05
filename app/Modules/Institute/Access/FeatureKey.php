@@ -17,6 +17,8 @@ enum FeatureKey: string
     case Academics = 'academics';
     case ContentLibrary = 'content_library';
     case Learning = 'learning';
+    case ClassInsights = 'class_insights';
+    case Assessments = 'assessments';
 
     public function defaultEnabled(): bool
     {
@@ -30,6 +32,10 @@ enum FeatureKey: string
             self::ContentLibrary => true,
             // Phase 4 owner decision: off until the learner-data retention rule (Q9) is approved
             self::Learning => false,
+            // Phase 5 owner decision: off until retention (Q1) and a pilot (Q2) are recorded
+            self::ClassInsights => false,
+            // Phase 5 owner decision: off until retention (Q1) and a pilot (Q2) are recorded
+            self::Assessments => false,
         };
     }
 
@@ -76,6 +82,17 @@ enum FeatureKey: string
             // Students' own learning: runs, mastery, the foundation walk and rewards.
             self::Learning => [
                 PermissionKey::InstituteLearningUse,
+            ],
+            // Phase 5: teachers' class insights and the Institute Admin's learning overview.
+            self::ClassInsights => [
+                PermissionKey::InstituteClassInsightsView,
+                PermissionKey::InstituteLearningOverviewView,
+            ],
+            // Phase 5: class checks built by teachers, overseen by Institute Admins, taken by students.
+            self::Assessments => [
+                PermissionKey::InstituteAssessmentsManage,
+                PermissionKey::InstituteAssessmentsOversee,
+                PermissionKey::InstituteAssessmentsTake,
             ],
         };
     }

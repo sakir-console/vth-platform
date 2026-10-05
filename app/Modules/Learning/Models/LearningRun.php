@@ -35,6 +35,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property RunMode $mode
  * @property string|null $focus_learning_concept_id
  * @property string|null $learning_remediation_id
+ * @property string|null $focus_misconception_id (Phase 5: the target of a practice run)
  * @property RunStatus $status
  * @property RunOutcome|null $outcome
  * @property RunClosedReason|null $closed_reason

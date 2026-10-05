@@ -17,6 +17,11 @@ use App\Modules\Content\Support\LocaleResolver;
  *
  * Learners never see these shapes: learner presenters emit their own,
  * answer-free keys.
+ *
+ * Phase 5 (spec §8.4): editor options carry `learning_misconception_id`
+ * and editor questions `wrong_numbers`; preview options carry the linked
+ * `misconception` (key and staff title in the preview's language) and
+ * preview questions `wrong_numbers` with theirs.
  */
 final class CheckQuestionPresenter
 {
@@ -40,6 +45,7 @@ final class CheckQuestionPresenter
                 'position' => $option['position'],
                 'is_correct' => $option['is_correct'],
                 'translations' => self::both($option['translations'], ['text', 'feedback']),
+                'learning_misconception_id' => $option['learning_misconception_id'] ?? null,
             ], $question['options']),
             'items' => array_map(fn (array $item): array => [
                 'id' => $item['id'],
@@ -47,15 +53,20 @@ final class CheckQuestionPresenter
                 'position' => $item['position'],
                 'translations' => self::both($item['translations'], ['text', 'match_text', 'feedback']),
             ], $question['items']),
+            'wrong_numbers' => array_map(fn (array $wrong): array => [
+                'value' => (int) $wrong['value'],
+                'learning_misconception_id' => $wrong['learning_misconception_id'],
+            ], $question['wrong_numbers'] ?? []),
         ];
     }
 
     /**
      * @param  list<array<string, mixed>>  $questions  CheckQuestionSnapshot entries
      * @param  list<array{learning_concept_id: string, key: string, name: array{bn: string|null, en: string|null}}>  $concepts  ContentPresenter::concepts() of the version
+     * @param  array<string, array<string, mixed>>  $misconceptions  the pinned catalogue by registry id (CurriculumOutline::misconceptions())
      * @return list<array<string, mixed>>
      */
-    public static function preview(array $questions, string $locale, array $concepts): array
+    public static function preview(array $questions, string $locale, array $concepts, array $misconceptions = []): array
     {
         $byId = [];
 
@@ -65,7 +76,9 @@ final class CheckQuestionPresenter
 
         $marker = (string) config('vth.content.checks.blank_marker');
 
-        return array_map(function (array $question) use ($locale, $byId, $marker): array {
+        $misconception = fn (?string $id): ?array => $id === null || ! isset($misconceptions[$id]) ? null : self::misconceptionRef($misconceptions[$id], $locale);
+
+        return array_map(function (array $question) use ($locale, $byId, $marker, $misconception): array {
             $type = CheckQuestionType::from($question['type']);
             $texts = $question['translations'][$locale] ?? null;
             $prompt = self::string($texts['prompt'] ?? null);
@@ -90,6 +103,7 @@ final class CheckQuestionPresenter
                     'text' => self::string($option['translations'][$locale]['text'] ?? null),
                     'feedback' => $option['translations'][$locale]['feedback'] ?? null,
                     'is_correct' => $option['is_correct'],
+                    'misconception' => $misconception($option['learning_misconception_id'] ?? null),
                 ], $question['options']),
                 'items' => array_map(fn (array $item): array => [
                     'id' => $item['id'],
@@ -98,8 +112,28 @@ final class CheckQuestionPresenter
                     'feedback' => $item['translations'][$locale]['feedback'] ?? null,
                 ], $question['items']),
                 'sentence' => $type === CheckQuestionType::Blank ? self::sentence($prompt, $marker) : null,
+                'wrong_numbers' => array_values(array_filter(array_map(fn (array $wrong): ?array => ($ref = $misconception($wrong['learning_misconception_id'])) === null ? null : [
+                    'value' => (int) $wrong['value'],
+                    'misconception' => $ref,
+                ], $question['wrong_numbers'] ?? []))),
             ];
         }, $questions);
+    }
+
+    /**
+     * A staff reference to a catalogued misconception in the language of
+     * the preview, falling back to Bangla.
+     *
+     * @param  array<string, mixed>  $misconception  a CurriculumOutline::misconceptions() entry
+     * @return array{learning_misconception_id: string, key: string, title: string}
+     */
+    public static function misconceptionRef(array $misconception, string $locale): array
+    {
+        return [
+            'learning_misconception_id' => (string) $misconception['learning_misconception_id'],
+            'key' => (string) $misconception['key'],
+            'title' => LocaleResolver::pick($misconception['title'], $locale) ?? '',
+        ];
     }
 
     /**

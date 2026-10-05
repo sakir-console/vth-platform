@@ -1,14 +1,16 @@
 <script setup lang="ts">
 /**
  * A curriculum version that the viewer may not edit (in review, published,
- * or another author's draft): textbook details, outline, concepts and
- * prerequisites, with both languages shown as staff see them.
+ * or another author's draft): textbook details, outline, concepts,
+ * prerequisites and the misconception catalogue, with both languages shown
+ * as staff see them.
  */
 import '@css/panel/studio.css';
 
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 
+import type { LocalizedText } from '@/api/contentTypes';
 import type { CurriculumVersionDetail } from '@/api/curriculum';
 import { useLocaleFormat } from '@/composables/useLocaleFormat';
 import { vScrollRegion } from '@/directives/scrollRegion';
@@ -25,6 +27,14 @@ function name(key: string): string {
 
     return concept?.name.bn ?? concept?.name.en ?? key;
 }
+
+const misconceptions = computed(() =>
+    [...(props.version.misconceptions ?? [])].sort((a, b) => a.position - b.position),
+);
+const MISCONCEPTION_TEXTS = ['title', 'learner_title', 'teacher_tip', 'guardian_tip'] as const;
+
+const orMissing = (value: string | null): string => value ?? t('curriculum.view.missing');
+const both = (value: LocalizedText) => ({ bn: orMissing(value.bn), en: value.en });
 
 function pages(start: number | null, end: number | null): string {
     return start === null || end === null
@@ -173,6 +183,40 @@ function pages(start: number | null, end: number | null): string {
                     }}
                 </li>
             </ul>
+        </section>
+
+        <section class="panel-card" aria-labelledby="outline-view-misconceptions" data-testid="misconception-view">
+            <h2 id="outline-view-misconceptions" class="panel-card__title">
+                {{ t('curriculum.misconceptions.title') }}
+            </h2>
+            <p v-if="misconceptions.length === 0" class="p-empty">{{ t('curriculum.misconceptions.empty') }}</p>
+            <ol v-else class="studio-misconception-list">
+                <li
+                    v-for="misconception in misconceptions"
+                    :key="misconception.learning_misconception_id"
+                    class="studio-misconception-view"
+                    data-testid="misconception-view-row"
+                >
+                    <p class="studio-tree__title">
+                        {{ misconception.title.bn ?? misconception.title.en ?? misconception.key }}
+                        <span class="studio-meta" dir="ltr">{{ misconception.key }}</span>
+                    </p>
+                    <p class="studio-meta">
+                        {{ t('curriculum.misconceptions.concept') }}: {{ name(misconception.concept) }}
+                    </p>
+                    <dl class="p-facts studio-misconception-view__texts">
+                        <div v-for="field in MISCONCEPTION_TEXTS" :key="field">
+                            <dt>{{ t(`curriculum.misconceptions.viewFields.${field}`) }}</dt>
+                            <dd>
+                                <span lang="bn">{{ both(misconception[field]).bn }}</span>
+                                <span v-if="misconception[field].en" class="studio-tree__en" lang="en"
+                                    >({{ misconception[field].en }})</span
+                                >
+                            </dd>
+                        </div>
+                    </dl>
+                </li>
+            </ol>
         </section>
     </div>
 </template>

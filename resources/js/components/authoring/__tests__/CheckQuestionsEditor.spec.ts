@@ -13,8 +13,13 @@ import {
     numberErrors,
 } from '@/components/authoring/draft';
 import LessonDocumentEditor from '@/components/authoring/LessonDocumentEditor.vue';
-import { CONTENT_VERSION_ID, makeCheckQuestion, makeContentVersion } from '@/test-utils/content';
-import { CONCEPT_MULTIPLY_ID } from '@/test-utils/curriculum';
+import {
+    CONTENT_VERSION_ID,
+    makeAvailableMisconception,
+    makeCheckQuestion,
+    makeContentVersion,
+} from '@/test-utils/content';
+import { CONCEPT_MULTIPLY_ID, MISCONCEPTION_ONE_ID, MISCONCEPTION_THREE_ID } from '@/test-utils/curriculum';
 import { mountWithApp } from '@/test-utils/mount';
 
 const CONCEPTS = [{ id: CONCEPT_MULTIPLY_ID, label: 'গুণ' }];
@@ -281,5 +286,140 @@ describe('CheckQuestionsEditor', () => {
         });
         expect(input.check_questions![0]!.options.map((option) => option.is_correct)).toEqual([true, false, false]);
         expect(CONTENT_VERSION_ID).toBeTruthy();
+    });
+});
+
+describe('CheckQuestionsEditor — wrong-answer links (Phase 5)', () => {
+    const MISCONCEPTIONS = [
+        makeAvailableMisconception(1),
+        makeAvailableMisconception(2),
+        makeAvailableMisconception(3),
+    ];
+    const AVAILABLE = { available_misconception_ids: MISCONCEPTIONS.map((entry) => entry.learning_misconception_id) };
+
+    function mountLinked(questions: CheckDraft[], max?: number) {
+        const list = reactive(questions) as CheckDraft[];
+        const mounted = mountWithApp(
+            defineComponent({
+                render: () =>
+                    h(CheckQuestionsEditor, {
+                        questions: list,
+                        concepts: CONCEPTS,
+                        misconceptions: MISCONCEPTIONS,
+                        ...(max === undefined ? {} : { max }),
+                    }),
+            }),
+            { locale: 'en', attachTo: document.body },
+        );
+
+        return { ...mounted, list };
+    }
+
+    beforeEach(() => {
+        document.body.innerHTML = '';
+    });
+
+    it('offers a select only beside the wrong options of choice and blank questions', async () => {
+        const choice = emptyCheck('choice', CONCEPT_MULTIPLY_ID);
+        const blank = emptyCheck('blank', CONCEPT_MULTIPLY_ID);
+        choice.options[0]!.is_correct = true;
+        blank.options[1]!.is_correct = true;
+        const { wrapper, list } = mountLinked([choice, blank, emptyCheck('match'), emptyCheck('order')]);
+        const links = (index: number) => rows(wrapper)[index]!.findAll('[data-testid="misconception-option-link"]');
+
+        expect(links(0).map((row) => row.attributes('data-position'))).toEqual(['2', '3']);
+        expect(links(1).map((row) => row.attributes('data-position'))).toEqual(['1', '3']);
+        expect(rows(wrapper)[0]!.text()).toContain('Answer 2: which mistake does this wrong answer come from?');
+        expect(rows(wrapper)[0]!.text()).toContain('A mistake can be chosen beside wrong answers only');
+        // Match and order questions have no links, and no question has number rows.
+        for (const index of [2, 3]) {
+            expect(rows(wrapper)[index]!.find('[data-testid="misconception-links"]').exists()).toBe(false);
+        }
+        expect(wrapper.find('[data-testid="wrong-number-row"]').exists()).toBe(false);
+
+        // The mistakes of the question's own concept come first; "None" is the default.
+        const select = links(0)[0]!.get('select');
+        expect(select.findAll('option').map((option) => option.text())).toEqual([
+            'None',
+            'গুণকে যোগ ভাবা',
+            'সারি আর কলাম গুলিয়ে ফেলা',
+            'নামতা বাদ দিয়ে গোনা',
+        ]);
+        await select.setValue(MISCONCEPTION_ONE_ID);
+        expect(checkInput(list[0]!, AVAILABLE).options.map((option) => option.learning_misconception_id)).toEqual([
+            null,
+            MISCONCEPTION_ONE_ID,
+            null,
+        ]);
+
+        // Making the linked option the correct one clears its link: the correct answer never names a mistake.
+        await rows(wrapper)[0]!.findAll('[data-testid="check-correct-radio"]')[1]!.setValue(true);
+        await settle();
+        expect(list[0]!.options[1]!.misconception).toBe('');
+        expect(links(0).map((row) => row.attributes('data-position'))).toEqual(['1', '3']);
+        expect(
+            checkInput(list[0]!, AVAILABLE).options.every((option) => option.learning_misconception_id === null),
+        ).toBe(true);
+    });
+
+    it('adds up to three wrong numbers to a number question only, and sends them', async () => {
+        const number = emptyCheck('number', CONCEPT_MULTIPLY_ID);
+        const { wrapper, list } = mountLinked([number, emptyCheck('choice', CONCEPT_MULTIPLY_ID)]);
+        const addRow = () => rows(wrapper)[0]!.get('[data-action="add-wrong-number"]');
+
+        expect(rows(wrapper)[1]!.find('[data-action="add-wrong-number"]').exists()).toBe(false);
+        expect(rows(wrapper)[0]!.text()).toContain('Wrong answer → mistake');
+        await addRow().trigger('click');
+        await addRow().trigger('click');
+        await addRow().trigger('click');
+        await settle();
+        expect(rows(wrapper)[0]!.findAll('[data-testid="wrong-number-row"]')).toHaveLength(3);
+        expect(addRow().attributes('disabled')).toBeDefined();
+
+        const values = rows(wrapper)[0]!.findAll('[data-testid="wrong-number-row"] input');
+        await values[0]!.setValue('৪');
+        await rows(wrapper)[0]!.findAll('[data-testid="wrong-number-select"]')[1]!.setValue(MISCONCEPTION_THREE_ID);
+        await values[1]!.setValue('-3');
+        // The third row stays empty and is not sent.
+        await rows(wrapper)[0]!.findAll('[data-testid="wrong-number-select"]')[2]!.setValue('');
+
+        expect(checkInput(list[0]!, AVAILABLE).wrong_numbers).toEqual([
+            { value: 4, learning_misconception_id: MISCONCEPTION_ONE_ID },
+            { value: -3, learning_misconception_id: MISCONCEPTION_THREE_ID },
+        ]);
+        // A choice question never sends wrong numbers.
+        expect(checkInput(list[1]!, AVAILABLE)).not.toHaveProperty('wrong_numbers');
+
+        await rows(wrapper)[0]!.findAll('[data-testid="wrong-number-row"]')[0]!.get('button').trigger('click');
+        await settle();
+        expect(list[0]!.wrong_numbers).toHaveLength(2);
+        expect(wrapper.text()).toContain('Wrong answer 1 removed.');
+    });
+
+    it('refuses a wrong number that is not a whole number before sending', () => {
+        const draft = draftFromVersion(
+            makeContentVersion({
+                available_misconceptions: MISCONCEPTIONS,
+                check_questions: [makeCheckQuestion('number')],
+            }),
+        );
+        draft.check_questions[0]!.wrong_numbers.push({ uid: 'w1', value: '৪ক', misconception: MISCONCEPTION_ONE_ID });
+
+        expect(numberErrors(draft, 'number', { answer: 'answer' })).toEqual({
+            'check_questions.0.wrong_numbers.0.value': 'answer',
+        });
+    });
+
+    it('lets a question set hold up to twenty questions', async () => {
+        const { wrapper } = mountLinked(
+            Array.from({ length: 19 }, () => emptyCheck('choice', CONCEPT_MULTIPLY_ID)),
+            20,
+        );
+
+        expect(add().disabled).toBe(false);
+        await wrapper.get('[data-testid="add-check-question"]').trigger('click');
+        await settle();
+        expect(rows(wrapper)).toHaveLength(20);
+        expect(add().disabled).toBe(true);
     });
 });

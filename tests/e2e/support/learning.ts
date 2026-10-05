@@ -913,9 +913,9 @@ export function leakViolations(json: unknown): string[] {
                 if (
                     !isObject(owner) ||
                     owner.status !== 'completed' ||
-                    (owner.kind !== 'lesson' && owner.kind !== 'review')
+                    (owner.kind !== 'lesson' && owner.kind !== 'review' && owner.kind !== 'practice')
                 ) {
-                    out.push(`${where()} outside the review of a completed lesson or review run`);
+                    out.push(`${where()} outside the review of a completed lesson, review or practice run`);
                 }
             }
 

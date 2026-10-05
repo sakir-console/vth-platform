@@ -54,6 +54,11 @@ const FIELDS = new Set([
     'loop',
     'still_frame',
     'visual_media_id',
+    // Phase 5: wrong-answer links and the practice target.
+    'learning_misconception_id',
+    'wrong_numbers',
+    'value',
+    'practice_target',
 ]);
 
 const isIndex = (part: string | undefined): part is string => part !== undefined && /^\d+$/.test(part);

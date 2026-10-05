@@ -241,4 +241,61 @@ return [
         'reads_per_minute' => (int) env('VTH_LEARNING_READS_PER_MINUTE', 240),
     ],
 
+    // Phase 5 (D-201…D-219). A value bounded by a CHECK can grow beyond its bound only with a
+    // fix-forward CHECK migration (D-169); changing any value is an owner decision.
+    'misconceptions' => [
+        'per_concept_max' => 6,
+        'per_version_max' => 150,             // ≤ 300: curriculum_version_misconceptions_position_check
+        'title_max' => 120, 'learner_title_max' => 80, 'teacher_tip_max' => 400, 'guardian_tip_max' => 240, // ≤ column sizes
+        'wrong_numbers_max' => 3,
+        'window_days' => 28,
+        'recurring_min_dates' => 2,
+        'recurring_min_lineages' => 2,
+        'fading_min_clean' => 3,
+        'fading_min_clean_dates' => 2,
+    ],
+
+    'practice' => [
+        'round_size' => 5,                    // ≤ 5: learning_run_questions_position_check, evidence counts
+        'set_questions_min' => 3,
+        'set_questions_max' => 8,             // ≤ vth.content.checks.max_per_version
+        'set_linked_questions_min' => 2,
+        'set_max_blocks' => 12,
+        'set_max_slides' => 12,
+        'set_minutes_max' => 5,               // ≤ 30: content_versions_minutes_check
+        'per_misconception_per_day' => 1,
+        'per_day' => 3,
+        'offers_shown' => 3,
+    ],
+
+    'assessment' => [
+        'question_set_questions_max' => 20,   // ≤ 20: content_check_questions_position_check
+        'items_min' => 3,                     // ≥ 3: assessments_items_check
+        'items_max' => 20,                    // ≤ 20: assessments_items_check, assessment_items_position_check
+        'window_max_days' => 14,              // ≤ 30: assessments_window_check
+        'title_max' => 80,                    // ≤ 80: assessments_title_check
+        'open_per_class_max' => 5,
+        'drafts_per_class_max' => 20,         // drafts per section × class subject (422 assessment.draft_limit)
+        'student_ended_days' => 30,
+        'result_practice_offers' => 3,
+        'bank_per_page' => 20,
+        'writes_per_minute' => (int) env('VTH_ASSESSMENT_WRITES_PER_MINUTE', 60),
+    ],
+
+    'analytics' => [
+        'min_group_size' => 5,                // ≥ 3 (Phase5ConfigTest): suppression can be tightened, never removed
+        'activity_days' => 14,
+        'admin_active_days' => 7,
+        'stuck_spot_days' => 28,
+        'stuck_spot_min_students' => 3,       // ≥ 2 (Phase5ConfigTest): a stuck spot never points at one child
+        'stuck_spots_shown' => 5,
+        'names_shown' => 3,
+        'overview_items_shown' => 5,
+        'week_start_iso' => 6,                // Saturday; weeks run Saturday–Friday
+        'guardian_weeks' => 4,
+        'guardian_names_shown' => 3,
+        'guardian_mistakes_shown' => 2,
+        'reads_per_minute' => (int) env('VTH_ANALYTICS_READS_PER_MINUTE', 60),
+    ],
+
 ];

@@ -2,7 +2,8 @@
 /**
  * The student panel for the institute in the URL: the institute, the
  * student's own profile and membership, and verified guardians by name and
- * relationship, with the way into the learning pages (Phase 4). The API never
+ * relationship, with the way into the learning pages (Phase 4) and the class
+ * checks (Phase 5). The API never
  * takes another student's identifier; nothing here is simulated.
  */
 import { computed, onMounted } from 'vue';
@@ -47,6 +48,9 @@ const learningPaused = computed(() =>
             (context.paused_permissions ?? []).includes('institute.learning.use'),
     ),
 );
+
+/** The class checks (Phase 5), from /me: a link with `institute.assessments.take`, also while learning is off. */
+const checksAllowed = computed(() => auth.hasInstitutePermission(id.value, 'institute.assessments.take'));
 
 onMounted(run);
 </script>
@@ -131,6 +135,19 @@ onMounted(run);
                             data-testid="workspace-learn"
                             :to="{ name: 'student-learn', params: { instituteId: id } }"
                             >{{ t('learning.workspace.go') }}</RouterLink
+                        >
+                    </div>
+                </section>
+
+                <section v-if="checksAllowed" class="panel-card" aria-labelledby="student-checks">
+                    <h2 id="student-checks" class="panel-card__title">{{ t('learning.assessments.title') }}</h2>
+                    <p>{{ t('learning.assessments.workspaceText') }}</p>
+                    <div class="p-actions">
+                        <RouterLink
+                            class="btn btn--brand btn--sm"
+                            data-testid="workspace-checks"
+                            :to="{ name: 'student-assessments', params: { instituteId: id } }"
+                            >{{ t('learning.assessments.toList') }}</RouterLink
                         >
                     </div>
                 </section>

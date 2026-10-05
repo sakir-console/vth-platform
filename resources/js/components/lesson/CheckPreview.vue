@@ -5,7 +5,8 @@
  * correct option or tile, the number, the pairs or the order), the reason
  * shown after each wrong option, the hint and the explanation. Correctness
  * is marked with an icon and words, never colour alone. Author text is
- * rendered as text.
+ * rendered as text. Phase 5: each wrong answer shows the misconception it is
+ * linked to, and a practice set its target.
  */
 import '@css/panel/authoring.css';
 
@@ -15,7 +16,19 @@ import type { PreviewCheckQuestion } from '@/api/content';
 import type { Locale } from '@/api/contentTypes';
 import { useLocaleFormat } from '@/composables/useLocaleFormat';
 
-defineProps<{ questions: PreviewCheckQuestion[]; lang: Locale }>();
+withDefaults(
+    defineProps<{
+        questions: PreviewCheckQuestion[];
+        lang: Locale;
+        practiceTarget?: {
+            learning_misconception_id: string;
+            key: string;
+            title: string;
+            learner_title: string;
+        } | null;
+    }>(),
+    { practiceTarget: null },
+);
 
 const { t, locale } = useI18n();
 const { formatInteger } = useLocaleFormat();
@@ -27,6 +40,16 @@ const numberText = (value: number | null, lang: Locale) =>
 <template>
     <section class="panel-card check-preview" aria-labelledby="check-preview-title" data-testid="check-preview">
         <h2 id="check-preview-title" class="panel-card__title">{{ t('lessons.checks.title') }}</h2>
+        <dl v-if="practiceTarget" class="p-facts check-preview__target" data-testid="practice-target-preview">
+            <div>
+                <dt>{{ t('lessons.checks.practiceTarget') }}</dt>
+                <dd :lang="lang">{{ practiceTarget.title }}</dd>
+            </div>
+            <div>
+                <dt>{{ t('lessons.checks.practiceLearnerTitle') }}</dt>
+                <dd :lang="lang">{{ practiceTarget.learner_title }}</dd>
+            </div>
+        </dl>
         <p v-if="questions.length === 0" class="p-empty">{{ t('lessons.checks.none') }}</p>
         <ol v-else class="check-preview__list">
             <li
@@ -70,6 +93,14 @@ const numberText = (value: number | null, lang: Locale) =>
                         <span v-if="option.is_correct" class="check-preview__mark" :lang="locale"
                             ><span aria-hidden="true">✓ </span>{{ t('lessons.checks.correct') }}</span
                         >
+                        <span
+                            v-if="!option.is_correct && option.misconception"
+                            class="check-preview__chip"
+                            data-testid="misconception-chip"
+                            :lang="locale"
+                            >{{ `${t('lessons.checks.mistakeLabel')}: `
+                            }}<span :lang="lang">{{ option.misconception.title }}</span></span
+                        >
                         <span v-if="option.feedback" class="check-preview__feedback lesson-text">
                             <span class="check-preview__label" :lang="locale">{{
                                 `${t('lessons.checks.feedback')}: `
@@ -83,6 +114,17 @@ const numberText = (value: number | null, lang: Locale) =>
                     <span class="check-preview__label">{{ `${t('lessons.checks.answer')}: ` }}</span>
                     <span :lang="lang">{{ numberText(question.number_answer, lang) }}</span>
                 </p>
+                <ul v-if="(question.wrong_numbers ?? []).length" class="check-preview__wrong-numbers">
+                    <li
+                        v-for="row in question.wrong_numbers"
+                        :key="row.value"
+                        class="check-preview__chip"
+                        data-testid="wrong-number-chip"
+                    >
+                        {{ t('lessons.checks.wrongNumberLabel', { value: numberText(row.value, lang) }) }}
+                        <span :lang="lang">{{ row.misconception.title }}</span>
+                    </li>
+                </ul>
 
                 <div v-if="question.type === 'match'" class="check-preview__answer">
                     <p class="check-preview__label">{{ t('lessons.checks.pairs') }}</p>

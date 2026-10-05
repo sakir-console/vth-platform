@@ -6,9 +6,10 @@ import { errorMessageOf } from './apiErrors';
 type Translate = (key: string, values?: Record<string, unknown>) => string;
 
 /**
- * The nine learner error codes of §8.4 and their gentle wording under
- * `learning.errors.*` (§10.5). Only these codes reach a translation key; any
- * other code keeps the shared wording of `errorMessageOf`.
+ * The learner error codes (Phase 4 §8.4, and the child-facing codes of Phase 5
+ * §9.5) and their gentle wording under `learning.errors.*` (§10.5). Only these
+ * codes reach a translation key; any other code keeps the shared wording of
+ * `errorMessageOf`.
  */
 export const LEARNING_ERROR_KEYS: ReadonlyMap<string, string> = new Map([
     ['learning_run.unavailable', 'runUnavailable'],
@@ -20,12 +21,40 @@ export const LEARNING_ERROR_KEYS: ReadonlyMap<string, string> = new Map([
     ['learning_remediation.not_needed', 'remediationNotNeeded'],
     ['learning_remediation.active_exists', 'remediationActiveExists'],
     ['learning_remediation.inactive', 'remediationInactive'],
+    ['assessment.not_open', 'assessmentNotOpen'],
+    ['assessment.attempt_closed', 'attemptClosed'],
+    ['assessment.item_answered', 'itemAnswered'],
+    ['assessment.item_unavailable', 'itemUnavailable'],
+    ['learning_practice.not_offered', 'practiceNotOffered'],
 ]);
+
+/** Why a practice is not offered (`reason` of `learning_practice.not_offered`, §7.5). */
+export const PRACTICE_NOT_OFFERED_REASONS = ['not_recurring', 'practised_today', 'daily_limit'] as const;
+export type PracticeNotOfferedReason = (typeof PRACTICE_NOT_OFFERED_REASONS)[number];
+
+/**
+ * The reason of a `learning_practice.not_offered` refusal (an unknown or missing
+ * reason reads as `not_recurring`), or null for any other failure.
+ */
+export function practiceNotOfferedReason(error: unknown): PracticeNotOfferedReason | null {
+    if (!(error instanceof ApiError) || error.code !== 'learning_practice.not_offered') {
+        return null;
+    }
+
+    const reason = error.details.reason;
+
+    return PRACTICE_NOT_OFFERED_REASONS.find((known) => known === reason) ?? 'not_recurring';
+}
 
 /** The learner's message for a failed request: a learner code's own wording, else the shared one. */
 export function learningErrorMessage(error: unknown, t: Translate): string {
     if (error instanceof ApiError) {
         const key = LEARNING_ERROR_KEYS.get(error.code);
+
+        if (key === 'practiceNotOffered') {
+            // The calm texts of the practice card, never an error tone (§7.5).
+            return t(`learning.errors.practiceNotOffered.${practiceNotOfferedReason(error) ?? 'not_recurring'}`);
+        }
 
         if (key !== undefined) {
             return t(`learning.errors.${key}`);
@@ -48,6 +77,10 @@ const STALE_CODES = new Set([
     'learning_run.question_answered',
     'learning_run.unavailable',
     'learning_remediation.inactive',
+    // A class check that changed under the child: another tab, the end of its window, a withdrawn question.
+    'assessment.attempt_closed',
+    'assessment.item_answered',
+    'assessment.item_unavailable',
 ]);
 
 export function isStaleLearnerWrite(error: unknown): boolean {

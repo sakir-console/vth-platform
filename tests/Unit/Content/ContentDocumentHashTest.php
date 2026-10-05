@@ -385,3 +385,110 @@ it('changes with any question or slide field', function (callable $change) {
         return $s;
     }],
 ]);
+
+// ---------------------------------------------------------------------------
+// Phase 5 (spec §5.2, D-202): misconception links and the practice target
+// ---------------------------------------------------------------------------
+
+/**
+ * The Phase 4 questions with links: the wrong choice option linked, and a
+ * number question (answer 12) with two wrong numbers out of order.
+ *
+ * @return array<string, mixed>
+ */
+function p5HashedLinkedLesson(): array
+{
+    $snapshot = p4LessonWith(true, false);
+    $snapshot['check_questions'][1]['options'][0]['learning_misconception_id'] = '01jmisconceptiona000000000';
+    $snapshot['check_questions'][1]['options'][1]['learning_misconception_id'] = null;
+    $snapshot['check_questions'][0]['wrong_numbers'] = [];
+    $snapshot['check_questions'][] = [
+        'id' => 'question-c', 'lineage_id' => 'qc', 'position' => 3, 'type' => 'number', 'number_answer' => 12, 'learning_concept_id' => '01jconceptb000000000000000',
+        'translations' => ['bn' => ['prompt' => '৩ × ৪ = ?', 'explanation' => 'চারটি করে তিন সারি', 'hint' => 'গুনে দেখো'], 'en' => null],
+        'options' => [], 'items' => [],
+        'wrong_numbers' => [
+            ['value' => 9, 'learning_misconception_id' => '01jmisconceptiona000000000'],
+            ['value' => 7, 'learning_misconception_id' => '01jmisconceptionb000000000'],
+        ],
+    ];
+
+    return $snapshot;
+}
+
+/**
+ * A practice set: the Phase 4 questions and a target.
+ *
+ * @return array<string, mixed>
+ */
+function p5HashedPracticeSnapshot(): array
+{
+    return [...p4LessonWith(true, false), 'kind' => 'practice', 'estimated_minutes' => 3, 'practice_target' => '01jmisconceptiona000000000'];
+}
+
+it('keeps the pinned hashes when no link, wrong number or target is set', function () {
+    $empty = p4LessonWith(true, false);
+    $withEmptyKeys = $empty;
+    $withEmptyKeys['practice_target'] = null;
+
+    foreach ($withEmptyKeys['check_questions'] as $index => $question) {
+        $withEmptyKeys['check_questions'][$index]['wrong_numbers'] = [];
+
+        foreach ($question['options'] as $o => $option) {
+            $withEmptyKeys['check_questions'][$index]['options'][$o]['learning_misconception_id'] = null;
+        }
+    }
+
+    expect(ContentDocumentHash::hash([...lessonSnapshot(), 'practice_target' => null]))->toBe(P4_PINNED_LESSON_SHA256)
+        ->and(ContentDocumentHash::document($withEmptyKeys))->toBe(ContentDocumentHash::document($empty))
+        ->and(json_encode(ContentDocumentHash::document($withEmptyKeys)))->not->toContain('learning_misconception_id')->not->toContain('wrong_numbers')->not->toContain('practice_target');
+});
+
+it('adds a link to its option, wrong numbers by value and the target after the slides', function () {
+    $linked = ContentDocumentHash::document(p5HashedLinkedLesson());
+    $choice = $linked['check_questions'][0];
+
+    expect(array_keys($choice['options'][1]))->toBe(['lineage_id', 'is_correct', 'translations', 'learning_misconception_id'])
+        ->and(array_keys($choice['options'][0]))->toBe(['lineage_id', 'is_correct', 'translations'])
+        ->and($choice)->not->toHaveKey('wrong_numbers')
+        ->and($linked['check_questions'][2]['wrong_numbers'])->toBe([
+            ['value' => 7, 'learning_misconception_id' => '01jmisconceptionb000000000'],
+            ['value' => 9, 'learning_misconception_id' => '01jmisconceptiona000000000'],
+        ])
+        ->and(array_keys($linked['check_questions'][2]))->toBe(['lineage_id', 'type', 'learning_concept_id', 'number_answer', 'translations', 'options', 'items', 'wrong_numbers'])
+        ->and(ContentDocumentHash::hash(p5HashedLinkedLesson()))->toBe('a9fc991c8d3d5f3bf3b5df7603f8434b5cc3e44ab43d1d522dff224d6dff4eac')
+        ->and(ContentDocumentHash::hash(p5HashedLinkedLesson()))->not->toBe(ContentDocumentHash::hash(p4LessonWith(true, false)));
+
+    $practice = ContentDocumentHash::document([...p5HashedPracticeSnapshot(), 'slides' => p4HashedSlides()]);
+
+    expect(array_slice(array_keys($practice), -3))->toBe(['check_questions', 'slides', 'practice_target'])
+        ->and($practice['practice_target'])->toBe('01jmisconceptiona000000000')
+        ->and(array_slice(array_keys(ContentDocumentHash::document(p5HashedPracticeSnapshot())), -2))->toBe(['check_questions', 'practice_target'])
+        ->and(ContentDocumentHash::hash(p5HashedPracticeSnapshot()))->toBe('22e5a3e8988ca6f6fd68bb8b445301c7bbdd0dea7de395436b000ce8309d4071');
+});
+
+it('changes with any link, wrong number or target', function (callable $change, string $fixture) {
+    $snapshot = $fixture === 'practice' ? p5HashedPracticeSnapshot() : p5HashedLinkedLesson();
+
+    expect(ContentDocumentHash::hash($change($snapshot)))->not->toBe(ContentDocumentHash::hash($snapshot));
+})->with([
+    'a link' => [function (array $s) {
+        $s['check_questions'][1]['options'][0]['learning_misconception_id'] = '01jmisconceptionb000000000';
+
+        return $s;
+    }, 'lesson'],
+    'a wrong number' => [function (array $s) {
+        $s['check_questions'][2]['wrong_numbers'][0]['value'] = 8;
+
+        return $s;
+    }, 'lesson'],
+    'a wrong number misconception' => [function (array $s) {
+        $s['check_questions'][2]['wrong_numbers'][1]['learning_misconception_id'] = '01jmisconceptiona000000000';
+
+        return $s;
+    }, 'lesson'],
+    'the target' => [function (array $s) {
+        $s['practice_target'] = '01jmisconceptionb000000000';
+
+        return $s;
+    }, 'practice'],
+]);

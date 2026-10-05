@@ -31,7 +31,7 @@ Route::withoutMiddleware($stateless)->group(function () {
     // Institute registration and the panels (Phase 1D-A). Record IDs must be ULIDs; anything else is a real 404.
     $section = fn (string $uri, string $page, string $name) => Route::get($uri, [SpaPageController::class, 'section'])
         ->defaults('page', $page)
-        ->whereUlid(['application', 'institute', 'membership', 'student', 'session', 'class', 'section', 'enrollment', 'assignment', 'curriculum', 'curriculumVersion', 'content', 'contentVersion', 'classSubject', 'run', 'remediation'])
+        ->whereUlid(['application', 'institute', 'membership', 'student', 'session', 'class', 'section', 'enrollment', 'assignment', 'curriculum', 'curriculumVersion', 'content', 'contentVersion', 'classSubject', 'run', 'remediation', 'assessment', 'misconception'])
         ->name($name);
 
     $section('/institutes/register', 'instituteRegistration', 'institutes.register');
@@ -107,6 +107,22 @@ Route::withoutMiddleware($stateless)->group(function () {
     $section('/student/{institute}/learn/runs/{run}', 'studentPanel', 'student.learn.runs.show');
     $section('/student/{institute}/learn/remediations/{remediation}', 'studentPanel', 'student.learn.remediations.show');
     $section('/student/{institute}/learn/rewards', 'studentPanel', 'student.learn.rewards');
+    // Mistakes, practice, class checks and insights (Phase 5).
+    $section('/admin/curricula/{curriculum}/misconceptions', 'contentPanel', 'admin.curricula.misconceptions');
+    $section('/student/{institute}/learn/subjects/{classSubject}/practice/{misconception}', 'studentPanel', 'student.learn.practice');
+    $section('/student/{institute}/assessments', 'studentPanel', 'student.assessments.index');
+    $section('/student/{institute}/assessments/{assessment}', 'studentPanel', 'student.assessments.show');
+    $section('/instructor/{institute}/classes/{assignment}/insights', 'instructorPanel', 'instructor.classes.insights');
+    $section('/instructor/{institute}/classes/{assignment}/insights/students/{enrollment}', 'instructorPanel', 'instructor.classes.insights.students');
+    $section('/instructor/{institute}/classes/{assignment}/misconceptions/{misconception}/practice-sheet', 'instructorPanel', 'instructor.classes.practice-sheets');
+    $section('/instructor/{institute}/classes/{assignment}/assessments', 'instructorPanel', 'instructor.classes.assessments.index');
+    $section('/instructor/{institute}/classes/{assignment}/assessments/{assessment}', 'instructorPanel', 'instructor.classes.assessments.show');
+    $section('/instructor/{institute}/classes/{assignment}/assessments/{assessment}/results', 'instructorPanel', 'instructor.classes.assessments.results');
+    $section('/instructor/{institute}/classes/{assignment}/assessments/{assessment}/marks', 'instructorPanel', 'instructor.classes.assessments.marks');
+    $section('/instructor/{institute}/classes/{assignment}/assessments/{assessment}/print/questions', 'instructorPanel', 'instructor.classes.assessments.print-questions');
+    $section('/instructor/{institute}/classes/{assignment}/assessments/{assessment}/print/key', 'instructorPanel', 'instructor.classes.assessments.print-key');
+    $section('/institute/{institute}/learning-overview', 'institutePanel', 'institute.learning-overview');
+    $section('/institute/{institute}/assessments', 'institutePanel', 'institute.assessments');
 
     // Addresses of the original static design.
     Route::permanentRedirect('/index.html', '/');

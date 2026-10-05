@@ -21,6 +21,11 @@ use App\Support\Hashing\CanonicalJson;
  * the version has a question, and `slides` (all five variants) only when it
  * has a pre-made slide; the SCHEMA is unchanged. Items keep their order,
  * which is the answer of an order question and the pairing of a match.
+ *
+ * Phase 5 (spec §5.2, D-202): an option gains `learning_misconception_id`
+ * only when it is linked, a question `wrong_numbers` (by value) only when
+ * it has one, and the document `practice_target` (after `slides`) only
+ * when set, so every Phase 3 and Phase 4 hash is unchanged.
  */
 final class ContentDocumentHash
 {
@@ -128,6 +133,11 @@ final class ContentDocumentHash
             $document['slides'] = self::slides($slides, $ref);
         }
 
+        // Phase 5 (D-202): only when set.
+        if (($input['practice_target'] ?? null) !== null) {
+            $document['practice_target'] = (string) $input['practice_target'];
+        }
+
         return $document;
     }
 
@@ -146,7 +156,7 @@ final class ContentDocumentHash
         $texts = fn (?array $translation, array $keys): ?array => $translation === null ? null
             : array_combine($keys, array_map(fn (string $key): mixed => $translation[$key] ?? null, $keys));
 
-        return array_map(fn (array $question): array => [
+        return array_map(fn (array $question): array => self::withWrongNumbers([
             'lineage_id' => $question['lineage_id'],
             'type' => $question['type'],
             'learning_concept_id' => $question['learning_concept_id'] ?? null,
@@ -155,14 +165,14 @@ final class ContentDocumentHash
                 'bn' => $texts($question['translations']['bn'] ?? null, ['prompt', 'explanation', 'hint']),
                 'en' => $texts($question['translations']['en'] ?? null, ['prompt', 'explanation', 'hint']),
             ],
-            'options' => array_map(fn (array $option): array => [
+            'options' => array_map(fn (array $option): array => self::withMisconception([
                 'lineage_id' => $option['lineage_id'],
                 'is_correct' => (bool) $option['is_correct'],
                 'translations' => [
                     'bn' => $texts($option['translations']['bn'] ?? null, ['text', 'feedback']),
                     'en' => $texts($option['translations']['en'] ?? null, ['text', 'feedback']),
                 ],
-            ], $byPosition((array) ($question['options'] ?? []))),
+            ], $option['learning_misconception_id'] ?? null), $byPosition((array) ($question['options'] ?? []))),
             'items' => array_map(fn (array $item): array => [
                 'lineage_id' => $item['lineage_id'],
                 'translations' => [
@@ -170,7 +180,40 @@ final class ContentDocumentHash
                     'en' => $texts($item['translations']['en'] ?? null, ['text', 'match_text', 'feedback']),
                 ],
             ], $byPosition((array) ($question['items'] ?? []))),
-        ], $byPosition($questions));
+        ], (array) ($question['wrong_numbers'] ?? [])), $byPosition($questions));
+    }
+
+    /**
+     * An option entry, with its misconception only when linked.
+     *
+     * @param  array<string, mixed>  $entry
+     * @return array<string, mixed>
+     */
+    private static function withMisconception(array $entry, ?string $misconceptionId): array
+    {
+        return $misconceptionId === null ? $entry : [...$entry, 'learning_misconception_id' => $misconceptionId];
+    }
+
+    /**
+     * A question entry, with its wrong numbers (by value) only when it has
+     * one.
+     *
+     * @param  array<string, mixed>  $entry
+     * @param  list<array{value: int, learning_misconception_id: string}>  $wrongNumbers
+     * @return array<string, mixed>
+     */
+    private static function withWrongNumbers(array $entry, array $wrongNumbers): array
+    {
+        if ($wrongNumbers === []) {
+            return $entry;
+        }
+
+        usort($wrongNumbers, fn (array $a, array $b): int => (int) $a['value'] <=> (int) $b['value']);
+
+        return [...$entry, 'wrong_numbers' => array_map(fn (array $wrong): array => [
+            'value' => (int) $wrong['value'],
+            'learning_misconception_id' => (string) $wrong['learning_misconception_id'],
+        ], array_values($wrongNumbers))];
     }
 
     /**

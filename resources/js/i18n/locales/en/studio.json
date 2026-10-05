@@ -112,7 +112,18 @@
             "slideAltMissing": "A slide has no description.",
             "slideTranscriptMissing": "A slide's narration has no transcript.",
             "slideAudioMissing": "A slide has narration in one language only.",
-            "slideHoldMissing": "A slide without Bangla narration needs a time on screen."
+            "slideHoldMissing": "A slide without Bangla narration needs a time on screen.",
+            "misconceptionTextsMissing": "A mistake is missing its Bangla name for teachers, name for the child or guardian’s tip.",
+            "checkTrapEqualsAnswer": "A wrong answer is the same as the correct answer.",
+            "checkMisconceptionConcept": "A mistake belongs neither to the question’s concept nor to a direct prerequisite of it.",
+            "questionSetEmpty": "A question set needs at least one question.",
+            "practiceTargetMissing": "Choose the mistake this practice set works on.",
+            "practiceQuestionCount": "A practice set needs 3 to 8 questions.",
+            "practiceConceptMismatch": "A question’s concept is not the practice target’s concept.",
+            "practiceLinksTooFew": "Link wrong answers of at least two questions to the target mistake.",
+            "practiceVariantsNotAllowed": "A practice set can have only the main explanation.",
+            "practiceTooLong": "A practice set has too many parts or slides (at most 12).",
+            "practiceMinutesRequired": "A practice set needs a time of 1 to 5 minutes."
         },
         "errors": {
             "curriculumDuplicate": "A curriculum for this class and subject already exists.",
@@ -157,6 +168,39 @@
             "title": "History",
             "empty": "No events yet.",
             "showAll": "Show the full history ({count} events)"
+        },
+        "misconceptionCatalogue": {
+            "title": "Mistakes and question bank",
+            "linkLede": "This curriculum’s mistakes, how many questions link them and where practice sets are missing.",
+            "open": "Open mistakes and question bank",
+            "loading": "Loading mistakes…",
+            "pageTitle": "Mistakes and question bank — {subject}, {class}",
+            "lede": "How many lesson questions, bank questions and practice sets link each mistake.",
+            "back": "Back to the curriculum",
+            "newPractice": "New practice set",
+            "newQuestionSet": "New question set",
+            "version": "Version shown",
+            "noVersion": "This curriculum has no published version or draft.",
+            "versionLine": "Version {number} · textbook {edition}",
+            "usageNote": "Counts come from lessons and sets placed under the current published version.",
+            "conceptFilter": "Concept",
+            "allConcepts": "All concepts",
+            "empty": "No mistakes.",
+            "caption": "Mistakes, linked questions and practice sets",
+            "columns": {
+                "misconception": "Mistake",
+                "concept": "Concept",
+                "lessonQuestions": "Lesson questions",
+                "bankQuestions": "Bank questions",
+                "practiceSets": "Practice sets",
+                "warnings": "Warnings"
+            },
+            "learnerTitle": "The child sees: {title}",
+            "warnings": {
+                "noPracticeSet": "No practice set yet",
+                "fewLinks": "Few linked questions"
+            },
+            "noWarnings": "None"
         }
     }
 }

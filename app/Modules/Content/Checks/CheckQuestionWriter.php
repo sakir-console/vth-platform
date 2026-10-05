@@ -45,10 +45,12 @@ final class CheckQuestionWriter
 
     /**
      * Step 8b: applies the document's questions (the whole list) and
-     * answers the concept each question names, by question id.
+     * answers the concept each question names, by question id, and
+     * (Phase 5, spec §5.2) the row id of every question and option path,
+     * kept or new, so the misconception links can be re-attached.
      *
      * @param  list<array<string, mixed>>  $questions  CheckQuestionDocument entries
-     * @return array<string, string|null>
+     * @return array{concepts: array<string, string|null>, questions: array<string, string>, options: array<string, string>}
      */
     public function apply(ContentVersion $version, array $questions, Carbon $now): array
     {
@@ -77,6 +79,8 @@ final class CheckQuestionWriter
         }
 
         $concepts = [];
+        $questionIds = [];
+        $optionIds = [];
         $newQuestions = [];
         $newOptions = [];
         $newItems = [];
@@ -103,6 +107,7 @@ final class CheckQuestionWriter
             }
 
             $concepts[$questionId] = $question['learning_concept_id'];
+            $questionIds[$question['path']] = $questionId;
             $questionTexts[$questionId] = $question['translations'];
 
             foreach ($question['options'] as $option) {
@@ -120,6 +125,7 @@ final class CheckQuestionWriter
                 }
 
                 $optionTexts[$optionId] = $option['translations'];
+                $optionIds[$option['path']] = $optionId;
             }
 
             foreach ($question['items'] as $item) {
@@ -149,7 +155,7 @@ final class CheckQuestionWriter
         $this->texts('content_check_option_translations', 'content_check_option_id', ['text', 'feedback'], $optionTexts, $now);
         $this->texts('content_check_item_translations', 'content_check_item_id', ['text', 'match_text', 'feedback'], $itemTexts, $now);
 
-        return $concepts;
+        return ['concepts' => $concepts, 'questions' => $questionIds, 'options' => $optionIds];
     }
 
     /**

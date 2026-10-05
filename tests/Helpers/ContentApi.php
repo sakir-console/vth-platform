@@ -337,9 +337,102 @@ if (! function_exists('checkQuestionInput')) {
             'learning_concept_id' => $question['learning_concept_id'],
             'number_answer' => $question['number_answer'],
             'translations' => $question['translations'],
-            'options' => array_map(fn (array $option): array => ['id' => $option['id'], 'is_correct' => $option['is_correct'], 'translations' => $option['translations']], $question['options']),
+            'options' => array_map(fn (array $option): array => [
+                'id' => $option['id'], 'is_correct' => $option['is_correct'], 'translations' => $option['translations'],
+                'learning_misconception_id' => $option['learning_misconception_id'] ?? null,
+            ], $question['options']),
             'items' => array_map(fn (array $item): array => ['id' => $item['id'], 'translations' => $item['translations']], $question['items']),
+            'wrong_numbers' => $question['wrong_numbers'] ?? [],
         ], $detail['check_questions']);
+    }
+
+    /**
+     * Phase 5 (spec §5.2): a new content of the given kind (`practice` or
+     * `question_set`) through the API, anchored to the first topic.
+     *
+     * @param  array<string, mixed>  $overrides
+     * @return array<string, mixed> the ContentVersionDetail of the draft
+     */
+    function kindDraftVia(TestCase $test, User $author, array $outline, string $kind, array $overrides = []): array
+    {
+        return lessonDraftVia($test, $author, $outline, ['kind' => $kind, 'title' => ['bn' => 'পরীক্ষামূলক '.$kind, 'en' => null], ...$overrides]);
+    }
+
+    /**
+     * A choice CheckQuestionInput whose wrong option is linked to a
+     * misconception (Phase 5).
+     *
+     * @param  array<string, mixed>  $overrides
+     * @return array<string, mixed>
+     */
+    function linkedChoiceInput(?string $conceptId, ?string $misconceptionId, array $overrides = []): array
+    {
+        return checkQuestionInput($conceptId, [
+            'options' => [
+                checkOptionInput(true, '১২'),
+                [...checkOptionInput(false, '৭', 'এখানে যোগ নয়, গুণ করতে হবে।'), 'learning_misconception_id' => $misconceptionId],
+            ],
+            ...$overrides,
+        ]);
+    }
+
+    /**
+     * A number CheckQuestionInput (answer 12) with wrong numbers, each
+     * `[value, misconception id]` (Phase 5).
+     *
+     * @param  list<array{0: int|string, 1: string}>  $wrongNumbers
+     * @param  array<string, mixed>  $overrides
+     * @return array<string, mixed>
+     */
+    function numberQuestionInput(?string $conceptId, array $wrongNumbers = [], array $overrides = []): array
+    {
+        return checkQuestionInput($conceptId, [
+            'type' => 'number',
+            'number_answer' => '১২',
+            'translations' => ['bn' => ['prompt' => '৩ × ৪ = ?', 'explanation' => 'চারটি করে তিন সারি হলে বারো।', 'hint' => 'চারটি করে তিনবার গুনে দেখো।'], 'en' => null],
+            'options' => [],
+            'wrong_numbers' => array_map(fn (array $wrong): array => ['value' => $wrong[0], 'learning_misconception_id' => $wrong[1]], $wrongNumbers),
+            ...$overrides,
+        ]);
+    }
+
+    /**
+     * A complete practice-set document (Phase 5): a primary explanation,
+     * three minutes, the questions and the target.
+     *
+     * @param  array<string, mixed>  $detail  the ContentVersionDetail of the draft
+     * @param  list<array<string, mixed>>  $questions
+     * @param  array<string, mixed>  $overrides
+     * @return array<string, mixed>
+     */
+    function practiceDocument(array $detail, ?string $targetId, array $questions, array $overrides = []): array
+    {
+        return lessonDocument($detail, [
+            'title' => ['bn' => 'পরীক্ষামূলক অনুশীলন', 'en' => null],
+            'estimated_minutes' => 3,
+            'check_questions' => $questions,
+            'practice_target' => $targetId === null ? null : ['learning_misconception_id' => $targetId],
+            ...$overrides,
+        ]);
+    }
+
+    /**
+     * A question-set document (Phase 5): no explanation, no minutes, the
+     * questions.
+     *
+     * @param  array<string, mixed>  $detail
+     * @param  list<array<string, mixed>>  $questions
+     * @param  array<string, mixed>  $overrides
+     * @return array<string, mixed>
+     */
+    function questionSetDocument(array $detail, array $questions, array $overrides = []): array
+    {
+        return lessonDocument($detail, [
+            'title' => ['bn' => 'পরীক্ষামূলক প্রশ্ন-সংকলন', 'en' => null],
+            'variants' => ['primary' => [], 'simpler_words' => [], 'drawing' => [], 'real_life' => [], 'small_steps' => []],
+            'check_questions' => $questions,
+            ...$overrides,
+        ]);
     }
 
     /**

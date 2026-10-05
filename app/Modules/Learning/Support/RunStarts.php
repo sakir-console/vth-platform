@@ -79,7 +79,10 @@ final class RunStarts
      * Inserts a new run: a `full` run starts explaining its primary variant;
      * a `check_only` run starts checking (its first round is drawn next).
      *
-     * @param  array{curriculum_id: string, curriculum_version_id: string, content_id: string, content_anchor: string, content_version_id: string, kind: string, mode: string, focus: string|null, remediation_id: string|null, max_rounds: int, start_key: string}  $run
+     * A practice run (Phase 5, D-206) also names its target misconception
+     * (`focus_misconception_id`); every other kind leaves it out (null).
+     *
+     * @param  array{curriculum_id: string, curriculum_version_id: string, content_id: string, content_anchor: string, content_version_id: string, kind: string, mode: string, focus: string|null, remediation_id: string|null, max_rounds: int, start_key: string, focus_misconception_id?: string|null}  $run
      */
     public static function insert(StudentEnrollment $current, ClassSubject $classSubject, array $run, CarbonImmutable $now): LearningRun
     {
@@ -105,6 +108,7 @@ final class RunStarts
             'kind' => $run['kind'],
             'mode' => $run['mode'],
             'focus_learning_concept_id' => $run['focus'],
+            'focus_misconception_id' => $run['focus_misconception_id'] ?? null,
             'learning_remediation_id' => $run['remediation_id'],
             'status' => $full ? 'explaining' : 'checking',
             'current_variant' => $full ? 'primary' : null,

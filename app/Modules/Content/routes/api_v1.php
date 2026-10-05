@@ -7,6 +7,7 @@ use App\Modules\Content\Http\Controllers\ContentLibraryController;
 use App\Modules\Content\Http\Controllers\ContentVersionController;
 use App\Modules\Content\Http\Controllers\CoverageController;
 use App\Modules\Content\Http\Controllers\MediaAssetController;
+use App\Modules\Content\Http\Controllers\MisconceptionCatalogueController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -32,6 +33,8 @@ Route::middleware(['auth:sanctum', 'account.active', 'account.locale', 'password
             Route::get('content-versions/{contentVersion}/events', [ContentVersionController::class, 'events'])->name('content-versions.events.index');
             Route::get('content-versions/{contentVersion}/preview', [ContentVersionController::class, 'preview'])->name('content-versions.preview');
             Route::get('media', [MediaAssetController::class, 'index'])->name('media.index');
+            // Phase 5 (C1): the misconception catalogue with usage counts; no learner data.
+            Route::get('misconceptions', [MisconceptionCatalogueController::class, 'index'])->name('misconceptions.index');
             Route::get('media/{mediaAsset}/file', [MediaAssetController::class, 'file'])
                 ->middleware('throttle:content-media-streams')
                 ->name('media.file');

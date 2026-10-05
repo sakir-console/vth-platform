@@ -1,0 +1,324 @@
+/*
+ * Phase 5 teacher insights and Institute Admin summaries (F2). Charts are
+ * CSS bars beside numbers printed in text: every bar is aria-hidden
+ * decoration, and state and suppression are always words (1.4.1). Built from
+ * the approved tokens and the panel's functional text colours (4.5:1 in both
+ * themes). No motion. Nothing overflows at 320 px.
+ */
+
+.panel {
+    --state-struggling: #c2410c;
+    --state-learning: #7c3aed;
+    --state-provisional: #0e7490;
+    --state-mastered: #15803d;
+    --state-not-started: var(--line-strong);
+}
+[data-theme='dark'] .panel {
+    --state-struggling: #fb923c;
+    --state-learning: #c4b5fd;
+    --state-provisional: #5eead4;
+    --state-mastered: #86efac;
+}
+
+/* ------------------------------------------------------------ Notice ---- */
+.insight-notice {
+    display: grid;
+    gap: 0.35rem;
+    padding: var(--sp-4);
+    border-radius: var(--r-lg);
+    border: 1px solid color-mix(in srgb, var(--brand) 30%, transparent);
+    background: var(--brand-soft);
+    color: var(--text);
+}
+.insight-notice__title {
+    font-weight: 800;
+}
+.insight-notice__since {
+    font-size: var(--fs-sm);
+    font-weight: 700;
+    color: var(--text-2);
+}
+
+/* ------------------------------------------------------------ Layout ---- */
+.insight-page {
+    display: grid;
+    gap: var(--sp-5);
+    min-width: 0;
+}
+.insight-section {
+    display: grid;
+    gap: var(--sp-3);
+    min-width: 0;
+    scroll-margin-top: 92px;
+}
+.insight-section__title {
+    font-size: var(--fs-h4);
+    font-weight: 800;
+}
+.insight-toc ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    padding: 0;
+    list-style: none;
+}
+.insight-toc a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0.35rem 0.85rem;
+    border: 1px solid var(--line);
+    border-radius: var(--r-full);
+    background: var(--surface);
+    font-size: var(--fs-sm);
+    font-weight: 700;
+    color: var(--link-text);
+}
+.insight-toc a:focus-visible {
+    outline: 2px solid var(--link-text);
+    outline-offset: 2px;
+}
+.insight-list {
+    display: grid;
+    gap: var(--sp-3);
+    padding: 0;
+    list-style: none;
+    min-width: 0;
+}
+.insight-meta {
+    font-size: var(--fs-sm);
+    color: var(--text-2);
+}
+.insight-names {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 0.75rem;
+    padding: 0;
+    list-style: none;
+}
+.insight-names a {
+    color: var(--link-text);
+    font-weight: 700;
+}
+.insight-disclosure {
+    justify-self: start;
+    min-height: 44px;
+}
+.insight-others {
+    font-size: var(--fs-sm);
+    font-weight: 700;
+    color: var(--text-2);
+}
+
+/* ------------------------------------------------------- State counts --- */
+.state-counts {
+    display: grid;
+    gap: 0.6rem;
+    min-width: 0;
+}
+.state-bar {
+    display: flex;
+    width: 100%;
+    height: 0.85rem;
+    overflow: hidden;
+    border-radius: var(--r-full);
+    background: var(--bg-muted);
+}
+.state-bar__seg {
+    flex-basis: 0;
+    min-width: 0;
+}
+.state-counts__swatch {
+    width: 0.7rem;
+    height: 0.7rem;
+    border-radius: 2px;
+    flex: none;
+}
+.state--struggling {
+    background: var(--state-struggling);
+}
+.state--learning {
+    background: var(--state-learning);
+}
+.state--provisional {
+    background: var(--state-provisional);
+}
+.state--mastered {
+    background: var(--state-mastered);
+}
+.state--not_started {
+    background: var(--state-not-started);
+}
+.state-counts__list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1rem;
+    padding: 0;
+    list-style: none;
+    font-size: var(--fs-sm);
+}
+.state-counts__list li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+.state-counts__table {
+    max-width: 28rem;
+}
+
+/* ---------------------------------------------------- Concept and mistake */
+.insight-row {
+    display: grid;
+    gap: 0.6rem;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+.insight-row__title {
+    font-size: 1.0625rem;
+    font-weight: 800;
+}
+.insight-hint {
+    justify-self: start;
+    padding: 0.3rem 0.7rem;
+    border-radius: var(--r-full);
+    background: var(--gold-soft);
+    color: var(--warning-text);
+    font-size: var(--fs-sm);
+    font-weight: 700;
+}
+.insight-tip {
+    display: grid;
+    gap: 0.25rem;
+    padding: var(--sp-3) var(--sp-4);
+    border-radius: var(--r-md);
+    border-inline-start: 4px solid var(--accent);
+    background: var(--accent-soft);
+    color: var(--text);
+}
+.insight-tip__title {
+    font-size: var(--fs-sm);
+    font-weight: 800;
+}
+.insight-practice {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1rem;
+}
+.insight-practice .btn {
+    min-height: 44px;
+}
+
+/* ------------------------------------------------------- Count bands ---- */
+.count-band {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-width: 0;
+}
+.count-band__bar {
+    display: inline-block;
+    flex: none;
+    width: 5rem;
+    height: 0.6rem;
+    overflow: hidden;
+    border-radius: var(--r-full);
+    background: var(--bg-muted);
+}
+.count-band__fill {
+    display: block;
+    height: 100%;
+    background: var(--brand);
+}
+[data-theme='dark'] .count-band__fill {
+    background: #d9b8f5;
+}
+.count-band__value {
+    font-weight: 700;
+}
+.count-band__hidden {
+    font-size: var(--fs-sm);
+    font-style: italic;
+    color: var(--text-2);
+}
+
+/* ------------------------------------------------------- Study days ---- */
+.study-days {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 2.75rem));
+    gap: 0.4rem;
+    padding: 0;
+    list-style: none;
+}
+.study-days__day {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 1;
+    border-radius: var(--r-sm);
+    border: 1px solid var(--line-strong);
+    background: var(--surface);
+    font-size: var(--fs-xs);
+    font-weight: 700;
+    color: var(--text-2);
+}
+.study-days__day.is-active {
+    border-color: var(--success-text);
+    background: var(--success-soft);
+    color: var(--success-text);
+}
+.study-days__mark {
+    font-size: 1rem;
+    line-height: 1;
+}
+
+/* ------------------------------------------------------ Overview ------- */
+.overview-class {
+    display: grid;
+    gap: var(--sp-3);
+    min-width: 0;
+}
+.overview-subjects {
+    display: grid;
+    gap: var(--sp-3);
+    padding: 0;
+    list-style: none;
+}
+.overview-subject {
+    display: grid;
+    gap: 0.5rem;
+    min-width: 0;
+    padding: var(--sp-3);
+    border: 1px solid var(--line);
+    border-radius: var(--r-md);
+    background: var(--surface-2);
+}
+.overview-subject__title {
+    font-weight: 800;
+}
+.overview-subject__facts {
+    display: grid;
+    gap: 0.6rem 1rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+}
+.overview-subject__facts dt {
+    font-size: var(--fs-xs);
+    font-weight: 700;
+    color: var(--text-2);
+}
+.overview-entries {
+    display: grid;
+    gap: 0.3rem;
+    padding: 0;
+    list-style: none;
+    font-size: var(--fs-sm);
+}
+.overview-entries li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+}
+.insight-legend {
+    font-size: var(--fs-sm);
+    color: var(--text-2);
+}

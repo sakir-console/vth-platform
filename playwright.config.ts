@@ -124,6 +124,9 @@ export default defineConfig({
                 VTH_LEARNING_WRITES_PER_MINUTE: '1000',
                 VTH_LEARNING_WRITES_PER_DAY: '100000',
                 VTH_LEARNING_READS_PER_MINUTE: '2000',
+                // The class-check and insight flows make many teacher requests from one account a minute.
+                VTH_ASSESSMENT_WRITES_PER_MINUTE: '1000',
+                VTH_ANALYTICS_READS_PER_MINUTE: '2000',
             },
             timeout: 60_000,
         },

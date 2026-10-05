@@ -23,6 +23,8 @@ return [
         'arrangement' => 'cards',
         'learning_concept_id' => 'concept',
         'textbook_page' => 'textbook page',
+        // Phase 5 (P1, spec §7.4).
+        'learning_misconception_id' => 'practice topic',
     ],
 
     'validation' => [
@@ -32,6 +34,8 @@ return [
         'block_not_in_variant' => 'This part is not in the explanation shown.',
         'concept_not_in_class' => 'This concept is not in your class curriculum.',
         'arrangement_invalid' => 'Use every card once.',
+        // Phase 5 (P1, spec §5.5 step 4).
+        'misconception_not_in_class' => 'This practice is not in your class curriculum.',
     ],
 
 ];

@@ -5,13 +5,14 @@
  * answers (D-173): per language the prompt, explanation and hint, the options
  * or tiles with the correct one marked by an icon and words and the reason
  * of every wrong one, the number answer, the pairs, or the items in their
- * correct order. Author text is rendered as text.
+ * correct order, and (Phase 5) the misconception each wrong answer is linked
+ * to. Author text is rendered as text.
  */
 import '@css/panel/authoring.css';
 
 import { useI18n } from 'vue-i18n';
 
-import type { EditorCheckQuestion } from '@/api/content';
+import type { AvailableMisconception, EditorCheckQuestion } from '@/api/content';
 import type { Locale, LocalizedText } from '@/api/contentTypes';
 import { useLocaleFormat } from '@/composables/useLocaleFormat';
 import { textOf } from '@/utils/studio';
@@ -20,8 +21,10 @@ const props = withDefaults(
     defineProps<{
         questions: EditorCheckQuestion[];
         concepts?: { learning_concept_id: string; key: string; name: LocalizedText }[];
+        /** The version's catalogue, naming the linked misconceptions (Phase 5). */
+        misconceptions?: AvailableMisconception[];
     }>(),
-    { concepts: () => [] },
+    { concepts: () => [], misconceptions: () => [] },
 );
 
 const { t, locale } = useI18n();
@@ -38,6 +41,12 @@ function conceptName(id: string | null): string {
     const concept = props.concepts.find((candidate) => candidate.learning_concept_id === id);
 
     return concept ? textOf(locale.value, concept.name) || concept.key : t('authoring.checks.conceptGone');
+}
+
+function misconceptionName(id: string): string {
+    const found = props.misconceptions.find((entry) => entry.learning_misconception_id === id);
+
+    return found ? textOf(locale.value, found.title) || found.key : t('authoring.misconceptions.unknown');
 }
 
 const sorted = <T extends { position: number }>(list: T[]): T[] => [...list].sort((a, b) => a.position - b.position);
@@ -86,6 +95,16 @@ const sorted = <T extends { position: number }>(list: T[]): T[] => [...list].sor
                             }}</span>
                             <span v-if="option.is_correct" class="check-preview__mark"
                                 ><span aria-hidden="true">✓ </span>{{ t('lessons.checks.correct') }}</span
+                            >
+                            <span
+                                v-if="!option.is_correct && option.learning_misconception_id"
+                                class="check-preview__chip"
+                                data-testid="misconception-chip"
+                                >{{
+                                    t('lessons.checks.mistake', {
+                                        title: misconceptionName(option.learning_misconception_id),
+                                    })
+                                }}</span
                             >
                             <span v-if="option.translations[lang]?.feedback" class="check-preview__feedback">
                                 <span class="check-preview__label">{{ `${t('lessons.checks.feedback')}: ` }}</span>
@@ -152,6 +171,21 @@ const sorted = <T extends { position: number }>(list: T[]): T[] => [...list].sor
                     <span class="check-preview__label">{{ `${t('lessons.checks.answer')}: ` }}</span>
                     {{ question.number_answer === null ? '—' : formatInteger(question.number_answer) }}
                 </p>
+                <ul v-if="(question.wrong_numbers ?? []).length" class="check-preview__wrong-numbers">
+                    <li
+                        v-for="row in question.wrong_numbers"
+                        :key="row.value"
+                        class="check-preview__chip"
+                        data-testid="wrong-number-chip"
+                    >
+                        {{
+                            t('lessons.checks.wrongNumber', {
+                                value: formatInteger(row.value),
+                                title: misconceptionName(row.learning_misconception_id),
+                            })
+                        }}
+                    </li>
+                </ul>
             </li>
         </ol>
     </div>

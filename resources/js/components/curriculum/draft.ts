@@ -3,7 +3,7 @@
  * the author typed (Bengali digits allowed) and converted only when the
  * document is sent. Topic links and prerequisites point at concepts by a
  * local id, so renaming a concept key or removing a concept never leaves a
- * dangling reference.
+ * dangling reference. Misconceptions (Phase 5) name their concept the same way.
  */
 import type {
     CurriculumDocumentInput,
@@ -11,6 +11,7 @@ import type {
     ExerciseNode,
     TopicNode,
     VersionConcept,
+    VersionMisconception,
 } from '@/api/curriculum';
 import type { ConceptRole, LocalizedText, Problem, SectionTerm, TopicConceptRelation } from '@/api/contentTypes';
 import { toLatinDigits } from '@/utils/digits';
@@ -61,6 +62,27 @@ export interface DraftEdge {
     concept: string; // uid
     requires: string; // uid
 }
+/** A catalogued misconception (Phase 5, D-201): four texts per language; list order is the position. */
+export interface DraftMisconception {
+    uid: string;
+    key: string;
+    concept: string; // the concept's uid
+    title: DraftText;
+    learner_title: DraftText;
+    teacher_tip: DraftText;
+    guardian_tip: DraftText;
+}
+/** The four misconception texts and their length limits after cleaning (§5.1). */
+export const MISCONCEPTION_TEXTS = {
+    title: 120,
+    learner_title: 80,
+    teacher_tip: 400,
+    guardian_tip: 240,
+} as const;
+export type MisconceptionText = keyof typeof MISCONCEPTION_TEXTS;
+/** At most 150 misconceptions per version and 6 per concept (`vth.misconceptions`). */
+export const MISCONCEPTION_LIMITS = { perVersion: 150, perConcept: 6 } as const;
+
 export interface CurriculumDraft {
     textbook_edition: string;
     section_term: SectionTerm;
@@ -69,6 +91,7 @@ export interface CurriculumDraft {
     chapters: DraftChapter[];
     concepts: DraftConcept[];
     prerequisites: DraftEdge[];
+    misconceptions: DraftMisconception[];
 }
 
 let counter = 0;
@@ -105,6 +128,18 @@ export function emptyExercise(): DraftExercise {
 
 export function emptyConcept(): DraftConcept {
     return { uid: uid(), key: '', role: 'taught', level_number: '', name: text(null), description: text(null) };
+}
+
+export function emptyMisconception(concept = ''): DraftMisconception {
+    return {
+        uid: uid(),
+        key: '',
+        concept,
+        title: text(null),
+        learner_title: text(null),
+        teacher_tip: text(null),
+        guardian_tip: text(null),
+    };
 }
 
 export function draftFromVersion(version: CurriculumVersionDetail): CurriculumDraft {
@@ -161,6 +196,17 @@ export function draftFromVersion(version: CurriculumVersionDetail): CurriculumDr
             concept: byKey.get(edge.concept) ?? '',
             requires: byKey.get(edge.requires) ?? '',
         })),
+        misconceptions: [...(version.misconceptions ?? [])]
+            .sort((a, b) => a.position - b.position)
+            .map((misconception: VersionMisconception) => ({
+                uid: uid(),
+                key: misconception.key,
+                concept: byKey.get(misconception.concept) ?? '',
+                title: text(misconception.title),
+                learner_title: text(misconception.learner_title),
+                teacher_tip: text(misconception.teacher_tip),
+                guardian_tip: text(misconception.guardian_tip),
+            })),
     };
 }
 
@@ -229,6 +275,15 @@ export function documentInput(draft: CurriculumDraft, version: number): Curricul
             concept: keyOf.get(edge.concept) ?? '',
             requires: keyOf.get(edge.requires) ?? '',
         })),
+        // The Studio always sends the catalogue (absent would keep the saved one).
+        misconceptions: draft.misconceptions.map((misconception) => ({
+            key: misconception.key.trim(),
+            concept: keyOf.get(misconception.concept) ?? '',
+            title: localized(misconception.title),
+            learner_title: localized(misconception.learner_title),
+            teacher_tip: localized(misconception.teacher_tip),
+            guardian_tip: localized(misconception.guardian_tip),
+        })),
     };
 }
 
@@ -290,8 +345,9 @@ export function move<T>(list: T[], index: number, delta: -1 | 1): number | null 
     return target;
 }
 
-/** Removes a concept together with every topic link and prerequisite that names it. */
+/** Removes a concept together with every topic link, prerequisite and misconception that names it. */
 export function removeConcept(draft: CurriculumDraft, conceptUid: string): void {
+    draft.misconceptions = draft.misconceptions.filter((misconception) => misconception.concept !== conceptUid);
     draft.concepts = draft.concepts.filter((concept) => concept.uid !== conceptUid);
     draft.chapters.forEach((chapter) =>
         chapter.topics.forEach((topic) => {
@@ -324,7 +380,7 @@ export function conceptName(concept: DraftConcept | undefined, locale: string): 
  */
 export function problemFieldPaths(
     problem: Problem,
-    version: Pick<CurriculumVersionDetail, 'concepts'>,
+    version: Pick<CurriculumVersionDetail, 'concepts'> & Partial<Pick<CurriculumVersionDetail, 'misconceptions'>>,
     draft: CurriculumDraft,
 ): string[] {
     const chapterAt = (id: string) => draft.chapters.findIndex((chapter) => chapter.id === id);
@@ -358,6 +414,32 @@ export function problemFieldPaths(
 
         return n < 0 ? null : `concepts.${n}`;
     };
+
+    const misconceptionAt = (id: string): string | null => {
+        const key = (version.misconceptions ?? []).find((entry) => entry.learning_misconception_id === id)?.key;
+        const n = key === undefined ? -1 : draft.misconceptions.findIndex((entry) => entry.key === key);
+
+        return n < 0 ? null : `misconceptions.${n}`;
+    };
+
+    if (problem.learning_misconception_id !== undefined) {
+        const found = misconceptionAt(problem.learning_misconception_id);
+        const lang = problem.code === 'english_incomplete' ? 'en' : 'bn';
+        const texts = ['title', 'learner_title', 'guardian_tip'] as const;
+
+        if (
+            found === null ||
+            (problem.code !== 'english_incomplete' && problem.code !== 'misconception_texts_missing')
+        ) {
+            return [];
+        }
+
+        const misconception = draft.misconceptions[Number(found.split('.')[1])]!;
+
+        return texts
+            .filter((field) => misconception[field][lang].trim() === '')
+            .map((field) => `${found}.${field}.${lang}`);
+    }
 
     let row: string | null = null;
 

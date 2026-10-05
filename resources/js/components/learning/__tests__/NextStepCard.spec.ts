@@ -9,7 +9,9 @@ import {
     LEARNING_CONTENT_ID,
     LEARNING_INSTITUTE_ID,
     makeFoundationConcept,
+    makeLearnerMisconception,
     makeRemediation,
+    MISCONCEPTION_ID,
     REMEDIATION_ID,
 } from '@/test-utils/learning';
 import { mountWithApp } from '@/test-utils/mount';
@@ -85,5 +87,46 @@ describe('NextStepCard', () => {
         }).wrapper;
         expect(refresher.text()).toMatch(/A short refresher is waiting on .*2026./);
         expect(refresher.get('a').attributes('href')).toBe(`${base}/subjects/${LEARNING_CLASS_SUBJECT_ID}`);
+    });
+
+    it('offers a short practice of a returning mistake through the practice launcher', () => {
+        const { wrapper } = mountWithApp(NextStepCard, {
+            props: {
+                instituteId: LEARNING_INSTITUTE_ID,
+                next: {
+                    type: 'practice_offer',
+                    class_subject_id: LEARNING_CLASS_SUBJECT_ID,
+                    misconception: makeLearnerMisconception(),
+                },
+            },
+        });
+
+        expect(wrapper.get('[data-testid="next-step"]').attributes('data-next')).toBe('practice_offer');
+        expect(wrapper.text()).toContain('এবার ‘ক্ষ আর ক্ত আলাদা করে চেনা’ একটু অনুশীলন করে নিই?');
+        expect(wrapper.get('span[lang="bn"]').text()).toBe('ক্ষ আর ক্ত আলাদা করে চেনা');
+        const link = wrapper.get('[data-testid="next-practice"]');
+        expect(link.text()).toBe('অনুশীলন শুরু করো');
+        expect(link.attributes('href')).toBe(
+            `${base}/subjects/${LEARNING_CLASS_SUBJECT_ID}/practice/${MISCONCEPTION_ID}`,
+        );
+    });
+
+    it('never offers a next lesson after a practice run: back to the subject instead', () => {
+        const { wrapper } = mountWithApp(NextStepCard, {
+            props: {
+                instituteId: LEARNING_INSTITUTE_ID,
+                practice: true,
+                next: {
+                    type: 'next_lesson',
+                    class_subject_id: LEARNING_CLASS_SUBJECT_ID,
+                    content_id: LEARNING_CONTENT_ID,
+                    title: 'ভাগের পাঠ',
+                    lang: 'bn',
+                },
+            },
+        });
+
+        expect(wrapper.text()).not.toContain('পরের পাঠ');
+        expect(wrapper.get('a').attributes('href')).toBe(`${base}/subjects/${LEARNING_CLASS_SUBJECT_ID}`);
     });
 });

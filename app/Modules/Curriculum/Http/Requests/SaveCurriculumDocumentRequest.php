@@ -19,13 +19,20 @@ use Illuminate\Validation\Rule;
  * prepareForValidation() runs the structural pre-check before any rule is
  * built and turns Bengali digits in numbers into ASCII. Rules that need no
  * database run in CurriculumDocument after the rules pass.
+ *
+ * Phase 5 (spec §5.1): the optional `misconceptions` list (absent =
+ * unchanged); its server-owned fields are prohibited and it is counted by
+ * the structural pre-check.
  */
 final class SaveCurriculumDocumentRequest extends FormRequest
 {
     /** Server-owned fields, refused anywhere in the document. */
     public const PROHIBITED = ['lineage_id', 'status', 'author_user_id', 'curriculum_id', 'version_number', 'document_sha256', 'published_by_user_id', 'subject_id'];
 
-    private const LEVELS = ['', 'chapters.*.', 'chapters.*.topics.*.', 'chapters.*.topics.*.exercises.*.', 'chapters.*.topics.*.concepts.*.', 'concepts.*.', 'prerequisites.*.'];
+    private const LEVELS = ['', 'chapters.*.', 'chapters.*.topics.*.', 'chapters.*.topics.*.exercises.*.', 'chapters.*.topics.*.concepts.*.', 'concepts.*.', 'prerequisites.*.', 'misconceptions.*.'];
+
+    /** Server-owned fields of a catalogued misconception (spec §5.1). */
+    private const MISCONCEPTION_PROHIBITED = ['learning_misconception_id', 'position', 'id'];
 
     private const NUMBERS = [
         'version', 'page_count', 'chapters.*.number', 'chapters.*.page_start', 'chapters.*.page_end',
@@ -58,6 +65,8 @@ final class SaveCurriculumDocumentRequest extends FormRequest
                 'chapters.*.topics.*.concepts' => (int) $limits['max_topic_concepts'],
                 'concepts' => (int) $limits['max_concepts'],
                 'prerequisites' => (int) $limits['max_prerequisites'],
+                // Phase 5 (spec §5.1).
+                'misconceptions' => (int) config('vth.misconceptions.per_version_max'),
             ],
             [
                 'chapters.*.topics' => ['chapters', (int) $limits['max_topics']],
@@ -92,6 +101,12 @@ final class SaveCurriculumDocumentRequest extends FormRequest
                 $prohibited[$level.$field] = ['prohibited'];
             }
         }
+
+        foreach (self::MISCONCEPTION_PROHIBITED as $field) {
+            $prohibited['misconceptions.*.'.$field] = ['prohibited'];
+        }
+
+        $misconceptionText = ['nullable', 'string'];
 
         return [
             ...$prohibited,
@@ -143,6 +158,23 @@ final class SaveCurriculumDocumentRequest extends FormRequest
             'prerequisites.*' => ['array'],
             'prerequisites.*.concept' => ['required', 'string', 'max:64'],
             'prerequisites.*.requires' => ['required', 'string', 'max:64'],
+            // Phase 5 (spec §5.1): lengths are checked after cleaning (CurriculumDocument).
+            'misconceptions' => ['sometimes', 'array', 'max:'.config('vth.misconceptions.per_version_max')],
+            'misconceptions.*' => ['array'],
+            'misconceptions.*.key' => ['required', 'string', 'regex:/^[a-z][a-z0-9_]{2,63}$/'],
+            'misconceptions.*.concept' => ['required', 'string', 'max:64'],
+            'misconceptions.*.title' => ['present', 'array:bn,en'],
+            'misconceptions.*.title.bn' => $misconceptionText,
+            'misconceptions.*.title.en' => $misconceptionText,
+            'misconceptions.*.learner_title' => ['present', 'array:bn,en'],
+            'misconceptions.*.learner_title.bn' => $misconceptionText,
+            'misconceptions.*.learner_title.en' => $misconceptionText,
+            'misconceptions.*.teacher_tip' => ['present', 'array:bn,en'],
+            'misconceptions.*.teacher_tip.bn' => $misconceptionText,
+            'misconceptions.*.teacher_tip.en' => $misconceptionText,
+            'misconceptions.*.guardian_tip' => ['present', 'array:bn,en'],
+            'misconceptions.*.guardian_tip.bn' => $misconceptionText,
+            'misconceptions.*.guardian_tip.en' => $misconceptionText,
         ];
     }
 
@@ -151,7 +183,10 @@ final class SaveCurriculumDocumentRequest extends FormRequest
      */
     public function messages(): array
     {
-        return ['concepts.*.key.regex' => __('curriculum.validation.key_format')];
+        return [
+            'concepts.*.key.regex' => __('curriculum.validation.key_format'),
+            'misconceptions.*.key.regex' => __('curriculum.validation.misconception_key_format'),
+        ];
     }
 
     /**
@@ -194,6 +229,10 @@ final class SaveCurriculumDocumentRequest extends FormRequest
     {
         $named = array_values(array_filter(explode('.', $path), fn (string $segment): bool => $segment !== '*' && ! ctype_digit($segment) && ! in_array($segment, ['bn', 'en'], true)));
         $field = $named === [] ? 'document' : $named[count($named) - 1];
+
+        if ($field === 'key' && ($named[0] ?? null) === 'misconceptions') {
+            $field = 'misconception_key';
+        }
         $key = 'curriculum.fields.'.$field;
         $name = __($key);
 

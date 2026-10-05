@@ -12,15 +12,23 @@ use Illuminate\Support\Facades\DB;
  * key), the version concepts (by position) and the prerequisite edges (by
  * concept, then required concept). Texts are {bn, en} maps. The presenter,
  * the submit problems and the document hash all read this one shape.
+ *
+ * Phase 5 (spec §5.1, D-201): `misconceptions`, the version's catalogue in
+ * position order with its concept key and its four texts, in two more
+ * queries.
  */
 final class CurriculumOutline
 {
+    /** The reviewed texts of a catalogued misconception (spec §3.3 C3). */
+    public const MISCONCEPTION_TEXTS = ['title', 'learner_title', 'teacher_tip', 'guardian_tip'];
+
     /**
      * @return array{
      *     textbook_title: array{bn: string|null, en: string|null},
      *     chapters: list<array<string, mixed>>,
      *     concepts: list<array<string, mixed>>,
-     *     prerequisites: list<array{concept: string, requires: string}>
+     *     prerequisites: list<array{concept: string, requires: string}>,
+     *     misconceptions: list<array{id: string, learning_misconception_id: string, key: string, concept: string, learning_concept_id: string, position: int, title: array{bn: string|null, en: string|null}, learner_title: array{bn: string|null, en: string|null}, teacher_tip: array{bn: string|null, en: string|null}, guardian_tip: array{bn: string|null, en: string|null}}>
      * }
      */
     public static function load(CurriculumVersion $version): array
@@ -135,7 +143,56 @@ final class CurriculumOutline
             'chapters' => $chapters,
             'concepts' => $concepts,
             'prerequisites' => array_values($prerequisites),
+            'misconceptions' => self::misconceptions($id),
         ];
+    }
+
+    /**
+     * The catalogue of a version in position order (spec §5.1).
+     *
+     * @return list<array<string, mixed>>
+     */
+    public static function misconceptions(string $versionId): array
+    {
+        $rows = DB::table('curriculum_version_misconceptions as v')
+            ->join('learning_misconceptions as m', 'm.id', '=', 'v.learning_misconception_id')
+            ->join('learning_concepts as c', 'c.id', '=', 'v.learning_concept_id')
+            ->where('v.curriculum_version_id', $versionId)
+            ->orderBy('v.position')
+            ->orderBy('v.id')
+            ->get(['v.id', 'v.learning_misconception_id', 'm.key', 'c.key as concept', 'v.learning_concept_id', 'v.position']);
+
+        if ($rows->isEmpty()) {
+            return [];
+        }
+
+        $texts = [];
+
+        foreach (DB::table('curriculum_misconception_translations as t')
+            ->join('curriculum_version_misconceptions as v', 'v.id', '=', 't.curriculum_version_misconception_id')
+            ->where('v.curriculum_version_id', $versionId)
+            ->get(['t.curriculum_version_misconception_id as owner', 't.locale', 't.title', 't.learner_title', 't.teacher_tip', 't.guardian_tip']) as $row) {
+            foreach (self::MISCONCEPTION_TEXTS as $field) {
+                $texts[$row->owner][$field][$row->locale] = $row->{$field};
+            }
+        }
+
+        return $rows->map(function (object $row) use ($texts): array {
+            $entry = [
+                'id' => (string) $row->id,
+                'learning_misconception_id' => (string) $row->learning_misconception_id,
+                'key' => (string) $row->key,
+                'concept' => (string) $row->concept,
+                'learning_concept_id' => (string) $row->learning_concept_id,
+                'position' => (int) $row->position,
+            ];
+
+            foreach (self::MISCONCEPTION_TEXTS as $field) {
+                $entry[$field] = ['bn' => $texts[$row->id][$field]['bn'] ?? null, 'en' => $texts[$row->id][$field]['en'] ?? null];
+            }
+
+            return $entry;
+        })->values()->all();
     }
 
     /**

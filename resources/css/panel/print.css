@@ -1,0 +1,209 @@
+/*
+ * Phase 5 printable pages (F2): the question paper, the answer key and the
+ * practice sheet. On screen they read as A4 sheets that stay readable at
+ * 200 % zoom; in print only the sheets appear, black on white, with the
+ * panel chrome hidden and no question split across pages. Nothing prints by
+ * itself.
+ */
+
+.print-toolbar {
+    display: grid;
+    gap: 0.5rem;
+    justify-items: start;
+}
+.print-toolbar .btn {
+    min-height: 44px;
+}
+.print-sheets {
+    display: grid;
+    gap: var(--sp-5);
+    min-width: 0;
+}
+.print-sheet {
+    display: grid;
+    gap: var(--sp-4);
+    min-width: 0;
+    max-width: 210mm;
+    padding: clamp(1rem, 4vw, 2rem);
+    border: 1px solid var(--line);
+    border-radius: var(--r-md);
+    background: #fff;
+    color: #111;
+    overflow-wrap: anywhere;
+}
+.print-sheet__head {
+    display: grid;
+    gap: 0.25rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 2px solid #111;
+}
+.print-sheet__title {
+    font-size: 1.35rem;
+    font-weight: 800;
+}
+.print-sheet__copy {
+    font-weight: 800;
+}
+.print-sheet__lines {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.5rem;
+    margin-top: 0.5rem;
+}
+.print-sheet__line {
+    display: inline-flex;
+    align-items: flex-end;
+    gap: 0.4rem;
+}
+.print-sheet__blank {
+    display: inline-block;
+    min-width: 8rem;
+    height: 1.2em;
+    border-bottom: 1px solid #111;
+}
+.print-sheet__blank--short {
+    min-width: 4rem;
+}
+.print-questions {
+    display: grid;
+    gap: var(--sp-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.print-q {
+    display: grid;
+    gap: 0.4rem;
+    break-inside: avoid;
+    page-break-inside: avoid;
+}
+.print-q__prompt {
+    display: flex;
+    gap: 0.5rem;
+    font-weight: 700;
+    white-space: pre-line;
+}
+.print-q__number {
+    flex: none;
+}
+.print-q__options {
+    display: grid;
+    gap: 0.25rem 1.5rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+    margin: 0;
+    padding-inline-start: 1.5rem;
+    list-style: none;
+}
+.print-q__option {
+    display: flex;
+    gap: 0.5rem;
+}
+.print-q__letter {
+    font-weight: 800;
+    font-family: system-ui, sans-serif;
+}
+.print-q__box {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding-inline-start: 1.5rem;
+}
+.print-q__square {
+    display: inline-block;
+    width: 3.5rem;
+    height: 1.8rem;
+    border: 1.5px solid #111;
+}
+.print-q__square--small {
+    width: 1.8rem;
+}
+.print-q__items {
+    display: grid;
+    gap: 0.3rem;
+    margin: 0;
+    padding-inline-start: 1.5rem;
+    list-style: none;
+}
+.print-q__items li {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+.print-q__pairs {
+    display: grid;
+    gap: 0.5rem 2rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding-inline-start: 1.5rem;
+}
+.print-q__pairs ol {
+    display: grid;
+    gap: 0.3rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.print-q__pairs li {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+.print-q__hint {
+    font-size: 0.85rem;
+    font-style: italic;
+}
+.print-q__answer {
+    padding-inline-start: 1.5rem;
+    font-weight: 800;
+}
+
+/* A named page, so only the sheets print on A4 with these margins. */
+@page vth-a4 {
+    size: A4;
+    margin: 15mm;
+}
+
+/*
+ * Print rules apply only to a page that shows printable sheets, so a stylesheet
+ * kept loaded by the single-page app never changes how other pages print.
+ */
+@media print {
+    .panel:has(.print-sheets) {
+        min-height: 0;
+        background: #fff !important;
+        color: #000 !important;
+    }
+    .panel:has(.print-sheets)
+        :is(.panel-header, .panel-nav, .panel-back, .panel-page-head, .print-toolbar, .panel-alert, .no-print) {
+        display: none !important;
+    }
+    .panel:has(.print-sheets) :is(.panel-main, .panel-body) {
+        display: block !important;
+        max-width: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+    .print-sheets {
+        display: block;
+        page: vth-a4;
+    }
+    .print-sheet {
+        max-width: none;
+        padding: 0;
+        border: 0;
+        border-radius: 0;
+        background: #fff;
+        color: #000;
+    }
+    .print-sheet + .print-sheet {
+        break-before: page;
+        page-break-before: always;
+    }
+    .print-q {
+        break-inside: avoid;
+        page-break-inside: avoid;
+    }
+    .print-sheets a {
+        color: #000 !important;
+        text-decoration: none;
+    }
+}

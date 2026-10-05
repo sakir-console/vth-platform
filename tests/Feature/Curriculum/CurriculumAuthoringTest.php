@@ -53,6 +53,8 @@ function versionDetailStructure(bool $published = false): array
         ]],
         'concepts' => ['*' => ['learning_concept_id', 'key', 'role', 'level_number', 'position', 'name' => ['bn', 'en'], 'description' => ['bn', 'en']]],
         'prerequisites' => ['*' => ['concept', 'requires']],
+        // Phase 5 (spec §7.3): the misconception catalogue.
+        'misconceptions' => ['*' => ['learning_misconception_id', 'key', 'concept', 'position', 'title' => ['bn', 'en'], 'learner_title' => ['bn', 'en'], 'teacher_tip' => ['bn', 'en'], 'guardian_tip' => ['bn', 'en']]],
         'problems', 'problem_count', 'placement_impact',
         'allowed_actions' => ['save', 'submit', 'request_changes', 'publish', 'discard'],
         'history' => ['entries' => ['*' => ['id', 'event', 'from_status', 'to_status', 'actor' => ['id', 'display_name'], 'message', 'occurred_at']], 'total'],

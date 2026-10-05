@@ -22,6 +22,9 @@ import type {
     LearningHome,
     LearningRun,
     LearningRunState,
+    LearnerMisconception,
+    MistakeProgress,
+    PracticeOffer,
     Remediation,
     RemediationStepStart,
     RemediationSummary,
@@ -54,6 +57,7 @@ export const REMEDIATION_ID = fixtureId('RMD');
 export const ENROLLMENT_ID = fixtureId('ENR');
 export const FOUNDATION_CONCEPT_ID = fixtureId('CNCPT', 2);
 export const LEARNING_TODAY = '2026-10-03';
+export const MISCONCEPTION_ID = fixtureId('MSCN');
 
 const classSubject = () => makeLibrarySubject().class_subject;
 export const LEARNING_SUBJECT = classSubject().subject;
@@ -103,7 +107,41 @@ export function makeRunSummary(overrides: Partial<RunSummary> = {}): RunSummary 
         title: 'পরীক্ষামূলক গুণের পাঠ',
         lang: 'bn',
         focus_concept: null,
+        focus_misconception: null,
         last_activity_at: '2026-10-03T09:00:00+06:00',
+        ...overrides,
+    };
+}
+
+/** The child-facing name of a mistake (Phase 5): the reviewed learner_title only, never the staff title. */
+export function makeLearnerMisconception(overrides: Partial<LearnerMisconception> = {}): LearnerMisconception {
+    return {
+        learning_misconception_id: MISCONCEPTION_ID,
+        learner_title: 'ক্ষ আর ক্ত আলাদা করে চেনা',
+        lang: 'bn',
+        ...overrides,
+    };
+}
+
+export function makePracticeOffer(overrides: Partial<PracticeOffer> = {}): PracticeOffer {
+    return {
+        class_subject_id: LEARNING_CLASS_SUBJECT_ID,
+        subject: LEARNING_SUBJECT,
+        misconception: makeLearnerMisconception(),
+        concept: makeConceptRef(),
+        estimated_minutes: 3,
+        open_run_id: null,
+        available: true,
+        reason: null,
+        ...overrides,
+    };
+}
+
+export function makeMistakeProgress(overrides: Partial<MistakeProgress> = {}): MistakeProgress {
+    return {
+        misconception: makeLearnerMisconception(),
+        state: 'recurring',
+        offer: makePracticeOffer(),
         ...overrides,
     };
 }
@@ -218,6 +256,7 @@ export function makeLearningHome(overrides: Partial<LearningHome> = {}): Learnin
         refreshers_due_total: 1,
         remediations: [],
         foundation_offers: [],
+        practice_offers: [],
         rewards: { stars_total: 13, streak: 1, studied_today: true },
         ...overrides,
     };
@@ -233,6 +272,7 @@ export function makeLearningHomeWithoutClass(overrides: Partial<LearningHome> = 
         refreshers_due_total: 0,
         remediations: [],
         foundation_offers: [],
+        practice_offers: [],
         ...overrides,
     });
 }
@@ -262,6 +302,7 @@ export function makeLearnerSubject(overrides: Partial<LearnerSubject> = {}): Lea
         refreshers_due: [],
         remediation: null,
         foundation_offers: [],
+        mistakes: [],
         ...overrides,
     };
 }
@@ -417,6 +458,7 @@ export function makeRunState(overrides: Partial<LearningRunState> = {}): Learnin
         title: 'পরীক্ষামূলক গুণের পাঠ',
         lang: 'bn',
         focus_concept: null,
+        focus_misconception: null,
         remediation_id: null,
         content_withdrawn: false,
         available_variants: ['primary', 'drawing'],
@@ -588,6 +630,7 @@ export function fakeLearningApi(
         leaveRemediation: reject(),
         childLearning: reject(),
         rewards: reject(),
+        startPractice: reject(),
         ...overrides,
     } as unknown as FakeLearningApi & LearningApi;
 }

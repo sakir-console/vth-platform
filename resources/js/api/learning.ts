@@ -12,7 +12,7 @@ import { withCsrfRetry } from './csrf';
 import type { ConceptRole, Locale, Variant } from './contentTypes';
 import type { LessonDelivery, LibraryClassSubjectRef, LibraryClassSubjectRow, LibrarySubject } from './library';
 
-export type LearningRunKind = 'lesson' | 'review' | 'probe';
+export type LearningRunKind = 'lesson' | 'review' | 'probe' | 'practice';
 export type LearningRunMode = 'full' | 'check_only';
 export type LearningRunStatus = 'explaining' | 'checking' | 'completed' | 'expired';
 export type LearningRunOutcome = 'passed' | 'not_yet' | 'read';
@@ -85,6 +85,27 @@ export interface ConceptName {
     name: string;
     lang: Locale;
 }
+/** Child-facing name of a mistake: the reviewed learner_title, worded as a skill to practise. Never the staff title. */
+export interface LearnerMisconception {
+    learning_misconception_id: string;
+    learner_title: string;
+    lang: Locale;
+}
+export interface PracticeOffer {
+    class_subject_id: string;
+    subject: Subject;
+    misconception: LearnerMisconception;
+    concept: ConceptRef;
+    estimated_minutes: number;
+    open_run_id: string | null; // an open practice run to continue
+    available: boolean;
+    reason: 'practised_today' | 'daily_limit' | null;
+}
+export interface MistakeProgress {
+    misconception: LearnerMisconception;
+    state: 'recurring' | 'fading'; // 'seen' is never shown to the child
+    offer: PracticeOffer | null;
+}
 export interface LearnerClass {
     enrollment_id: string;
     session: { id: string; name: string };
@@ -100,6 +121,7 @@ export interface RunSummary {
     title: string; // lesson title in `lang`
     lang: Locale;
     focus_concept: ConceptRef | null;
+    focus_misconception: LearnerMisconception | null;
     last_activity_at: string;
 }
 export interface DueRefresher {
@@ -175,6 +197,7 @@ export interface LearningHome {
     refreshers_due_total: number;
     remediations: RemediationSummary[]; // active walks of the current class that are not stale
     foundation_offers: FoundationOffer[]; // ≤ 3
+    practice_offers: PracticeOffer[]; // ≤ 3, available first
     rewards: { stars_total: number; streak: number; studied_today: boolean }; // the child's own, also without a class
 }
 export interface ConceptProgress {
@@ -192,6 +215,7 @@ export interface LearnerSubject {
     refreshers_due: DueRefresher[];
     remediation: RemediationSummary | null; // the subject's active walk in this class, when not stale
     foundation_offers: FoundationOffer[];
+    mistakes: MistakeProgress[]; // catalogue order of the current version
 }
 export interface LearnerProgress {
     today: string;
@@ -259,7 +283,8 @@ export type NextStep =
     | { type: 'foundation_offer'; class_subject_id: string; concept: ConceptRef }
     | { type: 'continue_remediation'; remediation_id: string }
     | { type: 'refresher_tomorrow'; class_subject_id: string; due_on: string }
-    | { type: 'back_to_subject'; class_subject_id: string };
+    | { type: 'back_to_subject'; class_subject_id: string }
+    | { type: 'practice_offer'; class_subject_id: string; misconception: LearnerMisconception };
 export interface RunConceptResult {
     concept: ConceptRef;
     /** With evidence: `from_state` of the run's first L7 row for the concept (null → 'not_started').
@@ -291,6 +316,7 @@ export interface LearningRunState {
     title: string;
     lang: Locale;
     focus_concept: ConceptRef | null;
+    focus_misconception: LearnerMisconception | null; // practice runs only
     remediation_id: string | null;
     content_withdrawn: boolean; // the pinned version was withdrawn: no texts or answers below (§8.1)
     available_variants: Variant[]; // full: non-empty variants, fixed order; check_only or withdrawn: []
@@ -409,6 +435,9 @@ export interface AnswerInput extends RequestKeyInput {
 export interface StartRemediationInput extends RequestKeyInput {
     learning_concept_id: string;
 }
+export interface StartPracticeInput extends RequestKeyInput {
+    learning_misconception_id: string;
+}
 
 /** Learner endpoints L1–L16 (§8.2). POSTs go through withCsrfRetry. */
 export interface LearningApiMethods {
@@ -432,6 +461,8 @@ export interface LearningApiMethods {
     leaveRemediation(institute: string, remediation: string, input: RequestKeyInput): Promise<Remediation>;
     childLearning(student: string, signal?: AbortSignal): Promise<GuardianChildLearning>;
     rewards(institute: string, signal?: AbortSignal): Promise<LearnerRewards>;
+    /** P1 (Phase 5): starts, replays or resumes a targeted practice run. */
+    startPractice(institute: string, classSubject: string, input: StartPracticeInput): Promise<LearningRun>;
 }
 
 /**
@@ -474,6 +505,8 @@ export function createLearningApi(client: ApiClient): LearningApiMethods {
             post<Remediation>(`${base(institute)}/remediations/${remediation}/leave`, input),
         childLearning: (student, signal) => get<GuardianChildLearning>(`guardian/children/${student}/learning`, signal),
         rewards: (institute, signal) => get<LearnerRewards>(`${base(institute)}/rewards`, signal),
+        startPractice: (institute, classSubject, input) =>
+            post<LearningRun>(`${base(institute)}/class-subjects/${classSubject}/practice-runs`, input),
     };
 }
 export type LearningApi = ReturnType<typeof createLearningApi>;

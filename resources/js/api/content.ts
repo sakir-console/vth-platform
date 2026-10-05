@@ -101,6 +101,26 @@ export interface ContentListRow {
     latest_version_id: string;
     updated_at: string;
 }
+/**
+ * A misconception a draft may link (Phase 5, D-202), in position order. A draft: the catalogue of the curriculum's
+ * current published version (the one the next save pins and validates against); any other status: the pinned
+ * version's catalogue. The draft editor shows an existing link whose misconception is not in this list as
+ * "সংরক্ষণ করলে বাদ যাবে" (it will be dropped) and sends null for it on save.
+ */
+export interface AvailableMisconception {
+    learning_misconception_id: string;
+    key: string;
+    title: LocalizedText;
+    learner_title: LocalizedText;
+    learning_concept_id: string;
+    concept_key: string;
+}
+/** A misconception as the preview names it (staff title in the preview language). */
+export interface PreviewMisconception {
+    learning_misconception_id: string;
+    key: string;
+    title: string;
+}
 export interface ContentVersionDetail {
     id: string;
     content_id: string;
@@ -131,6 +151,8 @@ export interface ContentVersionDetail {
     check_questions: EditorCheckQuestion[]; // Phase 4 §5.5: both languages, with the answers
     slides: Record<Variant, EditorSlide[]>; // all five keys, [] when empty (pre-made decks)
     media: MediaAsset[]; // every asset referenced by the blocks and slides
+    practice_target: { learning_misconception_id: string } | null; // practice sets only
+    available_misconceptions: AvailableMisconception[];
     author: StaffRef;
     is_own: boolean;
     source_version_id: string | null;
@@ -177,6 +199,8 @@ export interface ContentDocumentInput {
     check_questions?: CheckQuestionInput[];
     /** Absent: the version's slides are kept; present: all five variant lists (the Studio always sends it). */
     slides?: Record<Variant, SlideInput[]>;
+    /** Practice sets only (Phase 5). Absent: unchanged; null: none. */
+    practice_target?: { learning_misconception_id: string } | null;
 }
 
 // Phase 4 §9.2: check questions (mini-games) and pre-made slides.
@@ -201,6 +225,7 @@ export interface EditorCheckOption {
     position: number;
     is_correct: boolean;
     translations: { bn: CheckOptionTexts | null; en: CheckOptionTexts | null };
+    learning_misconception_id: string | null; // wrong options of choice and blank questions only
 }
 export interface EditorCheckItem {
     id: string;
@@ -218,11 +243,13 @@ export interface EditorCheckQuestion {
     translations: { bn: CheckQuestionTexts | null; en: CheckQuestionTexts | null };
     options: EditorCheckOption[]; // choice, blank
     items: EditorCheckItem[]; // match, order
+    wrong_numbers: { value: number; learning_misconception_id: string }[]; // number questions only
 }
 export interface CheckOptionInput {
     id: string | null;
     is_correct: boolean;
     translations: { bn: CheckOptionTexts | null; en: CheckOptionTexts | null };
+    learning_misconception_id?: string | null;
 }
 export interface CheckItemInput {
     id: string | null;
@@ -236,6 +263,7 @@ export interface CheckQuestionInput {
     translations: { bn: CheckQuestionTexts | null; en: CheckQuestionTexts | null };
     options: CheckOptionInput[];
     items: CheckItemInput[]; // in the correct order (order) or left order (match)
+    wrong_numbers?: { value: number | string; learning_misconception_id: string }[]; // number questions only, ≤ 3
 }
 export type SlideType = 'image' | 'lottie';
 export interface SlideTexts {
@@ -272,11 +300,21 @@ export interface PreviewCheckQuestion {
     explanation: string;
     hint: string | null;
     number_answer: number | null;
-    options: { id: string; text: string; feedback: string | null; is_correct: boolean }[];
+    options: {
+        id: string;
+        text: string;
+        feedback: string | null;
+        is_correct: boolean;
+        misconception: PreviewMisconception | null;
+    }[];
     items: { id: string; text: string; match_text: string | null; feedback: string | null }[]; // correct order / pairs
     sentence: { before: string; after: string } | null; // blank
+    wrong_numbers: { value: number; misconception: PreviewMisconception }[];
 }
-export type LessonPreview = LessonDelivery & { check_questions: PreviewCheckQuestion[] };
+export type LessonPreview = LessonDelivery & {
+    check_questions: PreviewCheckQuestion[];
+    practice_target: { learning_misconception_id: string; key: string; title: string; learner_title: string } | null;
+};
 
 /** Filters of GET /admin/contents (§6.3 route 17). `sort: 'submitted'` is only valid with `status: 'in_review'`. */
 export interface ContentListQuery {

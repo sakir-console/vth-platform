@@ -30,8 +30,12 @@ it('keeps every existing role’s permissions unchanged while all features keep 
     [$teacher] = instructorMember($institute);
     $student = studentMemberOf($institute);
 
+    // Phase 5: `class_insights` and `assessments` are off by default (spec §4.1), so the two
+    // Institute Admin baseline permissions they cover stay paused until they are switched on.
+    $paused = [PermissionKey::InstituteLearningOverviewView->value, PermissionKey::InstituteAssessmentsOversee->value];
+
     actAs($this, $admin);
-    expect(institutePermissionKeys($this, $institute))->toBe(collect(RoleKey::InstituteAdmin->baseline())->map->value->sort()->values()->all());
+    expect(institutePermissionKeys($this, $institute))->toBe(collect(RoleKey::InstituteAdmin->baseline())->map->value->diff($paused)->sort()->values()->all());
     actAs($this, $teacher);
     expect(institutePermissionKeys($this, $institute))->toBe(['institute.assigned_classes.view', 'institute.assigned_content.view', 'institute.instructor_workspace.view']);
     actAs($this, $student);
@@ -56,8 +60,9 @@ it('pauses a disabled feature for sessions on the next request and restores it w
 
     $me = $this->getJson('/api/v1/me')->assertOk();
     $context = collect($me->json('data.contexts'))->firstWhere('institute_id', $institute->id);
-    // Phase 4: `learning` is off by default (D-156), so it is listed too.
-    expect($context['disabled_features'])->toBe(['instructor_onboarding', 'learning'])
+    // Phase 4: `learning` is off by default (D-156), so it is listed too; so are Phase 5's
+    // `class_insights` and `assessments` (spec §4.1).
+    expect($context['disabled_features'])->toBe(['instructor_onboarding', 'learning', 'class_insights', 'assessments'])
         ->and($context['paused_permissions'])->toContain('institute.instructor_applications.view', 'institute.instructor_accounts.create')
         ->and($context['paused_permissions'])->not->toContain('institute.student_applications.view')
         ->and(institutePermissionKeys($this, $institute))->not->toContain('institute.instructor_applications.view', 'institute.instructor_accounts.create');

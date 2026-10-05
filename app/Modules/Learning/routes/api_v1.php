@@ -7,6 +7,7 @@ use App\Modules\Learning\Http\Controllers\LearnerSubjectController;
 use App\Modules\Learning\Http\Controllers\LearningHomeController;
 use App\Modules\Learning\Http\Controllers\LearningProgressController;
 use App\Modules\Learning\Http\Controllers\LearningRunController;
+use App\Modules\Learning\Http\Controllers\PracticeController;
 use App\Modules\Learning\Http\Controllers\RemediationController;
 use Illuminate\Support\Facades\Route;
 
@@ -60,6 +61,8 @@ Route::middleware(['auth:sanctum', 'account.active', 'account.locale', 'password
                 Route::post('class-subjects/{classSubject}/remediations', [RemediationController::class, 'store'])->name('remediations.store');
                 Route::post('remediations/{learningRemediation}/runs', [RemediationController::class, 'startStep'])->name('remediations.runs.store');
                 Route::post('remediations/{learningRemediation}/leave', [RemediationController::class, 'leave'])->name('remediations.leave');
+                // Phase 5 (P1, D-206): targeted practice of one recurring misconception.
+                Route::post('class-subjects/{classSubject}/practice-runs', [PracticeController::class, 'store'])->name('practice-runs.store');
             });
         });
 });

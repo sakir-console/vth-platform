@@ -3,13 +3,15 @@
  * A child the signed-in guardian is verified for. The API answers 404 for any
  * other student, so nothing here is shown before verification. Removing the
  * link ends only this guardian's access; the child's account and membership
- * stay as they are.
+ * stay as they are. The weekly summary (Phase 5, G1) sits above the Phase 4
+ * learning card.
  */
 import { computed, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { RouterLink, useRoute, useRouter } from 'vue-router';
 
 import ChildLearningCard from '@/components/learning/ChildLearningCard.vue';
+import WeeklySummaryCard from '@/components/learning/WeeklySummaryCard.vue';
 import ConfirmDialog from '@/components/panel/ConfirmDialog.vue';
 import LoadState from '@/components/panel/LoadState.vue';
 import PanelAlert from '@/components/panel/PanelAlert.vue';
@@ -127,6 +129,7 @@ onMounted(run);
                     :empty-text="t('academics.child.none')"
                 />
 
+                <WeeklySummaryCard :student-id="studentId" :child-name="child.student.display_name" />
                 <ChildLearningCard :student-id="studentId" />
 
                 <section class="panel-card" aria-labelledby="child-institute">

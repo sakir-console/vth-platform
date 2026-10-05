@@ -13,6 +13,7 @@ import {
     CONTENT_VERSION_ID,
     fakeContentApi,
     makeAudioAsset,
+    makeAvailableMisconception,
     makeCheckQuestion,
     makeContentRow,
     makeContentVersion,
@@ -37,6 +38,9 @@ import {
     makeVersionDetail,
     makeVersionSummary,
     MATHS,
+    MISCONCEPTION_ONE_ID,
+    MISCONCEPTION_THREE_ID,
+    MISCONCEPTION_TWO_ID,
     REVIEWER_KEYS,
     TOPIC_NODE_ID,
 } from '@/test-utils/curriculum';
@@ -920,5 +924,295 @@ describe('lesson studio pages', () => {
             expect(wrapper.get('[data-testid="media-list"]').text()).toContain('2.5 s');
             wrapper.unmount();
         });
+    });
+});
+
+describe('lesson studio pages — Phase 5 kinds and mistakes', () => {
+    beforeAll(async () => {
+        await Promise.all([
+            import('@/pages/admin/AdminContentsPage.vue'),
+            import('@/pages/admin/AdminContentNewPage.vue'),
+            import('@/pages/admin/AdminContentVersionPage.vue'),
+            import('@/pages/admin/AdminContentPreviewPage.vue'),
+        ]);
+    });
+
+    beforeEach(() => {
+        vi.stubGlobal('scrollTo', vi.fn());
+        document.body.innerHTML = '';
+    });
+
+    afterEach(() => {
+        setContentApi(null);
+        setCurriculumApi(null);
+        vi.restoreAllMocks();
+        vi.unstubAllGlobals();
+    });
+
+    const AVAILABLE = [makeAvailableMisconception(1), makeAvailableMisconception(3)];
+
+    it('filters the list by practice sets and question sets, and names each kind', async () => {
+        const api = fakeContentApi({
+            contents: vi
+                .fn()
+                .mockResolvedValue(
+                    paginated([makeContentRow({ kind: 'practice' }), makeContentRow({ kind: 'question_set' })]),
+                ),
+        });
+        setContentApi(api);
+        setCurriculumApi(fakeCurriculumApi({ offerings: vi.fn().mockResolvedValue([]) }));
+        const { wrapper } = await open('/admin/contents', AUTHOR_KEYS);
+
+        const kinds = wrapper.get('select[name="kind"]');
+        expect(kinds.findAll('option').map((option) => option.attributes('value'))).toEqual([
+            '',
+            'lesson',
+            'refresher',
+            'practice',
+            'question_set',
+        ]);
+        expect(wrapper.text()).toContain('Practice set');
+        expect(wrapper.text()).toContain('Question set');
+
+        await kinds.setValue('practice');
+        await wrapper.get('form[role="search"]').trigger('submit');
+        await settle();
+        expect(api.contents).toHaveBeenLastCalledWith(expect.objectContaining({ kind: 'practice' }), expect.anything());
+        wrapper.unmount();
+    });
+
+    it('starts a practice set for the curriculum the catalogue links to', async () => {
+        const offering = makeOffering({
+            curriculum: {
+                id: CURRICULUM_ID,
+                current_version: makeVersionSummary({ id: CURRENT_VERSION_ID, status: 'published' }),
+                open_version: null,
+            },
+            allowed_actions: { create_curriculum: false },
+        });
+        const api = fakeContentApi({
+            createContent: vi.fn().mockResolvedValue(makeContentVersion({ kind: 'practice' })),
+            version: vi.fn().mockResolvedValue(makeContentVersion({ kind: 'practice' })),
+        });
+        setCurriculumApi(
+            fakeCurriculumApi({
+                offerings: vi.fn().mockResolvedValue([offering]),
+                version: vi.fn().mockResolvedValue(outline()),
+            }),
+        );
+        setContentApi(api);
+        const { wrapper } = await open(`/admin/contents/new?kind=practice&curriculum=${CURRICULUM_ID}`);
+
+        expect((wrapper.get('select[name="level"]').element as HTMLSelectElement).value).toBe(LEVEL.id);
+        expect((wrapper.get('select[name="subject"]').element as HTMLSelectElement).value).toBe(MATHS.id);
+        expect(
+            wrapper
+                .findAll('input[name="kind"]')
+                .map((input) => [input.attributes('value'), (input.element as HTMLInputElement).checked]),
+        ).toEqual([
+            ['lesson', false],
+            ['refresher', false],
+            ['practice', true],
+            ['question_set', false],
+        ]);
+
+        await wrapper.get('input[name="anchor"][value="concept"]').setValue(true);
+        await wrapper.get(`input[value="${CONCEPT_MULTIPLY_ID}"]`).setValue(true);
+        await wrapper.get('input[name="title.bn"]').setValue('গুণের অনুশীলন');
+        await wrapper.get('[data-testid="new-lesson-form"]').trigger('submit');
+        await settle();
+        expect(api.createContent).toHaveBeenCalledWith(
+            expect.objectContaining({ kind: 'practice', anchor: 'concept' }),
+        );
+        wrapper.unmount();
+    });
+
+    it('edits a question set without explanation or minutes, up to twenty questions', async () => {
+        const version = makeContentVersion({
+            kind: 'question_set',
+            estimated_minutes: null,
+            variants: { primary: [], simpler_words: [], drawing: [], real_life: [], small_steps: [] },
+            check_questions: [makeCheckQuestion('choice', 1)],
+            available_misconceptions: AVAILABLE,
+            problems: [{ code: 'question_set_empty' }],
+            problem_count: 1,
+        });
+        const api = fakeContentApi({
+            version: vi.fn().mockResolvedValue(version),
+            saveDocument: vi.fn().mockResolvedValue(version),
+        });
+        setContentApi(api);
+        setCurriculumApi(fakeCurriculumApi({ version: vi.fn().mockResolvedValue(outline()) }));
+        const { wrapper } = await open(versionPath);
+
+        expect(wrapper.find('[data-testid="slide-deck-editor"]').exists()).toBe(false);
+        expect(wrapper.find('[name="estimated_minutes"]').exists()).toBe(false);
+        expect(wrapper.get('[data-testid="question-set-note"]').text()).toContain('A question set has no explanation');
+        expect(wrapper.get('[data-testid="problem-list"]').text()).toContain(
+            'A question set needs at least one question.',
+        );
+
+        for (let count = 2; count <= 20; count++) {
+            await wrapper.get('[data-testid="add-check-question"]').trigger('click');
+        }
+        await settle();
+        expect(wrapper.findAll('[data-testid="check-question-row"]')).toHaveLength(20);
+        expect(wrapper.get('[data-testid="add-check-question"]').attributes('disabled')).toBeDefined();
+
+        await wrapper.get('[data-testid="lesson-editor"]').trigger('submit');
+        await settle();
+        const input = api.saveDocument.mock.calls[0]![1];
+        expect(input.estimated_minutes).toBeNull();
+        expect(input).not.toHaveProperty('practice_target');
+        expect(input.check_questions).toHaveLength(20);
+        wrapper.unmount();
+    }, 20_000); // nineteen full editor re-renders: slow under a parallel suite run
+
+    it('edits a practice set: main explanation only, 1–5 minutes and its target, dropping a stale one', async () => {
+        const version = makeContentVersion({
+            kind: 'practice',
+            anchor: 'concept',
+            estimated_minutes: 5,
+            practice_target: { learning_misconception_id: MISCONCEPTION_TWO_ID },
+            available_misconceptions: AVAILABLE,
+            check_questions: [makeCheckQuestion('choice', 1)],
+            problems: [{ code: 'practice_target_missing' }],
+            problem_count: 1,
+        });
+        const api = fakeContentApi({
+            version: vi.fn().mockResolvedValue(version),
+            saveDocument: vi.fn().mockResolvedValue(version),
+        });
+        setContentApi(api);
+        setCurriculumApi(fakeCurriculumApi({ version: vi.fn().mockResolvedValue(outline()) }));
+        const { wrapper } = await open(versionPath);
+
+        expect(wrapper.findAll('[data-testid="slide-deck-editor"]')).toHaveLength(1);
+        expect(wrapper.text()).toContain('A practice set has only the main explanation, of at most 12 slides.');
+        const minutes = wrapper.get('[name="estimated_minutes"]').element.closest('.p-field')!;
+        expect(minutes.textContent).toContain('1–5 minutes.');
+        expect(minutes.textContent).not.toContain('(Optional)');
+        expect(wrapper.get('[data-testid="practice-target"]').text()).toContain('Will be dropped on save');
+        expect(wrapper.get('[data-testid="problem-list"]').text()).toContain(
+            'Choose the mistake this practice set works on.',
+        );
+
+        await wrapper.get('[data-testid="lesson-editor"]').trigger('submit');
+        await settle();
+        expect(api.saveDocument.mock.calls[0]![1]).toMatchObject({ estimated_minutes: 5, practice_target: null });
+
+        await wrapper.get('[data-testid="practice-target-select"]').setValue(MISCONCEPTION_ONE_ID);
+        await wrapper.get('[data-testid="lesson-editor"]').trigger('submit');
+        await settle();
+        expect(api.saveDocument.mock.calls[1]![1].practice_target).toEqual({
+            learning_misconception_id: MISCONCEPTION_ONE_ID,
+        });
+        wrapper.unmount();
+    });
+
+    it('links wrong answers in a lesson and sends a link the edition dropped as null', async () => {
+        const question = makeCheckQuestion('choice', 1);
+        question.options[2]!.learning_misconception_id = MISCONCEPTION_TWO_ID;
+        const version = makeContentVersion({ check_questions: [question], available_misconceptions: AVAILABLE });
+        const api = fakeContentApi({
+            version: vi.fn().mockResolvedValue(version),
+            saveDocument: vi.fn().mockResolvedValue(version),
+        });
+        setContentApi(api);
+        setCurriculumApi(fakeCurriculumApi({ version: vi.fn().mockResolvedValue(outline()) }));
+        const { wrapper } = await open(versionPath);
+
+        const links = wrapper.findAll('[data-testid="misconception-option-link"]');
+        expect(links).toHaveLength(2);
+        expect(links[1]!.text()).toContain('Will be dropped on save');
+        await links[0]!.get('select').setValue(MISCONCEPTION_ONE_ID);
+        await wrapper.get('[data-testid="lesson-editor"]').trigger('submit');
+        await settle();
+
+        const sent = api.saveDocument.mock.calls[0]![1].check_questions[0];
+        expect(
+            sent.options.map(
+                (option: { learning_misconception_id: string | null }) => option.learning_misconception_id,
+            ),
+        ).toEqual([null, MISCONCEPTION_ONE_ID, null]);
+        wrapper.unmount();
+    });
+
+    it('shows the mistakes of a read-only version and says where a link problem is', async () => {
+        const question = makeCheckQuestion('choice', 1);
+        question.options[1]!.learning_misconception_id = MISCONCEPTION_ONE_ID;
+        const number = makeCheckQuestion('number', 2, {
+            wrong_numbers: [{ value: 7, learning_misconception_id: MISCONCEPTION_THREE_ID }],
+        });
+        const version = makeOwnInReviewVersion({
+            kind: 'practice',
+            practice_target: { learning_misconception_id: MISCONCEPTION_ONE_ID },
+            check_questions: [question, number],
+            available_misconceptions: AVAILABLE,
+            problems: [
+                {
+                    code: 'check_misconception_concept',
+                    check_question_id: fixtureId('CQ', 1),
+                    learning_misconception_id: MISCONCEPTION_THREE_ID,
+                },
+            ],
+            problem_count: 1,
+        });
+        setContentApi(fakeContentApi({ version: vi.fn().mockResolvedValue(version) }));
+        setCurriculumApi(fakeCurriculumApi());
+        const { wrapper } = await open(versionPath, DUAL_KEYS);
+
+        const checks = wrapper.get('[data-testid="checks-read-only"]');
+        expect(checks.get('[data-testid="misconception-chip"]').text()).toBe('Mistake: গুণকে যোগ ভাবা');
+        expect(checks.get('[data-testid="wrong-number-chip"]').text()).toContain('নামতা বাদ দিয়ে গোনা');
+        expect(wrapper.get('[data-testid="practice-target-summary"]').text()).toContain('গুণকে যোগ ভাবা');
+        const problems = wrapper.get('[data-testid="problem-list"]').text();
+        expect(problems).toContain('A mistake belongs neither to the question’s concept');
+        expect(problems).toContain('Question 1 · নামতা বাদ দিয়ে গোনা');
+        wrapper.unmount();
+    });
+
+    it('previews the mistake chips and the practice target', async () => {
+        const choice = makePreviewQuestion('choice', 1);
+        choice.options[1]!.misconception = {
+            learning_misconception_id: MISCONCEPTION_ONE_ID,
+            key: 'test_mistake_1',
+            title: 'গুণকে যোগ ভাবা',
+        };
+        const number = makePreviewQuestion('number', 2, {
+            wrong_numbers: [
+                {
+                    value: 7,
+                    misconception: {
+                        learning_misconception_id: MISCONCEPTION_ONE_ID,
+                        key: 'test_mistake_1',
+                        title: 'গুণকে যোগ ভাবা',
+                    },
+                },
+            ],
+        });
+        const api = fakeContentApi({
+            preview: vi.fn().mockResolvedValue(
+                makePreview({
+                    check_questions: [choice, number],
+                    practice_target: {
+                        learning_misconception_id: MISCONCEPTION_ONE_ID,
+                        key: 'test_mistake_1',
+                        title: 'গুণকে যোগ ভাবা',
+                        learner_title: 'গুণ আর যোগ আলাদা করে চেনা',
+                    },
+                }),
+            ),
+        });
+        setContentApi(api);
+        const { wrapper } = await open(`${versionPath}/preview`, AUTHOR_KEYS);
+
+        const checks = wrapper.get('[data-testid="check-preview"]');
+        expect(checks.get('[data-testid="practice-target-preview"]').text()).toContain('গুণ আর যোগ আলাদা করে চেনা');
+        expect(checks.get('[data-testid="misconception-chip"]').text()).toBe('Mistake: গুণকে যোগ ভাবা');
+        expect(checks.get('[data-testid="wrong-number-chip"]').text()).toContain('গুণকে যোগ ভাবা');
+        // The correct answer never carries a chip.
+        expect(checks.get('.is-correct').find('[data-testid="misconception-chip"]').exists()).toBe(false);
+        wrapper.unmount();
     });
 });

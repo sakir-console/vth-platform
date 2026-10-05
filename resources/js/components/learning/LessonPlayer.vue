@@ -25,6 +25,7 @@ import PanelAlert from '@/components/panel/PanelAlert.vue';
 import SlidePlayer, { type SlidePlayerLabels } from '@/components/slides/SlidePlayer.vue';
 import type { PlayMode } from '@/components/slides/useSlidePlayback';
 import { useLearningApi } from '@/composables/useLearningApi';
+import { useLocaleFormat } from '@/composables/useLocaleFormat';
 import { learningErrorMessage } from '@/utils/learning';
 
 import AnswerFeedback from './AnswerFeedback.vue';
@@ -42,6 +43,7 @@ import VariantNotice from './VariantNotice.vue';
 const props = defineProps<{ run: LearningRun; instituteId: string }>();
 
 const { t } = useI18n();
+const { formatInteger } = useLocaleFormat();
 const api = useLearningApi();
 const { pending, error, note, write } = useLearnerWrite();
 
@@ -88,6 +90,46 @@ const subjectLink = computed(() => ({
     name: 'student-learn-subject',
     params: { ...params.value, classSubjectId: state.value.class_subject_id },
 }));
+
+/**
+ * A targeted practice run (Phase 5, D-206): labelled "{minutes} মিনিটের অনুশীলন · {learner_title}" with the
+ * child-facing title only, and never pointing at lesson-only places (the lesson launcher, the next lesson).
+ */
+const practice = computed(() => state.value.kind === 'practice');
+const practiceHeader = computed(() => {
+    const focus = state.value.focus_misconception;
+    const minutes = state.value.lesson?.estimated_minutes ?? null;
+
+    if (!practice.value || focus === null) {
+        return null;
+    }
+
+    return {
+        keypath: minutes === null ? 'learning.practice.runHeaderPlain' : 'learning.practice.runHeader',
+        minutes: minutes === null ? '' : formatInteger(minutes),
+        title: focus.learner_title,
+        lang: focus.lang,
+    };
+});
+/** Where "start again" goes after a run closed: the practice launcher for a practice run, else the lesson's. */
+const restartLink = computed(() => {
+    const focus = state.value.focus_misconception;
+
+    if (!practice.value) {
+        return lessonLink.value;
+    }
+
+    return focus === null
+        ? subjectLink.value
+        : {
+              name: 'student-learn-practice',
+              params: {
+                  ...params.value,
+                  classSubjectId: state.value.class_subject_id,
+                  misconceptionId: focus.learning_misconception_id,
+              },
+          };
+});
 
 /** A full run may ask for a simpler explanation after a mistake while its round is open (D-192). */
 const offersSimpler = computed(
@@ -323,7 +365,20 @@ function focusResult(): void {
             </i18n-t>
         </p>
 
-        <p v-if="stage !== 'withdrawn' && state.title" class="lesson-player__title" :lang="state.lang">
+        <i18n-t
+            v-if="stage !== 'withdrawn' && practiceHeader"
+            :keypath="practiceHeader.keypath"
+            tag="p"
+            class="lesson-player__title"
+            data-testid="practice-header"
+            scope="global"
+        >
+            <template #minutes>{{ practiceHeader.minutes }}</template>
+            <template #title>
+                <span :lang="practiceHeader.lang">{{ practiceHeader.title }}</span>
+            </template>
+        </i18n-t>
+        <p v-else-if="stage !== 'withdrawn' && state.title" class="lesson-player__title" :lang="state.lang">
             {{ state.title }}
         </p>
 
@@ -353,8 +408,8 @@ function focusResult(): void {
                     }"
                     >{{ t('learning.player.toWalk') }}</RouterLink
                 >
-                <RouterLink v-else class="btn btn--brand learn-action" :to="lessonLink">{{
-                    t('learning.player.startAgain')
+                <RouterLink v-else class="btn btn--brand learn-action" :to="restartLink">{{
+                    practice ? t('learning.practice.startAgain') : t('learning.player.startAgain')
                 }}</RouterLink>
             </div>
         </section>
@@ -365,9 +420,9 @@ function focusResult(): void {
                 explanation in the answer review, so no per-question line is left above the result.
             -->
             <div v-if="stage === 'completed' && state.result" ref="resultRoot" class="lesson-player__result">
-                <RunResult :result="state.result" :walk="state.remediation_id !== null" />
+                <RunResult :result="state.result" :walk="state.remediation_id !== null" :practice="practice" />
                 <RunReview :review="state.review" :withheld="state.review_withheld" />
-                <NextStepCard :next="state.result.next" :institute-id="instituteId" />
+                <NextStepCard :next="state.result.next" :institute-id="instituteId" :practice="practice" />
             </div>
 
             <template v-else-if="stage === 'explaining' || (stage === 'checking' && deckShown)">

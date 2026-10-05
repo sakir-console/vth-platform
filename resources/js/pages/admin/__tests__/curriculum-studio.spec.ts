@@ -18,7 +18,9 @@ import {
     makeInReviewVersion,
     makeOffering,
     makeVersionDetail,
+    makeVersionMisconception,
     MATHS,
+    MISCONCEPTION_ONE_ID,
     REVIEWER_KEYS,
     TOPIC_NODE_TWO_ID,
 } from '@/test-utils/curriculum';
@@ -485,5 +487,118 @@ describe('curriculum studio pages', () => {
         await button(wrapper, 'Show the full history (12 events)').trigger('click');
         await settle();
         expect(api.events).toHaveBeenCalledWith(CURRENT_VERSION_ID, { page: 1 });
+    });
+});
+
+describe('curriculum studio pages — the misconception catalogue (Phase 5)', () => {
+    beforeAll(async () => {
+        await Promise.all([
+            import('@/pages/admin/AdminCurriculumPage.vue'),
+            import('@/pages/admin/AdminCurriculumVersionPage.vue'),
+            import('@/pages/admin/AdminMisconceptionsPage.vue'),
+        ]);
+    });
+
+    beforeEach(() => {
+        vi.stubGlobal('scrollTo', vi.fn());
+        setCurriculumApi(null);
+        document.body.innerHTML = '';
+    });
+
+    afterEach(() => {
+        vi.restoreAllMocks();
+        vi.unstubAllGlobals();
+    });
+
+    it('links the curriculum page to its misconception catalogue', async () => {
+        setCurriculumApi(
+            fakeCurriculumApi({
+                curriculum: vi.fn().mockResolvedValue(makeCurriculumDetail()),
+                coverage: vi.fn().mockResolvedValue(makeCoverage()),
+            }),
+        );
+        const { wrapper } = await open(`/admin/curricula/${CURRICULUM_ID}`);
+
+        const link = wrapper.get('[data-testid="misconception-catalogue-link"]');
+        expect(link.text()).toBe('Open mistakes and question bank');
+        expect(link.attributes('href')).toBe(`/admin/curricula/${CURRICULUM_ID}/misconceptions`);
+    });
+
+    it('edits the catalogue inside the document and always sends it', async () => {
+        const api = fakeCurriculumApi({
+            version: vi.fn().mockResolvedValue(makeVersionDetail({ misconceptions: [makeVersionMisconception(1)] })),
+            saveDocument: vi.fn().mockResolvedValue(makeVersionDetail({ version: 4 })),
+        });
+        setCurriculumApi(api);
+        const { wrapper } = await open(versionPath);
+
+        const editor = wrapper.get('[data-testid="misconception-editor"]');
+        expect(editor.findAll('[data-testid="misconception-row"]')).toHaveLength(1);
+        expect(editor.text()).toContain(
+            'Name for the child: the skill they will practise, never a label for the child.',
+        );
+
+        await editor.get('[data-action="add-misconception"]').trigger('click');
+        await settle();
+        const row = wrapper.findAll('[data-testid="misconception-row"]')[1]!;
+        await row.get('[name="misconception_key"]').setValue('test_skip_rows');
+        await row.get('[name="misconception_title_bn"]').setValue('সারি বাদ দেওয়া');
+        await wrapper.get('[data-testid="curriculum-editor"]').trigger('submit');
+        await settle();
+
+        const input = api.saveDocument.mock.calls[0]![1];
+        expect(
+            input.misconceptions.map((entry: { key: string; concept: string }) => [entry.key, entry.concept]),
+        ).toEqual([
+            ['test_mistake_1', 'test_multiplication'],
+            ['test_skip_rows', ''],
+        ]);
+        expect(input.misconceptions[1].title).toEqual({ bn: 'সারি বাদ দেওয়া', en: null });
+    });
+
+    it('names the misconception of a refused submit and marks its missing text', async () => {
+        const version = makeVersionDetail({
+            misconceptions: [makeVersionMisconception(1, { learner_title: { bn: null, en: null } })],
+        });
+        const api = fakeCurriculumApi({
+            version: vi.fn().mockResolvedValue(version),
+            submit: vi.fn().mockRejectedValue(
+                apiError(422, 'curriculum_version.incomplete', {
+                    problems: [
+                        {
+                            code: 'misconception_texts_missing',
+                            learning_misconception_id: MISCONCEPTION_ONE_ID,
+                            locale: 'bn',
+                        },
+                    ],
+                    problem_count: 1,
+                }),
+            ),
+        });
+        setCurriculumApi(api);
+        const { wrapper } = await open(versionPath);
+
+        await wrapper.get('[data-testid="workflow-bar"] [data-action="submit"]').trigger('click');
+        await wrapper.get('[role="dialog"] form').trigger('submit');
+        await settle();
+
+        const problems = wrapper.get('[data-testid="problem-list"]').text();
+        expect(problems).toContain('A mistake is missing its Bangla name for teachers');
+        expect(problems).toContain('গুণকে যোগ ভাবা');
+        expect(wrapper.get('[name="misconception_learner_title_bn"]').attributes('aria-invalid')).toBe('true');
+    });
+
+    it('shows the catalogue read-only to a reviewer', async () => {
+        setCurriculumApi(
+            fakeCurriculumApi({
+                version: vi
+                    .fn()
+                    .mockResolvedValue(makeInReviewVersion({ misconceptions: [makeVersionMisconception(1)] })),
+            }),
+        );
+        const { wrapper } = await open(versionPath, REVIEWER_KEYS);
+
+        expect(wrapper.find('[data-testid="misconception-editor"]').exists()).toBe(false);
+        expect(wrapper.get('[data-testid="misconception-view"]').text()).toContain('গুণকে যোগ ভাবা');
     });
 });

@@ -11,7 +11,9 @@ use App\Modules\Content\Models\MediaAsset;
 use App\Modules\Content\Support\AnchorMapper;
 use App\Modules\Content\Support\ContentProblems;
 use App\Modules\Content\Support\ContentSnapshot;
+use App\Modules\Content\Support\LocaleResolver;
 use App\Modules\Curriculum\Http\Resources\CurriculumPresenter;
+use App\Modules\Curriculum\Support\CurriculumOutline;
 use App\Modules\IdentityAccess\Access\PermissionKey;
 use App\Modules\IdentityAccess\Models\User;
 use Illuminate\Support\Facades\DB;
@@ -28,6 +30,11 @@ use Illuminate\Support\Facades\Gate;
  * and `slides` (EditorSlide, all five variants) for every status; `media`
  * lists slide media too. A reviewer may withdraw a published or a
  * superseded version (D-173).
+ *
+ * Phase 5 (spec §7.3, §8.4): `practice_target` and
+ * `available_misconceptions`: for a draft the catalogue of the curriculum's
+ * current published version (the one its next save pins and validates
+ * against), otherwise the pinned version's catalogue.
  */
 final class ContentVersionPresenter
 {
@@ -87,6 +94,8 @@ final class ContentVersionPresenter
             'check_questions' => array_map(fn (array $question): array => CheckQuestionPresenter::editor($question), $snapshot['check_questions']),
             'slides' => SlidePresenter::editorDeck($snapshot['slides']),
             'media' => $media->values()->map(fn (MediaAsset $asset): array => MediaPresenter::asset($asset))->all(),
+            'practice_target' => $snapshot['practice_target'] === null ? null : ['learning_misconception_id' => $snapshot['practice_target']],
+            'available_misconceptions' => self::availableMisconceptions($version->status === ContentVersionStatus::Draft ? $current?->id : $version->curriculum_version_id),
             'author' => CurriculumPresenter::staffRef($version->author),
             'is_own' => $version->author_user_id === $viewer->id,
             'source_version_id' => $version->source_version_id,
@@ -111,6 +120,63 @@ final class ContentVersionPresenter
                 ->values()
                 ->all(),
             'history' => self::history($version),
+        ];
+    }
+
+    /**
+     * The AvailableMisconception entries of a curriculum version, in
+     * position order ([] without a version).
+     *
+     * @return list<array{learning_misconception_id: string, key: string, title: array{bn: string|null, en: string|null}, learner_title: array{bn: string|null, en: string|null}, learning_concept_id: string, concept_key: string}>
+     */
+    public static function availableMisconceptions(?string $curriculumVersionId): array
+    {
+        if ($curriculumVersionId === null) {
+            return [];
+        }
+
+        return array_map(fn (array $misconception): array => [
+            'learning_misconception_id' => $misconception['learning_misconception_id'],
+            'key' => $misconception['key'],
+            'title' => $misconception['title'],
+            'learner_title' => $misconception['learner_title'],
+            'learning_concept_id' => $misconception['learning_concept_id'],
+            'concept_key' => $misconception['concept'],
+        ], CurriculumOutline::misconceptions($curriculumVersionId));
+    }
+
+    /**
+     * The catalogue of a curriculum version by registry id.
+     *
+     * @return array<string, array<string, mixed>>
+     */
+    public static function catalogueById(string $curriculumVersionId): array
+    {
+        $byId = [];
+
+        foreach (CurriculumOutline::misconceptions($curriculumVersionId) as $misconception) {
+            $byId[$misconception['learning_misconception_id']] = $misconception;
+        }
+
+        return $byId;
+    }
+
+    /**
+     * The LessonPreview `practice_target`: the target's key, staff title and
+     * learner title in the preview's language (Bangla fallback), or null.
+     *
+     * @param  array<string, array<string, mixed>>  $catalogue  catalogueById() of the pinned version
+     * @return array{learning_misconception_id: string, key: string, title: string, learner_title: string}|null
+     */
+    public static function previewTarget(?string $target, array $catalogue, string $locale): ?array
+    {
+        if ($target === null || ! isset($catalogue[$target])) {
+            return null;
+        }
+
+        return [
+            ...CheckQuestionPresenter::misconceptionRef($catalogue[$target], $locale),
+            'learner_title' => LocaleResolver::pick($catalogue[$target]['learner_title'], $locale) ?? '',
         ];
     }
 

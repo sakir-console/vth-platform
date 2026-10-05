@@ -319,12 +319,14 @@ it('previews the questions with their answers, the pairs and the correct order',
         ->and($preview['check_questions'][0])->toBe([
             'id' => $choice['id'], 'position' => 1, 'type' => 'choice', 'concept' => $concept,
             'prompt' => '৩ × ৪ কত?', 'explanation' => 'চারটি করে তিন সারি হলে বারো।', 'hint' => null, 'number_answer' => null,
+            // Phase 5 (spec §8.4): `misconception` per option and `wrong_numbers`.
             'options' => [
-                ['id' => $choice['options'][0]['id'], 'text' => '১২', 'feedback' => null, 'is_correct' => true],
-                ['id' => $choice['options'][1]['id'], 'text' => '৭', 'feedback' => 'এখানে যোগ নয়, গুণ করতে হবে।', 'is_correct' => false],
+                ['id' => $choice['options'][0]['id'], 'text' => '১২', 'feedback' => null, 'is_correct' => true, 'misconception' => null],
+                ['id' => $choice['options'][1]['id'], 'text' => '৭', 'feedback' => 'এখানে যোগ নয়, গুণ করতে হবে।', 'is_correct' => false, 'misconception' => null],
             ],
             'items' => [],
             'sentence' => null,
+            'wrong_numbers' => [],
         ])
         ->and($preview['check_questions'][1])->toMatchArray(['type' => 'number', 'number_answer' => 12, 'hint' => 'চারটি করে তিনবার গুনে দেখো।', 'options' => [], 'items' => []])
         ->and($preview['check_questions'][2]['items'])->toBe([
@@ -336,7 +338,7 @@ it('previews the questions with their answers, the pairs and the correct order',
         ->and(array_column($preview['check_questions'][3]['items'], 'match_text'))->toBe([null, null, null])
         ->and($preview['check_questions'][3]['items'][0]['id'])->toBe($order['items'][0]['id'])
         ->and($preview['check_questions'][4]['sentence'])->toBe(['before' => '৩ × ৪ = ', 'after' => ''])
-        ->and($preview['check_questions'][4]['options'][0])->toBe(['id' => $blank['options'][0]['id'], 'text' => '১২', 'feedback' => null, 'is_correct' => true])
+        ->and($preview['check_questions'][4]['options'][0])->toBe(['id' => $blank['options'][0]['id'], 'text' => '১২', 'feedback' => null, 'is_correct' => true, 'misconception' => null])
         // The delivery part carries no question.
         ->and(json_encode($preview['variants'], JSON_UNESCAPED_UNICODE))->not->toContain('৩ × ৪ কত?');
 });

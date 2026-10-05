@@ -12,6 +12,12 @@ use Illuminate\Validation\ValidationException;
  * sets (never with Laravel's `distinct` rule, which is quadratic over
  * wildcards). Each entry keeps its request path, so later refusals (ids that
  * do not belong to the version) name the exact field.
+ *
+ * Phase 5 (spec §5.1, D-201): the optional `misconceptions` list (null
+ * when the key is absent, [] for none; list order is the position). Keys
+ * are distinct, each concept is a concept key of this document with at
+ * most `per_concept_max` misconceptions, and the four texts are cleaned
+ * before their length rules.
  */
 final class CurriculumDocument
 {
@@ -23,6 +29,7 @@ final class CurriculumDocument
      * @param  list<array<string, mixed>>  $chapters
      * @param  list<array<string, mixed>>  $concepts
      * @param  list<array{concept: string, requires: string, path: string}>  $prerequisites
+     * @param  list<array<string, mixed>>|null  $misconceptions  null when the key is absent
      */
     private function __construct(
         public readonly string $textbookEdition,
@@ -32,6 +39,7 @@ final class CurriculumDocument
         public array $chapters,
         public array $concepts,
         public array $prerequisites,
+        public ?array $misconceptions = null,
     ) {}
 
     /**
@@ -59,6 +67,10 @@ final class CurriculumDocument
         $document->readConcepts($input['concepts'] ?? []);
         $document->checkTopicConcepts();
         $document->readPrerequisites($input['prerequisites'] ?? []);
+
+        if (array_key_exists('misconceptions', $input) && is_array($input['misconceptions'])) {
+            $document->readMisconceptions($input['misconceptions']);
+        }
 
         if ($document->errors !== []) {
             throw ValidationException::withMessages($document->errors);
@@ -301,6 +313,57 @@ final class CurriculumDocument
 
             $pairs[$concept."\n".$requires] = true;
             $this->prerequisites[] = ['concept' => $concept, 'requires' => $requires, 'path' => $path];
+        }
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $misconceptions
+     */
+    private function readMisconceptions(array $misconceptions): void
+    {
+        $concepts = array_flip($this->conceptKeys());
+        $limits = (array) config('vth.misconceptions');
+        $perConcept = (int) $limits['per_concept_max'];
+        $maxima = [
+            'title' => (int) $limits['title_max'],
+            'learner_title' => (int) $limits['learner_title_max'],
+            'teacher_tip' => (int) $limits['teacher_tip_max'],
+            'guardian_tip' => (int) $limits['guardian_tip_max'],
+        ];
+        $keys = [];
+        $counts = [];
+        $this->misconceptions = [];
+
+        foreach (array_values($misconceptions) as $n => $misconception) {
+            $path = "misconceptions.{$n}";
+            $key = (string) $misconception['key'];
+            $concept = (string) $misconception['concept'];
+
+            if (isset($keys[$key])) {
+                $this->fail("{$path}.key", self::message('distinct', 'misconception_key'));
+            }
+
+            $keys[$key] = true;
+
+            if (! isset($concepts[$concept])) {
+                $this->fail("{$path}.concept", __('curriculum.validation.unknown_concept'));
+            } elseif (($counts[$concept] = ($counts[$concept] ?? 0) + 1) > $perConcept) {
+                $this->fail("{$path}.concept", __('curriculum.validation.misconceptions_per_concept', ['max' => $perConcept]));
+            }
+
+            $entry = ['key' => $key, 'concept' => $concept, 'position' => $n + 1, 'path' => $path];
+
+            foreach ($maxima as $field => $max) {
+                $entry[$field] = self::text($misconception[$field] ?? []);
+
+                foreach (['bn', 'en'] as $locale) {
+                    if ($entry[$field][$locale] !== null && mb_strlen($entry[$field][$locale]) > $max) {
+                        $this->fail("{$path}.{$field}.{$locale}", self::message('max.string', $field, ['max' => (string) $max]));
+                    }
+                }
+            }
+
+            $this->misconceptions[] = $entry;
         }
     }
 

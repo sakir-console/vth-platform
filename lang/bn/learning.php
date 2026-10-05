@@ -23,6 +23,8 @@ return [
         'arrangement' => 'সাজানো কার্ড',
         'learning_concept_id' => 'ধারণা',
         'textbook_page' => 'বইয়ের পৃষ্ঠা',
+        // Phase 5 (P1, spec §7.4).
+        'learning_misconception_id' => 'অনুশীলনের বিষয়',
     ],
 
     'validation' => [
@@ -32,6 +34,8 @@ return [
         'block_not_in_variant' => 'এই অংশটি দেখানো ব্যাখ্যায় নেই।',
         'concept_not_in_class' => 'এই ধারণাটি তোমার শ্রেণির পাঠ্যক্রমে নেই।',
         'arrangement_invalid' => 'প্রতিটি কার্ড একবার করে ব্যবহার করো।',
+        // Phase 5 (P1, spec §5.5 step 4).
+        'misconception_not_in_class' => 'এই অনুশীলনটা তোমার শ্রেণির পাঠ্যক্রমে নেই।',
     ],
 
 ];

@@ -17,7 +17,7 @@ uses(RefreshDatabase::class);
 
 const P4_RUN_STATE_KEYS = [
     'id', 'kind', 'mode', 'status', 'outcome', 'closed_reason', 'class_subject_id', 'subject', 'content_id', 'title', 'lang',
-    'focus_concept', 'remediation_id', 'content_withdrawn', 'available_variants', 'current_variant', 'variants_seen', 'next_variant',
+    'focus_concept', 'focus_misconception', 'remediation_id', 'content_withdrawn', 'available_variants', 'current_variant', 'variants_seen', 'next_variant',
     'all_variants_seen', 'help', 'has_questions', 'read_wait_ms', 'rounds_used', 'max_rounds', 'round', 'result', 'review',
     'review_withheld', 'started_at', 'last_activity_at', 'ended_at',
 ];

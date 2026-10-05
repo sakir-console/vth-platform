@@ -7,14 +7,16 @@ import {
     isStaleLearnerWrite,
     LEARNING_ERROR_KEYS,
     learningErrorMessage,
+    practiceNotOfferedReason,
     relativeDay,
     starsFor,
 } from '@/utils/learning';
 
-const error = (status: number, code: string, message = '') => new ApiError(status, code, message);
+const error = (status: number, code: string, message = '', details: Record<string, unknown> = {}) =>
+    new ApiError(status, code, message, {}, undefined, details);
 
 describe('learning utilities', () => {
-    it('maps the nine learner codes of §8.4 to camelCase keys that exist in both languages', () => {
+    it('maps the learner codes of §8.4 and Phase 5 §9.5 to camelCase keys that exist in both languages', () => {
         expect([...LEARNING_ERROR_KEYS]).toEqual([
             ['learning_run.unavailable', 'runUnavailable'],
             ['learning_run.invalid_step', 'runInvalidStep'],
@@ -25,15 +27,58 @@ describe('learning utilities', () => {
             ['learning_remediation.not_needed', 'remediationNotNeeded'],
             ['learning_remediation.active_exists', 'remediationActiveExists'],
             ['learning_remediation.inactive', 'remediationInactive'],
+            ['assessment.not_open', 'assessmentNotOpen'],
+            ['assessment.attempt_closed', 'attemptClosed'],
+            ['assessment.item_answered', 'itemAnswered'],
+            ['assessment.item_unavailable', 'itemUnavailable'],
+            ['learning_practice.not_offered', 'practiceNotOffered'],
         ]);
 
         for (const locale of ['bn', 'en'] as const) {
             const { te } = createAppI18n(locale).global;
 
             for (const key of LEARNING_ERROR_KEYS.values()) {
-                expect(te(`learning.errors.${key}`, locale), `${locale} ${key}`).toBe(true);
+                // practiceNotOffered is a group: one calm text per reason.
+                const paths =
+                    key === 'practiceNotOffered'
+                        ? ['not_recurring', 'practised_today', 'daily_limit'].map((reason) => `${key}.${reason}`)
+                        : [key];
+
+                for (const path of paths) {
+                    expect(te(`learning.errors.${path}`, locale), `${locale} ${path}`).toBe(true);
+                }
             }
         }
+    });
+
+    it('words the child-facing check codes gently and a practice not offered by its reason, calmly', () => {
+        const { t } = createAppI18n('bn').global;
+        const notOffered = (details: Record<string, unknown> = {}) =>
+            error(409, 'learning_practice.not_offered', '', details);
+
+        expect(learningErrorMessage(error(409, 'assessment.item_answered'), t)).toBe(
+            'এই প্রশ্নের উত্তর তুমি আগেই দিয়েছ।',
+        );
+        expect(learningErrorMessage(error(409, 'assessment.not_open'), t)).toBe('এই যাচাইটি এখন খোলা নেই।');
+        expect(learningErrorMessage(notOffered({ reason: 'practised_today' }), t)).toBe(
+            'আজকের অনুশীলন হয়ে গেছে — কাল আবার দেখব',
+        );
+        expect(learningErrorMessage(notOffered({ reason: 'daily_limit' }), t)).toBe('আজ অনেক অনুশীলন হলো!');
+        // An unknown or missing reason reads as not_recurring.
+        expect(learningErrorMessage(notOffered({ reason: 'later' }), t)).toBe(
+            'এই অনুশীলনটা এখন খোলা নেই। পরে আবার দেখো।',
+        );
+        expect(learningErrorMessage(notOffered(), t)).toBe('এই অনুশীলনটা এখন খোলা নেই। পরে আবার দেখো।');
+        expect(practiceNotOfferedReason(error(409, 'learning.no_material'))).toBeNull();
+        expect(practiceNotOfferedReason(new Error('boom'))).toBeNull();
+    });
+
+    it('reloads a check that changed under the child, but not one that is simply not open', () => {
+        expect(isStaleLearnerWrite(error(409, 'assessment.item_answered'))).toBe(true);
+        expect(isStaleLearnerWrite(error(409, 'assessment.item_unavailable'))).toBe(true);
+        expect(isStaleLearnerWrite(error(409, 'assessment.attempt_closed'))).toBe(true);
+        expect(isStaleLearnerWrite(error(409, 'assessment.not_open'))).toBe(false);
+        expect(isStaleLearnerWrite(error(409, 'learning_practice.not_offered'))).toBe(false);
     });
 
     it('words a learner code gently and falls back to errorMessageOf for any other code', () => {

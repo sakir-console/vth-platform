@@ -2,6 +2,7 @@
 
 namespace App\Modules\Learning;
 
+use App\Modules\Learning\Console\TestingLearningHistory;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
@@ -30,6 +31,11 @@ final class LearningServiceProvider extends ServiceProvider
         ]);
         RateLimiter::for('learning-reads', fn (Request $request): Limit => Limit::perMinute((int) config('vth.learning.reads_per_minute'))
             ->by('learning-reads:'.$request->user()?->getAuthIdentifier()));
+
+        if ($this->app->runningInConsole()) {
+            // D-230: the guarded browser-test history command (refuses outside testing).
+            $this->commands([TestingLearningHistory::class]);
+        }
 
         if ($this->app->routesAreCached()) {
             return;

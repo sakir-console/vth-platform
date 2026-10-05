@@ -54,10 +54,11 @@ it('saves the five question types with server-issued lineages and answers them i
         ->and(array_unique(array_column($questions, 'learning_concept_id')))->toBe([$this->concept])
         ->and($questions[1]['number_answer'])->toBe(12)
         ->and($questions[0])->toHaveKeys(['id', 'lineage_id', 'position', 'type', 'learning_concept_id', 'number_answer', 'translations', 'options', 'items'])
-        ->and(array_keys($questions[0]))->toBe(['id', 'lineage_id', 'position', 'type', 'learning_concept_id', 'number_answer', 'translations', 'options', 'items'])
+        // Phase 5 (spec §8.4) adds `wrong_numbers` and the option's `learning_misconception_id`.
+        ->and(array_keys($questions[0]))->toBe(['id', 'lineage_id', 'position', 'type', 'learning_concept_id', 'number_answer', 'translations', 'options', 'items', 'wrong_numbers'])
         ->and($questions[0]['translations'])->toBe(['bn' => ['prompt' => '৩ × ৪ কত?', 'explanation' => 'চারটি করে তিন সারি হলে বারো।', 'hint' => null], 'en' => null])
         ->and($questions[0]['options'][0])->toMatchArray(['position' => 1, 'is_correct' => true, 'translations' => ['bn' => ['text' => '১২', 'feedback' => null], 'en' => null]])
-        ->and(array_keys($questions[0]['options'][0]))->toBe(['id', 'lineage_id', 'position', 'is_correct', 'translations'])
+        ->and(array_keys($questions[0]['options'][0]))->toBe(['id', 'lineage_id', 'position', 'is_correct', 'translations', 'learning_misconception_id'])
         ->and($questions[2]['items'][1])->toMatchArray(['position' => 2, 'translations' => ['bn' => ['text' => '৩ × ৩', 'match_text' => '৯', 'feedback' => 'তিনটি করে তিনবার।'], 'en' => null]])
         ->and(array_keys($questions[2]['items'][0]))->toBe(['id', 'lineage_id', 'position', 'translations'])
         ->and(array_column(array_column(array_column($questions[3]['items'], 'translations'), 'bn'), 'text'))->toBe(['৩', '৬', '৯'])

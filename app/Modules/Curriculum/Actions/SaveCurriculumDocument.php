@@ -7,6 +7,7 @@ use App\Modules\Curriculum\Models\CurriculumVersion;
 use App\Modules\Curriculum\Support\CurriculumDocument;
 use App\Modules\Curriculum\Support\CurriculumJournal;
 use App\Modules\Curriculum\Support\CurriculumLocks;
+use App\Modules\Curriculum\Support\CurriculumOutline;
 use App\Modules\Curriculum\Support\PrerequisiteGraph;
 use App\Modules\IdentityAccess\Access\PermissionKey;
 use App\Modules\IdentityAccess\Models\User;
@@ -17,6 +18,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
+use RuntimeException;
 
 /**
  * Saves the whole outline of a draft as one document (spec §5.4, D-131). The
@@ -25,6 +27,14 @@ use Illuminate\Validation\ValidationException;
  * with a server-issued lineage, missing rows are deleted. Everything runs
  * under the version row locked FOR UPDATE, in the exact order of §5.4, so
  * children are written only under their version's lock.
+ *
+ * Phase 5 (spec §5.1, §6.4, D-201): the draft's misconception catalogue
+ * (C2, C3) references its concepts, so it is read and deleted (texts
+ * first) before any concept, link or edge write, and re-inserted after
+ * them: the registry keys by INSERT IGNORE and a locking re-select (the
+ * learning_concepts path), then the catalogue rows and their texts. When
+ * the document has no `misconceptions` key, the previous rows whose
+ * concept the version still declares are re-inserted.
  */
 final class SaveCurriculumDocument
 {
@@ -52,6 +62,9 @@ final class SaveCurriculumDocument
                 throw new RefusedRequest(ApiErrorCode::CurriculumVersionPrerequisiteCycle, 422, ['cycle' => $cycle]);
             }
 
+            // 1b. The catalogue references the version's concepts (§5.1).
+            $previousMisconceptions = $this->detachMisconceptions($version);
+
             $now = now();
             $conceptIds = $this->registry($actor, $version, $document, $now);
 
@@ -63,6 +76,7 @@ final class SaveCurriculumDocument
             $this->deleteMissing($version, $ids);
             $this->saveConcepts($version, $document, $conceptIds, $now);
             $this->insertLinks($version, $document, $ids['topic_by_path'], $conceptIds, $now);
+            $this->attachMisconceptions($actor, $version, $document, $conceptIds, $previousMisconceptions, $now);
 
             // 11. Version fields and texts.
             $this->texts('curriculum_version_translations', 'curriculum_version_id', [$version->id => $document->textbookTitle], 'textbook_title', $now);
@@ -342,6 +356,154 @@ final class SaveCurriculumDocument
         foreach (array_chunk($edges, 500) as $chunk) {
             DB::table('curriculum_concept_prerequisites')->insert($chunk);
         }
+    }
+
+    /**
+     * 1b. Reads the draft's catalogue with its texts, then deletes the
+     * texts and the rows (they are never referenced: links, targets and
+     * runs reference published versions only).
+     *
+     * @return list<array{learning_misconception_id: string, learning_concept_id: string, texts: array<string, array<string, string|null>>}>
+     */
+    private function detachMisconceptions(CurriculumVersion $version): array
+    {
+        $rows = DB::table('curriculum_version_misconceptions')->where('curriculum_version_id', $version->id)->orderBy('position')->orderBy('id')->get();
+
+        if ($rows->isEmpty()) {
+            return [];
+        }
+
+        $ids = $rows->pluck('id')->all();
+        $texts = [];
+
+        foreach (DB::table('curriculum_misconception_translations')->whereIn('curriculum_version_misconception_id', $ids)->get() as $text) {
+            foreach (CurriculumOutline::MISCONCEPTION_TEXTS as $field) {
+                $texts[$text->curriculum_version_misconception_id][$field][$text->locale] = $text->{$field};
+            }
+        }
+
+        DB::table('curriculum_misconception_translations')->whereIn('curriculum_version_misconception_id', $ids)->delete();
+        DB::table('curriculum_version_misconceptions')->whereIn('id', $ids)->delete();
+
+        return $rows->map(function (object $row) use ($texts): array {
+            $entry = ['learning_misconception_id' => (string) $row->learning_misconception_id, 'learning_concept_id' => (string) $row->learning_concept_id, 'texts' => []];
+
+            foreach (CurriculumOutline::MISCONCEPTION_TEXTS as $field) {
+                $entry['texts'][$field] = ['bn' => $texts[$row->id][$field]['bn'] ?? null, 'en' => $texts[$row->id][$field]['en'] ?? null];
+            }
+
+            return $entry;
+        })->values()->all();
+    }
+
+    /**
+     * 12. The catalogue of the document (list order is the position), or,
+     * when the key is absent, the previous rows whose concept the version
+     * still declares. New keys enter the per-subject registry with INSERT
+     * IGNORE, then every key is re-read with a locking read.
+     *
+     * @param  array<string, string>  $conceptIds  learning_concept_id by concept key
+     * @param  list<array{learning_misconception_id: string, learning_concept_id: string, texts: array<string, array<string, string|null>>}>  $previous
+     */
+    private function attachMisconceptions(User $actor, CurriculumVersion $version, CurriculumDocument $document, array $conceptIds, array $previous, Carbon $now): void
+    {
+        $entries = [];
+
+        if ($document->misconceptions === null) {
+            $declared = array_flip(array_values($conceptIds));
+
+            foreach ($previous as $row) {
+                if (isset($declared[$row['learning_concept_id']])) {
+                    $entries[] = $row;
+                }
+            }
+        } elseif ($document->misconceptions !== []) {
+            $registry = $this->misconceptionRegistry($actor, $version, array_column($document->misconceptions, 'key'), $now);
+
+            foreach ($document->misconceptions as $misconception) {
+                $texts = [];
+
+                foreach (CurriculumOutline::MISCONCEPTION_TEXTS as $field) {
+                    $texts[$field] = $misconception[$field];
+                }
+
+                $entries[] = [
+                    'learning_misconception_id' => $registry[$misconception['key']],
+                    'learning_concept_id' => $conceptIds[$misconception['concept']],
+                    'texts' => $texts,
+                ];
+            }
+        }
+
+        $rows = [];
+        $translations = [];
+
+        foreach ($entries as $index => $entry) {
+            $id = self::ulid();
+            $rows[] = [
+                'id' => $id, 'curriculum_version_id' => $version->id, 'subject_id' => $version->subject_id,
+                'learning_misconception_id' => $entry['learning_misconception_id'], 'learning_concept_id' => $entry['learning_concept_id'],
+                'position' => $index + 1, 'created_at' => $now, 'updated_at' => $now,
+            ];
+
+            foreach (['bn', 'en'] as $locale) {
+                $values = [];
+
+                foreach (CurriculumOutline::MISCONCEPTION_TEXTS as $field) {
+                    $values[$field] = $entry['texts'][$field][$locale] ?? null;
+                }
+
+                if (array_filter($values, fn (?string $text): bool => $text !== null) !== []) {
+                    $translations[] = ['curriculum_version_misconception_id' => $id, 'locale' => $locale, ...$values, 'created_at' => $now, 'updated_at' => $now];
+                }
+            }
+        }
+
+        foreach (array_chunk($rows, 500) as $chunk) {
+            DB::table('curriculum_version_misconceptions')->insert($chunk);
+        }
+
+        foreach (array_chunk($translations, 500) as $chunk) {
+            DB::table('curriculum_misconception_translations')->insert($chunk);
+        }
+    }
+
+    /**
+     * Resolves misconception keys to their per-subject registry rows,
+     * creating missing keys in key order with INSERT IGNORE; a key another
+     * transaction committed meanwhile is found by the locking re-select,
+     * which fails loudly if a key is still missing.
+     *
+     * @param  list<string>  $keys
+     * @return array<string, string> learning_misconception_id by key
+     */
+    private function misconceptionRegistry(User $actor, CurriculumVersion $version, array $keys, Carbon $now): array
+    {
+        sort($keys, SORT_STRING);
+        $found = DB::table('learning_misconceptions')->where('subject_id', $version->subject_id)->whereIn('key', $keys)->pluck('id', 'key')->all();
+        $missing = array_values(array_diff($keys, array_keys($found)));
+
+        if ($missing === []) {
+            return $found;
+        }
+
+        foreach ($missing as $key) {
+            DB::table('learning_misconceptions')->insertOrIgnore([
+                'id' => self::ulid(), 'subject_id' => $version->subject_id, 'key' => $key, 'created_by_user_id' => $actor->id, 'created_at' => $now, 'updated_at' => $now,
+            ]);
+        }
+
+        // A locking read: a key committed after this transaction's snapshot
+        // is invisible to a plain read.
+        $resolved = DB::table('learning_misconceptions')->where('subject_id', $version->subject_id)->whereIn('key', $keys)->sharedLock()->pluck('id', 'key')->all();
+
+        foreach ($keys as $key) {
+            if (! isset($resolved[$key])) {
+                throw new RuntimeException("The misconception key {$key} could not be resolved.");
+            }
+        }
+
+        return $resolved;
     }
 
     /**

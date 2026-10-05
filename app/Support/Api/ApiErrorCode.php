@@ -115,6 +115,21 @@ enum ApiErrorCode: string
     case LearningRemediationNotNeeded = 'learning_remediation.not_needed';
     case LearningRemediationActiveExists = 'learning_remediation.active_exists';
     case LearningRemediationInactive = 'learning_remediation.inactive';
+    // Phase 5 (spec §7.5; HTTP status given where thrown): 409 invalid_transition (+ status),
+    // 409 not_open (+ phase, opens_on, closes_on), 409 attempt_closed (+ status), 409
+    // item_answered (+ item_id), 409 item_unavailable (+ item_id), 409 has_responses, 422
+    // open_limit (+ max), 422 incomplete (+ problems), 422 draft_limit (+ max), 409
+    // learning_practice.not_offered (+ reason).
+    case AssessmentInvalidTransition = 'assessment.invalid_transition';
+    case AssessmentNotOpen = 'assessment.not_open';
+    case AssessmentAttemptClosed = 'assessment.attempt_closed';
+    case AssessmentItemAnswered = 'assessment.item_answered';
+    case AssessmentItemUnavailable = 'assessment.item_unavailable';
+    case AssessmentHasResponses = 'assessment.has_responses';
+    case AssessmentOpenLimit = 'assessment.open_limit';
+    case AssessmentIncomplete = 'assessment.incomplete';
+    case AssessmentDraftLimit = 'assessment.draft_limit';
+    case LearningPracticeNotOffered = 'learning_practice.not_offered';
     case PlatformRoleTargetIneligible = 'platform_role.target_ineligible';
     case MethodNotAllowed = 'http.method_not_allowed';
     case RateLimited = 'http.rate_limited';

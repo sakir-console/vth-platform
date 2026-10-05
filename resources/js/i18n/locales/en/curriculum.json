@@ -185,6 +185,39 @@
             "conceptNone": "No separate lesson",
             "published": "Published: {variants}",
             "outdated": "based on an older version"
+        },
+        "misconceptions": {
+            "title": "Mistakes",
+            "lede": "The mistakes children keep making in this subject, each under one concept. Write a name for teachers, a name for the child, a teacher’s tip and a guardian’s tip.",
+            "limits": "At most {perConcept} per concept and {perVersion} per version.",
+            "empty": "No mistakes yet.",
+            "number": "Mistake {number}",
+            "legend": "{name} ({position}/{total})",
+            "key": "Key",
+            "keyHint": "Starts with a lower-case English letter, then letters, digits and _ (for example ksha_kta_mixup).",
+            "concept": "Concept",
+            "chooseConcept": "Choose a concept",
+            "unnamedConcept": "Unnamed concept",
+            "conceptHint": "Choose the concept the mistake belongs to.",
+            "tooManyForConcept": "A concept can have at most {max} mistakes.",
+            "fields": {
+                "title": "Name for teachers ({language})",
+                "learner_title": "Name for the child ({language})",
+                "teacher_tip": "Teacher’s tip ({language})",
+                "guardian_tip": "Guardian’s tip ({language})"
+            },
+            "viewFields": {
+                "title": "Name for teachers",
+                "learner_title": "Name for the child",
+                "teacher_tip": "Teacher’s tip",
+                "guardian_tip": "Guardian’s tip"
+            },
+            "counter": "{count} of {max} characters.",
+            "learnerHint": "Name for the child: the skill they will practise, never a label for the child.",
+            "add": "Add a mistake",
+            "added": "Mistake {position} added.",
+            "removed": "{name} removed.",
+            "addConceptsFirst": "Add concepts to the concept list first."
         }
     }
 }

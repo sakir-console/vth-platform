@@ -10,6 +10,7 @@
 require_once __DIR__.'/../../Helpers/Content.php';
 
 use App\Modules\Content\Enums\ContentAnchor;
+use App\Modules\Content\Enums\ContentKind;
 use App\Modules\Content\Enums\ContentVersionStatus;
 use App\Modules\Content\Support\CurriculumUsageReport;
 use App\Modules\Content\Support\LessonPlacement;
@@ -150,4 +151,44 @@ it('counts the lessons a candidate version would no longer place', function () {
 
     expect($report->lessonsLosingPlacement($v1, $dropsSecond))->toBe(2)
         ->and(collect(app()->tagged(ReportsCurriculumUsage::TAG))->map(fn ($reporter) => $reporter::class)->all())->toBe([CurriculumUsageReport::class]);
+});
+
+/*
+| Phase 5 (spec §5.2, D-203): the `kinds` parameter. The defaults place
+| lessons and refreshers only; each constant selects its kinds; the usage
+| report counts every kind.
+*/
+
+it('places each content kind only under the constants that name it', function () {
+    $v1 = $this->outline['version'];
+    $byKind = [];
+
+    foreach (ContentKind::cases() as $index => $kind) {
+        $content = contentFor($this->curriculum, $this->author, ContentAnchor::Topic, $kind);
+        contentVersionFor($content, $v1, $this->author, $this->outline['topics'][$index % 2], ['status' => ContentVersionStatus::Published], $this->reviewer);
+        $concept = contentFor($this->curriculum, $this->author, ContentAnchor::Concept, $kind);
+        contentConceptFor(contentVersionFor($concept, $v1, $this->author, null, ['status' => ContentVersionStatus::Published], $this->reviewer), $this->outline['concepts']['first']);
+        $byKind[$kind->value] = [$content->id, $concept->id];
+    }
+
+    $placed = fn (array $kinds): array => $this->placement->placedContentIds($this->curriculum->id, $v1->id, $kinds);
+    $of = fn (string ...$kinds): array => collect($kinds)->flatMap(fn (string $kind): array => $byKind[$kind])->sort()->values()->all();
+
+    expect($this->placement->placedContentIds($this->curriculum->id, $v1->id))->toBe($of('lesson', 'refresher'))
+        ->and($placed(LessonPlacement::LESSON_KINDS))->toBe($of('lesson', 'refresher'))
+        ->and($placed(LessonPlacement::RUN_KINDS))->toBe($of('lesson', 'refresher', 'practice'))
+        ->and($placed(LessonPlacement::PRACTICE_KINDS))->toBe($of('practice'))
+        ->and($placed(LessonPlacement::BANK_KINDS))->toBe($of('question_set'))
+        ->and($placed(LessonPlacement::ALL_KINDS))->toBe($of('lesson', 'refresher', 'practice', 'question_set'))
+        ->and($this->placement->topicPlacements($this->curriculum->id, $v1->id)->pluck('content_id')->sort()->values()->all())->toBe(collect([$byKind['lesson'][0], $byKind['refresher'][0]])->sort()->values()->all())
+        ->and($this->placement->conceptPlacements($this->curriculum->id, $v1->id, null, LessonPlacement::BANK_KINDS)->pluck('content_id')->all())->toBe([$byKind['question_set'][1]])
+        ->and($this->placement->placedVersionId($this->curriculum->id, $v1->id, $byKind['question_set'][0]))->toBeNull()
+        ->and($this->placement->placedVersionId($this->curriculum->id, $v1->id, $byKind['question_set'][0], LessonPlacement::BANK_KINDS))->not->toBeNull()
+        ->and($this->placement->placedVersionId($this->curriculum->id, $v1->id, $byKind['practice'][1], LessonPlacement::RUN_KINDS))->not->toBeNull();
+
+    // The usage report counts every kind a candidate version would drop.
+    $dropsAll = curriculumVersionFor($this->curriculum, $this->author);
+    copyOutline($v1, $dropsAll, array_map(fn ($topic) => $topic->lineage_id, $this->outline['topics']), [$this->outline['concepts']['first']->id]);
+
+    expect(app(CurriculumUsageReport::class)->lessonsLosingPlacement($v1, $dropsAll))->toBe(8);
 });

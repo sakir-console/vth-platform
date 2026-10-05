@@ -407,6 +407,41 @@ if (! function_exists('curriculumAuthor')) {
     }
 
     /**
+     * A MisconceptionInput (Phase 5, spec §5.1): complete Bangla texts
+     * (title, learner title, teacher tip, guardian tip), no English.
+     *
+     * @param  array<string, mixed>  $overrides
+     * @return array<string, mixed>
+     */
+    function misconceptionInput(string $key, string $concept, array $overrides = []): array
+    {
+        return [
+            'key' => $key,
+            'concept' => $concept,
+            'title' => ['bn' => 'পরীক্ষামূলক ভুল '.$key, 'en' => null],
+            'learner_title' => ['bn' => 'পরীক্ষামূলক অনুশীলন '.$key, 'en' => null],
+            'teacher_tip' => ['bn' => 'পরীক্ষামূলক শিক্ষক পরামর্শ', 'en' => null],
+            'guardian_tip' => ['bn' => 'পরীক্ষামূলক বাড়ির কাজ', 'en' => null],
+            ...$overrides,
+        ];
+    }
+
+    /**
+     * The MisconceptionInput list that re-saves a detail's catalogue
+     * unchanged.
+     *
+     * @param  array<string, mixed>  $detail  a CurriculumVersionDetail
+     * @return list<array<string, mixed>>
+     */
+    function misconceptionsFrom(array $detail): array
+    {
+        return array_map(fn (array $misconception): array => [
+            'key' => $misconception['key'], 'concept' => $misconception['concept'], 'title' => $misconception['title'],
+            'learner_title' => $misconception['learner_title'], 'teacher_tip' => $misconception['teacher_tip'], 'guardian_tip' => $misconception['guardian_tip'],
+        ], $detail['misconceptions']);
+    }
+
+    /**
      * Creates the Class 3 Mathematics curriculum (if missing) and a new
      * draft through the API, as the given author.
      *

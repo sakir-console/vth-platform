@@ -4,6 +4,7 @@ namespace App\Modules\Content\Actions;
 
 use App\Modules\Content\Blocks\BlockSchema;
 use App\Modules\Content\Checks\CheckQuestionWriter;
+use App\Modules\Content\Checks\MisconceptionLinks;
 use App\Modules\Content\Enums\ContentAnchor;
 use App\Modules\Content\Enums\ContentVersionStatus;
 use App\Modules\Content\Enums\MediaKind;
@@ -42,6 +43,13 @@ use Illuminate\Validation\ValidationException;
  * is present. Slide visuals and narration are media references like block
  * media; a referenced Lottie must still pass the current validator
  * (StoredLottieCheck, resolved lazily and only when one is referenced).
+ *
+ * Phase 5 (spec §5.2, D-202, D-203): every misconception the document
+ * names must be declared in the current curriculum version (the pin this
+ * save sets), and a practice target must equal the target of every
+ * published, superseded or withdrawn version of the content. The draft's
+ * links and target are detached in step 1b and re-attached in steps 8c′
+ * and 8c″ (MisconceptionLinks) against the new pin.
  */
 final class SaveContentDocument
 {
@@ -53,6 +61,7 @@ final class SaveContentDocument
         private readonly ContentJournal $journal,
         private readonly CheckQuestionWriter $checks,
         private readonly SlideWriter $slides,
+        private readonly MisconceptionLinks $links,
     ) {}
 
     public function handle(User $actor, string $versionId, int $expectedVersion, ContentDocument $document): ContentVersion
@@ -72,6 +81,10 @@ final class SaveContentDocument
 
             // 1a. Question to concept links reference the concepts deleted below.
             $detached = $this->checks->detachConcepts($version);
+
+            // 1b. Misconception links and the practice target reference the
+            // options, the concepts and the pin rewritten below (Phase 5).
+            $detachedLinks = $this->links->detach($version);
 
             // Re-pin to the current curriculum version (§5.9).
             $topic = null;
@@ -109,8 +122,13 @@ final class SaveContentDocument
             $this->applyBlocks($version, $document, $existing, $now);
 
             // 8b–8d. Check questions, their concept links and pre-made slides.
-            $conceptByQuestion = $document->checkQuestions === null ? $detached : $this->checks->apply($version, $document->checkQuestions, $now);
-            $this->checks->attachConcepts($version, $conceptByQuestion, $concepts, $now);
+            $applied = $document->checkQuestions === null ? null : $this->checks->apply($version, $document->checkQuestions, $now);
+            $this->checks->attachConcepts($version, $applied === null ? $detached : $applied['concepts'], $concepts, $now);
+
+            // 8c′ and 8c″. Misconception links and the practice target, against the new pin (Phase 5).
+            $this->links->attach($version, $applied === null ? $detachedLinks['links'] : MisconceptionLinks::fromDocument((array) $document->checkQuestions, $applied), $now);
+            $this->links->attachTarget($version, $document->practiceTargetPresent ? $document->practiceTarget : $detachedLinks['target'], $now);
+
             $this->slides->apply($version, $document->slides, $now);
 
             // 9. Version texts; version + 1.
@@ -164,6 +182,7 @@ final class SaveContentDocument
 
         $this->validateQuestions($version, $document, $errors);
         $this->validateSlides($version, $document, $errors);
+        $this->validateMisconceptions($version, $document, $currentId, $errors);
 
         $pins = [$version->curriculum_version_id, $currentId];
         $topic = null;
@@ -240,6 +259,50 @@ final class SaveContentDocument
                         $errors[$child['path'].'.id'][] = BlockSchema::message('exists', 'id');
                     }
                 }
+            }
+        }
+    }
+
+    /**
+     * Phase 5 (spec §5.2): every misconception a link or the practice target
+     * names must be declared in the current curriculum version, which this
+     * save pins; a practice target equals the target of every published,
+     * superseded or withdrawn version of the same content.
+     *
+     * @param  array<string, list<string>>  $errors
+     */
+    private function validateMisconceptions(ContentVersion $version, ContentDocument $document, string $currentId, array &$errors): void
+    {
+        $references = $document->misconceptionReferences();
+
+        if ($references !== []) {
+            $declared = array_flip(MisconceptionLinks::catalogue($currentId));
+
+            foreach ($references as $reference) {
+                if (! isset($declared[$reference['id']])) {
+                    $errors[$reference['path']][] = (string) __('content.validation.misconception_unknown');
+                }
+            }
+        }
+
+        if (! $document->practiceTargetPresent) {
+            return;
+        }
+
+        $fixed = DB::table('content_practice_targets as t')
+            ->join('content_versions as v', 'v.id', '=', 't.content_version_id')
+            ->where('v.content_id', $version->content_id)
+            ->whereIn('v.status', [ContentVersionStatus::Published->value, ContentVersionStatus::Superseded->value, ContentVersionStatus::Withdrawn->value])
+            ->distinct()
+            ->pluck('t.learning_misconception_id')
+            ->map(fn (mixed $id): string => (string) $id)
+            ->all();
+
+        foreach ($fixed as $target) {
+            if ($target !== $document->practiceTarget) {
+                $errors['practice_target'][] = (string) __('content.validation.practice_target_fixed');
+
+                return;
             }
         }
     }

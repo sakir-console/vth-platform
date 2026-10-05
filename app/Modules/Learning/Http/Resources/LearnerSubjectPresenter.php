@@ -8,6 +8,7 @@ use App\Modules\Content\Http\Resources\LibraryPresenter;
 use App\Modules\Content\Support\LessonPlacement;
 use App\Modules\Learning\Support\LearnerClock;
 use App\Modules\Learning\Support\LessonProgress;
+use App\Modules\Learning\Support\PracticeOffers;
 use App\Modules\Learning\Support\SubjectOverview;
 use Illuminate\Support\Facades\DB;
 
@@ -16,7 +17,9 @@ use Illuminate\Support\Facades\DB;
  * class subject (unchanged LibraryPresenter shapes, optionally narrowed to a
  * textbook page), the student's status of every placed content, the concept
  * states over the current version, the refreshers due, the subject's active
- * walk when it is in scope and not stale, and the foundation offers.
+ * walk when it is in scope and not stale, the foundation offers and (Phase 5)
+ * the mistakes that keep coming back or are fading, with their practice
+ * offers.
  */
 final class LearnerSubjectPresenter
 {
@@ -24,6 +27,7 @@ final class LearnerSubjectPresenter
         private readonly SubjectOverview $overview,
         private readonly LessonProgress $progress,
         private readonly LessonPlacement $placement,
+        private readonly PracticeOffers $practice,
     ) {}
 
     /**
@@ -60,6 +64,7 @@ final class LearnerSubjectPresenter
             'refreshers_due' => $overview['due'],
             'remediation' => $overview['walk'],
             'foundation_offers' => array_slice($overview['offers'], 0, (int) config('vth.learning.foundation_offers_shown')),
+            'mistakes' => $this->practice->mistakes($studentId, $current, $classSubject, $now, $locale),
         ];
     }
 }

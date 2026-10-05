@@ -1,7 +1,8 @@
 <script setup lang="ts">
 /**
  * One subject of the student's class (L2): the textbook page search kept in
- * the address, the subject's refreshers and walk or offers, and the
+ * the address, the subject's refreshers and walk or offers, the mistakes that
+ * keep coming back with their practice (Phase 5), and the
  * curriculum tree whose lessons open the lesson launcher, each with the
  * child's own status.
  */
@@ -14,6 +15,7 @@ import { type RouteLocationRaw, RouterLink, useRoute, useRouter } from 'vue-rout
 
 import DueRefresherList from '@/components/learning/DueRefresherList.vue';
 import FoundationOfferCard from '@/components/learning/FoundationOfferCard.vue';
+import MistakeList from '@/components/learning/MistakeList.vue';
 import WalkCard from '@/components/learning/WalkCard.vue';
 import CurriculumTree from '@/components/library/CurriculumTree.vue';
 import PageSearch from '@/components/library/PageSearch.vue';
@@ -127,6 +129,8 @@ onMounted(run);
                         :concept="offer.concept"
                     />
                 </template>
+
+                <MistakeList :mistakes="data.mistakes" :institute-id="instituteId" />
 
                 <PanelAlert v-if="data.curriculum === null" tone="info" :message="t('learning.subject.noCurriculum')" />
                 <template v-else>

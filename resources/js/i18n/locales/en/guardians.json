@@ -346,6 +346,31 @@
             },
             "noPhone": "No mobile number",
             "privacy": "Mobile numbers are partly hidden. Pending and revoked links are not shown here."
+        },
+        "weekly": {
+            "title": "This week’s learning",
+            "weekTabs": "Which week to show",
+            "thisWeek": "This week",
+            "weekRange": "{start} – {end}",
+            "dayStudied": "Studied",
+            "dayNotStudied": "Did not study",
+            "dayRest": "Day off",
+            "dayFuture": "Still to come",
+            "active": "Days {name} studied this week: {days}.",
+            "quiet": "No studying this week. Sit together for 5 minutes today.",
+            "lessons": "Lessons finished: {count}.",
+            "practice": "Short practice sessions: {count}.",
+            "assessments": "Class checks taken: {count}.",
+            "doingWell": "Doing well: {list}.",
+            "needsHelp": "Needs a little help: {list}.",
+            "returning": "A mistake keeps coming back: {title}.",
+            "tip": "Something to do at home: {tip}",
+            "improving": "Was hard before, now going right: {list}.",
+            "staffNotice": "Your child's teacher can see how the class is learning; every view is recorded.",
+            "paused": "The school has paused learning for now.",
+            "pausedAssessments": "The school has paused class checks for now.",
+            "unavailable": "Your child no longer studies at this school, so this week’s news isn’t shown.",
+            "childFallback": "Your child"
         }
     }
 }

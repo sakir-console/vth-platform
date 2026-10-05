@@ -3,12 +3,14 @@
  * Starts a lesson: the class and subject (always chosen as a pair, never by
  * subject alone), the kind, where it belongs in the current published
  * curriculum version and its title. The new draft opens in the editor.
+ * Phase 5 adds practice sets and question sets; the misconception catalogue
+ * links here with the kind and the curriculum already chosen.
  */
 import '@css/panel/authoring.css';
 
-import { computed, onMounted, reactive, ref, shallowRef, watch } from 'vue';
+import { computed, nextTick, onMounted, reactive, ref, shallowRef, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { RouterLink, useRouter } from 'vue-router';
+import { RouterLink, useRoute, useRouter } from 'vue-router';
 
 import type { ContentAnchor, ContentKind } from '@/api/contentTypes';
 import type { CurriculumOffering, CurriculumVersionDetail } from '@/api/curriculum';
@@ -26,10 +28,11 @@ import { fieldErrorsOf, loadFailureMessage } from '@/utils/apiErrors';
 import { localizedName } from '@/utils/institutes';
 import { studioErrorMessage } from '@/utils/studio';
 
-const KINDS: readonly ContentKind[] = ['lesson', 'refresher'];
+const KINDS: readonly ContentKind[] = ['lesson', 'refresher', 'practice', 'question_set'];
 const ANCHORS: readonly ContentAnchor[] = ['topic', 'concept'];
 
 const { t, locale } = useI18n();
+const route = useRoute();
 const router = useRouter();
 const contentApi = useContentApi();
 const curriculumApi = useCurriculumApi();
@@ -40,7 +43,7 @@ const { data: offerings, loading, error, run } = useLoader((signal) => curriculu
 const form = reactive({
     level: '',
     subject: '',
-    kind: 'lesson' as ContentKind,
+    kind: (KINDS.find((kind) => kind === route.query.kind) ?? 'lesson') as ContentKind,
     anchor: 'topic' as ContentAnchor,
     topic: '',
     exercise: '',
@@ -161,7 +164,24 @@ async function submit(): Promise<void> {
     }
 }
 
-onMounted(run);
+/** A link from the misconception catalogue names the curriculum: its class and subject are chosen for the author. */
+async function preselect(): Promise<void> {
+    const wanted = typeof route.query.curriculum === 'string' ? route.query.curriculum : '';
+    const match = (offerings.value ?? []).find((entry) => wanted !== '' && entry.curriculum?.id === wanted);
+
+    if (match === undefined) {
+        return;
+    }
+
+    form.level = match.level.id;
+    await nextTick();
+    form.subject = match.subject.id;
+}
+
+onMounted(async () => {
+    await run();
+    await preselect();
+});
 </script>
 
 <template>

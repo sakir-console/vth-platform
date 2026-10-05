@@ -34,24 +34,27 @@ it('keeps the database catalog equal to the code catalog', function () {
         }
     }
 
-    expect(DB::table('permissions')->count())->toBe(49)
-        ->and(RoleKey::Instructor->baseline())->toBe([PermissionKey::InstituteInstructorWorkspaceView, PermissionKey::InstituteAssignedClassesView, PermissionKey::InstituteAssignedContentView])
-        ->and(RoleKey::Student->baseline())->toBe([PermissionKey::InstituteStudentWorkspaceView, PermissionKey::InstituteLearningUse])
-        ->and(RoleKey::Student->ceiling())->toBe([PermissionKey::InstituteStudentWorkspaceView, PermissionKey::InstituteLearningUse])
+    expect(DB::table('permissions')->count())->toBe(54)
+        ->and(RoleKey::Instructor->baseline())->toBe([
+            PermissionKey::InstituteInstructorWorkspaceView, PermissionKey::InstituteAssignedClassesView, PermissionKey::InstituteAssignedContentView,
+            PermissionKey::InstituteClassInsightsView, PermissionKey::InstituteAssessmentsManage,
+        ])
+        ->and(RoleKey::Student->baseline())->toBe([PermissionKey::InstituteStudentWorkspaceView, PermissionKey::InstituteLearningUse, PermissionKey::InstituteAssessmentsTake])
+        ->and(RoleKey::Student->ceiling())->toBe([PermissionKey::InstituteStudentWorkspaceView, PermissionKey::InstituteLearningUse, PermissionKey::InstituteAssessmentsTake])
         ->and(RoleKey::Student->delegable())->toBe([])
         ->and(RoleKey::Guardian->scope()->value)->toBe('account')
         ->and(RoleKey::Guardian->baseline())->toBe([PermissionKey::GuardianWorkspaceView, PermissionKey::GuardianChildrenView]);
 });
 
 it('is idempotent when the catalog migrations run again', function () {
-    foreach (['2026_09_16_100006_insert_v1_access_catalog.php', '2026_09_17_100003_insert_instructor_access_catalog.php', '2026_09_18_100005_insert_student_guardian_access_catalog.php', '2026_09_19_100003_insert_feature_delegation_catalog.php', '2026_09_20_100013_insert_academic_catalog.php', '2026_09_27_100024_insert_curriculum_content_access_catalog.php', '2026_09_29_100020_insert_learning_access_catalog.php'] as $file) {
+    foreach (['2026_09_16_100006_insert_v1_access_catalog.php', '2026_09_17_100003_insert_instructor_access_catalog.php', '2026_09_18_100005_insert_student_guardian_access_catalog.php', '2026_09_19_100003_insert_feature_delegation_catalog.php', '2026_09_20_100013_insert_academic_catalog.php', '2026_09_27_100024_insert_curriculum_content_access_catalog.php', '2026_09_29_100020_insert_learning_access_catalog.php', '2026_10_01_100018_insert_phase5_access_catalog.php'] as $file) {
         $migration = require database_path('migrations/'.$file);
         $migration->up();
     }
 
     expect(DB::table('roles')->count())->toBe(7)
-        ->and(DB::table('permissions')->count())->toBe(49)
-        ->and(DB::table('role_permissions')->count())->toBe(53)
+        ->and(DB::table('permissions')->count())->toBe(54)
+        ->and(DB::table('role_permissions')->count())->toBe(58)
         ->and(DB::table('academic_levels')->count())->toBe(1)
         ->and(DB::table('subjects')->count())->toBe(3)
         ->and(DB::table('academic_level_subjects')->count())->toBe(3);
@@ -121,17 +124,68 @@ it('accepts the Phase 4 question and slide counts in audit records', function ()
         ->and(AuditLog::query()->count())->toBe(1);
 });
 
-it('splits the Phase 4 catalog into 16 platform, 31 institute and 2 account permissions and 53 links', function () {
+it('splits the Phase 5 catalog into 16 platform, 36 institute and 2 account permissions and 58 links', function () {
+    $links = DB::table('role_permissions as rp')->join('roles as r', 'r.id', '=', 'rp.role_id')
+        ->selectRaw('r.key as role, count(*) as links')->groupBy('r.key')->orderBy('r.key')->pluck('links', 'role')->map(fn ($count) => (int) $count)->all();
+
     expect(DB::table('permissions')->where('scope', 'platform')->count())->toBe(16)
-        ->and(DB::table('permissions')->where('scope', 'institute')->count())->toBe(31)
+        ->and(DB::table('permissions')->where('scope', 'institute')->count())->toBe(36)
         ->and(DB::table('permissions')->where('scope', 'account')->count())->toBe(2)
-        ->and(DB::table('role_permissions')->count())->toBe(53)
+        ->and(DB::table('role_permissions')->count())->toBe(58)
+        ->and($links)->toBe(['content_author' => 4, 'content_reviewer' => 4, 'global_admin' => 12, 'guardian' => 2, 'institute_admin' => 28, 'instructor' => 5, 'student' => 3])
         ->and(RoleKey::ContentAuthor->ceiling())->toBe(RoleKey::ContentAuthor->baseline())
         ->and(RoleKey::ContentReviewer->ceiling())->toBe(RoleKey::ContentReviewer->baseline())
         ->and(RoleKey::ContentAuthor->delegable())->toBe([])
         ->and(RoleKey::ContentReviewer->delegable())->toBe([])
         ->and(count(RoleKey::GlobalAdmin->baseline()))->toBe(12)
-        ->and(count(RoleKey::InstituteAdmin->baseline()))->toBe(26);
+        ->and(count(RoleKey::InstituteAdmin->baseline()))->toBe(28)
+        ->and(RoleKey::Instructor->delegable())->toBe([
+            PermissionKey::InstituteProfileView, PermissionKey::InstituteInstructorApplicationsView, PermissionKey::InstituteInstructorApplicationsRequestInformation,
+        ])
+        ->and(RoleKey::InstituteAdmin->delegable())->toBe([])
+        ->and(RoleKey::InstituteAdmin->ceiling())->toBe(RoleKey::InstituteAdmin->baseline());
+});
+
+it('adds the five Phase 5 permissions to exactly their roles (baseline = ceiling, never delegable)', function () {
+    $phase5 = [
+        PermissionKey::InstituteClassInsightsView->value => ['instructor'],
+        PermissionKey::InstituteLearningOverviewView->value => ['institute_admin'],
+        PermissionKey::InstituteAssessmentsManage->value => ['instructor'],
+        PermissionKey::InstituteAssessmentsOversee->value => ['institute_admin'],
+        PermissionKey::InstituteAssessmentsTake->value => ['student'],
+    ];
+
+    foreach ($phase5 as $key => $roles) {
+        $permission = PermissionKey::from($key);
+        $stored = DB::table('role_permissions as rp')->join('roles as r', 'r.id', '=', 'rp.role_id')->join('permissions as p', 'p.id', '=', 'rp.permission_id')
+            ->where('p.key', $key)->orderBy('r.key')->pluck('r.key')->all();
+        $holders = array_values(array_map(fn (RoleKey $role) => $role->value, array_filter(RoleKey::cases(), fn (RoleKey $role) => in_array($permission, $role->baseline(), true))));
+        $ceilings = array_values(array_map(fn (RoleKey $role) => $role->value, array_filter(RoleKey::cases(), fn (RoleKey $role) => in_array($permission, $role->ceiling(), true))));
+        $delegable = array_filter(RoleKey::cases(), fn (RoleKey $role) => in_array($permission, $role->delegable(), true));
+
+        expect($stored)->toBe($roles, $key)
+            ->and($holders)->toBe($roles, $key)
+            ->and($ceilings)->toBe($roles, $key)
+            ->and($delegable)->toBe([], $key)
+            ->and(DB::table('permissions')->where('key', $key)->value('scope'))->toBe('institute');
+    }
+});
+
+it('accepts the ten Phase 5 audit identifiers and counts and still refuses titles and notes', function () {
+    $properties = [
+        'assessment_id' => 'x', 'delivery' => 'paper', 'enrollment_ids' => ['a', 'b'], 'from_version' => 0, 'item_count' => 5,
+        'mark_count' => 5, 'misconception_count' => 2, 'sheet_status' => 'entered', 'student_count' => 12, 'to_version' => 1,
+    ];
+
+    $log = app(AuditRecorder::class)->record('test.event', null, 'assessment', null, $properties);
+    $stored = $log->refresh()->properties;
+    ksort($stored);
+
+    expect($stored)->toBe($properties)
+        ->and(fn () => app(AuditRecorder::class)->record('test.event', null, 'assessment', null, ['title' => 'x']))->toThrow(InvalidArgumentException::class)
+        ->and(fn () => app(AuditRecorder::class)->record('test.event', null, 'assessment', null, ['note' => 'x']))->toThrow(InvalidArgumentException::class)
+        ->and(fn () => app(AuditRecorder::class)->record('test.event', null, 'assessment', null, ['score' => 3]))->toThrow(InvalidArgumentException::class)
+        ->and(AuditLog::query()->count())->toBe(1);
 });
 
 it('keeps credentials, contact details, notes and filenames out of audit records', function () {

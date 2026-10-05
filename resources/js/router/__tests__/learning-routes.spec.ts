@@ -8,7 +8,13 @@ import type { Me } from '@/api/auth';
 import { setAuthApi, useAuthStore } from '@/stores/auth';
 import { fakeAuthApi, makeMe } from '@/test-utils/auth';
 import { INSTITUTE_ID } from '@/test-utils/institutes';
-import { LEARNING_CLASS_SUBJECT_ID, LEARNING_CONTENT_ID, REMEDIATION_ID, RUN_ID } from '@/test-utils/learning';
+import {
+    LEARNING_CLASS_SUBJECT_ID,
+    LEARNING_CONTENT_ID,
+    MISCONCEPTION_ID,
+    REMEDIATION_ID,
+    RUN_ID,
+} from '@/test-utils/learning';
 import { mountWithApp } from '@/test-utils/mount';
 
 import { createAppRouter } from '..';
@@ -17,12 +23,13 @@ import { installAuthGuards } from '../guards';
 const MEMBERSHIP = '01JABCDEFGHJKMNPQRSTVWXYZ3';
 const base = `/student/${INSTITUTE_ID}/learn`;
 
-/** The seven learner pages of §10.1 with an example address each. */
+/** The seven learner pages of §10.1 and the Phase 5 practice launcher (§9.1), with an example address each. */
 const PAGES: [name: string, path: string][] = [
     ['student-learn', base],
     ['student-learn-progress', `${base}/progress`],
     ['student-learn-subject', `${base}/subjects/${LEARNING_CLASS_SUBJECT_ID}`],
     ['student-learn-lesson', `${base}/subjects/${LEARNING_CLASS_SUBJECT_ID}/lessons/${LEARNING_CONTENT_ID}`],
+    ['student-learn-practice', `${base}/subjects/${LEARNING_CLASS_SUBJECT_ID}/practice/${MISCONCEPTION_ID}`],
     ['student-learn-run', `${base}/runs/${RUN_ID}`],
     ['student-learn-remediation', `${base}/remediations/${REMEDIATION_ID}`],
     ['student-learn-rewards', `${base}/rewards`],
@@ -67,7 +74,7 @@ describe('learner routes (navigation only)', () => {
         vi.stubGlobal('scrollTo', vi.fn());
     });
 
-    it('declares the seven learner pages with the learner meta of §10.1', () => {
+    it('declares the learner pages, the practice launcher included, with the learner meta of §10.1', () => {
         const router = createAppRouter(createMemoryHistory());
 
         for (const [name, path] of PAGES) {
@@ -99,6 +106,9 @@ describe('learner routes (navigation only)', () => {
         expect(router.resolve(`${base}/remediations/123`).name).toBe('not-found');
         expect(router.resolve(`${base}/subjects/${LEARNING_CLASS_SUBJECT_ID}/lessons/x`).name).toBe('not-found');
         expect(router.resolve('/student/not-a-ulid/learn').name).toBe('not-found');
+        expect(router.resolve(`${base}/subjects/${LEARNING_CLASS_SUBJECT_ID}/practice/not-a-ulid`).name).toBe(
+            'not-found',
+        );
     });
 
     it('sends guests to the main sign-in', async () => {

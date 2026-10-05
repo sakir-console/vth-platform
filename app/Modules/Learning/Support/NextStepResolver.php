@@ -20,6 +20,10 @@ use Illuminate\Support\Facades\DB;
  *   `back_to_subject`;
  * - a concept of the run's questions meets the foundation offer
  *   conditions: `foundation_offer` (the first by version position);
+ * - (Phase 5) a run that is neither a practice nor a walk run hit a
+ *   misconception that is now `recurring`, with practice material and
+ *   available today: `practice_offer`; after a practice run only its focus
+ *   concept's due date counts below;
  * - a lesson run passed or read: `next_lesson`, the first content of kind
  *   `lesson` after the run's own content in the library order (first
  *   occurrence of each content, no wrap-around) that is not passed, or
@@ -38,6 +42,7 @@ final class NextStepResolver
         private readonly FoundationOffers $offers,
         private readonly LessonProgress $progress,
         private readonly LessonPlacement $placement,
+        private readonly ConceptMaterial $material,
     ) {}
 
     /**
@@ -76,6 +81,16 @@ final class NextStepResolver
             }
         }
 
+        if ($run->kind->value === 'practice') {
+            $concepts = $run->focus_learning_concept_id === null ? $concepts : [$run->focus_learning_concept_id];
+        } elseif ($curriculum !== null && $versionConcepts !== null) {
+            $practice = $this->practiceOffer($run, $curriculum->id, $versionConcepts, $instant, $locale);
+
+            if ($practice !== null) {
+                return $practice;
+            }
+        }
+
         if ($run->kind->value === 'lesson' && in_array($run->outcome?->value, ['passed', 'read'], true)) {
             return $classSubject === null || $curriculum === null || $version === null
                 ? $back
@@ -93,6 +108,53 @@ final class NextStepResolver
         }
 
         return $earliest === null ? $back : ['type' => 'refresher_tomorrow', 'class_subject_id' => $run->class_subject_id, 'due_on' => $earliest];
+    }
+
+    /**
+     * `practice_offer` (Phase 5, spec §5.5 Next step): the misconceptions this
+     * run hit, in catalogue order; the first that is now `recurring`, has
+     * practice material under V and is available today (the start's steps 6
+     * and 7).
+     *
+     * @return array<string, mixed>|null
+     */
+    private function practiceOffer(LearningRun $run, string $curriculumId, VersionConcepts $concepts, CarbonImmutable $instant, string $locale): ?array
+    {
+        $hit = DB::table('learning_misconception_observations')->where('learning_run_id', $run->id)->where('outcome', 'hit')
+            ->distinct()->pluck('learning_misconception_id')
+            ->map(fn (mixed $id): string => (string) $id)
+            ->filter(fn (string $id): bool => $concepts->hasMisconception($id))
+            ->sortBy(fn (string $id): array => [$concepts->misconceptionPosition($id), $id])
+            ->values()->all();
+
+        if ($hit === []) {
+            return null;
+        }
+
+        $today = LearnerClock::dateOf($instant, (string) config('vth.learning.timezone'));
+        $states = PracticeOffers::states($run->student_user_id, $hit, $today);
+        $started = DB::table('learning_runs')->where('student_user_id', $run->student_user_id)->where('kind', 'practice')->where('started_on', $today)
+            ->pluck('focus_misconception_id')->map(fn (mixed $id): string => (string) $id)->all();
+
+        if (count($started) >= (int) config('vth.practice.per_day')) {
+            return null;
+        }
+
+        foreach ($hit as $misconceptionId) {
+            if (($states[$misconceptionId]['state'] ?? null) !== 'recurring'
+                || count(array_keys($started, $misconceptionId, true)) >= (int) config('vth.practice.per_misconception_per_day')
+                || $this->material->practice($curriculumId, $concepts->versionId, $misconceptionId) === null) {
+                continue;
+            }
+
+            return [
+                'type' => 'practice_offer',
+                'class_subject_id' => $run->class_subject_id,
+                'misconception' => $concepts->learnerMisconception($misconceptionId, $locale),
+            ];
+        }
+
+        return null;
     }
 
     /**

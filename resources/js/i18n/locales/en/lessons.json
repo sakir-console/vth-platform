@@ -9,7 +9,9 @@
         },
         "kinds": {
             "lesson": "Lesson",
-            "refresher": "Refresher"
+            "refresher": "Refresher",
+            "practice": "Practice set",
+            "question_set": "Question set"
         },
         "languages": {
             "bn": "Bangla",
@@ -115,7 +117,13 @@
             "order": "Correct order",
             "hint": "Hint",
             "explanation": "Explanation",
-            "gap": "Gap, filled with the correct tile"
+            "gap": "Gap, filled with the correct tile",
+            "mistake": "Mistake: {title}",
+            "mistakeLabel": "Mistake",
+            "wrongNumber": "Wrong answer {value} → {title}",
+            "wrongNumberLabel": "Wrong answer {value} →",
+            "practiceTarget": "Practice target",
+            "practiceLearnerTitle": "The child sees"
         },
         "preview": {
             "asSlides": "View as slides",

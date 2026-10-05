@@ -46,6 +46,13 @@ export const routes: RouteRecordRaw[] = [
         meta,
     },
     {
+        // Phase 5: starts or resumes the targeted practice of one returning mistake (P1), then opens its run.
+        path: `${base}/subjects/:classSubjectId(${ULID})/practice/:misconceptionId(${ULID})`,
+        name: 'student-learn-practice',
+        component: () => import('@/pages/student/StudentPracticeLaunchPage.vue'),
+        meta,
+    },
+    {
         path: `${base}/runs/:runId(${ULID})`,
         name: 'student-learn-run',
         component: () => import('@/pages/student/StudentRunPage.vue'),

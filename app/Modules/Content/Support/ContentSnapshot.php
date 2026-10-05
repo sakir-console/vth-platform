@@ -21,6 +21,9 @@ use Illuminate\Support\Facades\DB;
  * Phase 4 (spec §5.3): the keys `check_questions` (CheckQuestionSnapshot)
  * and `slides` (SlideSnapshot, all five variants) are loaded in five more
  * queries, independent of their number.
+ *
+ * Phase 5 (spec §5.2): `practice_target`, the registry id of a practice
+ * set's target misconception (null otherwise), in one more query.
  */
 final class ContentSnapshot
 {
@@ -88,7 +91,18 @@ final class ContentSnapshot
             'variants' => $variants,
             'check_questions' => CheckQuestionSnapshot::load($version->id),
             'slides' => SlideSnapshot::load($version->id),
+            'practice_target' => self::practiceTarget($version->id),
         ];
+    }
+
+    /**
+     * The target misconception of a practice version (its registry id).
+     */
+    public static function practiceTarget(string $versionId): ?string
+    {
+        $target = DB::table('content_practice_targets')->where('content_version_id', $versionId)->value('learning_misconception_id');
+
+        return $target === null ? null : (string) $target;
     }
 
     /**

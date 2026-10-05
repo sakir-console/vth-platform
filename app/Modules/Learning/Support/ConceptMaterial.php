@@ -29,8 +29,11 @@ use Illuminate\Support\Facades\DB;
  */
 final class ConceptMaterial
 {
-    /** @var array<string, list<array<string, mixed>>> */
+    /** @var array<string, list<array<string, mixed>>> the lesson entries (LESSON_KINDS) by curriculum version */
     private array $entries = [];
+
+    /** @var array<string, list<array<string, mixed>>> the practice entries (PRACTICE_KINDS) by curriculum version */
+    private array $practiceEntries = [];
 
     public function __construct(private readonly LessonPlacement $placement) {}
 
@@ -102,6 +105,57 @@ final class ConceptMaterial
         $lesson = $this->learn($curriculumId, $versionId, $conceptId);
 
         return $lesson === null ? null : [...$lesson, 'mode' => 'check_only'];
+    }
+
+    /**
+     * Practice material for a misconception under V (Phase 5, spec §5.5):
+     * the placed practice sets (PRACTICE_KINDS) whose placed version targets
+     * it (T11), the newest publication first, then the content id. It reads
+     * its own cache, never the lesson entries, so a practice set never
+     * reaches probe, learn, relearn or review material.
+     *
+     * @return array{content_id: string, content_version_id: string, anchor: string, estimated_minutes: int|null, learning_concept_id: string}|null
+     */
+    public function practice(string $curriculumId, string $versionId, string $misconceptionId): ?array
+    {
+        $best = null;
+
+        foreach ($this->practiceEntries($curriculumId, $versionId) as $entry) {
+            if ($entry['learning_misconception_id'] !== $misconceptionId) {
+                continue;
+            }
+
+            if ($best === null || [self::invert($entry['published_at']), $entry['content_id']] < [self::invert($best['published_at']), $best['content_id']]) {
+                $best = $entry;
+            }
+        }
+
+        return $best === null ? null : [
+            'content_id' => $best['content_id'],
+            'content_version_id' => $best['content_version_id'],
+            'anchor' => $best['anchor'],
+            'estimated_minutes' => $best['estimated_minutes'],
+            'learning_concept_id' => $best['learning_concept_id'],
+        ];
+    }
+
+    /**
+     * The misconceptions of the list that have practice material under V.
+     *
+     * @param  list<string>  $misconceptionIds
+     * @return array<string, true>
+     */
+    public function hasPractice(string $curriculumId, string $versionId, array $misconceptionIds): array
+    {
+        $found = [];
+
+        foreach ($misconceptionIds as $misconceptionId) {
+            if ($this->practice($curriculumId, $versionId, $misconceptionId) !== null) {
+                $found[$misconceptionId] = true;
+            }
+        }
+
+        return $found;
     }
 
     /**
@@ -203,6 +257,47 @@ final class ConceptMaterial
         }
 
         return $this->entries[$versionId] = array_values($entries);
+    }
+
+    /**
+     * The placed practice sets of V with their targets, in three queries per
+     * version (the two placements and the targets of their versions).
+     *
+     * @return list<array{content_id: string, content_version_id: string, anchor: string, published_at: string, estimated_minutes: int|null, learning_concept_id: string, learning_misconception_id: string}>
+     */
+    private function practiceEntries(string $curriculumId, string $versionId): array
+    {
+        if (isset($this->practiceEntries[$versionId])) {
+            return $this->practiceEntries[$versionId];
+        }
+
+        $versionIds = $this->placement->topicPlacements($curriculumId, $versionId, null, LessonPlacement::PRACTICE_KINDS)->pluck('content_version_id')
+            ->merge($this->placement->conceptPlacements($curriculumId, $versionId, null, LessonPlacement::PRACTICE_KINDS)->pluck('content_version_id'))
+            ->unique()->values()->all();
+
+        if ($versionIds === []) {
+            return $this->practiceEntries[$versionId] = [];
+        }
+
+        $entries = [];
+
+        foreach (DB::table('content_practice_targets as t')
+            ->join('content_versions as cv', 'cv.id', '=', 't.content_version_id')
+            ->whereIn('t.content_version_id', $versionIds)
+            ->orderBy('cv.content_id')
+            ->get(['cv.id', 'cv.content_id', 'cv.anchor', 'cv.published_at', 'cv.estimated_minutes', 't.learning_concept_id', 't.learning_misconception_id']) as $row) {
+            $entries[] = [
+                'content_id' => (string) $row->content_id,
+                'content_version_id' => (string) $row->id,
+                'anchor' => (string) $row->anchor,
+                'published_at' => (string) $row->published_at,
+                'estimated_minutes' => $row->estimated_minutes === null ? null : (int) $row->estimated_minutes,
+                'learning_concept_id' => (string) $row->learning_concept_id,
+                'learning_misconception_id' => (string) $row->learning_misconception_id,
+            ];
+        }
+
+        return $this->practiceEntries[$versionId] = $entries;
     }
 
     /**

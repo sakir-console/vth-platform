@@ -91,6 +91,25 @@ export interface VersionConcept {
     name: LocalizedText;
     description: LocalizedText;
 }
+/** A catalogued misconception of a version (Phase 5, D-201): staff title, child-facing name and two tips per language. */
+export interface VersionMisconception {
+    learning_misconception_id: string;
+    key: string;
+    concept: string; // concept key
+    position: number;
+    title: LocalizedText;
+    learner_title: LocalizedText;
+    teacher_tip: LocalizedText;
+    guardian_tip: LocalizedText;
+}
+export interface MisconceptionInput {
+    key: string;
+    concept: string;
+    title: LocalizedText;
+    learner_title: LocalizedText;
+    teacher_tip: LocalizedText;
+    guardian_tip: LocalizedText;
+}
 export interface PrerequisiteEdge {
     concept: string;
     requires: string;
@@ -104,6 +123,7 @@ export interface CurriculumVersionDetail extends CurriculumVersionSummary {
     chapters: ChapterNode[];
     concepts: VersionConcept[];
     prerequisites: PrerequisiteEdge[];
+    misconceptions: VersionMisconception[]; // position order
     problems: Problem[];
     problem_count: number; // drafts only; [] and 0 otherwise
     placement_impact: { lessons_losing_placement: number } | null; // draft/in_review with a current version; else null
@@ -139,6 +159,7 @@ export interface CurriculumDocumentInput {
         description: LocalizedText;
     }[];
     prerequisites: PrerequisiteEdge[];
+    misconceptions?: MisconceptionInput[]; // absent = unchanged; the Studio always sends it
 }
 export interface NewCurriculumVersionInput {
     textbook_edition: string;
@@ -156,6 +177,26 @@ export interface CoverageLesson {
     title: LocalizedText;
     published: { version_id: string; variants: Variant[]; outdated: boolean } | null;
     open: { version_id: string; status: 'draft' | 'in_review'; variants: Variant[] } | null;
+}
+/** C1: a curriculum's misconception catalogue with usage under its current published version. */
+export interface MisconceptionCatalogue {
+    curriculum: CurriculumRef;
+    curriculum_version: {
+        id: string;
+        version_number: number;
+        status: CurriculumVersionStatus;
+        textbook_edition: string;
+    } | null;
+    misconceptions: {
+        learning_misconception_id: string;
+        key: string;
+        position: number;
+        concept: { learning_concept_id: string; key: string; name: LocalizedText };
+        title: LocalizedText;
+        learner_title: LocalizedText;
+        usage: { lesson_questions: number; bank_questions: number; practice_sets: number };
+        warnings: ('no_practice_set' | 'few_links')[];
+    }[];
 }
 export interface CurriculumCoverage {
     curriculum: CurriculumRef;
@@ -228,6 +269,14 @@ export function createCurriculumApi(client: ApiClient) {
             client.get<Paginated<LearningConceptRow>>('admin/learning-concepts', { query }),
         coverage: (curriculumId: string, signal?: AbortSignal) =>
             data(client.get<DataResponse<CurriculumCoverage>>(`admin/curricula/${curriculumId}/coverage`, { signal })),
+        /** C1: the shown version is the given one, else the current published one, else the open draft. */
+        misconceptionCatalogue: (curriculumId: string, curriculumVersionId?: string | null, signal?: AbortSignal) =>
+            data(
+                client.get<DataResponse<MisconceptionCatalogue>>('admin/misconceptions', {
+                    query: { curriculum_id: curriculumId, curriculum_version_id: curriculumVersionId ?? undefined },
+                    signal,
+                }),
+            ),
     };
 }
 

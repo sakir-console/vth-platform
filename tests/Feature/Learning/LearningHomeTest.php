@@ -32,12 +32,14 @@ it('answers the exact LearningHome shape with every list filled', function () {
     $response = p4Home($this, $this->world)->assertOk()->assertHeader('Pragma', 'no-cache')->assertExactJsonStructure(['data' => [
         'today',
         'current_class' => ['enrollment_id', 'session' => ['id', 'name'], 'level' => ['id', 'key', 'level_number', 'name', 'name_en'], 'section' => ['id', 'name']],
-        'continue_run' => ['id', 'kind', 'class_subject_id', 'subject' => P4_SUBJECT, 'content_id', 'title', 'lang', 'focus_concept', 'last_activity_at'],
+        'continue_run' => ['id', 'kind', 'class_subject_id', 'subject' => P4_SUBJECT, 'content_id', 'title', 'lang', 'focus_concept', 'focus_misconception', 'last_activity_at'],
         'subjects' => ['*' => ['class_subject_id', 'subject' => P4_SUBJECT, 'curriculum', 'lessons_placed', 'lessons_finished', 'concepts' => ['not_started', 'learning', 'provisional', 'mastered', 'struggling']]],
         'refreshers_due' => ['*' => ['class_subject_id', 'subject' => P4_SUBJECT, 'concept' => P4_CONCEPT_REF, 'due_on', 'estimated_minutes']],
         'refreshers_due_total',
         'remediations',
         'foundation_offers' => ['*' => ['class_subject_id', 'subject' => P4_SUBJECT, 'concept' => P4_CONCEPT_REF]],
+        // Phase 5 (spec §7.3): the practice offers (none in this world; their shape is pinned by PracticeOfferTest).
+        'practice_offers',
         'rewards' => ['stars_total', 'streak', 'studied_today'],
     ]]);
 
@@ -48,6 +50,8 @@ it('answers the exact LearningHome shape with every list filled', function () {
         ->assertJsonPath('data.continue_run.title', 'পরীক্ষামূলক পাঠ')
         ->assertJsonPath('data.continue_run.lang', 'bn')
         ->assertJsonPath('data.continue_run.focus_concept', null)
+        ->assertJsonPath('data.continue_run.focus_misconception', null)
+        ->assertJsonPath('data.practice_offers', [])
         ->assertJsonPath('data.subjects.0.class_subject_id', $this->world['classSubject']->id)
         ->assertJsonPath('data.subjects.0.curriculum.lesson_count', 1)
         ->assertJsonPath('data.subjects.0.lessons_placed', 1)
@@ -127,7 +131,7 @@ it('lists walks of the current class that are not stale, and offers nothing whil
     $home = p4Home($this, $this->world)->assertOk()->assertExactJsonStructure(['data' => [
         'today', 'current_class', 'continue_run', 'subjects', 'refreshers_due', 'refreshers_due_total',
         'remediations' => ['*' => ['id', 'class_subject_id', 'subject' => P4_SUBJECT, 'root' => P4_CONCEPT_REF, 'next_concept' => P4_CONCEPT_REF, 'started_at']],
-        'foundation_offers', 'rewards',
+        'foundation_offers', 'practice_offers', 'rewards',
     ]]);
     $home->assertJsonPath('data.remediations.0.id', $walk->id)
         ->assertJsonPath('data.remediations.0.root.learning_concept_id', $this->concepts['second']->id)

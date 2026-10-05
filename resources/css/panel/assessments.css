@@ -1,0 +1,385 @@
+/*
+ * Phase 5 class checks for teachers (F2): the builder, the bank, results and
+ * the phone mark form. Every target is at least 44 × 44 px; the mark form's
+ * letters are large radio buttons that keep the native arrow-key behaviour;
+ * the save button stays within thumb reach at 375 px. No motion.
+ */
+
+.check-page {
+    display: grid;
+    gap: var(--sp-5);
+    min-width: 0;
+}
+.check-section {
+    display: grid;
+    gap: var(--sp-3);
+    min-width: 0;
+}
+.check-section__title {
+    font-size: var(--fs-h4);
+    font-weight: 800;
+}
+
+/* Delivery radio cards (the new-check dialog and the builder). */
+.delivery-cards {
+    display: grid;
+    gap: 0.75rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+.delivery-cards legend {
+    margin-bottom: 0.35rem;
+    padding: 0;
+    font-size: var(--fs-sm);
+    font-weight: 700;
+    color: var(--text-2);
+}
+.delivery-card {
+    position: relative;
+    display: grid;
+    gap: 0.25rem;
+    min-height: 44px;
+    padding: var(--sp-3) var(--sp-4);
+    border: 2px solid var(--line-strong);
+    border-radius: var(--r-md);
+    background: var(--surface);
+    cursor: pointer;
+}
+.delivery-card input {
+    position: absolute;
+    inset-block-start: 0.9rem;
+    inset-inline-end: 0.9rem;
+    width: 1.2rem;
+    height: 1.2rem;
+    accent-color: var(--brand);
+}
+.delivery-card__title {
+    font-weight: 800;
+    padding-inline-end: 2rem;
+}
+.delivery-card__hint {
+    font-size: var(--fs-sm);
+    color: var(--text-2);
+}
+.delivery-card:has(input:checked) {
+    border-color: var(--link-text);
+    background: var(--brand-soft);
+}
+.delivery-card:has(input:focus-visible) {
+    outline: 2px solid var(--link-text);
+    outline-offset: 2px;
+}
+.delivery-card:has(input:disabled) {
+    cursor: default;
+}
+
+/* Bank question cards. */
+.bank-list {
+    display: grid;
+    gap: var(--sp-3);
+    padding: 0;
+    list-style: none;
+    min-width: 0;
+}
+.bank-card {
+    display: grid;
+    gap: 0.6rem;
+    min-width: 0;
+    padding: var(--sp-4);
+    overflow-wrap: anywhere;
+    border: 1px solid var(--line);
+    border-radius: var(--r-md);
+    background: var(--surface);
+}
+.bank-card__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem 0.75rem;
+}
+.bank-card__prompt {
+    font-size: 1.0625rem;
+    font-weight: 700;
+    white-space: pre-line;
+}
+.bank-card__options {
+    display: grid;
+    gap: 0.35rem;
+    padding: 0;
+    list-style: none;
+}
+.bank-card__option {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem 0.6rem;
+}
+.bank-card__option.is-correct {
+    font-weight: 700;
+}
+.bank-card__meta {
+    font-size: var(--fs-sm);
+    color: var(--text-2);
+}
+.bank-card__note {
+    padding: 0.5rem 0.75rem;
+    border-radius: var(--r-sm);
+    background: var(--gold-soft);
+    color: var(--warning-text);
+    font-size: var(--fs-sm);
+    font-weight: 700;
+}
+.bank-card__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+.bank-card__actions .btn {
+    min-height: 44px;
+}
+.option-letter {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    width: 1.9rem;
+    height: 1.9rem;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--r-sm);
+    font-weight: 800;
+    font-family: system-ui, sans-serif;
+}
+.mistake-chip {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.15rem 0.6rem;
+    border-radius: var(--r-full);
+    border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+    background: var(--accent-soft);
+    color: var(--text);
+    font-size: var(--fs-xs);
+    font-weight: 700;
+}
+
+/* The ordered item list of a draft. */
+.item-list {
+    display: grid;
+    gap: var(--sp-3);
+    padding: 0;
+    list-style: none;
+    min-width: 0;
+}
+.item-list__entry {
+    display: grid;
+    gap: 0.5rem;
+    min-width: 0;
+}
+.item-list__controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+.item-list__controls .btn {
+    min-height: 44px;
+    min-width: 44px;
+}
+.item-list__position {
+    font-size: var(--fs-sm);
+    font-weight: 800;
+    color: var(--text-2);
+}
+
+/* Builder fields. */
+.check-dates {
+    display: grid;
+    gap: var(--sp-3) var(--sp-4);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+}
+.check-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+.check-actions .btn {
+    min-height: 44px;
+}
+.check-problems {
+    display: grid;
+    gap: 0.35rem;
+}
+.check-problems ul {
+    display: grid;
+    gap: 0.25rem;
+    padding-inline-start: 1.25rem;
+}
+
+/* Results. */
+.result-items {
+    display: grid;
+    gap: var(--sp-4);
+    padding: 0;
+    list-style: none;
+    min-width: 0;
+}
+.result-item {
+    display: grid;
+    gap: 0.5rem;
+    min-width: 0;
+}
+.result-correct {
+    color: var(--success-text);
+    font-weight: 800;
+}
+.participation-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 0.9rem;
+    padding: 0;
+    list-style: none;
+    font-size: var(--fs-sm);
+}
+
+/* ------------------------------------------------------- Mark form ---- */
+.sheet-form {
+    display: grid;
+    gap: var(--sp-4);
+    min-width: 0;
+}
+.sheet-switch {
+    display: inline-flex;
+    align-items: center;
+    justify-self: start;
+    gap: 0.75rem;
+    min-height: 44px;
+    padding: 0.5rem 0.9rem;
+    border: 2px solid var(--line-strong);
+    border-radius: var(--r-md);
+    background: var(--surface);
+    font-weight: 800;
+    cursor: pointer;
+}
+.sheet-switch input {
+    width: 1.4rem;
+    height: 1.4rem;
+    accent-color: var(--brand);
+}
+.sheet-item {
+    display: grid;
+    gap: 0.6rem;
+    min-width: 0;
+    margin: 0;
+    padding: var(--sp-3) var(--sp-4);
+    border: 1px solid var(--line);
+    border-radius: var(--r-md);
+    background: var(--surface);
+}
+.sheet-item legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.5rem;
+    padding: 0 0.25rem;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+.sheet-item__number {
+    font-weight: 800;
+}
+.sheet-item.is-missing {
+    border-color: var(--danger-text);
+}
+.sheet-choices {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+.sheet-choice {
+    position: relative;
+    display: inline-flex;
+}
+.sheet-choice input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+}
+.sheet-choice__face {
+    display: inline-grid;
+    place-items: center;
+    min-width: 3rem;
+    min-height: 3rem;
+    padding: 0 0.9rem;
+    border: 2px solid var(--line-strong);
+    border-radius: var(--r-md);
+    background: var(--surface);
+    font-size: 1.25rem;
+    font-weight: 800;
+}
+.sheet-choice--none .sheet-choice__face {
+    font-size: var(--fs-sm);
+}
+.sheet-choice input:checked + .sheet-choice__face {
+    border-color: var(--brand);
+    background: var(--brand);
+    color: #fff;
+}
+.sheet-choice input:focus-visible + .sheet-choice__face {
+    outline: 3px solid var(--link-text);
+    outline-offset: 2px;
+}
+.sheet-choice input:disabled {
+    cursor: not-allowed;
+}
+.sheet-number {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.75rem;
+}
+.sheet-number .p-field__control {
+    width: 8rem;
+    min-height: 3rem;
+    font-size: 1.25rem;
+}
+.sheet-number__none {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    font-weight: 700;
+}
+.sheet-number__none input {
+    width: 1.3rem;
+    height: 1.3rem;
+    accent-color: var(--brand);
+}
+.sheet-field-error {
+    font-size: var(--fs-sm);
+    font-weight: 700;
+    color: var(--danger-text);
+}
+.sheet-status {
+    min-height: 1.5em;
+    font-weight: 700;
+}
+.sheet-actions {
+    position: sticky;
+    bottom: 0;
+    z-index: 5;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    padding: var(--sp-3) 0;
+    background: var(--bg);
+    border-top: 1px solid var(--line);
+}
+.sheet-actions .btn {
+    min-height: 48px;
+}
+.sheet-actions .btn--brand {
+    flex: 1 1 12rem;
+}

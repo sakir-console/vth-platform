@@ -43,13 +43,14 @@ final class OpenRuns
     }
 
     /**
-     * The contents placed under a curriculum version.
+     * The contents a run may play that are placed under a curriculum version
+     * (lessons, refreshers and, Phase 5, practice sets: RUN_KINDS).
      *
      * @return array<string, true>
      */
     public function placed(string $curriculumId, string $versionId): array
     {
-        return $this->placed[$versionId] ??= array_fill_keys($this->placement->placedContentIds($curriculumId, $versionId), true);
+        return $this->placed[$versionId] ??= array_fill_keys($this->placement->placedContentIds($curriculumId, $versionId, LessonPlacement::RUN_KINDS), true);
     }
 
     public function isPlaced(string $curriculumId, string $contentId): bool

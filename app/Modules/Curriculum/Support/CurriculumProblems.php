@@ -9,6 +9,11 @@ namespace App\Modules\Curriculum\Support;
  * all-or-nothing: once any English text exists in the version, every text
  * that Bangla requires needs English as well. The list is capped; the
  * count is the total.
+ *
+ * Phase 5 (spec §5.1, D-201): every catalogued misconception needs its
+ * Bangla `title`, `learner_title` and `guardian_tip`
+ * (`misconception_texts_missing`), and the English ones once the version
+ * has any English (`english_incomplete`); `teacher_tip` is optional.
  */
 final class CurriculumProblems
 {
@@ -141,6 +146,14 @@ final class CurriculumProblems
             }
         }
 
+        $misconceptions = $outline['misconceptions'] ?? [];
+
+        foreach ($misconceptions as $misconception) {
+            if (! self::misconceptionComplete($misconception, 'bn')) {
+                $add('misconception_texts_missing', ['learning_misconception_id' => $misconception['learning_misconception_id'], 'locale' => 'bn']);
+            }
+        }
+
         if (self::hasEnglish($outline)) {
             if (($outline['textbook_title']['en'] ?? null) === null) {
                 $add('english_incomplete');
@@ -161,6 +174,12 @@ final class CurriculumProblems
             foreach ($concepts as $concept) {
                 if ($concept['name']['en'] === null) {
                     $add('english_incomplete', ['learning_concept_id' => $concept['learning_concept_id']]);
+                }
+            }
+
+            foreach ($misconceptions as $misconception) {
+                if (! self::misconceptionComplete($misconception, 'en')) {
+                    $add('english_incomplete', ['learning_misconception_id' => $misconception['learning_misconception_id']]);
                 }
             }
         }
@@ -195,7 +214,32 @@ final class CurriculumProblems
             }
         }
 
+        foreach ($outline['misconceptions'] ?? [] as $misconception) {
+            foreach (CurriculumOutline::MISCONCEPTION_TEXTS as $field) {
+                if (($misconception[$field]['en'] ?? null) !== null) {
+                    return true;
+                }
+            }
+        }
+
         return false;
+    }
+
+    /**
+     * Whether a misconception has the texts every language requires:
+     * `title`, `learner_title` and `guardian_tip`.
+     *
+     * @param  array<string, mixed>  $misconception
+     */
+    public static function misconceptionComplete(array $misconception, string $locale): bool
+    {
+        foreach (['title', 'learner_title', 'guardian_tip'] as $field) {
+            if (($misconception[$field][$locale] ?? null) === null) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     /**

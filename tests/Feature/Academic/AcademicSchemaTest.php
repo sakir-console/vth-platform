@@ -57,6 +57,16 @@ it('declares the parent keys the composite foreign keys rely on', function () {
     ]);
 });
 
+it('adds the Phase 5 section and assessment scope keys to enrolments and assignments (M01, M02)', function () {
+    $columns = fn (string $table, string $index) => collect(DB::select(
+        'select column_name as c from information_schema.statistics where table_schema = database() and table_name = ? and index_name = ? and non_unique = 0 order by seq_in_index',
+        [$table, $index],
+    ))->pluck('c')->all();
+
+    expect($columns('student_enrollments', 'student_enrollments_section_scope_unique'))->toBe(['id', 'student_user_id', 'institute_id', 'class_section_id'])
+        ->and($columns('instructor_assignments', 'instructor_assignments_assessment_scope_unique'))->toBe(['id', 'class_section_id', 'class_subject_id', 'membership_id', 'instructor_user_id']);
+});
+
 it('rejects records whose parents belong to another institute', function () {
     [$a, $adminA] = readyInstitute();
     [$b, $adminB] = readyInstitute('01822222222', '054321', 'মিরপুর আদর্শ বিদ্যালয়');

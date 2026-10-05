@@ -28,7 +28,7 @@ import { localizedName } from '@/utils/institutes';
 import { textOf } from '@/utils/studio';
 
 const STATUSES = ['any', 'published', 'open', 'draft', 'in_review', 'withdrawn'] as const;
-const KINDS: readonly ContentKind[] = ['lesson', 'refresher'];
+const KINDS: readonly ContentKind[] = ['lesson', 'refresher', 'practice', 'question_set'];
 const ANCHORS: readonly ContentAnchor[] = ['topic', 'concept'];
 
 const { t, locale } = useI18n();

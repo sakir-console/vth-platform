@@ -22,6 +22,9 @@ use Illuminate\Support\Facades\Gate;
  * registry rows. Staff views always carry both locales ({bn, en}).
  * allowed_actions and is_own are derived for the viewer; they are hints for
  * the Studio, never authorization.
+ *
+ * Phase 5 (spec §7.3, §8.4): every CurriculumVersionDetail carries its
+ * misconception catalogue (VersionMisconception, position order).
  */
 final class CurriculumPresenter
 {
@@ -172,6 +175,16 @@ final class CurriculumPresenter
                 'description' => $concept['description'],
             ], $outline['concepts']),
             'prerequisites' => $outline['prerequisites'],
+            'misconceptions' => array_map(fn (array $misconception): array => [
+                'learning_misconception_id' => $misconception['learning_misconception_id'],
+                'key' => $misconception['key'],
+                'concept' => $misconception['concept'],
+                'position' => $misconception['position'],
+                'title' => $misconception['title'],
+                'learner_title' => $misconception['learner_title'],
+                'teacher_tip' => $misconception['teacher_tip'],
+                'guardian_tip' => $misconception['guardian_tip'],
+            ], $outline['misconceptions']),
             'problems' => $problems['problems'],
             'problem_count' => $problems['problem_count'],
             'placement_impact' => self::placementImpact($version),

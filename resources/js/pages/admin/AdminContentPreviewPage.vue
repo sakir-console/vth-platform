@@ -225,7 +225,11 @@ onMounted(() => {
                     </template>
                 </section>
                 <LessonView v-else :delivery="data" />
-                <CheckPreview :questions="data.check_questions ?? []" :lang="data.locale" />
+                <CheckPreview
+                    :questions="data.check_questions ?? []"
+                    :lang="data.locale"
+                    :practice-target="data.practice_target ?? null"
+                />
             </template>
         </LoadState>
 

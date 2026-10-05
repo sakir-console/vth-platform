@@ -11,6 +11,10 @@ use App\Support\Hashing\CanonicalJson;
  * at publish, and becomes the published document's content hash. Only the
  * reviewed content enters the hash: lineages, numbers, pages, texts,
  * concepts and edges, never row ids or timestamps.
+ *
+ * Phase 5 (spec §5.1, D-201): the misconception catalogue follows the
+ * prerequisites only when the version declares one, sorted by key, so
+ * every existing curriculum hash is unchanged; SCHEMA stays the same.
  */
 final class CurriculumDocumentHash
 {
@@ -53,7 +57,7 @@ final class CurriculumDocumentHash
         $prerequisites = $snapshot['prerequisites'] ?? [];
         usort($prerequisites, fn (array $a, array $b): int => strcmp((string) $a['concept'], (string) $b['concept']) ?: strcmp((string) $a['requires'], (string) $b['requires']));
 
-        return [
+        $document = [
             'schema' => self::SCHEMA,
             'curriculum_id' => $snapshot['curriculum_id'],
             'version_number' => (int) $snapshot['version_number'],
@@ -99,6 +103,24 @@ final class CurriculumDocumentHash
                 'requires' => $edge['requires'],
             ], $prerequisites),
         ];
+
+        $misconceptions = array_values((array) ($snapshot['misconceptions'] ?? []));
+
+        if ($misconceptions !== []) {
+            usort($misconceptions, fn (array $a, array $b): int => strcmp((string) $a['key'], (string) $b['key']));
+            $document['misconceptions'] = array_map(fn (array $misconception): array => [
+                'key' => $misconception['key'],
+                'learning_misconception_id' => $misconception['learning_misconception_id'],
+                'concept' => $misconception['concept'],
+                'position' => (int) $misconception['position'],
+                'title' => self::text($misconception['title'] ?? []),
+                'learner_title' => self::text($misconception['learner_title'] ?? []),
+                'teacher_tip' => self::text($misconception['teacher_tip'] ?? []),
+                'guardian_tip' => self::text($misconception['guardian_tip'] ?? []),
+            ], $misconceptions);
+        }
+
+        return $document;
     }
 
     /**

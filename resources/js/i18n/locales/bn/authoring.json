@@ -129,7 +129,8 @@
             "audio": "অডিও",
             "transcript": "লিখিত রূপ",
             "transcriptHint": "যারা শুনতে পায় না, তাদের জন্য অডিওতে যা বলা হয়েছে তার সবটুকু।",
-            "tone": "টীকার ধরন"
+            "tone": "টীকার ধরন",
+            "minutesHintPractice": "১–৫ মিনিট।"
         },
         "blocks": {
             "types": {
@@ -215,7 +216,11 @@
             "hold_seconds": "পর্দায় থাকার সময়",
             "loop": "বারবার চলা",
             "still_frame": "স্থির ছবি",
-            "visual_media_id": "ছবি বা অ্যানিমেশন"
+            "visual_media_id": "ছবি বা অ্যানিমেশন",
+            "learning_misconception_id": "ভুল ধারণা",
+            "wrong_numbers": "ভুল উত্তর",
+            "value": "সংখ্যা",
+            "practice_target": "অনুশীলনের লক্ষ্য"
         },
         "media": {
             "kinds": {
@@ -611,6 +616,37 @@
             "pdfUnreadable": "এই PDF পড়া যাচ্ছে না।",
             "pdfPageTimeout": "{page} নম্বর পাতা তৈরি করতে অনেক বেশি সময় লেগেছে, তাই থামানো হয়েছে।",
             "pdfPageFailed": "{page} নম্বর পাতা তৈরি করা যায়নি।"
+        },
+        "misconceptions": {
+            "title": "ভুল উত্তর থেকে ভুল ধারণা",
+            "notOnCorrect": "শুধু ভুল উত্তরের পাশে ভুল ধারণা বেছে নেওয়া যায়; সঠিক উত্তরে নয়।",
+            "optionSelect": "এই ভুল উত্তরটি কোন ভুল ধারণা থেকে আসে?",
+            "optionSelectFor": "{option}: এই ভুল উত্তরটি কোন ভুল ধারণা থেকে আসে?",
+            "none": "কোনোটি নয়",
+            "choose": "ভুল ধারণা বেছে নিন",
+            "willDrop": "সংরক্ষণ করলে বাদ যাবে",
+            "wrongNumbers": "ভুল উত্তর → ভুল ধারণা",
+            "wrongNumbersHint": "কোন ভুল সংখ্যা কোন ভুল ধারণা থেকে আসে, সর্বোচ্চ {max}টি।",
+            "wrongNumber": "ভুল উত্তর {position}",
+            "misconception": "ভুল ধারণা",
+            "addWrongNumber": "ভুল উত্তর যোগ করুন",
+            "removeRow": "সরিয়ে দিন",
+            "removeRowNamed": "ভুল উত্তর {position} সরিয়ে দিন",
+            "rowAdded": "ভুল উত্তর {position} যোগ করা হয়েছে।",
+            "rowRemoved": "ভুল উত্তর {position} সরানো হয়েছে।",
+            "unknown": "এই পাঠ্যক্রমে আর নেই এমন ভুল ধারণা"
+        },
+        "practice": {
+            "target": "যে ভুল ধারণার অনুশীলন",
+            "targetHint": "প্রকাশের পর এই অনুশীলন-সেটের লক্ষ্য আর বদলানো যায় না।",
+            "chooseTarget": "ভুল ধারণা বেছে নিন",
+            "learnerSees": "শিশু দেখবে: {title}",
+            "noCatalogue": "এই পাঠ্যক্রমে এখনো কোনো ভুলের ধরন নেই।",
+            "noTarget": "বেছে নেওয়া হয়নি",
+            "primaryOnly": "অনুশীলন-সেটে শুধু মূল ব্যাখ্যা থাকে, সর্বোচ্চ ১২টি স্লাইড।"
+        },
+        "questionSet": {
+            "explanationHidden": "প্রশ্ন-সংকলনে কোনো ব্যাখ্যা বা সময় থাকে না: শুধু স্থান, ধারণা ও সর্বোচ্চ ২০টি প্রশ্ন।"
         }
     }
 }

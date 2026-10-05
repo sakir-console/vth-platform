@@ -112,6 +112,7 @@ final class ContentVersionController extends Controller
         );
 
         $snapshot = ContentSnapshot::load($version);
+        $catalogue = ContentVersionPresenter::catalogueById($version->curriculum_version_id);
         $delivery = DeliveryPresenter::lesson(
             $version,
             $locale,
@@ -126,7 +127,10 @@ final class ContentVersionController extends Controller
                 $snapshot['check_questions'],
                 $delivery['locale'],
                 ContentPresenter::concepts(array_values(array_filter(array_unique(array_column($snapshot['check_questions'], 'learning_concept_id')))), $version->curriculum_version_id),
+                $catalogue,
             ),
+            // Phase 5 (spec §7.3): the practice set's target, in the preview's language.
+            'practice_target' => ContentVersionPresenter::previewTarget($snapshot['practice_target'], $catalogue, $delivery['locale']),
         ]]);
     }
 

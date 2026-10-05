@@ -1,6 +1,7 @@
 import { type Mock, vi } from 'vitest';
 
 import type {
+    AvailableMisconception,
     CheckQuestionType,
     ContentApi,
     ContentListRow,
@@ -20,8 +21,12 @@ import {
     CURRENT_VERSION_ID,
     CURRICULUM_ID,
     EXERCISE_NODE_ID,
+    CONCEPT_TABLES_ID,
     LEVEL,
     MATHS,
+    MISCONCEPTION_ONE_ID,
+    MISCONCEPTION_THREE_ID,
+    MISCONCEPTION_TWO_ID,
     TOPIC_NODE_ID,
 } from './curriculum';
 import { fixtureId, makeDelivery } from './library';
@@ -97,6 +102,7 @@ export function makeCheckQuestion(
         position: m,
         is_correct: correct,
         translations: { bn: { text, feedback: correct ? null : `${text} ঠিক নয়, আবার গুনে দেখো` }, en: null },
+        learning_misconception_id: null,
     });
     const item = (m: number, text: string, match: string | null) => ({
         id: fixtureId(`CQT${n}`, m),
@@ -133,6 +139,40 @@ export function makeCheckQuestion(
                 : type === 'order'
                   ? [item(1, 'এক', null), item(2, 'দুই', null), item(3, 'তিন', null)]
                   : [],
+        wrong_numbers: [],
+        ...overrides,
+    };
+}
+
+/** The misconceptions a draft may link (Phase 5): the fixture catalogue, in position order. */
+export function makeAvailableMisconception(
+    n = 1,
+    overrides: Partial<AvailableMisconception> = {},
+): AvailableMisconception {
+    const rows = [
+        { id: MISCONCEPTION_ONE_ID, bn: 'গুণকে যোগ ভাবা', concept: CONCEPT_MULTIPLY_ID, key: 'test_multiplication' },
+        {
+            id: MISCONCEPTION_TWO_ID,
+            bn: 'সারি আর কলাম গুলিয়ে ফেলা',
+            concept: CONCEPT_MULTIPLY_ID,
+            key: 'test_multiplication',
+        },
+        {
+            id: MISCONCEPTION_THREE_ID,
+            bn: 'নামতা বাদ দিয়ে গোনা',
+            concept: CONCEPT_TABLES_ID,
+            key: 'test_times_tables',
+        },
+    ];
+    const row = rows[n - 1] ?? rows[0]!;
+
+    return {
+        learning_misconception_id: row.id,
+        key: `test_mistake_${n}`,
+        title: { bn: row.bn, en: null },
+        learner_title: { bn: 'গুণ আর যোগ আলাদা করে চেনা', en: null },
+        learning_concept_id: row.concept,
+        concept_key: row.key,
         ...overrides,
     };
 }
@@ -183,6 +223,7 @@ export function makePreviewQuestion(
             text: option.translations.bn!.text ?? '',
             feedback: option.translations.bn!.feedback,
             is_correct: option.is_correct,
+            misconception: null,
         })),
         items: editor.items.map((entry) => ({
             id: entry.id,
@@ -191,13 +232,14 @@ export function makePreviewQuestion(
             feedback: entry.translations.bn!.feedback,
         })),
         sentence: type === 'blank' ? { before: '৩ × ৪ = ', after: '' } : null,
+        wrong_numbers: [],
         ...overrides,
     };
 }
 
 /** A lesson preview (§5.5): the delivery with its check questions. */
 export function makePreview(overrides: Partial<LessonPreview> = {}): LessonPreview {
-    return { ...makeDelivery(), check_questions: [], ...overrides };
+    return { ...makeDelivery(), check_questions: [], practice_target: null, ...overrides };
 }
 
 /** A heading, a paragraph with a bold part and an image: blocks 1–3 of the main explanation. */
@@ -276,6 +318,8 @@ export function makeContentVersion(overrides: Partial<ContentVersionDetail> = {}
         check_questions: [],
         slides: { primary: [], simpler_words: [], drawing: [], real_life: [], small_steps: [] },
         media: [makeMediaAsset()],
+        practice_target: null,
+        available_misconceptions: [],
         author: { id: AUTHOR_ID, display_name: 'নাসরিন হক' },
         is_own: true,
         source_version_id: null,

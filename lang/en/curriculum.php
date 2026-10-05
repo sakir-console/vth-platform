@@ -40,6 +40,12 @@ return [
         'reason' => 'reason',
         'q' => 'search',
         'document' => 'document',
+        // Phase 5 (spec §5.1).
+        'misconceptions' => 'misconceptions',
+        'misconception_key' => 'misconception key',
+        'learner_title' => 'name for learners',
+        'teacher_tip' => 'tip for teachers',
+        'guardian_tip' => 'tip for guardians',
     ],
 
     'validation' => [
@@ -51,6 +57,9 @@ return [
         'same_concept' => 'A concept cannot require itself.',
         'too_deep' => 'The document is nested too deeply.',
         'too_many_entries' => 'The document has too many entries.',
+        // Phase 5 (spec §5.1).
+        'misconceptions_per_concept' => 'A concept can have at most :max misconceptions.',
+        'misconception_key_format' => 'A misconception key starts with a small English letter and uses only small English letters, digits and underscores (3 to 64 characters).',
     ],
 
 ];

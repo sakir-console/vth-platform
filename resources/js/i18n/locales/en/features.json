@@ -6,7 +6,9 @@
             "guardian_links": "Guardian links",
             "academics": "Academic structure",
             "content_library": "Lesson library",
-            "learning": "Learning and progress"
+            "learning": "Learning and progress",
+            "class_insights": "Class learning insights",
+            "assessments": "Class checks"
         },
         "descriptions": {
             "instructor_onboarding": "Instructor applications, review, instructor accounts and temporary passwords.",
@@ -14,7 +16,9 @@
             "guardian_links": "Guardian link requests, verification and guardian accounts.",
             "academics": "Academic sessions, classes, sections, subjects, enrolments and teaching assignments. Students and guardians keep seeing their own class.",
             "content_library": "Published curricula and lessons for Institute Admins, and for instructors in their own classes.",
-            "learning": "Students watch their own class lessons as slides, answer game-like check questions, earn stars and badges, go back to earlier steps and see their progress. Guardians see a simple summary."
+            "learning": "Students watch their own class lessons as slides, answer game-like check questions, earn stars and badges, go back to earlier steps and see their progress. Guardians see a simple summary.",
+            "class_insights": "Teachers see who in their own class is stuck where and which mistakes keep coming back; Institute Admins see totals only. Every teacher view is recorded.",
+            "assessments": "Teachers build short checks from the question bank, on phones or on printed paper; teachers enter paper answers on one phone."
         },
         "permissions": {
             "profile_view": "View the institute profile",

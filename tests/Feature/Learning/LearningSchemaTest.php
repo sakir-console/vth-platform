@@ -2,20 +2,27 @@
 
 /*
 | Phase 4 learning tables L1–L11 and the additive uniques M01–M04 (spec
-| §3.0–§3.5): every named foreign key, unique, index, CHECK and generated
-| column; no foreign key targets a unique with a nullable column; learner
-| times carry microseconds; no reserved words; the raw rows, answers and
-| reward rows the database refuses whatever the Actions do; and the
-| reserved children-first erasure order. Raw inserts only.
+| §3.0–§3.5), with the Phase 5 changes to learning_runs (M09) and the
+| observation table L12 in the table list: every named foreign key,
+| unique, index, CHECK and generated column; no foreign key targets a
+| unique with a nullable column; learner times carry microseconds; no
+| reserved words; the raw rows, answers and reward rows the database
+| refuses whatever the Actions do; and the reserved children-first erasure
+| order, extended by Phase 5 (§3.8). Raw inserts only. The Phase 5 tables
+| are declared in detail by Phase5SchemaTest.
 */
 
 require_once __DIR__.'/../../Helpers/Learning.php';
+require_once __DIR__.'/../../Helpers/Phase5.php';
 
 use App\Modules\Academic\Enums\EnrollmentStatus;
+use App\Modules\Academic\Enums\InstructorAssignmentStatus;
 use App\Modules\Content\Enums\BlockType;
 use App\Modules\Content\Enums\ContentAnchor;
 use App\Modules\Content\Enums\ContentVersionStatus;
 use App\Modules\Content\Enums\Variant;
+use App\Modules\Content\Models\ContentCheckMisconceptionLink;
+use App\Modules\Content\Models\ContentCheckOption;
 use App\Modules\Content\Models\ContentCheckQuestion;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -23,14 +30,15 @@ use Illuminate\Support\Facades\DB;
 uses(RefreshDatabase::class);
 
 const LEARNING_TABLES = [
-    'learning_badge_awards', 'learning_concept_evidence', 'learning_concept_mastery', 'learning_confusions', 'learning_profiles',
+    'learning_badge_awards', 'learning_concept_evidence', 'learning_concept_mastery', 'learning_confusions', 'learning_misconception_observations', 'learning_profiles',
     'learning_remediation_steps', 'learning_remediations', 'learning_responses', 'learning_run_questions', 'learning_runs', 'learning_star_events',
 ];
 
-/** The reserved erasure order of one child's learning data (spec §3.0). */
+/** The reserved erasure order of one child's learner data (spec §3.0, extended by Phase 5 §3.8). */
 const LEARNING_ERASURE_ORDER = [
-    'learning_badge_awards', 'learning_star_events', 'learning_remediation_steps', 'learning_concept_mastery', 'learning_concept_evidence',
-    'learning_confusions', 'learning_responses', 'learning_run_questions', 'learning_runs', 'learning_remediations', 'learning_profiles',
+    'learning_misconception_observations', 'learning_badge_awards', 'learning_star_events', 'learning_remediation_steps', 'learning_concept_mastery',
+    'learning_concept_evidence', 'learning_confusions', 'learning_responses', 'learning_run_questions', 'learning_runs', 'learning_remediations',
+    'assessment_answers', 'assessment_attempts', 'learning_profiles',
 ];
 
 /**
@@ -56,8 +64,9 @@ beforeEach(function () {
     $this->second = $this->concepts['second'];
 });
 
-it('creates exactly the eleven learning tables', function () {
-    $tables = collect(DB::select("select table_name as name from information_schema.tables where table_schema = database() and table_name like 'learning\\_%' and table_name <> 'learning_concepts'"))
+it('creates exactly the twelve learning tables (eleven of Phase 4, the Phase 5 observations)', function () {
+    // The two registries (concepts, misconceptions) belong to the Curriculum module.
+    $tables = collect(DB::select("select table_name as name from information_schema.tables where table_schema = database() and table_name like 'learning\\_%' and table_name not in ('learning_concepts', 'learning_misconceptions')"))
         ->pluck('name')->sort()->values()->all();
 
     expect($tables)->toBe(LEARNING_TABLES);
@@ -116,7 +125,7 @@ it('declares each learning table exactly', function (string $table, array $colum
         ['id'],
     ],
     'L3' => ['learning_runs',
-        ['id' => 'char(26)', 'student_user_id' => 'char(26)', 'institute_id' => 'char(26)', 'academic_session_id' => 'char(26)', 'session_class_id' => 'char(26)', 'student_enrollment_id' => 'char(26)', 'class_subject_id' => 'char(26)', 'academic_level_id' => 'char(26)', 'subject_id' => 'char(26)', 'curriculum_id' => 'char(26)', 'curriculum_version_id' => 'char(26)', 'content_id' => 'char(26)', 'content_anchor' => 'varchar(8)', 'content_version_id' => 'char(26)', 'kind' => 'varchar(8)', 'mode' => 'varchar(12)', 'focus_learning_concept_id' => 'char(26) null', 'learning_remediation_id' => 'char(26) null', 'status' => 'varchar(12)', 'outcome' => 'varchar(8) null', 'closed_reason' => 'varchar(24) null', 'current_variant' => 'varchar(16) null', 'variants_seen_mask' => 'tinyint unsigned', 'explain_again_count' => 'smallint unsigned', 'round_number' => 'tinyint unsigned', 'max_rounds' => 'tinyint unsigned', 'start_key' => 'char(36)', 'open_target' => 'varchar(40) null stored', 'started_on' => 'date', 'started_at' => 'timestamp(6)', 'last_activity_at' => 'timestamp(6)', 'ended_at' => 'timestamp(6) null', 'ended_on' => 'date null', 'created_at' => 'timestamp(6) null', 'updated_at' => 'timestamp(6) null'],
+        ['id' => 'char(26)', 'student_user_id' => 'char(26)', 'institute_id' => 'char(26)', 'academic_session_id' => 'char(26)', 'session_class_id' => 'char(26)', 'student_enrollment_id' => 'char(26)', 'class_subject_id' => 'char(26)', 'academic_level_id' => 'char(26)', 'subject_id' => 'char(26)', 'curriculum_id' => 'char(26)', 'curriculum_version_id' => 'char(26)', 'content_id' => 'char(26)', 'content_anchor' => 'varchar(8)', 'content_version_id' => 'char(26)', 'kind' => 'varchar(8)', 'mode' => 'varchar(12)', 'focus_learning_concept_id' => 'char(26) null', 'focus_misconception_id' => 'char(26) null', 'learning_remediation_id' => 'char(26) null', 'status' => 'varchar(12)', 'outcome' => 'varchar(8) null', 'closed_reason' => 'varchar(24) null', 'current_variant' => 'varchar(16) null', 'variants_seen_mask' => 'tinyint unsigned', 'explain_again_count' => 'smallint unsigned', 'round_number' => 'tinyint unsigned', 'max_rounds' => 'tinyint unsigned', 'start_key' => 'char(36)', 'open_target' => 'varchar(40) null stored', 'started_on' => 'date', 'started_at' => 'timestamp(6)', 'last_activity_at' => 'timestamp(6)', 'ended_at' => 'timestamp(6) null', 'ended_on' => 'date null', 'created_at' => 'timestamp(6) null', 'updated_at' => 'timestamp(6) null'],
         [
             'learning_runs_class_subject_fk' => ['class_subjects', ['class_subject_id', 'session_class_id', 'academic_session_id', 'institute_id', 'academic_level_id', 'subject_id'], ['id', 'session_class_id', 'academic_session_id', 'institute_id', 'academic_level_id', 'subject_id']],
             'learning_runs_content_fk' => ['contents', ['content_id', 'curriculum_id', 'content_anchor'], ['id', 'curriculum_id', 'anchor']],
@@ -125,10 +134,13 @@ it('declares each learning table exactly', function (string $table, array $colum
             'learning_runs_curriculum_version_fk' => ['curriculum_versions', ['curriculum_version_id', 'curriculum_id'], ['id', 'curriculum_id']],
             'learning_runs_enrollment_fk' => ['student_enrollments', ['student_enrollment_id', 'student_user_id', 'institute_id', 'academic_session_id', 'session_class_id'], ['id', 'student_user_id', 'institute_id', 'academic_session_id', 'session_class_id']],
             'learning_runs_focus_fk' => ['content_version_concepts', ['content_version_id', 'focus_learning_concept_id'], ['content_version_id', 'learning_concept_id']],
+            'learning_runs_focus_misconception_fk' => ['curriculum_version_misconceptions', ['curriculum_version_id', 'focus_misconception_id'], ['curriculum_version_id', 'learning_misconception_id']],
+            'learning_runs_practice_target_fk' => ['content_practice_targets', ['content_version_id', 'focus_misconception_id'], ['content_version_id', 'learning_misconception_id']],
             'learning_runs_profile_fk' => ['learning_profiles', ['student_user_id'], ['student_user_id']],
             'learning_runs_remediation_fk' => ['learning_remediations', ['learning_remediation_id', 'student_user_id', 'subject_id'], ['id', 'student_user_id', 'subject_id']],
         ],
         [
+            'learning_runs_observation_scope_unique' => ['id', 'student_user_id', 'subject_id', 'institute_id', 'class_subject_id'],
             'learning_runs_open_unique' => ['student_user_id', 'open_target'],
             'learning_runs_start_key_unique' => ['student_user_id', 'start_key'],
             'learning_runs_subject_scope_unique' => ['id', 'student_user_id', 'subject_id'],
@@ -146,10 +158,13 @@ it('declares each learning table exactly', function (string $table, array $colum
             'learning_runs_day_index' => ['student_user_id', 'institute_id', 'started_on'],
             'learning_runs_enrollment_fk_index' => ['student_enrollment_id', 'student_user_id', 'institute_id', 'academic_session_id', 'session_class_id'],
             'learning_runs_focus_fk_index' => ['content_version_id', 'focus_learning_concept_id'],
+            'learning_runs_focus_misconception_fk_index' => ['curriculum_version_id', 'focus_misconception_id'],
+            'learning_runs_practice_day_index' => ['student_user_id', 'focus_misconception_id', 'started_on'],
+            'learning_runs_practice_target_fk_index' => ['content_version_id', 'focus_misconception_id'],
             'learning_runs_remediation_fk_index' => ['learning_remediation_id', 'student_user_id', 'subject_id'],
             'learning_runs_study_day_index' => ['student_user_id', 'status', 'ended_on'],
         ],
-        ['anchor', 'closed', 'closed_reason', 'ended', 'ended_on', 'explaining', 'focus', 'kind', 'mask', 'mode', 'mode_kind', 'outcome', 'outcome_status', 'probe', 'read', 'review', 'rounds', 'status', 'uuid', 'variant'],
+        ['anchor', 'closed', 'closed_reason', 'ended', 'ended_on', 'explaining', 'focus', 'kind_v2', 'mask', 'mode', 'mode_kind', 'outcome', 'outcome_status', 'practice', 'probe', 'read', 'review', 'rounds', 'status', 'uuid', 'variant'],
         ['id'],
     ],
     'L4' => ['learning_run_questions',
@@ -319,7 +334,7 @@ it('adds the four scope uniques to existing tables (M01–M04)', function () {
         ->and(p4Indexes('content_blocks', true)['content_blocks_variant_scope_unique'])->toBe(['content_version_id', 'lineage_id', 'variant']);
 });
 
-it('accepts the learning feature and refuses unknown feature keys (M19)', function () {
+it('accepts the learning feature and refuses unknown feature keys (M19, widened again by Phase 5 M17)', function () {
     $insert = fn (string $key) => DB::table('institute_feature_states')->insert([
         'id' => newUlid(), 'institute_id' => $this->world['institute']->id, 'feature_key' => $key, 'enabled' => true, 'version' => 1,
         'changed_by_user_id' => $this->world['admin']->id, 'changed_at' => now(), 'created_at' => now(), 'updated_at' => now(),
@@ -328,7 +343,8 @@ it('accepts the learning feature and refuses unknown feature keys (M19)', functi
     learningRefused(fn () => $insert('rewards'));
     $insert('learning');
 
-    expect(p4ConstraintNames('institute_feature_states', 'CHECK'))->toContain('institute_feature_states_feature_key_v4_check')
+    expect(p4ConstraintNames('institute_feature_states', 'CHECK'))->toContain('institute_feature_states_feature_key_v5_check')
+        ->and(p4ConstraintNames('institute_feature_states', 'CHECK'))->not->toContain('institute_feature_states_feature_key_v4_check')
         ->and(p4ConstraintNames('institute_feature_states', 'CHECK'))->not->toContain('institute_feature_states_feature_key_v3_check')
         ->and(DB::table('institute_feature_states')->where('feature_key', 'learning')->count())->toBe(1);
 });
@@ -355,7 +371,8 @@ it('never lets a Phase 4 foreign key target a unique with a nullable column', fu
         }
     }
 
-    expect($checked)->toBe(54);
+    // 54 Phase 4 keys, the two practice keys of learning_runs (M09) and the seven keys of the observations (L12).
+    expect($checked)->toBe(63);
 });
 
 it('stores learner times with microseconds and names no column with a reserved word', function () {
@@ -406,7 +423,8 @@ it('proves a run\'s enrolment, class subject, curriculum, content and version be
 it('refuses runs whose lifecycle columns disagree', function (array $state) {
     learningRefused(fn () => DB::table('learning_runs')->insert(learningRunRow($this->world, $state)));
 })->with([
-    'an unknown kind' => [['kind' => 'practice']],
+    'an unknown kind' => [['kind' => 'quiz']],
+    'a practice run without its misconception' => [['kind' => 'practice', 'max_rounds' => 1, 'focus_learning_concept_id' => '01jbcdefghjkmnpqrstvwxyz12']],
     'a probe outside a walk' => [['kind' => 'probe', 'mode' => 'check_only', 'current_variant' => null, 'variants_seen_mask' => 0, 'status' => 'checking', 'round_number' => 1, 'max_rounds' => 1]],
     'a check-only lesson' => [['mode' => 'check_only', 'current_variant' => null, 'variants_seen_mask' => 0, 'status' => 'checking', 'round_number' => 1]],
     'a full run without a variant' => [['current_variant' => null]],
@@ -740,10 +758,18 @@ it('refuses badge rows that repeat or name no real topic', function () {
 it('erases one child\'s learning data children-first in the reserved order without touching another child\'s rows', function () {
     $world = $this->world;
     $classmate = learningClassmate($world);
-    $scripted = function (array $world) {
+    // Phase 5 (§3.8): an observation of a linked question and an in-app attempt with an answer per child.
+    [$instructor, $instructorMembership] = instructorMember($world['institute'], '01977777744');
+    $assignment = assignmentFor($world['section'], $world['classSubject'], $instructorMembership, $world['admin'], ['status' => InstructorAssignmentStatus::Active]);
+    $assessmentWorld = [...$world, 'instructor' => $instructor, 'instructorMembership' => $instructorMembership, 'assignment' => $assignment];
+    $misconception = p5MisconceptionFor($world['curriculumVersion'], $this->first, 'p4_erasure_mistake', $world['author']);
+    $bank = p5QuestionSetFor($assessmentWorld, ['choice', 'choice', 'number'], $this->first);
+    $assessment = p5AssessmentFor($assessmentWorld, ['status' => 'published']);
+    $item = p5ItemFor($assessment, $bank['questions'][0]);
+    $scripted = function (array $world) use ($misconception, $assessment, $item) {
         $walk = remediationFor($world);
         $run = learningRunFor($world, ['status' => 'checking', 'round_number' => 1, 'focus_learning_concept_id' => $this->first->id, 'learning_remediation_id' => $walk->id]);
-        $question = DB::table('content_check_questions')->where('content_version_id', $world['version']->id)->first()
+        $question = DB::table('content_check_questions')->where('content_version_id', $world['version']->id)->where('type', 'order')->first()
             ?? checkQuestionFor($world['version'], 'order', 1, $this->first);
         $drawn = runQuestionFor($run, ContentCheckQuestion::query()->findOrFail($question->id));
         $response = responseFor($drawn);
@@ -765,6 +791,15 @@ it('erases one child\'s learning data children-first in the reserved order witho
             'learning_response_id' => $response->id, 'response_correct' => true, 'response_evidence' => true, 'response_lineage_id' => $response->question_lineage_id,
         ]);
         badgeFor($run, 'first_lesson');
+        $choice = ContentCheckQuestion::query()->where('content_version_id', $world['version']->id)->where('type', 'choice')->first()
+            ?? checkQuestionFor($world['version'], 'choice', 2, $this->first);
+        $right = DB::table('content_check_options')->where('content_check_question_id', $choice->id)->where('is_correct', true)->first() ?? checkOptionFor($choice, 1, true);
+        $wrong = DB::table('content_check_options')->where('content_check_question_id', $choice->id)->where('is_correct', false)->first() ?? checkOptionFor($choice, 2);
+        $link = DB::table('content_check_misconception_links')->where('content_check_option_id', $wrong->id)->exists()
+            ? ContentCheckMisconceptionLink::query()->where('content_check_option_id', $wrong->id)->firstOrFail()
+            : p5LinkFor($choice, $misconception, ContentCheckOption::query()->findOrFail($wrong->id));
+        p5ObservationFor(responseFor(runQuestionFor($run, $choice, 1, 2), ['option_id' => $right->id]), $link);
+        p5AnswerFor(p5AttemptFor($assessment, $world['enrollment']), $item);
     };
 
     $scripted($world);

@@ -9,6 +9,7 @@ use App\Modules\Learning\Support\GameGrader;
 use App\Modules\Learning\Support\Graded;
 use App\Modules\Learning\Support\LearnerClock;
 use App\Modules\Learning\Support\LearnerLocks;
+use App\Modules\Learning\Support\MisconceptionObservations;
 use App\Modules\Learning\Support\RewardLedger;
 use App\Modules\Learning\Support\RunContent;
 use App\Modules\Learning\Support\RunGuard;
@@ -37,6 +38,8 @@ use InvalidArgumentException;
  * 6. evidence eligibility (D-155), from plain reads of the student's own
  *    rows, exact under the profile lock;
  * 7. the append-only response, the run touched;
+ *    7b. (Phase 5) for an evidence answer, its misconception observations
+ *    (MisconceptionObservations, spec §5.3);
  * 8. the round closed when every question is answered (ApplyRoundOutcome);
  * 9. the rewards, last (RewardLedger).
  */
@@ -126,6 +129,10 @@ final class AnswerQuestion
                 'occurred_at' => LearnerClock::stamp($now),
             ]);
 
+            if ($evidence) {
+                MisconceptionObservations::record($run, $drawn, $graded, $responseId, $date, $now);
+            }
+
             RunTransitions::touch($run->id, $now);
 
             $unanswered = DB::table('learning_run_questions as q')
@@ -208,7 +215,8 @@ final class AnswerQuestion
     /**
      * D-155: the first answer of the lineage today, the first in this run,
      * and not answered in another run or revealed by another completed
-     * lesson or review run since this question was drawn.
+     * lesson, review or (Phase 5, D-206) practice run since this question
+     * was drawn.
      */
     private function isEvidence(LearningRun $run, object $drawn, string $date): bool
     {
@@ -225,7 +233,7 @@ final class AnswerQuestion
             ->where('q.question_lineage_id', $lineage)
             ->where('r.id', '<>', $run->id)
             ->where('r.status', 'completed')
-            ->whereIn('r.kind', ['lesson', 'review'])
+            ->whereIn('r.kind', ['lesson', 'review', 'practice'])
             ->where('r.ended_at', '>', $drawn->created_at)
             ->exists();
 

@@ -32,9 +32,9 @@ beforeEach(function () {
 });
 
 const CONTENT_TABLES = [
-    'content_block_translations', 'content_blocks', 'content_check_item_translations', 'content_check_items',
+    'content_block_translations', 'content_blocks', 'content_check_item_translations', 'content_check_items', 'content_check_misconception_links',
     'content_check_option_translations', 'content_check_options', 'content_check_question_concepts', 'content_check_question_translations',
-    'content_check_questions', 'content_slide_translations', 'content_slides', 'content_version_concepts', 'content_version_events',
+    'content_check_questions', 'content_practice_targets', 'content_slide_translations', 'content_slides', 'content_version_concepts', 'content_version_events',
     'content_version_translations', 'content_versions', 'contents', 'media_assets',
 ];
 
@@ -70,7 +70,7 @@ function rawContentVersion(Content $content, string $pinId, ?string $topicId, Us
     ];
 }
 
-it('creates exactly the seventeen content tables (Phase 3 and the Phase 4 checks and slides)', function () {
+it('creates exactly the nineteen content tables (Phase 3, the Phase 4 checks and slides, the Phase 5 links and practice targets)', function () {
     $placeholders = implode(', ', array_fill(0, count(CONTENT_TABLES), '?'));
     $tables = collect(DB::select("select table_name as name from information_schema.tables where table_schema = database() and (table_name like 'content%' or table_name = 'media_assets')"))
         ->pluck('name')->sort()->values()->all();
@@ -83,10 +83,10 @@ it('creates exactly the seventeen content tables (Phase 3 and the Phase 4 checks
     ))->pluck('name')->sort()->values()->all();
 
     expect($unique)->toBe([
-        'content_blocks_type_scope_unique', 'content_blocks_variant_scope_unique', 'content_check_options_answer_scope_unique',
+        'content_blocks_type_scope_unique', 'content_blocks_variant_scope_unique', 'content_check_misconception_links_scope_unique', 'content_check_options_answer_scope_unique',
         'content_check_question_concepts_scope_unique', 'content_check_questions_draw_scope_unique', 'content_check_questions_type_scope_unique',
-        'content_check_questions_version_scope_unique', 'content_slides_type_scope_unique', 'content_versions_author_scope_unique',
-        'content_versions_content_scope_unique', 'content_versions_curriculum_scope_unique', 'contents_scope_unique', 'media_assets_kind_scope_unique',
+        'content_check_questions_version_scope_unique', 'content_practice_targets_run_scope_unique', 'content_slides_type_scope_unique', 'content_versions_author_scope_unique',
+        'content_versions_content_scope_unique', 'content_versions_curriculum_scope_unique', 'contents_kind_scope_unique', 'contents_scope_unique', 'media_assets_kind_scope_unique',
     ]);
 
     $mediaChecks = collect(DB::select(
@@ -253,6 +253,29 @@ it('refuses media rows with the wrong type, dimensions, size, path, status or sc
 
     $stored = $media(MediaKind::Image, []);
     refusedByDatabase(fn () => $media(MediaKind::Image, ['storage_path' => $stored->storage_path]));
+});
+
+it('accepts the Phase 5 content kinds and proves a content\'s kind by (id, kind) (M06)', function () {
+    $checks = collect(DB::select(
+        'select constraint_name as name from information_schema.table_constraints where table_schema = database() and constraint_type = ? and table_name = ?',
+        ['CHECK', 'contents'],
+    ))->pluck('name')->sort()->values()->all();
+    $unique = collect(DB::select(
+        "select column_name as c from information_schema.statistics where table_schema = database() and table_name = 'contents' and index_name = 'contents_kind_scope_unique' order by seq_in_index",
+    ))->pluck('c')->all();
+    $insert = fn (string $kind) => DB::table('contents')->insert(['id' => newUlid(), 'curriculum_id' => $this->outline['version']->curriculum_id, 'kind' => $kind, 'anchor' => 'topic', 'created_by_user_id' => $this->author->id]);
+
+    expect($checks)->toBe(['contents_anchor_check', 'contents_kind_v2_check'])
+        ->and($unique)->toBe(['id', 'kind']);
+
+    foreach (['lesson', 'refresher', 'practice', 'question_set'] as $kind) {
+        $insert($kind);
+    }
+
+    refusedByDatabase(fn () => $insert('quiz'));
+    refusedByDatabase(fn () => $insert('question-set'));
+
+    expect(DB::table('contents')->whereIn('kind', ['practice', 'question_set'])->count())->toBe(2);
 });
 
 it('refuses content events that break four-eyes, miss a message or name another author', function () {

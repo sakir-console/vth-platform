@@ -6,7 +6,8 @@
  * sad animation. A foundation walk changes no mastery state (D-164): after a
  * passed lesson of a walk whose next step is tomorrow's refresher, each idea
  * that has not moved says that its dots grow after that refresher, so the
- * kind headline and an unchanged "needs a little help" never disagree.
+ * kind headline and an unchanged "needs a little help" never disagree. A
+ * practice run (Phase 5) has its own kind headline and no lesson line.
  */
 import '@css/panel/learning.css';
 
@@ -21,7 +22,10 @@ import BadgeName from './rewards/BadgeName.vue';
 import StarIcon from './rewards/StarIcon.vue';
 import ConceptStateBadge from './ConceptStateBadge.vue';
 
-const props = withDefaults(defineProps<{ result: RunResult; walk?: boolean }>(), { walk: false });
+const props = withDefaults(defineProps<{ result: RunResult; walk?: boolean; practice?: boolean }>(), {
+    walk: false,
+    practice: false,
+});
 
 const { t } = useI18n();
 const { formatInteger } = useLocaleFormat();
@@ -46,7 +50,18 @@ const byReason = computed(() =>
 );
 
 const celebrate = computed(() => props.result.outcome === 'passed' || props.result.outcome === 'read');
-const lessonDone = computed(() => props.result.rewards.awards.some((award) => award.reason === 'lesson_finished'));
+const lessonDone = computed(
+    () => !props.practice && props.result.rewards.awards.some((award) => award.reason === 'lesson_finished'),
+);
+const headline = computed(() => {
+    if (props.practice && props.result.outcome !== 'read') {
+        return t(
+            props.result.outcome === 'passed' ? 'learning.practice.resultPassed' : 'learning.practice.resultNotYet',
+        );
+    }
+
+    return t(`learning.result.${props.result.outcome === 'not_yet' ? 'notYet' : props.result.outcome}`);
+});
 /** A passed walk lesson: its ideas are confirmed by tomorrow's refresher, not by this run (D-164). */
 const afterRefresher = computed(
     () => props.walk && props.result.outcome === 'passed' && props.result.next.type === 'refresher_tomorrow',
@@ -57,7 +72,7 @@ const hasRewards = computed(() => props.result.rewards.stars > 0 || props.result
 <template>
     <section class="panel-card learn-card run-result" data-testid="run-result" aria-labelledby="run-result-title">
         <h2 id="run-result-title" class="panel-card__title" tabindex="-1">
-            {{ t(`learning.result.${result.outcome === 'not_yet' ? 'notYet' : result.outcome}`) }}
+            {{ headline }}
         </h2>
 
         <ul v-if="result.concepts.length" class="learn-concepts">

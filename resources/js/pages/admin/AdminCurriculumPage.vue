@@ -1,7 +1,8 @@
 <script setup lang="ts">
 /**
  * One curriculum: its versions (newest first), a new version when the API
- * allows one, and the coverage of the current version by lessons.
+ * allows one, the coverage of the current version by lessons, and (Phase 5)
+ * a link to its misconception catalogue.
  */
 import { computed, onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
@@ -226,6 +227,21 @@ onMounted(() => {
                                 </tr>
                             </tbody>
                         </table>
+                    </div>
+                </section>
+
+                <section class="panel-card" aria-labelledby="curriculum-misconceptions">
+                    <h2 id="curriculum-misconceptions" class="panel-card__title">
+                        {{ t('studio.misconceptionCatalogue.title') }}
+                    </h2>
+                    <p class="panel-card__lede">{{ t('studio.misconceptionCatalogue.linkLede') }}</p>
+                    <div class="p-actions">
+                        <RouterLink
+                            class="btn btn--ghost btn--sm"
+                            :to="{ name: 'admin-curriculum-misconceptions', params: { curriculumId: data.id } }"
+                            data-testid="misconception-catalogue-link"
+                            >{{ t('studio.misconceptionCatalogue.open') }}</RouterLink
+                        >
                     </div>
                 </section>
 

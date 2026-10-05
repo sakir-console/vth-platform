@@ -44,7 +44,9 @@ final class LocaleResolver
 
     /**
      * Whether every text Bangla requires in a curriculum version has English:
-     * the textbook title, chapter and topic titles and concept names.
+     * the textbook title, chapter and topic titles and concept names, and
+     * (Phase 5, spec §5.1) the title, learner title and guardian tip of
+     * every catalogued misconception.
      *
      * @param  array<string, mixed>  $outline
      */
@@ -69,6 +71,14 @@ final class LocaleResolver
         foreach ($outline['concepts'] as $concept) {
             if ($concept['name']['en'] === null) {
                 return false;
+            }
+        }
+
+        foreach ($outline['misconceptions'] ?? [] as $misconception) {
+            foreach (['title', 'learner_title', 'guardian_tip'] as $field) {
+                if (($misconception[$field]['en'] ?? null) === null) {
+                    return false;
+                }
             }
         }
 

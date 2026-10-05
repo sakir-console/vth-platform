@@ -10,6 +10,11 @@ namespace App\Modules\Learning\Support;
  * run); its lineage answered today; the time its lineage was last
  * answered (never answered first); its position; its id. The first $size
  * are taken and returned in position order.
+ *
+ * Phase 5 (spec §5.5, D-232): a trailing `$preferred` list of lineages (a
+ * practice round's questions linked to its target misconception) ranks
+ * right after "already drawn in this run". With the default `[]` every
+ * Phase 4 draw is unchanged.
  */
 final class RoundDraw
 {
@@ -20,9 +25,10 @@ final class RoundDraw
      * @param  list<string>  $revealed  lineages whose answers a completed lesson or review run showed
      * @param  list<string>  $answeredToday  lineages answered on the drawing transaction's date
      * @param  array<string, string>  $lastAnsweredAt  lineage => latest answer instant (Y-m-d H:i:s.u)
+     * @param  list<string>  $preferred  lineages drawn before the others (Phase 5 practice)
      * @return list<string> the drawn question ids in position order
      */
-    public static function select(array $pool, array $openElsewhere, array $drawnInRun, array $revealed, array $answeredToday, array $lastAnsweredAt, int $size): array
+    public static function select(array $pool, array $openElsewhere, array $drawnInRun, array $revealed, array $answeredToday, array $lastAnsweredAt, int $size, array $preferred = []): array
     {
         if ($size < 1 || $pool === []) {
             return [];
@@ -32,12 +38,14 @@ final class RoundDraw
         $drawnInRun = array_flip($drawnInRun);
         $revealed = array_flip($revealed);
         $answeredToday = array_flip($answeredToday);
+        $preferred = array_flip($preferred);
 
         $ranked = array_map(fn (array $question): array => [
             'question' => $question,
             'rank' => [
                 isset($openElsewhere[$question['lineage_id']]) ? 1 : 0,
                 isset($drawnInRun[$question['id']]) || isset($drawnInRun[$question['lineage_id']]) ? 1 : 0,
+                isset($preferred[$question['lineage_id']]) ? 0 : 1,
                 isset($revealed[$question['lineage_id']]) ? 1 : 0,
                 isset($answeredToday[$question['lineage_id']]) ? 1 : 0,
                 (string) ($lastAnsweredAt[$question['lineage_id']] ?? ''),

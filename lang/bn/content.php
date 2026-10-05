@@ -64,6 +64,12 @@ return [
         'loop' => 'অ্যানিমেশন বারবার চলা',
         'still_frame' => 'স্থির ছবি',
         'visual_media_id' => 'ছবি বা অ্যানিমেশন',
+        // Phase 5: misconception links, practice sets and question sets (spec §5.2).
+        'learning_misconception_id' => 'ভুল ধারণা',
+        'wrong_numbers' => 'ভুল উত্তরের সংখ্যা',
+        'value' => 'সংখ্যা',
+        'practice_target' => 'অনুশীলনের লক্ষ্য',
+        'curriculum_version_id' => 'পাঠ্যক্রমের সংস্করণ',
     ],
 
     'validation' => [
@@ -85,6 +91,13 @@ return [
         'variant_mixed' => 'একটি ব্যাখ্যা হয় অংশ দিয়ে, নয়তো স্লাইড দিয়ে তৈরি হয়। আগে অংশগুলো বা স্লাইডগুলো সরান।',
         'slide_transcript_without_audio' => 'লিখিত রূপের জন্য একটি ধারাবর্ণনার রেকর্ডিং লাগে।',
         'slide_lottie_only' => 'বারবার চলা ও স্থির ছবি শুধু অ্যানিমেশন স্লাইডের সেটিং।',
+        // Phase 5 (spec §5.2, §7.5).
+        'misconception_on_correct' => 'সঠিক উত্তরের সাথে কোনো ভুল ধারণা যুক্ত করা যায় না।',
+        'misconception_unknown' => 'এই ভুল ধারণাটি পাঠ্যক্রমের বর্তমান সংস্করণের তালিকায় নেই।',
+        'wrong_number_format' => '-৯৯৯৯৯ থেকে ৯৯৯৯৯ এর মধ্যে একটি পূর্ণ সংখ্যা লিখুন।',
+        'wrong_number_duplicate' => 'একই ভুল উত্তর দুবার দেওয়া হয়েছে।',
+        'practice_target_fixed' => 'অনুশীলন-সেটের লক্ষ্য বদলানো যায় না: আগের প্রকাশিত সংস্করণের লক্ষ্যই রাখুন।',
+        'question_set_no_explanation' => 'প্রশ্ন-সংকলনে কোনো ব্যাখ্যা বা স্লাইড থাকে না।',
     ],
 
 ];

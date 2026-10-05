@@ -1,7 +1,8 @@
 <script setup lang="ts">
 /**
  * The whole curriculum document of a draft: textbook details, outline,
- * concepts and prerequisites, saved together as one document (D-131).
+ * concepts, prerequisites and the misconception catalogue (Phase 5), saved
+ * together as one document (D-131).
  * Server errors arrive by their document path and are shown at the field.
  */
 import '@css/panel/studio.css';
@@ -17,6 +18,7 @@ import { type AnchoredError, anchorErrors, placeErrors } from '@/utils/errorAnch
 import ConceptTableEditor from './ConceptTableEditor.vue';
 import type { CurriculumDraft } from './draft';
 import DraftInput from './DraftInput.vue';
+import MisconceptionTableEditor from './MisconceptionTableEditor.vue';
 import OutlineEditor from './OutlineEditor.vue';
 import PrerequisiteTable from './PrerequisiteTable.vue';
 
@@ -139,6 +141,7 @@ const errorCount = computed(() => Object.keys(saveErrors.value).length);
         <OutlineEditor :draft="draft" :errors="fieldErrors" />
         <ConceptTableEditor :draft="draft" :errors="fieldErrors" />
         <PrerequisiteTable :draft="draft" :errors="fieldErrors" :cycle="cycle" />
+        <MisconceptionTableEditor :draft="draft" :errors="fieldErrors" />
 
         <div class="studio-savebar">
             <p class="p-note" role="status">

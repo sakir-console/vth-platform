@@ -9,6 +9,7 @@ use App\Modules\Learning\Support\LearnerClock;
 use App\Modules\Learning\Support\LearnerScope;
 use App\Modules\Learning\Support\LessonProgress;
 use App\Modules\Learning\Support\OpenRuns;
+use App\Modules\Learning\Support\PracticeOffers;
 use App\Modules\Learning\Support\RewardQueries;
 use App\Modules\Learning\Support\StreakCalendar;
 use App\Modules\Learning\Support\SubjectOverview;
@@ -17,8 +18,9 @@ use Illuminate\Support\Facades\DB;
 /**
  * LearningHome (L1, spec §9.1): the student's current class at the
  * institute with its subjects, the run to continue, the refreshers due and
- * the foundation offers across subjects, the subjects' active walks, and the
- * child's own reward summary. Without a current enrolment every list is
+ * the foundation offers across subjects, the subjects' active walks, the
+ * practice offers (Phase 5: at most `vth.practice.offers_shown`, available
+ * ones first) and the child's own reward summary. Without a current enrolment every list is
  * empty and `current_class` is null; the reward summary is still the
  * child's own.
  */
@@ -32,6 +34,7 @@ final class LearningHomePresenter
         private readonly LessonPlacement $placement,
         private readonly RewardQueries $rewards,
         private readonly ConceptRefPresenter $refs,
+        private readonly PracticeOffers $practice,
     ) {}
 
     /**
@@ -51,6 +54,7 @@ final class LearningHomePresenter
             'refreshers_due_total' => 0,
             'remediations' => [],
             'foundation_offers' => [],
+            'practice_offers' => [],
             'rewards' => self::rewardSummary($this->rewards, $studentId, $today),
         ];
 
@@ -88,6 +92,7 @@ final class LearningHomePresenter
         $home['refreshers_due'] = array_slice($due, 0, (int) config('vth.learning.due_refreshers_shown'));
         $home['refreshers_due_total'] = count($due);
         $home['foundation_offers'] = array_slice($offers, 0, (int) config('vth.learning.foundation_offers_shown'));
+        $home['practice_offers'] = PracticeOffers::shown($this->practice->forStudent($studentId, $current, $classSubjects, $now, $locale));
 
         $continue = $this->openRuns->usableOpenRuns($studentId, $current, $now)->first();
 

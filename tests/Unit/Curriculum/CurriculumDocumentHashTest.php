@@ -6,7 +6,14 @@ use App\Support\Hashing\CanonicalJson;
 /*
 | Pure unit tests of the curriculum document hash (spec §5.8, schema
 | vth.curriculum.v1).
+|
+| Phase 5 (spec §5.1, D-201): the misconception catalogue enters the
+| document only when non-empty, sorted by key. The SHA of the Phase 3
+| fixture was computed with the repository's own hasher before the class
+| changed and is pinned, so every existing curriculum hash is unchanged.
 */
+
+const P5_PINNED_CURRICULUM_SHA256 = 'e007c0423b19fb1bb2c951cffa04117297434eee07bf8d22f4fe36f41bdb98ee';
 
 /**
  * @return array<string, mixed>
@@ -129,4 +136,75 @@ it('ignores row ids and texts that are not part of the document', function () {
     $renamed['concepts'][0]['id'] = 'another-concept-row';
 
     expect(CurriculumDocumentHash::hash($renamed))->toBe(CurriculumDocumentHash::hash(curriculumSnapshot()));
+});
+
+/**
+ * The fixture with a catalogue of two misconceptions (given out of key
+ * order, with row ids that never enter the document).
+ *
+ * @return array<string, mixed>
+ */
+function curriculumSnapshotWithMisconceptions(): array
+{
+    $none = ['bn' => null, 'en' => null];
+
+    return [
+        ...curriculumSnapshot(),
+        'misconceptions' => [
+            [
+                'id' => 'row-id-ignored', 'learning_misconception_id' => 'lmz', 'key' => 'test_times_as_plus', 'concept' => 'test_multiplication', 'learning_concept_id' => 'lcm', 'position' => 2,
+                'title' => ['bn' => 'গুণকে যোগ ভাবা', 'en' => null], 'learner_title' => ['bn' => 'গুণ আর যোগ আলাদা করা', 'en' => null],
+                'teacher_tip' => $none, 'guardian_tip' => ['bn' => 'বাড়িতে জোড়া গুনে দেখুন।', 'en' => null],
+            ],
+            [
+                'id' => 'row-id-ignored-too', 'learning_misconception_id' => 'lma', 'key' => 'test_remainder_dropped', 'concept' => 'test_division', 'learning_concept_id' => 'lcd', 'position' => 1,
+                'title' => ['bn' => 'ভাগশেষ ভুলে যাওয়া', 'en' => null], 'learner_title' => ['bn' => 'ভাগশেষ লিখে রাখা', 'en' => null],
+                'teacher_tip' => ['bn' => 'ভাগশেষ গোল করে দেখান।', 'en' => null], 'guardian_tip' => ['bn' => 'বাকি থাকা জিনিস গুনে দেখুন।', 'en' => null],
+            ],
+        ],
+    ];
+}
+
+it('keeps the pinned hash of the Phase 3 fixture, with no or an empty catalogue', function () {
+    $empty = curriculumSnapshot();
+    $empty['misconceptions'] = [];
+
+    expect(CurriculumDocumentHash::hash(curriculumSnapshot()))->toBe(P5_PINNED_CURRICULUM_SHA256)
+        ->and(CurriculumDocumentHash::hash($empty))->toBe(P5_PINNED_CURRICULUM_SHA256)
+        ->and(CurriculumDocumentHash::document($empty))->not->toHaveKey('misconceptions');
+});
+
+it('appends the catalogue after the prerequisites, sorted by key, without row ids', function () {
+    $document = CurriculumDocumentHash::document(curriculumSnapshotWithMisconceptions());
+
+    expect(array_keys($document))->toBe(['schema', 'curriculum_id', 'version_number', 'textbook_edition', 'section_term', 'page_count', 'textbook_title', 'chapters', 'concepts', 'prerequisites', 'misconceptions'])
+        ->and($document['schema'])->toBe('vth.curriculum.v1')
+        ->and(array_column($document['misconceptions'], 'key'))->toBe(['test_remainder_dropped', 'test_times_as_plus'])
+        ->and(array_keys($document['misconceptions'][0]))->toBe(['key', 'learning_misconception_id', 'concept', 'position', 'title', 'learner_title', 'teacher_tip', 'guardian_tip'])
+        ->and($document['misconceptions'][1]['teacher_tip'])->toBe(['bn' => null, 'en' => null])
+        ->and(CanonicalJson::encode($document))->not->toContain('row-id-ignored')
+        ->and(CurriculumDocumentHash::hash(curriculumSnapshotWithMisconceptions()))->toBe('483fbff12a3f0599c4889774928722f5289e72b1d04d77315851095b597c5de0');
+});
+
+it('hashes the catalogue equally whatever its order, and changes with its reviewed content', function () {
+    $shuffled = curriculumSnapshotWithMisconceptions();
+    $shuffled['misconceptions'] = array_reverse($shuffled['misconceptions']);
+    $base = CurriculumDocumentHash::hash(curriculumSnapshotWithMisconceptions());
+
+    $changes = [
+        'a learner title' => fn (array &$s) => $s['misconceptions'][0]['learner_title']['bn'] = 'অন্য নাম',
+        'a guardian tip' => fn (array &$s) => $s['misconceptions'][1]['guardian_tip']['en'] = 'Count leftovers at home.',
+        'a concept' => fn (array &$s) => $s['misconceptions'][0]['concept'] = 'test_division',
+        'a position' => fn (array &$s) => $s['misconceptions'][0]['position'] = 3,
+        'a registry id' => fn (array &$s) => $s['misconceptions'][0]['learning_misconception_id'] = 'lmy',
+    ];
+
+    expect(CurriculumDocumentHash::hash($shuffled))->toBe($base)
+        ->and($base)->not->toBe(P5_PINNED_CURRICULUM_SHA256);
+
+    foreach ($changes as $change) {
+        $changed = curriculumSnapshotWithMisconceptions();
+        $change($changed);
+        expect(CurriculumDocumentHash::hash($changed))->not->toBe($base);
+    }
 });

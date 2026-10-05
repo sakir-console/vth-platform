@@ -129,7 +129,8 @@
             "audio": "Audio",
             "transcript": "Transcript",
             "transcriptHint": "Everything the audio says, for learners who cannot hear it.",
-            "tone": "Kind of callout"
+            "tone": "Kind of callout",
+            "minutesHintPractice": "1–5 minutes."
         },
         "blocks": {
             "types": {
@@ -215,7 +216,11 @@
             "hold_seconds": "Time on screen",
             "loop": "Loop",
             "still_frame": "Still picture",
-            "visual_media_id": "Picture or animation"
+            "visual_media_id": "Picture or animation",
+            "learning_misconception_id": "Mistake",
+            "wrong_numbers": "Wrong answers",
+            "value": "Number",
+            "practice_target": "Practice target"
         },
         "media": {
             "kinds": {
@@ -611,6 +616,37 @@
             "pdfUnreadable": "This PDF cannot be read.",
             "pdfPageTimeout": "Page {page} took too long to prepare, so it was stopped.",
             "pdfPageFailed": "Page {page} could not be prepared."
+        },
+        "misconceptions": {
+            "title": "Mistakes behind wrong answers",
+            "notOnCorrect": "A mistake can be chosen beside wrong answers only, never the correct one.",
+            "optionSelect": "Which mistake does this wrong answer come from?",
+            "optionSelectFor": "{option}: which mistake does this wrong answer come from?",
+            "none": "None",
+            "choose": "Choose a mistake",
+            "willDrop": "Will be dropped on save",
+            "wrongNumbers": "Wrong answer → mistake",
+            "wrongNumbersHint": "Which wrong number comes from which mistake, at most {max}.",
+            "wrongNumber": "Wrong answer {position}",
+            "misconception": "Mistake",
+            "addWrongNumber": "Add a wrong answer",
+            "removeRow": "Remove",
+            "removeRowNamed": "Remove wrong answer {position}",
+            "rowAdded": "Wrong answer {position} added.",
+            "rowRemoved": "Wrong answer {position} removed.",
+            "unknown": "A mistake no longer in this curriculum"
+        },
+        "practice": {
+            "target": "Mistake this set practises",
+            "targetHint": "Once published, a practice set keeps its target.",
+            "chooseTarget": "Choose a mistake",
+            "learnerSees": "The child sees: {title}",
+            "noCatalogue": "This curriculum has no mistakes yet.",
+            "noTarget": "Not chosen",
+            "primaryOnly": "A practice set has only the main explanation, of at most 12 slides."
+        },
+        "questionSet": {
+            "explanationHidden": "A question set has no explanation or time: only its place, concepts and up to 20 questions."
         }
     }
 }

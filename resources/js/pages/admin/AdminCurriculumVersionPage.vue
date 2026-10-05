@@ -38,7 +38,7 @@ import { useRouteScope } from '@/composables/useRouteScope';
 import PanelLayout from '@/layouts/PanelLayout.vue';
 import { fieldErrorsOf } from '@/utils/apiErrors';
 import { localizedName } from '@/utils/institutes';
-import { isConflict, studioErrorMessage, studioProblemKey } from '@/utils/studio';
+import { isConflict, studioErrorMessage, studioProblemKey, textOf } from '@/utils/studio';
 
 const { t, locale } = useI18n();
 const { formatDateTime } = useDateFormat();
@@ -270,6 +270,14 @@ function describe(problem: Problem): string {
                   label: formatDigits(exercise.label),
               })
             : '';
+    }
+
+    if (problem.learning_misconception_id) {
+        const misconception = (version.misconceptions ?? []).find(
+            (candidate) => candidate.learning_misconception_id === problem.learning_misconception_id,
+        );
+
+        return misconception ? textOf(locale.value, misconception.title) || misconception.key : '';
     }
 
     if (problem.learning_concept_id) {

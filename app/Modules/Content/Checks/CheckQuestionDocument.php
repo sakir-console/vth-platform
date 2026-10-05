@@ -14,6 +14,14 @@ use App\Support\Text\PlainText;
  * Texts are cleaned before the length rules, and a language whose texts
  * are all empty after cleaning is normalised to null, so the save deletes
  * that translation row instead of violating a `not_empty` CHECK.
+ *
+ * Phase 5 (spec §5.2, D-202): a wrong option of a choice or blank question
+ * may name a `learning_misconception_id` (never the correct option), and a
+ * number question may list up to `wrong_numbers_max` distinct
+ * `wrong_numbers` `{value, learning_misconception_id}`. Whether a
+ * misconception is declared in the catalogue is checked against the
+ * database by SaveContentDocument. The number of questions is capped by
+ * the caller (20 for a question set, 8 otherwise).
  */
 final class CheckQuestionDocument
 {
@@ -23,18 +31,21 @@ final class CheckQuestionDocument
         'question_type', 'slide_type', 'visual_media_kind', 'audio_media_kind',
     ];
 
-    private const QUESTION_KEYS = ['id', 'type', 'learning_concept_id', 'number_answer', 'translations', 'options', 'items'];
+    public const QUESTION_KEYS = ['id', 'type', 'learning_concept_id', 'number_answer', 'translations', 'options', 'items', 'wrong_numbers'];
 
-    private const OPTION_KEYS = ['id', 'is_correct', 'translations'];
+    public const OPTION_KEYS = ['id', 'is_correct', 'translations', 'learning_misconception_id'];
+
+    private const WRONG_NUMBER_KEYS = ['value', 'learning_misconception_id'];
 
     private const ITEM_KEYS = ['id', 'translations'];
 
     /**
      * @param  list<string>  $conceptIds  the document's own concepts
      * @param  array<string, list<string>>  $errors
+     * @param  int|null  $max  the most questions the version's kind allows (default `vth.content.checks.max_per_version`)
      * @return list<array<string, mixed>> the parsed questions in position order
      */
-    public static function parse(mixed $input, array $conceptIds, array &$errors): array
+    public static function parse(mixed $input, array $conceptIds, array &$errors, ?int $max = null): array
     {
         if (! is_array($input) || ! array_is_list($input)) {
             $errors['check_questions'][] = BlockSchema::message('list', 'check_questions');
@@ -42,7 +53,7 @@ final class CheckQuestionDocument
             return [];
         }
 
-        $max = (int) config('vth.content.checks.max_per_version');
+        $max ??= (int) config('vth.content.checks.max_per_version');
 
         if (count($input) > $max) {
             $errors['check_questions'][] = BlockSchema::message('max.array', 'check_questions', ['max' => $max]);
@@ -117,8 +128,124 @@ final class CheckQuestionDocument
             'translations' => $translations,
             'options' => self::options($question['options'] ?? [], $type, $path, $seen, $errors),
             'items' => self::items($question['items'] ?? [], $type, $path, $seen, $errors),
+            'wrong_numbers' => self::wrongNumbers($question, $type, $path, $errors),
             'path' => $path,
         ];
+    }
+
+    /**
+     * Phase 5: the expected wrong numbers of a number question, each linked
+     * to a misconception; absent or null means none.
+     *
+     * @param  array<string, mixed>  $question
+     * @param  array<string, list<string>>  $errors
+     * @return list<array{value: int, learning_misconception_id: string, path: string}>
+     */
+    private static function wrongNumbers(array $question, CheckQuestionType $type, string $path, array &$errors): array
+    {
+        $path .= '.wrong_numbers';
+        $input = $question['wrong_numbers'] ?? null;
+
+        if ($input === null || $input === []) {
+            return [];
+        }
+
+        if ($type !== CheckQuestionType::Number) {
+            $errors[$path][] = BlockSchema::message('prohibited', 'wrong_numbers');
+
+            return [];
+        }
+
+        if (! is_array($input) || ! array_is_list($input)) {
+            $errors[$path][] = BlockSchema::message('list', 'wrong_numbers');
+
+            return [];
+        }
+
+        $max = (int) config('vth.misconceptions.wrong_numbers_max');
+
+        if (count($input) > $max) {
+            $errors[$path][] = BlockSchema::message('max.array', 'wrong_numbers', ['max' => $max]);
+
+            return [];
+        }
+
+        $parsed = [];
+        $seen = [];
+
+        foreach ($input as $index => $entry) {
+            $entryPath = "{$path}.{$index}";
+
+            if (! self::isObject($entry)) {
+                $errors[$entryPath][] = BlockSchema::message('array', 'wrong_numbers');
+
+                continue;
+            }
+
+            self::keys($entry, self::WRONG_NUMBER_KEYS, $entryPath, $errors);
+            $value = self::number($entry['value'] ?? null);
+
+            if ($value === null) {
+                $errors[$entryPath.'.value'][] = (string) __('content.validation.wrong_number_format');
+            } elseif (isset($seen[$value])) {
+                $errors[$entryPath.'.value'][] = (string) __('content.validation.wrong_number_duplicate');
+                $value = null;
+            } else {
+                $seen[$value] = true;
+            }
+
+            $misconception = self::misconception($entry, $entryPath, true, $errors);
+
+            if ($value !== null && $misconception !== null) {
+                $parsed[] = ['value' => $value, 'learning_misconception_id' => $misconception, 'path' => $entryPath];
+            }
+        }
+
+        return $parsed;
+    }
+
+    /**
+     * A whole number within the check number range, from an int or a
+     * string of Latin or Bengali digits; null otherwise.
+     */
+    private static function number(mixed $value): ?int
+    {
+        if (is_string($value)) {
+            $value = trim(BengaliDigits::toLatin($value));
+            $value = preg_match('/^[+-]?\d{1,6}$/', $value) === 1 ? (int) $value : null;
+        } elseif (! is_int($value)) {
+            return null;
+        }
+
+        return $value === null || $value < (int) config('vth.content.checks.number_min') || $value > (int) config('vth.content.checks.number_max') ? null : $value;
+    }
+
+    /**
+     * The `learning_misconception_id` of a node: a lower-cased ULID, or null
+     * when absent (and not required).
+     *
+     * @param  array<string, mixed>  $node
+     * @param  array<string, list<string>>  $errors
+     */
+    private static function misconception(array $node, string $path, bool $required, array &$errors): ?string
+    {
+        $id = $node['learning_misconception_id'] ?? null;
+
+        if ($id === null) {
+            if ($required) {
+                $errors[$path.'.learning_misconception_id'][] = BlockSchema::message('required', 'learning_misconception_id');
+            }
+
+            return null;
+        }
+
+        if (! is_string($id) || ! self::isUlid($id)) {
+            $errors[$path.'.learning_misconception_id'][] = BlockSchema::message('ulid', 'learning_misconception_id');
+
+            return null;
+        }
+
+        return strtolower($id);
     }
 
     /**
@@ -255,7 +382,15 @@ final class CheckQuestionDocument
                 ]);
             });
 
-            $parsed[] = ['id' => $id, 'is_correct' => $isCorrect, 'translations' => $translations, 'position' => $index + 1, 'path' => $optionPath];
+            // Phase 5: only a wrong option carries a misconception.
+            $misconception = self::misconception($option, $optionPath, false, $errors);
+
+            if ($misconception !== null && $isCorrect) {
+                $errors[$optionPath.'.learning_misconception_id'][] = (string) __('content.validation.misconception_on_correct');
+                $misconception = null;
+            }
+
+            $parsed[] = ['id' => $id, 'is_correct' => $isCorrect, 'translations' => $translations, 'learning_misconception_id' => $misconception, 'position' => $index + 1, 'path' => $optionPath];
         }
 
         if ($correct > 1) {

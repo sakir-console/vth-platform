@@ -64,6 +64,12 @@ return [
         'loop' => 'repeat animation',
         'still_frame' => 'still picture',
         'visual_media_id' => 'picture or animation',
+        // Phase 5: misconception links, practice sets and question sets (spec §5.2).
+        'learning_misconception_id' => 'misconception',
+        'wrong_numbers' => 'wrong numbers',
+        'value' => 'number',
+        'practice_target' => 'practice target',
+        'curriculum_version_id' => 'curriculum version',
     ],
 
     'validation' => [
@@ -85,6 +91,13 @@ return [
         'variant_mixed' => 'An explanation is either blocks or slides. Remove the blocks or the slides first.',
         'slide_transcript_without_audio' => 'A transcript needs a narration recording.',
         'slide_lottie_only' => 'Looping and the still picture are settings of animation slides only.',
+        // Phase 5 (spec §5.2, §7.5).
+        'misconception_on_correct' => 'A misconception cannot be linked to the correct answer.',
+        'misconception_unknown' => 'This misconception is not in the catalogue of the current curriculum version.',
+        'wrong_number_format' => 'Write a whole number between -99999 and 99999.',
+        'wrong_number_duplicate' => 'This wrong answer is listed twice.',
+        'practice_target_fixed' => 'The target of a practice set cannot change: keep the target of its published versions.',
+        'question_set_no_explanation' => 'A question set has no explanation or slides.',
     ],
 
 ];

@@ -92,6 +92,8 @@ it('registers exactly the sixteen pinned learner routes', function () {
     $pinned = array_map(fn (array $route) => 'api.v1.'.$route[0], array_values(phase4Routes()));
     $registered = collect(Route::getRoutes()->getRoutes())
         ->filter(fn (RoutingRoute $route) => preg_match('#^api/v1/(institutes/\{institute\}/learning|guardian/children/\{student\}/learning)#', $route->uri()) === 1)
+        // The one Phase 5 route under /learning (P1) is pinned by Phase5RoutesTest (C36).
+        ->reject(fn (RoutingRoute $route) => $route->getName() === 'api.v1.institutes.learning.practice-runs.store')
         ->map(fn (RoutingRoute $route) => $route->getName())
         ->sort()
         ->values()

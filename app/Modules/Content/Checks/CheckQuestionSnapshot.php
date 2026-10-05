@@ -11,6 +11,11 @@ use Illuminate\Support\Facades\DB;
  * the items with their translations. Questions, options and items are
  * ordered by position (then id); `learning_concept_id` is null when the
  * question has no link row.
+ *
+ * Phase 5 (spec §5.2): one more query adds the misconception links: every
+ * option carries `learning_misconception_id` (null when not linked) and
+ * every question `wrong_numbers` (`{value, learning_misconception_id}` by
+ * value, [] when none). Learner presenters never emit either key.
  */
 final class CheckQuestionSnapshot
 {
@@ -87,6 +92,24 @@ final class CheckQuestionSnapshot
             }
         }
 
+        $optionLinks = [];
+        $wrongNumbers = [];
+
+        foreach (DB::table('content_check_misconception_links')->where('content_version_id', $versionId)->orderBy('number_value')->orderBy('id')
+            ->get(['content_check_question_id', 'content_check_option_id', 'number_value', 'learning_misconception_id']) as $link) {
+            if ($link->content_check_option_id !== null) {
+                $optionLinks[$link->content_check_option_id] = (string) $link->learning_misconception_id;
+            } else {
+                $wrongNumbers[$link->content_check_question_id][] = ['value' => (int) $link->number_value, 'learning_misconception_id' => (string) $link->learning_misconception_id];
+            }
+        }
+
+        foreach ($options as $questionId => $byId) {
+            foreach ($byId as $optionId => $option) {
+                $options[$questionId][$optionId]['learning_misconception_id'] = $optionLinks[$optionId] ?? null;
+            }
+        }
+
         return $rows->map(fn (object $row): array => [
             'id' => (string) $row->id,
             'lineage_id' => (string) $row->lineage_id,
@@ -97,6 +120,7 @@ final class CheckQuestionSnapshot
             'translations' => ['bn' => $texts[$row->id]['bn'] ?? null, 'en' => $texts[$row->id]['en'] ?? null],
             'options' => array_values($options[$row->id] ?? []),
             'items' => array_values($items[$row->id] ?? []),
+            'wrong_numbers' => $wrongNumbers[$row->id] ?? [],
         ])->values()->all();
     }
 }

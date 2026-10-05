@@ -4,6 +4,7 @@ namespace App\Modules\Content\Actions;
 
 use App\Modules\Content\Blocks\BlockSchema;
 use App\Modules\Content\Checks\CheckQuestionWriter;
+use App\Modules\Content\Checks\MisconceptionLinks;
 use App\Modules\Content\Enums\ContentAnchor;
 use App\Modules\Content\Enums\ContentVersionEventType;
 use App\Modules\Content\Enums\ContentVersionStatus;
@@ -37,6 +38,10 @@ use Illuminate\Validation\ValidationException;
  * questions (with options and items) and pre-made slides are copied the
  * same way (spec §5.4); a question keeps its concept link only when the
  * new draft keeps that concept.
+ *
+ * Phase 5 (spec §5.2): the misconception links follow their questions and
+ * options by lineage, and a practice set's target is copied, each only
+ * when the new draft's pin declares the misconception (MisconceptionLinks).
  */
 final class CreateContentVersion
 {
@@ -46,6 +51,7 @@ final class CreateContentVersion
         private readonly ContentJournal $journal,
         private readonly CheckQuestionWriter $checks,
         private readonly SlideWriter $slides,
+        private readonly MisconceptionLinks $links,
     ) {}
 
     public function handle(User $actor, string $contentId, ?string $topicId): ContentVersion
@@ -191,6 +197,7 @@ final class CreateContentVersion
         }
 
         $this->checks->copy($from, $to, $concepts, $now);
+        $this->links->copy($from, $to, $now);
         $this->slides->copy($from, $to, $now);
     }
 }

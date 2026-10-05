@@ -5,7 +5,8 @@
  * slides (from its blocks, or a deck of ready-made slides, Phase 4 D-185),
  * then holds its blocks or its slides. A refresher only has the main
  * explanation, so its other tabs appear only when they still hold blocks or
- * slides the author has to remove.
+ * slides the author has to remove. A practice set (Phase 5) follows the same
+ * rule: the main explanation only, of at most 12 slides.
  */
 import '@css/panel/lesson.css';
 
@@ -19,7 +20,15 @@ import VariantTabs from '@/components/lesson/VariantTabs.vue';
 import { useLocaleFormat } from '@/composables/useLocaleFormat';
 
 import BlockEditor from './BlockEditor.vue';
-import { type DeckSource, type DraftBlock, MAX_REFRESHER_SLIDES, slideCap, type SlideDraft, slideTotal } from './draft';
+import {
+    type DeckSource,
+    type DraftBlock,
+    MAX_REFRESHER_SLIDES,
+    primaryOnly,
+    slideCap,
+    type SlideDraft,
+    slideTotal,
+} from './draft';
 import SlideDeckEditor from './slides/SlideDeckEditor.vue';
 
 const MAX_PER_VARIANT = 40;
@@ -42,8 +51,9 @@ const { t } = useI18n();
 const { formatInteger } = useLocaleFormat();
 const idPrefix = useId();
 
+const onlyPrimary = computed(() => primaryOnly(props.kind));
 const shown = computed(() =>
-    props.kind === 'refresher'
+    onlyPrimary.value
         ? VARIANTS.filter(
               (variant) =>
                   variant === 'primary' || props.variants[variant].length > 0 || props.slides[variant].length > 0,
@@ -56,12 +66,12 @@ function maxFor(variant: Variant): number {
     return Math.min(MAX_PER_VARIANT, MAX_TOTAL - (total.value - props.variants[variant].length));
 }
 
-/** How many more slides a way of explaining may take; a refresher's main explanation has at most 12. */
+/** How many more slides a way of explaining may take; a refresher's or practice set's main explanation has at most 12. */
 function slideCapFor(variant: Variant): number {
     const count = props.slides[variant].length;
     const cap = slideCap(count, slideTotal(props.slides));
 
-    return props.kind === 'refresher' ? Math.max(0, Math.min(cap, MAX_REFRESHER_SLIDES - count)) : cap;
+    return onlyPrimary.value ? Math.max(0, Math.min(cap, MAX_REFRESHER_SLIDES - count)) : cap;
 }
 
 function errorCount(variant: Variant): number {
@@ -74,6 +84,7 @@ function errorCount(variant: Variant): number {
 <template>
     <div class="authoring-variants">
         <p v-if="kind === 'refresher'" class="p-note">{{ t('authoring.editor.refresherNote') }}</p>
+        <p v-else-if="kind === 'practice'" class="p-note">{{ t('authoring.practice.primaryOnly') }}</p>
         <VariantTabs v-if="shown.length > 1" v-model="selected" :variants="shown" :id-prefix="idPrefix" />
         <section
             v-for="variant in shown"

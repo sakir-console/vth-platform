@@ -9,7 +9,9 @@ describe('router', () => {
         vi.stubGlobal('scrollTo', vi.fn());
     });
 
-    it('serves the public, sign-in and account pages with their metadata', async () => {
+    // The first navigations load five lazy page modules cold; in a full, saturated run that
+    // transform alone can exceed Vitest's 5 s default (about 2 s when the file runs alone).
+    it('serves the public, sign-in and account pages with their metadata', { timeout: 20_000 }, async () => {
         const router = createAppRouter(createMemoryHistory());
 
         for (const [path, name, metaKey] of [

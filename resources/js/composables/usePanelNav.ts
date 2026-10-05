@@ -95,6 +95,17 @@ export function useInstituteNav(instituteId: MaybeRefOrGetter<string>) {
             auth.hasInstitutePermission(id, 'institute.academic_structure.view')
                 ? [{ to: { name: 'institute-library', params }, label: t('institute.nav.library') }]
                 : []),
+            // Phase 5 aggregates read the institute's classes too, so each needs academics as well (§9.2).
+            ...(router.hasRoute('institute-learning-overview') &&
+            auth.hasInstitutePermission(id, 'institute.learning_overview.view') &&
+            auth.hasInstitutePermission(id, 'institute.academic_structure.view')
+                ? [{ to: { name: 'institute-learning-overview', params }, label: t('insights.nav.learningOverview') }]
+                : []),
+            ...(router.hasRoute('institute-assessments') &&
+            auth.hasInstitutePermission(id, 'institute.assessments.oversee') &&
+            auth.hasInstitutePermission(id, 'institute.academic_structure.view')
+                ? [{ to: { name: 'institute-assessments', params }, label: t('insights.oversight.title') }]
+                : []),
         ];
     });
 }

@@ -5,6 +5,7 @@ namespace App\Modules\Content\Support;
 use App\Modules\Content\Blocks\BlockSchema;
 use App\Modules\Content\Checks\CheckQuestionDocument;
 use App\Modules\Content\Enums\BlockType;
+use App\Modules\Content\Enums\ContentKind;
 use App\Modules\Content\Enums\MediaKind;
 use App\Modules\Content\Enums\SlideType;
 use App\Modules\Content\Enums\Variant;
@@ -24,6 +25,12 @@ use Illuminate\Validation\ValidationException;
  * Phase 4 (spec §5.1): the optional keys `check_questions` and `slides`.
  * Absent (null here) means the stored questions or slides stay unchanged;
  * present means the whole list (CheckQuestionDocument, SlideDocument).
+ *
+ * Phase 5 (spec §5.2, D-202, D-203): the rules depend on the content kind.
+ * A question set holds up to 20 questions and no explanation (every block
+ * and slide list empty); a practice set may carry `practice_target`
+ * (absent = unchanged, null = none), which no other kind may send. Links
+ * of wrong options and wrong numbers are parsed by CheckQuestionDocument.
  */
 final class ContentDocument
 {
@@ -39,6 +46,8 @@ final class ContentDocument
      * @param  array<string, list<array<string, mixed>>>  $variants  blocks by variant value
      * @param  list<array<string, mixed>>|null  $checkQuestions  null when the key is absent
      * @param  array<string, list<array<string, mixed>>>|null  $slides  slides by variant, null when the key is absent
+     * @param  bool  $practiceTargetPresent  whether the document has the `practice_target` key
+     * @param  string|null  $practiceTarget  the target's registry id (null: none)
      */
     private function __construct(
         public readonly array $title,
@@ -52,14 +61,17 @@ final class ContentDocument
         public readonly array $variants,
         public readonly ?array $checkQuestions = null,
         public readonly ?array $slides = null,
+        public readonly bool $practiceTargetPresent = false,
+        public readonly ?string $practiceTarget = null,
     ) {}
 
     /**
      * @param  array<string, mixed>  $input  the request input after its rules passed
+     * @param  string  $kind  the content kind (ContentKind value)
      *
      * @throws ValidationException
      */
-    public static function parse(array $input): self
+    public static function parse(array $input, string $kind = 'lesson'): self
     {
         $errors = [];
         $conceptIds = [];
@@ -103,12 +115,28 @@ final class ContentDocument
             }
         }
 
+        $questionSet = $kind === ContentKind::QuestionSet->value;
         $checkQuestions = array_key_exists('check_questions', $input)
-            ? CheckQuestionDocument::parse($input['check_questions'], $conceptIds, $errors)
+            ? CheckQuestionDocument::parse($input['check_questions'], $conceptIds, $errors, self::maxQuestions($kind))
             : null;
         $slides = array_key_exists('slides', $input)
             ? SlideDocument::parse($input['slides'], array_map(fn (array $blocks): bool => $blocks !== [], $variants), $errors)
             : null;
+
+        // Phase 5: a question set has no explanation (spec §5.2).
+        if ($questionSet) {
+            foreach (Variant::values() as $variant) {
+                if (($input['variants'][$variant] ?? []) !== []) {
+                    $errors['variants.'.$variant][] = (string) __('content.validation.question_set_no_explanation');
+                }
+
+                if (is_array($input['slides'] ?? null) && ($input['slides'][$variant] ?? []) !== []) {
+                    $errors['slides.'.$variant][] = (string) __('content.validation.question_set_no_explanation');
+                }
+            }
+        }
+
+        [$targetPresent, $target] = self::practiceTarget($input, $kind, $errors);
 
         if ($errors !== []) {
             throw ValidationException::withMessages($errors);
@@ -126,7 +154,97 @@ final class ContentDocument
             $variants,
             $checkQuestions,
             $slides,
+            $targetPresent,
+            $target,
         );
+    }
+
+    /**
+     * The most check questions a version of the kind may hold.
+     */
+    public static function maxQuestions(string $kind): int
+    {
+        return $kind === ContentKind::QuestionSet->value
+            ? (int) config('vth.assessment.question_set_questions_max')
+            : (int) config('vth.content.checks.max_per_version');
+    }
+
+    /**
+     * Every misconception the document names, with the path of its field:
+     * wrong options, wrong numbers and the practice target.
+     *
+     * @return list<array{id: string, path: string}>
+     */
+    public function misconceptionReferences(): array
+    {
+        $references = [];
+
+        foreach ($this->checkQuestions ?? [] as $question) {
+            foreach ($question['options'] as $option) {
+                if (($option['learning_misconception_id'] ?? null) !== null) {
+                    $references[] = ['id' => $option['learning_misconception_id'], 'path' => $option['path'].'.learning_misconception_id'];
+                }
+            }
+
+            foreach ($question['wrong_numbers'] ?? [] as $wrong) {
+                $references[] = ['id' => $wrong['learning_misconception_id'], 'path' => $wrong['path'].'.learning_misconception_id'];
+            }
+        }
+
+        if ($this->practiceTarget !== null) {
+            $references[] = ['id' => $this->practiceTarget, 'path' => 'practice_target.learning_misconception_id'];
+        }
+
+        return $references;
+    }
+
+    /**
+     * `practice_target`: absent, null or `{learning_misconception_id}`, and
+     * only on a practice set.
+     *
+     * @param  array<string, mixed>  $input
+     * @param  array<string, list<string>>  $errors
+     * @return array{0: bool, 1: string|null}
+     */
+    private static function practiceTarget(array $input, string $kind, array &$errors): array
+    {
+        if (! array_key_exists('practice_target', $input)) {
+            return [false, null];
+        }
+
+        $target = $input['practice_target'];
+
+        if ($kind !== ContentKind::Practice->value) {
+            $errors['practice_target'][] = BlockSchema::message('prohibited', 'practice_target');
+
+            return [false, null];
+        }
+
+        if ($target === null) {
+            return [true, null];
+        }
+
+        if (! is_array($target) || ($target !== [] && array_is_list($target))) {
+            $errors['practice_target'][] = BlockSchema::message('array', 'practice_target');
+
+            return [false, null];
+        }
+
+        foreach (array_keys($target) as $key) {
+            if ($key !== 'learning_misconception_id') {
+                $errors['practice_target.'.$key][] = (string) __('content.validation.unknown_key');
+            }
+        }
+
+        $id = $target['learning_misconception_id'] ?? null;
+
+        if (! is_string($id) || ! self::isUlid($id)) {
+            $errors['practice_target.learning_misconception_id'][] = BlockSchema::message($id === null ? 'required' : 'ulid', 'learning_misconception_id');
+
+            return [false, null];
+        }
+
+        return [true, strtolower($id)];
     }
 
     /**

@@ -48,7 +48,7 @@ export const STUDIO_ERROR_CODES = [
     'resource.conflict',
 ] as const;
 
-/** Every submission problem code of curriculum (§5.4) and content (§5.5) versions. */
+/** Every submission problem code of curriculum (§5.4) and content (§5.5) versions, with Phase 5's (§5.1, §5.2). */
 export const STUDIO_PROBLEM_CODES = [
     'textbook_title_missing',
     'no_chapters',
@@ -100,6 +100,18 @@ export const STUDIO_PROBLEM_CODES = [
     'slide_transcript_missing',
     'slide_audio_missing',
     'slide_hold_missing',
+    // Phase 5 §5.1 and §5.2: the misconception catalogue, wrong-answer links, practice sets and question sets.
+    'misconception_texts_missing',
+    'check_trap_equals_answer',
+    'check_misconception_concept',
+    'question_set_empty',
+    'practice_target_missing',
+    'practice_question_count',
+    'practice_concept_mismatch',
+    'practice_links_too_few',
+    'practice_variants_not_allowed',
+    'practice_too_long',
+    'practice_minutes_required',
 ] as const;
 
 const ERROR_KEYS: ReadonlyMap<string, string> = new Map(

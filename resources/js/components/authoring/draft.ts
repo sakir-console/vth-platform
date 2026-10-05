@@ -9,6 +9,14 @@
  * the same rule (`check_questions.2.options.1.translations.en.feedback`,
  * `slides.drawing.0.translations.bn.alt`), and the Studio always sends both
  * lists (Phase 4 §5.1).
+ *
+ * Phase 5 (D-202, D-203): a wrong option or tile, and a wrong number, may
+ * name the misconception it comes from, and a practice set names its target.
+ * A link or target whose misconception is not in the version's
+ * `available_misconceptions` (the current edition dropped it) stays in the
+ * draft, is shown as "will be dropped on save", and is sent as null (a wrong
+ * number is left out), so a save never meets `misconception_unknown` for it.
+ * A question set sends no explanation and no minutes.
  */
 import type {
     BlockInput,
@@ -25,7 +33,7 @@ import type {
     SlideTexts,
     SlideType,
 } from '@/api/content';
-import type { BlockType, CalloutTone, Locale, LocalizedText, Variant } from '@/api/contentTypes';
+import type { BlockType, CalloutTone, ContentKind, Locale, LocalizedText, Variant } from '@/api/contentTypes';
 import { VARIANTS } from '@/api/contentTypes';
 import { type DraftText, parseNumber, uid } from '@/components/curriculum/draft';
 import { toLatinDigits } from '@/utils/digits';
@@ -95,6 +103,12 @@ export interface LessonDraft {
     slides: Record<Variant, SlideDraft[]>;
     /** Whether each way of explaining is written as blocks or as pre-made slides (never sent). */
     sources: Record<Variant, DeckSource>;
+    /** The content's kind (never sent): a question set sends no minutes, and only a practice set a target. */
+    kind: ContentKind;
+    /** A practice set's target misconception, '' for none (Phase 5). */
+    practice_target: string;
+    /** The misconceptions a link or target may name now (never sent: the version's `available_misconceptions`). */
+    available_misconception_ids: string[];
 }
 
 export const item = (text = ''): DraftItem => ({ uid: uid(), text });
@@ -226,7 +240,17 @@ export function draftFromVersion(version: ContentVersionDetail): LessonDraft {
         check_questions: checksFrom(version),
         slides,
         sources: sourcesOf(slides),
+        kind: version.kind,
+        practice_target: version.practice_target?.learning_misconception_id ?? '',
+        available_misconception_ids: (version.available_misconceptions ?? []).map(
+            (entry) => entry.learning_misconception_id,
+        ),
     };
+}
+
+/** Whether a misconception may be linked now; a link to any other is dropped on save. */
+export function isAvailable(draft: Pick<LessonDraft, 'available_misconception_ids'>, id: string): boolean {
+    return id !== '' && draft.available_misconception_ids.includes(id);
 }
 
 const orNull = (value: string): string | null => (value.trim() === '' ? null : value.trim());
@@ -338,7 +362,7 @@ export function blockInput(block: DraftBlock): BlockInput {
 
 /** The document as PUT /document expects it. */
 export function documentInput(draft: LessonDraft, version: number): ContentDocumentInput {
-    return {
+    const input: ContentDocumentInput = {
         version,
         title: localized(draft.title),
         summary: localized(draft.summary),
@@ -347,7 +371,8 @@ export function documentInput(draft: LessonDraft, version: number): ContentDocum
         learning_concept_ids: [...draft.learning_concept_ids],
         page_start: parseNumber(draft.page_start),
         page_end: parseNumber(draft.page_end),
-        estimated_minutes: parseNumber(draft.estimated_minutes),
+        // A question set has no minutes (the API prohibits them); its explanation lists stay empty.
+        estimated_minutes: draft.kind === 'question_set' ? null : parseNumber(draft.estimated_minutes),
         variants: {
             primary: draft.variants.primary.map(blockInput),
             simpler_words: draft.variants.simpler_words.map(blockInput),
@@ -358,6 +383,14 @@ export function documentInput(draft: LessonDraft, version: number): ContentDocum
         check_questions: checksInput(draft),
         slides: slidesInput(draft),
     };
+
+    if (draft.kind === 'practice') {
+        input.practice_target = isAvailable(draft, draft.practice_target)
+            ? { learning_misconception_id: draft.practice_target }
+            : null;
+    }
+
+    return input;
 }
 
 /** What the saved document looks like, for unsaved-change detection. */
@@ -388,6 +421,17 @@ export function numberErrors(
         if (question.type === 'number' && parseAnswer(question.number_answer) === undefined) {
             errors[`check_questions.${index}.number_answer`] = messages.answer ?? message;
         }
+
+        if (question.type === 'number') {
+            const sent = sentWrongNumbers(draft, question);
+
+            // By the row's place on screen, where the error is shown.
+            question.wrong_numbers.forEach((row, n) => {
+                if (sent.includes(row) && typeof parseAnswer(row.value) !== 'number') {
+                    errors[`check_questions.${index}.wrong_numbers.${n}.value`] = messages.answer ?? message;
+                }
+            });
+        }
     });
 
     for (const variant of VARIANTS) {
@@ -408,6 +452,16 @@ export function numberErrors(
 export const CHECK_TYPES: readonly CheckQuestionType[] = ['choice', 'number', 'match', 'order', 'blank'];
 /** A version holds at most eight questions (`vth.content.checks.max_per_version`). */
 export const MAX_CHECKS = 8;
+/** A question set holds up to twenty (`vth.assessment.question_set_questions_max`, Phase 5). */
+export const MAX_QUESTION_SET_CHECKS = 20;
+/** A number question names at most three wrong numbers (`vth.misconceptions.wrong_numbers_max`). */
+export const MAX_WRONG_NUMBERS = 3;
+/** A practice set runs one to five minutes (`vth.practice.set_minutes_max`). */
+export const PRACTICE_MINUTES_MAX = 5;
+
+export function maxChecksFor(kind: ContentKind): number {
+    return kind === 'question_set' ? MAX_QUESTION_SET_CHECKS : MAX_CHECKS;
+}
 /** Choice and blank questions: 2–4 options (tiles), exactly one correct. */
 export const OPTION_LIMITS = { min: 2, max: 4 } as const;
 /** Match: 3–4 pairs; order: 3–5 items. */
@@ -440,6 +494,14 @@ export interface DraftCheckOption {
     is_correct: boolean;
     bn: CheckOptionBody;
     en: CheckOptionBody;
+    /** The misconception a wrong option or tile comes from, '' for none (never sent for the correct one). */
+    misconception: string;
+}
+/** A wrong number of a number question and the misconception it comes from (Phase 5). */
+export interface DraftWrongNumber {
+    uid: string;
+    value: string;
+    misconception: string;
 }
 export interface DraftCheckItem {
     uid: string;
@@ -464,6 +526,8 @@ export interface CheckDraft {
     options: DraftCheckOption[];
     /** Match (the pairs, in left order) and order (the items, in their correct order). */
     items: DraftCheckItem[];
+    /** Number questions: up to three wrong numbers, each with its misconception. */
+    wrong_numbers: DraftWrongNumber[];
 }
 
 const questionBody = (): CheckQuestionBody => ({ prompt: '', explanation: '', hint: '' });
@@ -471,7 +535,11 @@ const optionBody = (): CheckOptionBody => ({ text: '', feedback: '' });
 const itemBody = (): CheckItemBody => ({ text: '', match_text: '', feedback: '' });
 
 export function emptyOption(isCorrect = false): DraftCheckOption {
-    return { uid: uid(), id: null, is_correct: isCorrect, bn: optionBody(), en: optionBody() };
+    return { uid: uid(), id: null, is_correct: isCorrect, bn: optionBody(), en: optionBody(), misconception: '' };
+}
+
+export function emptyWrongNumber(misconception = ''): DraftWrongNumber {
+    return { uid: uid(), value: '', misconception };
 }
 
 export function emptyItem(): DraftCheckItem {
@@ -500,6 +568,7 @@ export function emptyCheck(type: CheckQuestionType, conceptId = ''): CheckDraft 
         en: null,
         options: [],
         items: [],
+        wrong_numbers: [],
     };
     fillEntries(question);
 
@@ -527,6 +596,7 @@ export function checkFrom(question: EditorCheckQuestion): CheckDraft {
                 is_correct: option.is_correct,
                 bn: { text: str(option.translations.bn?.text), feedback: str(option.translations.bn?.feedback) },
                 en: { text: str(option.translations.en?.text), feedback: str(option.translations.en?.feedback) },
+                misconception: option.learning_misconception_id ?? '',
             })),
         items: [...question.items]
             .sort((a, b) => a.position - b.position)
@@ -544,6 +614,11 @@ export function checkFrom(question: EditorCheckQuestion): CheckDraft {
                     feedback: str(entry.translations.en?.feedback),
                 },
             })),
+        wrong_numbers: (question.wrong_numbers ?? []).map((row) => ({
+            uid: uid(),
+            value: String(row.value),
+            misconception: row.learning_misconception_id,
+        })),
     };
 }
 
@@ -565,8 +640,24 @@ export function parseAnswer(value: string): number | null | undefined {
     return /^-?\d{1,5}$/.test(text) ? Number(text) : undefined;
 }
 
+/**
+ * The wrong numbers a number question sends: no empty row, and no row whose misconception the version can no
+ * longer link (the current edition dropped it), so a save never meets `misconception_unknown` for it.
+ */
+export function sentWrongNumbers(
+    draft: Pick<LessonDraft, 'available_misconception_ids'>,
+    question: CheckDraft,
+): DraftWrongNumber[] {
+    return question.wrong_numbers.filter((row) =>
+        row.misconception === '' ? row.value.trim() !== '' : isAvailable(draft, row.misconception),
+    );
+}
+
 /** The question as the API expects it (§5.1): only the fields and lists its type has. */
-export function checkInput(question: CheckDraft): CheckQuestionInput {
+export function checkInput(
+    question: CheckDraft,
+    draft: Pick<LessonDraft, 'available_misconception_ids'> = { available_misconception_ids: [] },
+): CheckQuestionInput {
     const english = question.en !== null;
     const hint = usesHint(question.type);
     const match = question.type === 'match';
@@ -582,6 +673,9 @@ export function checkInput(question: CheckDraft): CheckQuestionInput {
             bn: { text: orNull(entry.bn.text), feedback: orNull(entry.bn.feedback) },
             en: english ? { text: orNull(entry.en.text), feedback: orNull(entry.en.feedback) } : null,
         },
+        // Only a wrong option names a misconception, and only one the version may link now.
+        learning_misconception_id:
+            !entry.is_correct && isAvailable(draft, entry.misconception) ? entry.misconception : null,
     });
     const itemTexts = (body: CheckItemBody) => ({
         text: orNull(body.text),
@@ -593,8 +687,7 @@ export function checkInput(question: CheckDraft): CheckQuestionInput {
         translations: { bn: itemTexts(entry.bn), en: english ? itemTexts(entry.en) : null },
     });
     const answer = question.type === 'number' ? parseAnswer(question.number_answer) : null;
-
-    return {
+    const input: CheckQuestionInput = {
         id: question.id,
         type: question.type,
         learning_concept_id: question.learning_concept_id === '' ? null : question.learning_concept_id,
@@ -604,10 +697,24 @@ export function checkInput(question: CheckDraft): CheckQuestionInput {
         options: usesOptions(question.type) ? question.options.map(option) : [],
         items: usesItems(question.type) ? question.items.map(item) : [],
     };
+
+    if (question.type === 'number') {
+        input.wrong_numbers = sentWrongNumbers(draft, question).map((row) => {
+            const value = parseAnswer(row.value);
+
+            // A value the editor cannot read is sent as typed, so the server names the field.
+            return {
+                value: typeof value === 'number' ? value : row.value.trim(),
+                learning_misconception_id: row.misconception,
+            };
+        });
+    }
+
+    return input;
 }
 
 export function checksInput(draft: LessonDraft): CheckQuestionInput[] {
-    return draft.check_questions.map(checkInput);
+    return draft.check_questions.map((question) => checkInput(question, draft));
 }
 
 /**
@@ -626,8 +733,11 @@ export type DeckSource = 'blocks' | 'slides';
 /** At most 30 slides per way of explaining and 60 per version (D-185). */
 export const MAX_SLIDES_PER_VARIANT = 30;
 export const MAX_SLIDES_PER_VERSION = 60;
-/** A refresher has only a main explanation of at most 12 slides. */
+/** A refresher (and a practice set) has only a main explanation of at most 12 slides. */
 export const MAX_REFRESHER_SLIDES = 12;
+
+/** Refreshers and practice sets are explained by the main way only (Phase 5, D-206). */
+export const primaryOnly = (kind: ContentKind): boolean => kind === 'refresher' || kind === 'practice';
 /** `hold_seconds` is 3–60 (§5.1). */
 export const HOLD_LIMITS = { min: 3, max: 60 } as const;
 

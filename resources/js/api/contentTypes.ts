@@ -25,7 +25,7 @@ export type CalloutTone = 'tip' | 'remember' | 'real_life' | 'careful';
 export type SectionTerm = 'chapter' | 'unit' | 'lesson';
 export type ConceptRole = 'taught' | 'foundation';
 export type TopicConceptRelation = 'introduces' | 'practises';
-export type ContentKind = 'lesson' | 'refresher';
+export type ContentKind = 'lesson' | 'refresher' | 'practice' | 'question_set';
 export type ContentAnchor = 'topic' | 'concept';
 export type MediaKind = 'image' | 'audio' | 'lottie';
 export interface CurriculumRef {
@@ -46,6 +46,7 @@ export interface Problem {
     check_option_id?: string;
     check_item_id?: string;
     slide_id?: string;
+    learning_misconception_id?: string;
 }
 export interface VersionEvent {
     id: string;

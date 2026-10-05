@@ -7,6 +7,8 @@ import type {
     CurriculumOffering,
     CurriculumVersionDetail,
     CurriculumVersionSummary,
+    MisconceptionCatalogue,
+    VersionMisconception,
 } from '@/api/curriculum';
 
 import { fixtureId } from './library';
@@ -21,6 +23,10 @@ export const EXERCISE_NODE_ID = fixtureId('EXR');
 export const CONCEPT_MULTIPLY_ID = fixtureId('CNCPT', 1);
 export const CONCEPT_TABLES_ID = fixtureId('CNCPT', 2);
 export const AUTHOR_ID = fixtureId('AVTHR');
+/** Catalogued misconceptions (Phase 5): the first two under multiplication, the third under times tables. */
+export const MISCONCEPTION_ONE_ID = fixtureId('MSCN', 1);
+export const MISCONCEPTION_TWO_ID = fixtureId('MSCN', 2);
+export const MISCONCEPTION_THREE_ID = fixtureId('MSCN', 3);
 
 export const AUTHOR_KEYS = [
     'platform.curriculum.view',
@@ -57,6 +63,24 @@ export function makeVersionSummary(overrides: Partial<CurriculumVersionSummary> 
         submitted_at: null,
         published_at: null,
         version: 3,
+        ...overrides,
+    };
+}
+
+/** The n-th catalogued misconception of a version (Bangla texts, no English). */
+export function makeVersionMisconception(n = 1, overrides: Partial<VersionMisconception> = {}): VersionMisconception {
+    const ids = [MISCONCEPTION_ONE_ID, MISCONCEPTION_TWO_ID, MISCONCEPTION_THREE_ID];
+    const titles = ['গুণকে যোগ ভাবা', 'সারি আর কলাম গুলিয়ে ফেলা', 'নামতা বাদ দিয়ে গোনা'];
+
+    return {
+        learning_misconception_id: ids[n - 1] ?? fixtureId('MSCN', n),
+        key: `test_mistake_${n}`,
+        concept: n === 3 ? 'test_times_tables' : 'test_multiplication',
+        position: n,
+        title: { bn: titles[n - 1] ?? `পরীক্ষার ভুল ${n}`, en: null },
+        learner_title: { bn: 'গুণ আর যোগ আলাদা করে চেনা', en: null },
+        teacher_tip: { bn: 'বস্তু সাজিয়ে সারি গুনতে দিন।', en: null },
+        guardian_tip: { bn: 'বাসায় চামচ সাজিয়ে গুনে দেখুন।', en: null },
         ...overrides,
     };
 }
@@ -130,6 +154,7 @@ export function makeVersionDetail(overrides: Partial<CurriculumVersionDetail> = 
             },
         ],
         prerequisites: [{ concept: 'test_multiplication', requires: 'test_times_tables' }],
+        misconceptions: [],
         problems: [{ code: 'topic_title_missing', topic_id: TOPIC_NODE_TWO_ID }],
         problem_count: 1,
         placement_impact: { lessons_losing_placement: 2 },
@@ -244,6 +269,44 @@ export function makeCoverage(overrides: Partial<CurriculumCoverage> = {}): Curri
     };
 }
 
+/** C1 for the fixture curriculum: two misconceptions under its current published version. */
+export function makeMisconceptionCatalogue(overrides: Partial<MisconceptionCatalogue> = {}): MisconceptionCatalogue {
+    const concept = (id: string, key: string, bn: string) => ({ learning_concept_id: id, key, name: { bn, en: null } });
+
+    return {
+        curriculum: { id: CURRICULUM_ID, level: LEVEL, subject: MATHS },
+        curriculum_version: {
+            id: CURRENT_VERSION_ID,
+            version_number: 1,
+            status: 'published',
+            textbook_edition: 'পরীক্ষা-১',
+        },
+        misconceptions: [
+            {
+                learning_misconception_id: MISCONCEPTION_ONE_ID,
+                key: 'test_mistake_1',
+                position: 1,
+                concept: concept(CONCEPT_MULTIPLY_ID, 'test_multiplication', 'গুণ'),
+                title: { bn: 'গুণকে যোগ ভাবা', en: null },
+                learner_title: { bn: 'গুণ আর যোগ আলাদা করে চেনা', en: null },
+                usage: { lesson_questions: 2, bank_questions: 1, practice_sets: 1 },
+                warnings: [],
+            },
+            {
+                learning_misconception_id: MISCONCEPTION_THREE_ID,
+                key: 'test_mistake_3',
+                position: 2,
+                concept: concept(CONCEPT_TABLES_ID, 'test_times_tables', 'নামতা'),
+                title: { bn: 'নামতা বাদ দিয়ে গোনা', en: null },
+                learner_title: { bn: 'নামতা মনে রেখে গোনা', en: null },
+                usage: { lesson_questions: 1, bank_questions: 0, practice_sets: 0 },
+                warnings: ['no_practice_set', 'few_links'],
+            },
+        ],
+        ...overrides,
+    };
+}
+
 export type FakeCurriculumApi = { [Method in keyof CurriculumApi]: Mock };
 
 /** A curriculum API whose calls are spies; unmocked calls reject. */
@@ -266,6 +329,7 @@ export function fakeCurriculumApi(
         events: reject(),
         learningConcepts: reject(),
         coverage: reject(),
+        misconceptionCatalogue: reject(),
         ...overrides,
     } as unknown as FakeCurriculumApi & CurriculumApi;
 }

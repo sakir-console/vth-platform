@@ -9,10 +9,12 @@
 | lineages; nothing revealed the next day; two open runs over the same
 | lineages (the draw goes around the waiting ones, the review withholds
 | them, a later answer is not evidence); unusable open runs withhold
-| nothing.
+| nothing. Phase 5: practice runs and offers, and the three staff-side
+| snapshot keys (option learning_misconception_id, wrong_numbers,
+| practice_target) never reach a learner.
 */
 
-require_once __DIR__.'/LearnerHelpers.php';
+require_once __DIR__.'/PracticeHelpers.php';
 
 use App\Modules\Learning\Support\LearnerClock;
 use Carbon\CarbonImmutable;
@@ -43,6 +45,10 @@ function p4LeakViolations(array $json): array
         'hint' => [],
         'option_id' => [],
         'item_id' => [],
+        // Phase 5 (spec §5.2): the staff-side link keys never reach a learner; a misconception only by its learner title.
+        'wrong_numbers' => [],
+        'practice_target' => [],
+        'learning_misconception_id' => ['/(^|\.)focus_misconception\.learning_misconception_id$/', '/(^|\.)misconception\.learning_misconception_id$/'],
     ];
     $shown = ['/(^|\.)(round\.questions\.\*|question)\.(options|items)\.\*$/', '/(^|\.)(round\.questions\.\*|question)\.pairs\.(left|right)\.\*$/'];
     $today = LearnerClock::today();
@@ -64,7 +70,7 @@ function p4LeakViolations(array $json): array
         }
 
         if (! $list && array_key_exists('review', $node) && is_array($node['review']) && $node['review'] !== []) {
-            if (($node['status'] ?? null) !== 'completed' || ! in_array($node['kind'] ?? null, ['lesson', 'review'], true)) {
+            if (($node['status'] ?? null) !== 'completed' || ! in_array($node['kind'] ?? null, ['lesson', 'review', 'practice'], true)) {
                 $violations[] = "{$path}.review on a run that is not a completed lesson or review";
             } elseif (! is_string($node['ended_at'] ?? null) || LearnerClock::dateOf(CarbonImmutable::parse($node['ended_at']), 'Asia/Dhaka') !== $today) {
                 $violations[] = "{$path}.review after the date the run ended";
@@ -310,4 +316,39 @@ it('denies evidence to a lineage drawn before midnight and revealed by another r
 
     expect(DB::table('learning_responses')->where('learning_run_id', $lesson)->where('is_evidence', true)->count())->toBe(0)
         ->and(DB::table('learning_responses')->where('learning_run_id', $lesson)->value('answered_on'))->toBe('2026-10-08');
+});
+
+it('leaks nothing through practice offers and practice runs', function () {
+    $world = p5LearnerWorld('01811111178', '071788', 'sp5leak', $this->world);
+    p5MakeRecurring($this, $world);
+    p5PracticeSet($world, $world['catalogue']['m1']);
+    $m1 = $world['catalogue']['m1']->learning_misconception_id;
+
+    expect(p4NoLeak(p4Home($this, $world)->assertOk())->json('data.practice_offers'))->toHaveCount(1);
+    p4NoLeak(p4Subject($this, $world)->assertOk());
+
+    $key = learningKey();
+    $runId = p4NoLeak(p5StartPractice($this, $world, $m1, $key)->assertCreated())->json('data.id');
+    p4NoLeak(p5StartPractice($this, $world, $m1, $key)->assertOk());
+    p4NoLeak(p4ShowRun($this, $world, $runId)->assertOk());
+    $open = p4NoLeak(p4Check($this, $world, $runId, 1)->assertOk());
+    expect($open->getContent())->not->toContain('"wrong_numbers"')->not->toContain('"practice_target"')->not->toContain('"is_correct"');
+
+    foreach ($open->json('data.round.questions') as $index => $question) {
+        $answer = p4NoLeak(p4Answer($this, $world, $runId, $question['id'], p4AnswerFor($question, $index > 0))->assertOk());
+    }
+
+    $answer->assertJsonPath('data.run.status', 'completed')->assertJsonPath('data.run.kind', 'practice');
+    expect($answer->json('data.run.review'))->not->toBeEmpty();
+    p4NoLeak(p4ShowRun($this, $world, $runId)->assertOk());
+    p4NoLeak(p4Home($this, $world)->assertOk());
+    p4NoLeak(p4Subject($this, $world)->assertOk());
+    p4NoLeak(p4ShowRun($this, $world, p5LessonDay($this, $world))->assertOk());
+});
+
+it('flags the staff-side link keys anywhere and allows a learner misconception reference', function () {
+    expect(p4LeakViolations(['data' => ['round' => ['questions' => [['wrong_numbers' => [], 'options' => []]]], 'practice_target' => null]]))
+        ->toBe(['data.round.questions.*.wrong_numbers is not allowed', 'data.practice_target is not allowed'])
+        ->and(p4LeakViolations(['data' => ['question' => ['learning_misconception_id' => 'x']]]))->toBe(['data.question.learning_misconception_id is not allowed'])
+        ->and(p4LeakViolations(['data' => ['focus_misconception' => ['learning_misconception_id' => 'x'], 'practice_offers' => [['misconception' => ['learning_misconception_id' => 'x']]]]]))->toBe([]);
 });

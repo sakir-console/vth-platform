@@ -114,7 +114,7 @@ final class StartCheckRound
             ->join('learning_runs as r', 'r.id', '=', 'q.learning_run_id')
             ->where('q.student_user_id', $studentId)
             ->where('r.status', 'completed')
-            ->whereIn('r.kind', ['lesson', 'review'])
+            ->whereIn('r.kind', ['lesson', 'review', 'practice'])
             ->distinct()
             ->pluck('q.question_lineage_id')
             ->map(fn (mixed $id): string => (string) $id)->all();
@@ -123,7 +123,19 @@ final class StartCheckRound
         $lastAnsweredAt = DB::table('learning_responses')->where('student_user_id', $studentId)
             ->groupBy('question_lineage_id')->selectRaw('question_lineage_id, max(occurred_at) as at')
             ->pluck('at', 'question_lineage_id')->map(fn (mixed $at): string => (string) $at)->all();
-        $size = (int) config($run->kind->value === 'probe' ? 'vth.learning.probe_size' : 'vth.learning.round_size');
+        $size = (int) config(match ($run->kind->value) {
+            'probe' => 'vth.learning.probe_size',
+            'practice' => 'vth.practice.round_size',
+            default => 'vth.learning.round_size',
+        });
+        $preferred = $run->focus_misconception_id === null || $pool === [] ? [] : DB::table('content_check_misconception_links as l')
+            ->join('content_check_questions as q', 'q.id', '=', 'l.content_check_question_id')
+            ->where('l.content_version_id', $run->content_version_id)
+            ->where('l.learning_misconception_id', $run->focus_misconception_id)
+            ->whereIn('l.content_check_question_id', array_column($pool, 'id'))
+            ->distinct()
+            ->pluck('q.lineage_id')
+            ->map(fn (mixed $id): string => (string) $id)->all();
 
         $selected = RoundDraw::select(
             $pool,
@@ -133,6 +145,7 @@ final class StartCheckRound
             $answeredToday,
             $lastAnsweredAt,
             $size,
+            $preferred,
         );
 
         $stamp = LearnerClock::stamp($now);
