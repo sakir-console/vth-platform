@@ -602,3 +602,99 @@ Never run against `vth_platform`: `migrate:fresh`, `migrate:refresh`,
 - Soft deletes: institutes, student profiles, appropriate content records.
 - Users: status and suspension only in Phase 1; permanent deletion and
   anonymisation are designed separately later.
+- Learner data: erased by the retention command below, never by hand.
+
+## Learner-data retention (owner decision O-12)
+
+A child's learning and assessment history at an institute is kept while the
+child is enrolled there and **erased one year after the child left that
+institute**. `php artisan vth:learning:erase-departed` does it; it is scheduled
+daily without overlapping (`routes/console.php`), so it runs only where the
+server scheduler runs (see `docs/architecture.md` → Scheduled maintenance).
+The rules live in `app/Modules/Learning/Erasure/` (`LearnerDeparture`,
+`EraseInstituteHistory`, whose docblock records the provisional decisions
+R1–R11); the period is `vth.retention.learner_history_months` (12) and the
+batch size `vth.retention.erasure_batch_size` (500). Changing either is an
+owner decision.
+
+### When a child has "left"
+
+- No enrolment of the child at the institute is live (`planned` or `active`).
+  A re-enrolled child, or one with a planned enrolment for a new session, is
+  never erased.
+- The departure instant is the **later** of the last enrolment end
+  (`student_enrollments.ended_at`, whatever the ending: `withdrawn`,
+  `transferred_out`, `completed`, `moved`, `cancelled`) and the membership end
+  (`institute_memberships.revoked_at` of a `revoked` membership). A
+  `suspended` membership is a pause, not an end. A membership that stays
+  `active` after the last enrolment ended does not keep the history: V1 never
+  revokes a student's membership, so "still a member" means "still enrolled".
+- Due when the departure instant is at or before `now − 12 months`: left 364
+  days ago is kept, 366 days ago is erased.
+
+### What is erased, and what is not
+
+Only the rows of the child's enrolments at that institute (as they stood when
+the run decided the erasure):
+
+| Erased (per child, per departed institute) | Never touched |
+| --- | --- |
+| foundation walks and their steps; runs, drawn questions, answers, confusions, check-round evidence, misconception observations; stars and badges earned in those runs; in-app attempts and their answers; paper sheets and their marks | accounts and identities, memberships and their roles, enrolments and enrolment events, guardian links, applications, assessments and items, curriculum and content, `audit_logs` |
+
+Mastery is global per child (D-162). For every concept that had evidence at
+the departed institute, the projection is rebuilt as the fold of the child's
+**remaining** evidence (a concept with none left loses its row and is
+`not_started` again), and the `from_state`/`to_state` of the remaining
+evidence rows of that concept are restated to the same fold, so nothing left
+contradicts or reveals the erased history. Stars and badges earned at other
+institutes stay (they are awards, not projections). Streaks, misconception
+states, the guardian card and teacher views are computed on read and follow
+the remaining rows. When the child has left every institute and no learner
+row remains, the `learning_profiles` row is deleted too.
+
+### Order, locks and batches
+
+Children-first, the order the restrict FKs allow (Phase 4 §3.0, Phase 5 §3.8):
+`learning_misconception_observations` → `learning_badge_awards` →
+`learning_star_events` → `learning_remediation_steps` →
+`learning_concept_mastery` (recomputed or removed) and
+`learning_concept_evidence` (one transaction) → `learning_confusions` →
+`learning_responses` → `learning_run_questions` → `learning_runs` →
+`learning_remediations` → `assessment_answers` → `assessment_attempts`; then,
+in their own transactions, `assessment_paper_marks` →
+`assessment_paper_sheets`; finally `learning_profiles` (only when empty).
+
+Every batch is a short transaction that takes the documented lock order:
+`learning_profiles` FOR UPDATE first (paper batches take no profile lock),
+then the child's membership and enrolments at that institute with shared
+locks to re-check the departure, then (paper) the assessments S and the
+sheets X in ascending id, and deletes at most one batch of rows of one table
+by primary key. Only the mastery recompute and the departed institute's
+evidence share one transaction, so the projection never disagrees with the
+evidence that exists. If a re-check fails mid-way (the child re-enrolled, or a
+membership was revoked later), the erasure stops: what is erased stays erased
+(children-first, nothing dangles) and the rest is kept until it is due again.
+
+### Audit
+
+One `audit_logs` row per erasure: event `learning.history_erased`,
+`actor_type = system`, subject `user` = the child's user id, `institute_id`,
+and properties with counts only: `erased_counts` (rows per table),
+`mastery_counts` (`recomputed`, `removed`, `evidence_restated`),
+`erasure_outcome` (`complete`, `interrupted` or `failed`) and
+`profile_removed`. No dates, answers, states or other ids. A finished erasure
+leaves nothing in scope, so a second run erases and audits nothing.
+
+### Dry run (recommended before the first real run and after any change)
+
+```sh
+php artisan vth:learning:erase-departed --dry-run
+```
+
+It reads only: it prints how many child–institute pairs are due and the rows
+per table that would be erased (counts only, no ids or names), deletes
+nothing and writes no audit row. Against `vth_platform` this is read-only and
+safe; the real run (without `--dry-run`) deletes children's data
+irreversibly and is left to the scheduler once the owner has approved the
+first dry-run counts. Pest runs the command only against `vth_platform_test`
+(`tests/Feature/Learning/LearnerRetentionTest.php`).

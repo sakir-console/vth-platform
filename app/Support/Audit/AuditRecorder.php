@@ -58,6 +58,13 @@ final class AuditRecorder
         'sheet_status',
         'student_count',
         'to_version',
+        // Owner decision O-12: a learner-history erasure records counts only
+        // (rows per table, mastery rows recomputed or removed), its outcome and
+        // whether the learning profile went; never dates, answers or states.
+        'erased_counts',
+        'erasure_outcome',
+        'mastery_counts',
+        'profile_removed',
         'document_id',
         'environment',
         'feature',

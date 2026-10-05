@@ -2,6 +2,7 @@
 
 namespace App\Modules\Learning;
 
+use App\Modules\Learning\Console\EraseDepartedLearners;
 use App\Modules\Learning\Console\TestingLearningHistory;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
@@ -34,7 +35,8 @@ final class LearningServiceProvider extends ServiceProvider
 
         if ($this->app->runningInConsole()) {
             // D-230: the guarded browser-test history command (refuses outside testing).
-            $this->commands([TestingLearningHistory::class]);
+            // O-12: the scheduled learner-history erasure (routes/console.php).
+            $this->commands([TestingLearningHistory::class, EraseDepartedLearners::class]);
         }
 
         if ($this->app->routesAreCached()) {

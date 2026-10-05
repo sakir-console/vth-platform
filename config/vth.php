@@ -298,4 +298,13 @@ return [
         'reads_per_minute' => (int) env('VTH_ANALYTICS_READS_PER_MINUTE', 60),
     ],
 
+    // Owner decision O-12 (2026-09-30): a child's learning and assessment history at an
+    // institute is erased one year after the child left that institute
+    // (`vth:learning:erase-departed`, docs/database-safety.md → Learner-data retention).
+    // Changing a value is an owner decision.
+    'retention' => [
+        'learner_history_months' => 12,
+        'erasure_batch_size' => 500,          // rows per delete statement (and per short transaction)
+    ],
+
 ];

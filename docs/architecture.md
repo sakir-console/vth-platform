@@ -1212,6 +1212,11 @@ only; no endpoint):
 `vth:content-media:clean` (hourly), each without overlapping. Phase 4
 schedules nothing: refreshers and streaks are computed on read, and
 `vth:content-media:check-lottie` is a report-only command run by hand.
+Owner decision O-12 adds `vth:learning:erase-departed` (daily, without
+overlapping): a child's learning and assessment history at an institute is
+erased one year after the child left it, children-first, in short batches,
+with one counts-only audit row per erasure (`--dry-run` counts and writes
+nothing; see `docs/database-safety.md` → Learner-data retention).
 
 The schedule runs only when the server's scheduler calls Laravel every minute.
 This is configured by the server operator, not by project tooling:

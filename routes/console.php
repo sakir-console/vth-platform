@@ -30,3 +30,7 @@ Schedule::command('vth:institute-documents:clean')->hourly()->withoutOverlapping
 
 // Abandoned content media uploads and unreferenced content media files (Phase 3).
 Schedule::command('vth:content-media:clean')->hourly()->withoutOverlapping();
+
+// Owner decision O-12: a child's learning and assessment history at an institute,
+// erased one year after the child left it (docs/database-safety.md → Learner-data retention).
+Schedule::command('vth:learning:erase-departed')->daily()->withoutOverlapping();
