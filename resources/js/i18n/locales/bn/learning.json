@@ -352,6 +352,7 @@
         },
         "practice": {
             "heading": "একটু অনুশীলন",
+            "pageTitle": "অনুশীলন",
             "cardTitle": "{minutes} মিনিটের অনুশীলন",
             "cardBody": "চলো ‘{title}’ আরেকটু অনুশীলন করি",
             "start": "অনুশীলন শুরু করো",
@@ -405,7 +406,7 @@
             "confirmYes": "হ্যাঁ, উত্তর দিই",
             "confirmNo": "আরেকবার দেখি",
             "saved": "উত্তরটা রাখা হলো",
-            "progress": "{total}টির মধ্যে {answered}টি",
+            "progress": "{total}টি প্রশ্নের মধ্যে {answered}টির উত্তর দিয়েছ",
             "previous": "আগের প্রশ্ন",
             "next": "পরের প্রশ্ন",
             "review": "সব প্রশ্ন",

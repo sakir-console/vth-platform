@@ -272,7 +272,18 @@ html:has(.studio-savebar) {
     padding: 0;
     list-style: none;
 }
+/*
+ * The misconception names keep their words whole (break-word never splits a
+ * Bangla word or conjunct to shrink the column), and the column keeps room for
+ * a name; on a phone the table becomes stacked cards (.data-table--cards).
+ */
 .studio-catalogue th[scope='row'] {
+    min-width: 14rem;
     font-weight: 700;
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
+}
+@media (max-width: 640px) {
+    .studio-catalogue th[scope='row'] {
+        min-width: 0;
+    }
 }

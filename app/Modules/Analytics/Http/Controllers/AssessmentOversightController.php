@@ -24,6 +24,11 @@ final class AssessmentOversightController extends Controller
     {
         $result = $query->page($request->instituteId(), $request->page(), $request->perPage());
 
-        return PrivateJson::page($result['rows'], AssessmentOversightPresenter::meta($result['page'], $request->page(), $request->perPage()));
+        // The configured small-group threshold travels with the page, so its legend states the rule the server applied.
+        return PrivateJson::page(
+            $result['rows'],
+            AssessmentOversightPresenter::meta($result['page'], $request->page(), $request->perPage()),
+            ['min_group_size' => (int) config('vth.analytics.min_group_size')],
+        );
     }
 }

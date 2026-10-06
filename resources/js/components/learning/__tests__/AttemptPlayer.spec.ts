@@ -29,7 +29,7 @@ describe('AttemptPlayer', () => {
     it('asks "উত্তর দেবে?" before sending one answer with exactly the field its type needs', async () => {
         const { wrapper } = mountPlayer([makeAttemptQuestion('choice', {}, 1), makeAttemptQuestion('number', {}, 2)]);
 
-        expect(wrapper.get('[data-testid="attempt-progress"]').text()).toBe('২টির মধ্যে ০টি');
+        expect(wrapper.get('[data-testid="attempt-progress"]').text()).toBe('২টি প্রশ্নের মধ্যে ০টির উত্তর দিয়েছ');
         expect(wrapper.get('#attempt-counter').text()).toBe('প্রশ্ন ১ / ২');
         expect(wrapper.get('[data-testid="attempt-answer"]').attributes('disabled')).toBeDefined();
 
@@ -42,6 +42,40 @@ describe('AttemptPlayer', () => {
         await wrapper.get('[data-testid="attempt-confirm-yes"]').trigger('click');
 
         expect(wrapper.emitted('answer')).toEqual([[assessmentItemId(1), { option_key: 2 }]]);
+    });
+
+    it('moves keyboard focus through the answer flow: answer, "yes", then the next question', async () => {
+        const { wrapper } = mountPlayer([makeAttemptQuestion('choice', {}, 1), makeAttemptQuestion('number', {}, 2)]);
+
+        await wrapper.findAll('input[type="radio"]')[0]!.setValue(true);
+        await wrapper.get('[data-testid="attempt-question"]').trigger('submit');
+        await flushPromises();
+
+        // The answer button left the page; focus is on "হ্যাঁ", which names the prompt it answers.
+        const yes = wrapper.get('[data-testid="attempt-confirm-yes"]');
+        expect(document.activeElement).toBe(yes.element);
+        expect(yes.attributes('aria-describedby')).toBe('attempt-confirm-prompt');
+        expect(wrapper.get('#attempt-confirm-prompt').text()).toBe('উত্তর দেবে?');
+        expect(wrapper.get('[data-testid="attempt-confirm"]').attributes('role')).toBe('group');
+
+        // "না" goes back to the answer button.
+        await wrapper.get('[data-testid="attempt-confirm-no"]').trigger('click');
+        await flushPromises();
+        expect(document.activeElement).toBe(wrapper.get('[data-testid="attempt-answer"]').element);
+
+        await wrapper.get('[data-testid="attempt-question"]').trigger('submit');
+        await wrapper.get('[data-testid="attempt-confirm-yes"]').trigger('click');
+        await wrapper.setProps({
+            questions: [
+                answeredAs('choice', { option_key: 1, number: null, arrangement: null }, 1),
+                makeAttemptQuestion('number', {}, 2),
+            ],
+            attempt: makeAttemptState({ answered: 1, total: 2 }),
+        });
+        await flushPromises();
+
+        // Saved: focus goes on from "পরের প্রশ্ন" instead of dropping to the page.
+        expect(document.activeElement).toBe(wrapper.get('[data-testid="attempt-next"]').element);
     });
 
     it('sends a number with Latin digits and never shows feedback after the answer is kept', async () => {
@@ -62,7 +96,9 @@ describe('AttemptPlayer', () => {
 
         expect(wrapper.get('[data-testid="attempt-live"]').attributes('aria-live')).toBe('polite');
         expect(wrapper.get('[data-testid="attempt-live"]').text()).toBe('উত্তরটা রাখা হলো');
-        expect(wrapper.get('[data-testid="attempt-progress"]').text()).toBe('১টির মধ্যে ১টি');
+        // The last question has no "next": focus returns to the question heading, never to the page.
+        expect(document.activeElement).toBe(wrapper.get('#attempt-counter').element);
+        expect(wrapper.get('[data-testid="attempt-progress"]').text()).toBe('১টি প্রশ্নের মধ্যে ১টির উত্তর দিয়েছ');
         expect((wrapper.get('input[inputmode="numeric"]').element as HTMLInputElement).value).toBe('১২');
         expect(wrapper.get('input[inputmode="numeric"]').attributes('disabled')).toBeDefined();
         expect(wrapper.find('[data-testid="attempt-answer"]').exists()).toBe(false);
@@ -183,7 +219,7 @@ describe('AttemptPlayer', () => {
     it('reads in English with the same meaning', () => {
         const { wrapper } = mountPlayer([makeAttemptQuestion('choice', {}, 1)], 0, 'en');
 
-        expect(wrapper.get('[data-testid="attempt-progress"]').text()).toBe('0 of 1');
+        expect(wrapper.get('[data-testid="attempt-progress"]').text()).toBe('0 of 1 questions answered');
         expect(wrapper.get('[data-testid="attempt-answer"]').text()).toBe('Answer');
     });
 });

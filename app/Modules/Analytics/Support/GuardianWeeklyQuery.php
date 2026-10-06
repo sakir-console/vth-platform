@@ -76,7 +76,9 @@ final class GuardianWeeklyQuery
             $dates[] = self::shift($week['start'], $offset);
         }
 
-        $enabled = $this->features->enabled($instituteId);
+        ['enabled' => $enabled, 'never_enabled' => $neverEnabled] = $this->features->overview($instituteId);
+        // Paused = off after being on; a feature never switched on at the institute (O-11) was not paused.
+        $paused = fn (FeatureKey $feature): bool => ! in_array($feature, $enabled, true) && ! in_array($feature, $neverEnabled, true);
         $current = $this->scope->currentEnrollment($studentId, $instituteId);
         $studied = $this->studied($studentId, $instituteId, $week['start'], $end);
         $rest = array_map('intval', (array) config('vth.learning.streak_rest_weekdays'));
@@ -91,9 +93,10 @@ final class GuardianWeeklyQuery
         return [
             'available' => $current !== null,
             'paused' => [
-                'learning' => ! in_array(FeatureKey::Learning, $enabled, true),
-                'assessments' => ! in_array(FeatureKey::Assessments, $enabled, true),
+                'learning' => $paused(FeatureKey::Learning),
+                'assessments' => $paused(FeatureKey::Assessments),
             ],
+            'learning_started' => ! in_array(FeatureKey::Learning, $neverEnabled, true),
             'staff_insights' => in_array(FeatureKey::ClassInsights, $enabled, true),
             'week' => ['start' => $week['start'], 'end' => $end, 'is_current' => $week['start'] === $weeks[0]['start']],
             'weeks' => $weeks,

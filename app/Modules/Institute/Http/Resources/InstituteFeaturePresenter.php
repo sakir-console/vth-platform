@@ -43,11 +43,19 @@ final class InstituteFeaturePresenter
     }
 
     /**
+     * `never_enabled`: off by default and never switched on at the institute
+     * (not rolled out there yet), as opposed to paused after being on.
+     *
      * @param  list<FeatureKey>  $enabled
-     * @return list<array{key: string, enabled: bool}>
+     * @param  list<FeatureKey>  $neverEnabled
+     * @return list<array{key: string, enabled: bool, never_enabled: bool}>
      */
-    public static function forInstitute(array $enabled): array
+    public static function forInstitute(array $enabled, array $neverEnabled = []): array
     {
-        return array_map(fn (FeatureKey $feature) => ['key' => $feature->value, 'enabled' => in_array($feature, $enabled, true)], FeatureKey::cases());
+        return array_map(fn (FeatureKey $feature) => [
+            'key' => $feature->value,
+            'enabled' => in_array($feature, $enabled, true),
+            'never_enabled' => in_array($feature, $neverEnabled, true),
+        ], FeatureKey::cases());
     }
 }

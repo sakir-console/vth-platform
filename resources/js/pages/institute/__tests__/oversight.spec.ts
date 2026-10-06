@@ -153,8 +153,8 @@ describe('Institute Admin check oversight', () => {
 
     it('lists checks with participation bands and no results or names', async () => {
         const api = fakeInsightsApi({
-            assessmentOversight: vi.fn().mockResolvedValue(
-                makePage(
+            assessmentOversight: vi.fn().mockResolvedValue({
+                ...makePage(
                     [
                         makeAssessmentOversightRow(),
                         makeAssessmentOversightRow({
@@ -168,7 +168,9 @@ describe('Institute Admin check oversight', () => {
                     ],
                     {},
                 ),
-            ),
+                // A tightened threshold: the legend names what the server applied, never a fixed 5.
+                min_group_size: 7,
+            }),
         });
         setInsightsApi(api);
         const { wrapper } = await open(`/institute/${INSTITUTE}/assessments`);
@@ -181,6 +183,7 @@ describe('Institute Admin check oversight', () => {
         expect(rows[1]!.get('[data-testid="count-band"]').text()).toBe('দেখানো হয় না');
         expect(rows[1]!.get('[data-testid="assessment-phase"]').text()).toBe('বন্ধ');
         expect(wrapper.text()).toContain('এখানে কোনো শিশুর ফল বা নাম দেখানো হয় না।');
+        expect(wrapper.get('[data-testid="oversight-legend"]').text()).toContain('যে শাখায় ৭ জনের কম শিক্ষার্থী');
         expect(wrapper.text()).not.toMatch(/টির মধ্যে|ফলাফল দেখুন/);
         for (const name of NAMES) {
             expect(wrapper.text()).not.toContain(name);

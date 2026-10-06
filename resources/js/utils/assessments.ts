@@ -183,15 +183,24 @@ const CLASS_TOOLS = [
 
 /**
  * The Phase 5 class tools an institute has paused for this account (D-101):
- * features whose teacher permission `/me` reports in `paused_permissions`.
- * Explanation only; `permissions` are already effective.
+ * features whose teacher permission `/me` reports in `paused_permissions`,
+ * except a feature never switched on at the institute (`never_enabled_features`):
+ * it has not been rolled out there (O-11), so nothing was paused and nothing is
+ * announced. Explanation only; `permissions` are already effective.
  */
 export function pausedClassTools(
-    contexts: readonly { institute_id: string; paused_permissions?: string[] | null }[],
+    contexts: readonly {
+        institute_id: string;
+        paused_permissions?: string[] | null;
+        never_enabled_features?: string[] | null;
+    }[],
     instituteId: string,
 ): ('class_insights' | 'assessments')[] {
     const context = contexts.find((entry) => entry.institute_id.toLowerCase() === instituteId.toLowerCase());
     const paused = context?.paused_permissions ?? [];
+    const notStarted = context?.never_enabled_features ?? [];
 
-    return CLASS_TOOLS.filter(([, permission]) => paused.includes(permission)).map(([feature]) => feature);
+    return CLASS_TOOLS.filter(
+        ([feature, permission]) => paused.includes(permission) && !notStarted.includes(feature),
+    ).map(([feature]) => feature);
 }

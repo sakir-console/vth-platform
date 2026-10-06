@@ -6,9 +6,9 @@ import { makeStuckSpot } from '@/test-utils/insights';
 import { fixtureId, LESSON_CONTENT_ID } from '@/test-utils/library';
 import { mountWithApp } from '@/test-utils/mount';
 
-function mountSpots(spots = [makeStuckSpot()]) {
+function mountSpots(spots = [makeStuckSpot()], min = 3) {
     return mountWithApp(StuckSpots, {
-        props: { spots, days: 28, instituteId: ASSESSMENT_INSTITUTE_ID, assignmentId: ASSESSMENT_ASSIGNMENT_ID },
+        props: { spots, days: 28, min, instituteId: ASSESSMENT_INSTITUTE_ID, assignmentId: ASSESSMENT_ASSIGNMENT_ID },
     });
 }
 
@@ -50,5 +50,11 @@ describe('StuckSpots', () => {
 
         expect(wrapper.find('table').exists()).toBe(false);
         expect(wrapper.text()).toBe('অন্তত ৩ জন শিশু ‘বুঝিনি’ চেপেছে এমন কোনো পাঠ গত ২৮ দিনে নেই।');
+    });
+
+    it('names the minimum the server applied, not a fixed number', () => {
+        const { wrapper } = mountSpots([], 4);
+
+        expect(wrapper.text()).toBe('অন্তত ৪ জন শিশু ‘বুঝিনি’ চেপেছে এমন কোনো পাঠ গত ২৮ দিনে নেই।');
     });
 });

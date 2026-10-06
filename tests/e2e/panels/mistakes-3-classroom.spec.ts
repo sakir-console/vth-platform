@@ -43,6 +43,7 @@ import {
     watchGuardianWeekly,
     wrongText,
 } from '../support/mistakes';
+import { expectLegendsInside, expectStackedOnPhone } from '../support/layout';
 import { capture, overflowProblems, writeIndex } from '../support/screenshots';
 
 /**
@@ -64,7 +65,7 @@ import { capture, overflowProblems, writeIndex } from '../support/screenshots';
  * guardian are refused. Screenshots 16–39.
  */
 const PHASE = 5;
-const INDEX_TITLE = 'Phase 5 — Assessment and analytics';
+const INDEX_TITLE = 'Phase 5 — Mistakes, practice, class checks and insights';
 const RUN = runSuffix();
 const FIXTURE_PASSWORD = adminPassword();
 const INSTRUCTOR = 'Instructor';
@@ -283,6 +284,10 @@ test.describe('Phase 5 mistakes, part 3: class checks on phones and paper, and c
         await dialog.getByRole('button', { name: 'তৈরি করুন', exact: true }).click();
         await expect(dialog).toContainText('শিরোনামে কোনো শিক্ষার্থীর নাম দেওয়া যাবে না।');
         await dialog.getByTestId('assessment-title').fill(IN_APP_TITLE);
+        // Editing the refused title clears the refusal: the banner and the field error both go.
+        await expect(dialog).not.toContainText('শিরোনামে কোনো শিক্ষার্থীর নাম দেওয়া যাবে না।');
+        await expect(dialog.locator('.panel-alert')).toHaveCount(0);
+        await expect(dialog.getByTestId('assessment-title')).not.toHaveAttribute('aria-invalid', 'true');
         await dialog.getByTestId('delivery-in_app').check();
         await expect(dialog.getByTestId('delivery-choice')).toContainText('ফোনে');
         await expect(dialog.getByTestId('delivery-choice')).toContainText('ছাপানো কাগজে');
@@ -333,6 +338,29 @@ test.describe('Phase 5 mistakes, part 3: class checks on phones and paper, and c
         ]);
         expect(draft.problems).toEqual([]);
         await expect(page.getByText('খসড়া সংরক্ষণ হয়েছে।')).toBeVisible();
+        // The bank filters are a card like the questions under it (no browser fieldset border), and at 1440 the
+        // paper-only checkbox sits on the selects' line.
+        const filters = picker.locator('fieldset.p-filters');
+        await expect(filters).toHaveCSS('border-top-style', 'solid');
+        await expect(filters).toHaveCSS('border-top-width', '1px');
+        expect(
+            parseFloat(await filters.evaluate((element) => getComputedStyle(element).borderTopLeftRadius)),
+        ).toBeGreaterThan(4);
+        await expect(filters).toHaveCSS('margin-left', '0px');
+        const viewport = page.viewportSize();
+        await page.setViewportSize({ width: 1440, height: 900 });
+        const middle = async (target: Locator) => {
+            const box = (await target.boundingBox())!;
+
+            return box.y + box.height / 2;
+        };
+        const selectMiddle = await middle(filters.locator('select[name="type"]'));
+        const checkMiddle = await middle(filters.getByTestId('paper-only'));
+        expect(
+            Math.abs(selectMiddle - checkMiddle),
+            'the checkbox is centred on the selects’ line',
+        ).toBeLessThanOrEqual(2);
+        await page.setViewportSize(viewport!);
         await shot(
             page,
             'instructor-assessment-builder',
@@ -380,7 +408,7 @@ test.describe('Phase 5 mistakes, part 3: class checks on phones and paper, and c
 
         await intro.getByTestId('check-start').click();
         const player = page.getByTestId('attempt-player');
-        await expect(player.getByTestId('attempt-progress')).toHaveText('৪টির মধ্যে ০টি');
+        await expect(player.getByTestId('attempt-progress')).toHaveText('৪টি প্রশ্নের মধ্যে ০টির উত্তর দিয়েছ');
 
         for (let index = 0; index < 4; index++) {
             const form = player.getByTestId('attempt-question');
@@ -399,6 +427,8 @@ test.describe('Phase 5 mistakes, part 3: class checks on phones and paper, and c
 
             await form.getByTestId('attempt-answer').click();
             await expect(form.getByTestId('attempt-confirm')).toContainText('উত্তর দেবে?');
+            // Keyboard focus follows the flow instead of dropping to the page.
+            await expect(form.getByTestId('attempt-confirm-yes')).toBeFocused();
 
             if (index === 0) {
                 await shot(
@@ -414,13 +444,16 @@ test.describe('Phase 5 mistakes, part 3: class checks on phones and paper, and c
             );
             await form.getByTestId('attempt-confirm-yes').click();
             expect((await sent).status()).toBe(200);
-            await expect(player.getByTestId('attempt-progress')).toHaveText(`৪টির মধ্যে ${bn(index + 1)}টি`);
+            await expect(player.getByTestId('attempt-progress')).toHaveText(
+                `৪টি প্রশ্নের মধ্যে ${bn(index + 1)}টির উত্তর দিয়েছ`,
+            );
             await expect(form).toHaveAttribute('data-answered', 'true');
             // The child's choice stays; nothing says whether it was right.
             await expect(player).not.toContainText('সঠিক');
             await expect(player.locator('.learn-icon--check')).toHaveCount(0);
 
             if (index < 3) {
+                await expect(player.getByTestId('attempt-next')).toBeFocused();
                 await player.getByTestId('attempt-next').click();
             }
         }
@@ -567,6 +600,11 @@ test.describe('Phase 5 mistakes, part 3: class checks on phones and paper, and c
         await expect(rows.nth(1)).toContainText(IN_APP_TITLE);
         await expect(rows.nth(1).getByTestId('assessment-phase')).toHaveText('বন্ধ');
         await expect(rows.nth(1).getByTestId('assessment-participation')).toContainText('জমা দিয়েছে: ৫ জন');
+        // On a phone each check is a card: the participation is on screen, not past a sideways scroll.
+        await expectStackedOnPhone(page, page.locator('table.data-table'), [
+            rows.first().getByTestId('assessment-participation'),
+            rows.nth(1).getByTestId('assessment-participation'),
+        ]);
         await shot(
             page,
             'instructor-assessments-list',
@@ -624,6 +662,12 @@ test.describe('Phase 5 mistakes, part 3: class checks on phones and paper, and c
         await expect(roster.nth(2).locator('.status-badge')).toHaveText('অনুপস্থিত');
         await expect(roster.nth(0).locator('.status-badge')).toHaveText('তোলা হয়নি');
         await expect(roster.nth(11).locator('.status-badge')).toHaveText('তোলা হয়নি');
+        // On a phone each child is a card: "উত্তর তুলুন" and "সংশোধন" are wholly on screen.
+        await expectStackedOnPhone(page, page.locator('table.data-table'), [
+            roster.nth(0).getByRole('link'),
+            roster.nth(1).getByRole('link'),
+            roster.nth(2).locator('.status-badge'),
+        ]);
         await shot(
             page,
             'instructor-paper-roster',
@@ -647,6 +691,8 @@ test.describe('Phase 5 mistakes, part 3: class checks on phones and paper, and c
         await items.nth(3).getByTestId('sheet-letter-none').check();
         await expect(items.nth(3).getByTestId('sheet-letter-none')).toBeChecked();
         await expect(page.getByTestId('sheet-save-next')).toHaveText('সংরক্ষণ করে পরের জন');
+        // Every question's legend, also the long one that wraps on a phone, stays inside its card.
+        await expectLegendsInside(page, items);
         await shot(page, 'instructor-paper-sheet', 'S1’s sheet: letters, the number 4 and “উত্তর নেই”', INSTRUCTOR);
         const put = page.waitForResponse(
             (response) => response.url().endsWith(sheetPath(1)) && response.request().method() === 'PUT',
@@ -972,6 +1018,11 @@ test.describe('Phase 5 mistakes, part 3: class checks on phones and paper, and c
         await expect(inApp).toContainText('৫ জন');
         await expect(paper.getByTestId('count-hidden')).toHaveText('দেখানো হয় না');
         await expectNoChildNames(page.locator('main'), 'the checks oversight');
+        // On a phone each check is a card: the participation column is on screen.
+        await expectStackedOnPhone(page, page.locator('table.data-table'), [
+            inApp.locator('td').last(),
+            paper.getByTestId('count-hidden'),
+        ]);
         await shot(
             page,
             'admin-assessments-oversight',

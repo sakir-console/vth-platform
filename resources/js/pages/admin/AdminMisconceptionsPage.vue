@@ -183,7 +183,7 @@ onMounted(run);
                     </div>
                     <p v-if="rows.length === 0" class="p-empty">{{ t('studio.misconceptionCatalogue.empty') }}</p>
                     <div v-else v-scroll-region class="data-table-wrap">
-                        <table class="data-table studio-catalogue">
+                        <table class="data-table data-table--cards studio-catalogue">
                             <caption class="sr-only">
                                 {{
                                     t('studio.misconceptionCatalogue.caption')
@@ -216,11 +216,19 @@ onMounted(run);
                                             })
                                         }}</span>
                                     </th>
-                                    <td>{{ textOf(locale, row.concept.name) || row.concept.key }}</td>
-                                    <td>{{ formatInteger(row.usage.lesson_questions) }}</td>
-                                    <td>{{ formatInteger(row.usage.bank_questions) }}</td>
-                                    <td>{{ formatInteger(row.usage.practice_sets) }}</td>
-                                    <td>
+                                    <td :data-label="t('studio.misconceptionCatalogue.columns.concept')">
+                                        {{ textOf(locale, row.concept.name) || row.concept.key }}
+                                    </td>
+                                    <td :data-label="t('studio.misconceptionCatalogue.columns.lessonQuestions')">
+                                        {{ formatInteger(row.usage.lesson_questions) }}
+                                    </td>
+                                    <td :data-label="t('studio.misconceptionCatalogue.columns.bankQuestions')">
+                                        {{ formatInteger(row.usage.bank_questions) }}
+                                    </td>
+                                    <td :data-label="t('studio.misconceptionCatalogue.columns.practiceSets')">
+                                        {{ formatInteger(row.usage.practice_sets) }}
+                                    </td>
+                                    <td :data-label="t('studio.misconceptionCatalogue.columns.warnings')">
                                         <ul v-if="warnings(row).length" class="studio-catalogue__warnings">
                                             <li
                                                 v-for="warning in warnings(row)"

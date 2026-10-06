@@ -352,6 +352,7 @@
         },
         "practice": {
             "heading": "A little practice",
+            "pageTitle": "Practice",
             "cardTitle": "{minutes}-minute practice",
             "cardBody": "Let’s practise ‘{title}’ a little more",
             "start": "Start practising",
@@ -405,7 +406,7 @@
             "confirmYes": "Yes, give it",
             "confirmNo": "Let me look again",
             "saved": "Your answer is saved",
-            "progress": "{answered} of {total}",
+            "progress": "{answered} of {total} questions answered",
             "previous": "Previous question",
             "next": "Next question",
             "review": "All questions",

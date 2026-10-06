@@ -16,6 +16,7 @@ import {
     publishContent,
     submitAndPublishCurriculum,
 } from '../support/mistakes';
+import { expectStackedOnPhone, expectWordsWhole } from '../support/layout';
 import { capture, overflowProblems, resetPhase, writeIndex } from '../support/screenshots';
 
 /**
@@ -31,7 +32,7 @@ import { capture, overflowProblems, resetPhase, writeIndex } from '../support/sc
  * 01–08 (phase 5 starts here).
  */
 const PHASE = 5;
-const INDEX_TITLE = 'Phase 5 — Assessment and analytics';
+const INDEX_TITLE = 'Phase 5 — Mistakes, practice, class checks and insights';
 const RUN = runSuffix();
 const PASSWORD = adminPassword();
 const AUTHOR_ROLE = 'Content author';
@@ -354,6 +355,13 @@ test.describe('Phase 5 mistakes, part 1: the misconception catalogue and linked 
         await expect(rows.nth(2).getByTestId('catalogue-warning').first()).toContainText('এখনো অনুশীলন-সেট নেই');
         await expect(page.getByTestId('new-practice-set')).toBeVisible();
         await expect(page.getByTestId('new-question-set')).toBeVisible();
+        // The names and keys keep their words whole at both widths; on a phone each row is a card with every count.
+        await expectWordsWhole(page, rows.locator('th'));
+        await expectStackedOnPhone(page, catalogue.locator('table.data-table'), [
+            rows.nth(0).locator('th'),
+            cells(rows.nth(0)).nth(3),
+            cells(rows.nth(2)).last(),
+        ]);
         await shot(
             page,
             'studio-misconception-catalogue',

@@ -27,9 +27,6 @@ import PanelLayout from '@/layouts/PanelLayout.vue';
 import { localizedName } from '@/utils/institutes';
 import { localDateInstant } from '@/utils/learning';
 
-/** The server's small-group threshold (vth.analytics.min_group_size); O2 does not send it, the legend names it. */
-const MIN_GROUP_SIZE = 5;
-
 const { t, locale } = useI18n();
 const { formatDate } = useDateFormat();
 const { formatInteger } = useLocaleFormat();
@@ -79,13 +76,13 @@ onMounted(run);
                 <div class="insight-notice" role="note">
                     <p>{{ t('insights.oversight.noResults') }}</p>
                     <p data-testid="oversight-legend">
-                        {{ t('insights.oversight.legend', { min: formatInteger(MIN_GROUP_SIZE) }) }}
+                        {{ t('insights.oversight.legend', { min: formatInteger(data.min_group_size) }) }}
                     </p>
                 </div>
                 <p v-if="data.data.length === 0" class="p-empty">{{ t('insights.oversight.empty') }}</p>
                 <template v-else>
                     <div v-scroll-region class="data-table-wrap">
-                        <table class="data-table">
+                        <table class="data-table data-table--cards">
                             <caption class="sr-only">
                                 {{
                                     t('insights.oversight.title')
@@ -113,7 +110,7 @@ onMounted(run);
                                             t('assessments.list.createdBy', { name: row.created_by.display_name })
                                         }}</span>
                                     </th>
-                                    <td>
+                                    <td :data-label="t('insights.oversight.columns.class')">
                                         {{
                                             t('insights.oversight.classLine', {
                                                 class: localizedName(locale, row.level.name, row.level.name_en),
@@ -121,11 +118,19 @@ onMounted(run);
                                             })
                                         }}
                                     </td>
-                                    <td>{{ localizedName(locale, row.subject.name, row.subject.name_en) }}</td>
-                                    <td>{{ t(`assessments.delivery.${row.delivery}`) }}</td>
-                                    <td><AssessmentStatusBadge :phase="row.phase" /></td>
-                                    <td>{{ dates(row) }}</td>
-                                    <td><CountBand :band="row.participation" /></td>
+                                    <td :data-label="t('insights.oversight.columns.subject')">
+                                        {{ localizedName(locale, row.subject.name, row.subject.name_en) }}
+                                    </td>
+                                    <td :data-label="t('insights.oversight.columns.delivery')">
+                                        {{ t(`assessments.delivery.${row.delivery}`) }}
+                                    </td>
+                                    <td :data-label="t('insights.oversight.columns.phase')">
+                                        <AssessmentStatusBadge :phase="row.phase" />
+                                    </td>
+                                    <td :data-label="t('insights.oversight.columns.dates')">{{ dates(row) }}</td>
+                                    <td :data-label="t('insights.oversight.columns.participation')">
+                                        <CountBand :band="row.participation" />
+                                    </td>
                                 </tr>
                             </tbody>
                         </table>

@@ -76,7 +76,7 @@
             "practiceMissing": "অ্যাপে অনুশীলন এখনো নেই",
             "printPractice": "অনুশীলনের কাগজ ছাপুন",
             "stuckSpots": "যে পাঠে বেশি ‘বুঝিনি’",
-            "stuckSpotsNone": "অন্তত ৩ জন শিশু ‘বুঝিনি’ চেপেছে এমন কোনো পাঠ গত {days} দিনে নেই।",
+            "stuckSpotsNone": "অন্তত {min} জন শিশু ‘বুঝিনি’ চেপেছে এমন কোনো পাঠ গত {days} দিনে নেই।",
             "stuckSpotLine": "{students} জন শিক্ষার্থী · {taps} বার",
             "stuckSpotKinds": {
                 "lesson": "পাঠ",

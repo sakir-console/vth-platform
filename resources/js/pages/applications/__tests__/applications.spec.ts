@@ -176,4 +176,30 @@ describe('institute pages', () => {
         expect(wrapper.text()).toContain('সেটআপ সম্পন্ন হয়েছে।');
         expect(wrapper.text()).toContain('সরকারি রেকর্ডের সঙ্গে যাচাই করা হয়নি');
     });
+
+    it('institute overview explains a paused feature but not one never switched on here', async () => {
+        await signIn();
+        const view = makeInstituteView();
+        setInstituteApi(
+            fakeInstituteApi({
+                getInstitute: vi.fn().mockResolvedValue({
+                    ...view,
+                    features: [
+                        { key: 'guardian_links', enabled: false, never_enabled: false },
+                        { key: 'learning', enabled: false, never_enabled: true },
+                        { key: 'class_insights', enabled: false, never_enabled: true },
+                        { key: 'assessments', enabled: false, never_enabled: true },
+                    ],
+                }),
+            }),
+        );
+
+        const { wrapper, router } = mountWithApp(InstituteOverviewPage);
+        await router.push(`/institute/${INSTITUTE_ID}`);
+        await flushPromises();
+
+        const text = wrapper.text();
+        expect(text).toContain('ভিটিএইচ এই প্রতিষ্ঠানে “অভিভাবক সংযোগ” এখন বন্ধ রেখেছে।');
+        expect(text.match(/এখন বন্ধ রেখেছে/g)).toHaveLength(1);
+    });
 });

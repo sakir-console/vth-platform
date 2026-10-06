@@ -54,6 +54,26 @@ describe('refused panel pages', () => {
         vi.stubGlobal('scrollTo', vi.fn());
     });
 
+    it('names the paused feature of the refused page while other features are off as well', async () => {
+        const paused = makeMe({
+            contexts: [
+                context({
+                    disabled_features: ['instructor_onboarding', 'learning', 'class_insights', 'assessments'],
+                    paused_permissions: ['institute.instructor_applications.view', 'institute.assessments.manage'],
+                }),
+            ],
+            permissions: [
+                { scope: 'institute', institute_id: INSTITUTE_ID, keys: ['institute.instructor_workspace.view'] },
+            ],
+        });
+        const { router, auth } = setup(paused, paused);
+
+        await router.push(applicationsPage);
+
+        expect(router.currentRoute.value.name).toBe('account');
+        expect(auth.accessDenial).toEqual({ reason: 'feature_disabled', feature: 'instructor_onboarding' });
+    });
+
     it('confirms a paused feature from /me and names it when exactly one feature is off', async () => {
         const paused = makeMe({
             contexts: [

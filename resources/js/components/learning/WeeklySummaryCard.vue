@@ -8,6 +8,11 @@
  * title (D-228). When the institute has switched staff insights on, the last
  * line says so (D-235). No percentages, charts or comparisons; it loads itself
  * and keeps nothing outside this component (§9.7).
+ *
+ * A paused `learning` is explained once, by the learning card below it
+ * (ChildLearningCard), not here. Where learning was never switched on at the
+ * institute (O-11: not rolled out yet), the card shows one neutral note instead
+ * of a week of "did not study" days.
  */
 import '@css/panel/learning.css';
 
@@ -134,9 +139,6 @@ const selected = computed(() => {
 
         <LoadState :loading="loading" :error="error" @retry="run">
             <template v-if="data">
-                <p v-if="data.paused.learning" class="p-note" data-testid="weekly-paused">
-                    {{ t('guardians.weekly.paused') }}
-                </p>
                 <p v-if="data.paused.assessments" class="p-note" data-testid="weekly-paused-assessments">
                     {{ t('guardians.weekly.pausedAssessments') }}
                 </p>
@@ -144,6 +146,12 @@ const selected = computed(() => {
                 <p v-if="!data.available" class="p-empty" data-testid="weekly-unavailable">
                     {{ t('guardians.weekly.unavailable') }}
                 </p>
+                <template v-else-if="!data.learning_started">
+                    <p class="p-empty" data-testid="weekly-not-started">{{ t('guardians.weekly.notStarted') }}</p>
+                    <p v-if="data.assessments_done > 0">
+                        {{ t('guardians.weekly.assessments', { count: formatInteger(data.assessments_done) }) }}
+                    </p>
+                </template>
                 <template v-else>
                     <ul class="weekly-days" data-testid="weekly-days">
                         <li

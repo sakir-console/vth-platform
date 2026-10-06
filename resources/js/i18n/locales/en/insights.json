@@ -76,7 +76,7 @@
             "practiceMissing": "No practice in the app yet",
             "printPractice": "Print a practice sheet",
             "stuckSpots": "Lessons with the most “I don’t get it”",
-            "stuckSpotsNone": "No lesson had “I don’t get it” from at least 3 children in the last {days} days.",
+            "stuckSpotsNone": "No lesson had “I don’t get it” from at least {min} children in the last {days} days.",
             "stuckSpotLine": "{students} students · {taps} times",
             "stuckSpotKinds": {
                 "lesson": "Lesson",

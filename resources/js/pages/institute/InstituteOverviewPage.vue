@@ -45,7 +45,10 @@ const completing = ref(false);
 const alert = ref('');
 const notice = ref('');
 const pausedFeatures = computed(() =>
-    (institute.value?.features ?? []).filter((feature) => !feature.enabled).map((feature) => feature.key),
+    // A feature never switched on here (O-11: not rolled out yet) was not paused, so it is not announced.
+    (institute.value?.features ?? [])
+        .filter((feature) => !feature.enabled && !feature.never_enabled)
+        .map((feature) => feature.key),
 );
 
 const canComplete = computed(

@@ -217,6 +217,7 @@ onMounted(run);
                     <StuckSpots
                         :spots="data.stuck_spots"
                         :days="data.windows.stuck_spot_days"
+                        :min="data.stuck_spot_min_students"
                         :institute-id="instituteId"
                         :assignment-id="assignmentId"
                     />

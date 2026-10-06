@@ -367,7 +367,7 @@
             "tip": "Something to do at home: {tip}",
             "improving": "Was hard before, now going right: {list}.",
             "staffNotice": "Your child's teacher can see how the class is learning; every view is recorded.",
-            "paused": "The school has paused learning for now.",
+            "notStarted": "Learning hasn’t started at this school yet. Once it does, the week’s news will show here.",
             "pausedAssessments": "The school has paused class checks for now.",
             "unavailable": "Your child no longer studies at this school, so this week’s news isn’t shown.",
             "childFallback": "Your child"

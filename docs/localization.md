@@ -225,6 +225,53 @@ language means adding it in both places plus its translation files.
   its own `lang` inside the player while controls keep the interface
   language.
 
+## Phase 5 (implemented)
+
+- **Namespaces.** Two new staff namespaces in `locales/{bn,en}/`, registered
+  by glob and written with আপনি:
+  - `insights` (`insights.json`): the teacher's class and child insights
+    (`class.*`, `student.*`), the notice that only the teacher's own class is
+    shown and every view is recorded, the Institute Admin overview
+    (`overview.*`) and check oversight (`oversight.*`), with the suppression
+    legends that name the server's `min_group_size` and the stuck-spot text
+    that names `stuck_spot_min_students` (placeholders, never fixed numbers).
+  - `assessments` (`assessments.json`): the bank, builder, lifecycle, print
+    pages, results and paper mark entry. The builder hints "শিক্ষার্থীর নাম
+    লিখবেন না" under the title.
+  - Additions elsewhere: `learning.json` (practice offers, mistakes on the
+    subject page, the child's class checks and `AttemptPlayer`, all with তুমি),
+    `guardians.json` (`guardians.weekly.*`, the weekly summary with আপনি,
+    including `notStarted` for an institute where learning was never switched
+    on; the paused-learning note is the learning card's alone), `features.json`
+    (`class_insights` and `assessments` names), `curriculum.json` and
+    `authoring.json` (the catalogue editor, link pickers, practice and
+    question-set editors), `lessons.json` (the two new kind labels), and
+    `studio.json` (the new problem codes). Backend: `lang/{bn,en}/assessment.php`,
+    `analytics.php` and `learning.php` (field names and validation messages,
+    for example `assessment.validation.title_names_child`, which never repeats
+    the name) and the ten new error codes in `api.php` (child-facing ones with
+    তুমি, staff-facing ones with আপনি).
+- **Tone.** The child's practice and class-check copy stays inside the Phase 4
+  learner tone test (`learning-tone.spec.ts`). The new
+  `i18n/__tests__/phase5-tone.spec.ts` checks every string of `insights`,
+  `assessments` and `guardians.weekly` in both languages and fails on ranking
+  and comparison words ("প্রথম হয়েছে", "সবচেয়ে ভালো", "মেধাক্রম", "গড়" as a
+  word, rank, best, worst, average, percentile, behind), blame words ("দুর্বল
+  ছাত্র", "অলস", lazy, failed) and on তুমি / তোমার in staff and guardian copy.
+  Children and guardians see a mistake only by its reviewed `learner_title`
+  (worded as a skill to practise) and, for guardians, the `guardian_tip`; staff
+  titles and teacher tips never reach them. "আজকের অনুশীলন হয়ে গেছে — কাল
+  আবার দেখব" and "আজ অনেক অনুশীলন হলো!" turn practice limits into
+  encouragement.
+- **Option letters.** Paper checks label options with the Latin letters A–D in
+  both languages (the authored option order), on the printed paper, the answer
+  key and the mark entry form, because the printed sheet and the phone must
+  agree whatever the teacher's interface language. Numbers keep Bengali digits
+  in Bangla; mark entry accepts Bengali or Latin digits.
+- **Dates and weeks.** The guardian week runs Saturday–Friday in Asia/Dhaka;
+  weekday names come from `Intl.DateTimeFormat` (`bn-BD` / `en-BD`), and
+  `data_since` reads "তথ্য {date} থেকে" / "Data from {date}".
+
 ## Known limitations
 
 - The Bangla validation, API and sign-in wording (Phases 1A and 1C) needs

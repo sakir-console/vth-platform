@@ -123,6 +123,7 @@ export function makeClassInsights(overrides: Partial<ClassInsights> = {}): Class
         learning_paused: false,
         curriculum_available: true,
         windows: { activity_days: 14, misconception_days: 28, stuck_spot_days: 28 },
+        stuck_spot_min_students: 3,
         students: [makeInsightStudentRow(1), makeInsightStudentRow(2)],
         concepts: [makeConceptInsight()],
         misconceptions: [makeMisconceptionInsight()],
@@ -241,6 +242,7 @@ export function makeGuardianWeeklySummary(overrides: Partial<GuardianWeeklySumma
     return {
         available: true,
         paused: { learning: false, assessments: false },
+        learning_started: true,
         staff_insights: true,
         week: { start, end: LEARNING_TODAY, is_current: true },
         weeks: [

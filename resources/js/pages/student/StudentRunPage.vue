@@ -2,7 +2,7 @@
 /**
  * One learning run of the signed-in student (L6): the lesson player. The API
  * answers 404 for a run that is not the student's own, in this institute and
- * class.
+ * class. A targeted practice run (Phase 5) is titled as a practice, not a lesson.
  */
 import '@css/panel/learning.css';
 
@@ -30,11 +30,16 @@ const { data, loading, error, run } = useLoader((signal) => api.run(instituteId.
     scope: useRouteScope('instituteId', 'runId'),
 });
 
+/** A targeted practice run is titled "অনুশীলন", every other run "পাঠ". */
+const title = computed(() =>
+    data.value?.kind === 'practice' ? t('learning.practice.pageTitle') : t('learning.player.title'),
+);
+
 onMounted(run);
 </script>
 
 <template>
-    <PanelLayout :title="t('learning.player.title')" :nav="nav" :nav-label="t('learning.nav.label')">
+    <PanelLayout :title="title" :nav="nav" :nav-label="t('learning.nav.label')">
         <template #back>
             <RouterLink
                 v-if="data"

@@ -23,6 +23,51 @@ export const FEATURE_KEYS: readonly FeatureKey[] = [
     'assessments',
 ];
 
+/**
+ * The institute permissions each feature gates (the server's `FeatureKey::permissions()`). Every gated permission
+ * belongs to exactly one feature; core permissions are never paused and appear nowhere. Explanation only: the
+ * server decides access. Pinned to the server by `tests/Feature/Institute/FeaturePermissionParityTest.php`.
+ */
+export const FEATURE_PERMISSIONS: Readonly<Record<FeatureKey, readonly string[]>> = {
+    instructor_onboarding: [
+        'institute.instructor_applications.view',
+        'institute.instructor_applications.request_information',
+        'institute.instructor_applications.decide',
+        'institute.instructor_accounts.create',
+        'institute.instructor_credentials.reissue',
+    ],
+    student_onboarding: [
+        'institute.student_applications.view',
+        'institute.student_applications.request_information',
+        'institute.student_applications.decide',
+        'institute.student_accounts.create',
+        'institute.student_credentials.reissue',
+    ],
+    guardian_links: [
+        'institute.guardian_links.view',
+        'institute.guardian_links.decide',
+        'institute.guardian_accounts.create',
+    ],
+    academics: [
+        'institute.academic_structure.view',
+        'institute.academic_structure.manage',
+        'institute.enrollments.view',
+        'institute.enrollments.manage',
+        'institute.instructor_assignments.view',
+        'institute.instructor_assignments.manage',
+        'institute.assigned_classes.view',
+    ],
+    content_library: ['institute.content_library.view', 'institute.assigned_content.view'],
+    learning: ['institute.learning.use'],
+    class_insights: ['institute.class_insights.view', 'institute.learning_overview.view'],
+    assessments: ['institute.assessments.manage', 'institute.assessments.oversee', 'institute.assessments.take'],
+};
+
+/** The feature that gates an institute permission, or null for a core or unknown one. */
+export function featureOfPermission(permission: string): FeatureKey | null {
+    return FEATURE_KEYS.find((feature) => FEATURE_PERMISSIONS[feature].includes(permission)) ?? null;
+}
+
 /** A feature setting as Global Admins see it; `version` is 0 before the first change. */
 export interface PlatformFeature {
     key: FeatureKey;
@@ -38,6 +83,8 @@ export interface PlatformFeature {
 export interface InstituteFeatureState {
     key: FeatureKey;
     enabled: boolean;
+    /** Off by default and never switched on at this institute: not rolled out yet, as opposed to paused. */
+    never_enabled: boolean;
 }
 
 export interface MemberPermission {

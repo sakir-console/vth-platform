@@ -29,7 +29,7 @@ const P5CI_CONCEPT_REF = ['learning_concept_id', 'key', 'name', 'lang', 'role', 
 const P5CI_SHAPE = [
     'assignment' => ['id', 'class_subject_id', 'section' => ['id', 'name'], 'level' => ['id', 'key', 'level_number', 'name', 'name_en'], 'subject' => ['id', 'key', 'name', 'name_en']],
     'today', 'data_since', 'learning_paused', 'curriculum_available',
-    'windows' => ['activity_days', 'misconception_days', 'stuck_spot_days'],
+    'windows' => ['activity_days', 'misconception_days', 'stuck_spot_days'], 'stuck_spot_min_students',
     'students' => ['*' => [
         'student' => ['enrollment_id', 'display_name', 'roll_number'], 'active_days', 'struggling', 'struggling_count', 'recurring', 'recurring_count', 'needs_help',
     ]],
@@ -73,6 +73,7 @@ it('folds the class subject\'s learning into concept states, mistakes, activity 
     expect($data)->toMatchArray([
         'today' => '2026-10-20', 'data_since' => '2025-10-20', 'learning_paused' => false, 'curriculum_available' => true,
         'windows' => ['activity_days' => 14, 'misconception_days' => 28, 'stuck_spot_days' => 28],
+        'stuck_spot_min_students' => 3,
     ])
         ->and($data['assignment']['id'])->toBe($this->w['assignment']->id);
 
@@ -193,6 +194,17 @@ it('shows stuck spots only where at least three children tapped, with the conten
         [$practice->content_id, 'practice', 3, 3],
     ])
         ->and($spots[0]['lang'])->toBe('bn');
+});
+
+it('states the configured stuck-spot minimum and applies it', function () {
+    config(['vth.analytics.stuck_spot_min_students' => 4]);
+    p5aConfusion($this->w, 0, '2026-10-18', 3);
+    p5aConfusion($this->w, 1, '2026-10-18');
+    p5aConfusion($this->w, 2, '2026-10-19');
+
+    // Three children tapped: below the tightened minimum, so nothing is listed, and the payload names the rule.
+    $data = ($this->insights)()->assertOk()->json('data');
+    expect($data['stuck_spot_min_students'])->toBe(4)->and($data['stuck_spots'])->toBe([]);
 });
 
 it('answers an empty view for a class subject without a published curriculum', function () {

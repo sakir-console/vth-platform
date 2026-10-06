@@ -228,7 +228,7 @@ onBeforeUnmount(() => window.removeEventListener('beforeunload', onBeforeUnload)
                     {{ t('assessments.results.childrenEmpty') }}
                 </p>
                 <div v-else v-scroll-region class="data-table-wrap">
-                    <table class="data-table">
+                    <table class="data-table data-table--cards">
                         <caption class="sr-only">
                             {{
                                 t('assessments.marks.roster')
@@ -248,11 +248,13 @@ onBeforeUnmount(() => window.removeEventListener('beforeunload', onBeforeUnload)
                                 :key="child.student.enrollment_id"
                                 data-testid="marks-child"
                             >
-                                <td class="data-table__nowrap" dir="ltr">
-                                    {{ child.student.roll_number ?? t('assessments.results.none') }}
+                                <td class="data-table__nowrap" :data-label="t('assessments.marks.rosterColumns.roll')">
+                                    <span dir="ltr">
+                                        {{ child.student.roll_number ?? t('assessments.results.none') }}</span
+                                    >
                                 </td>
                                 <th scope="row">{{ child.student.display_name }}</th>
-                                <td>
+                                <td :data-label="t('assessments.marks.rosterColumns.status')">
                                     <span class="status-badge" :class="STATUS_TONES[child.status]">{{
                                         t(STATUS_KEYS[child.status])
                                     }}</span>

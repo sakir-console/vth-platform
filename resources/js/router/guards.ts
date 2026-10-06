@@ -1,7 +1,7 @@
 import type { Pinia } from 'pinia';
 import type { RouteLocationNormalized, RouteLocationRaw, Router } from 'vue-router';
 
-import { FEATURE_KEYS } from '@/api/features';
+import { featureOfPermission } from '@/api/features';
 import { type AccessDenial, useAuthStore } from '@/stores/auth';
 
 const SIGN_IN_PATHS = ['/login', '/staff/login'];
@@ -74,10 +74,13 @@ export function denialFor(auth: AuthStore, to: RouteLocationNormalized): AccessD
     }
 
     if ((context.paused_permissions ?? []).includes(to.meta.permission)) {
-        const disabled = FEATURE_KEYS.filter((feature) => (context.disabled_features ?? []).includes(feature));
+        // The page's own permission names the feature that pauses it, whatever other features are off.
+        const feature = featureOfPermission(to.meta.permission);
 
-        // Name the feature only when exactly one is off; otherwise the page cannot tell which one applies.
-        return { reason: 'feature_disabled', feature: disabled.length === 1 ? (disabled[0] ?? null) : null };
+        return {
+            reason: 'feature_disabled',
+            feature: feature !== null && (context.disabled_features ?? []).includes(feature) ? feature : null,
+        };
     }
 
     return { reason: 'permission_denied' };

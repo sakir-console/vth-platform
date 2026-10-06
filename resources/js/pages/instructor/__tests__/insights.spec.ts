@@ -43,7 +43,7 @@ const I = `/instructor/${INSTITUTE}/classes/${ASSESSMENT_ASSIGNMENT_ID}`;
 const INSIGHTS = 'institute.class_insights.view';
 const MANAGE = 'institute.assessments.manage';
 
-function instructorMe(keys: string[], paused: string[] = [], disabled: string[] = []): Me {
+function instructorMe(keys: string[], paused: string[] = [], disabled: string[] = [], neverEnabled: string[] = []): Me {
     return makeMe({
         contexts: [
             {
@@ -56,6 +56,7 @@ function instructorMe(keys: string[], paused: string[] = [], disabled: string[] 
                 roles: ['instructor'],
                 disabled_features: disabled,
                 paused_permissions: paused,
+                never_enabled_features: neverEnabled,
             },
         ] as Me['contexts'],
         permissions: [{ scope: 'institute', institute_id: INSTITUTE, keys }],
@@ -296,6 +297,22 @@ describe('the teacher’s class list links (§9.2)', () => {
         expect(wrapper.find('[data-testid="class-insights-link"]').exists()).toBe(false);
         expect(wrapper.find('[data-testid="class-checks-link"]').exists()).toBe(true);
         expect(wrapper.get('[data-testid="class-tool-paused"]').text()).toContain('শ্রেণির শেখার চিত্র');
+    });
+
+    it('announces nothing for tools never switched on at the institute (the default, O-11)', async () => {
+        setAcademicApi(classes());
+        const defaults = instructorMe(
+            ['institute.assigned_classes.view'],
+            [INSIGHTS, MANAGE],
+            ['learning', 'class_insights', 'assessments'],
+            ['learning', 'class_insights', 'assessments'],
+        );
+        const { wrapper } = await open(`/instructor/${INSTITUTE}/classes`, defaults);
+
+        expect(wrapper.find('[data-testid="class-insights-link"]').exists()).toBe(false);
+        expect(wrapper.find('[data-testid="class-checks-link"]').exists()).toBe(false);
+        expect(wrapper.find('[data-testid="class-tool-paused"]').exists()).toBe(false);
+        expect(wrapper.text()).not.toContain('অপেক্ষমাণ আবেদন');
     });
 
     it('links both tools from the roster too', async () => {

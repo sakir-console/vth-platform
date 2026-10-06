@@ -60,6 +60,10 @@ const confirming = ref(false);
 const handInOpen = ref(false);
 const announcement = ref('');
 const heading = ref<HTMLElement | null>(null);
+/** Keyboard focus follows the answer flow: answer → "yes" → the next question (WCAG 2.4.3). */
+const answerButton = ref<HTMLButtonElement | null>(null);
+const confirmYes = ref<HTMLButtonElement | null>(null);
+const nextButton = ref<HTMLButtonElement | null>(null);
 
 function firstOpenIndex(): number {
     const found = props.questions.findIndex((question) => !question.answered && !question.unavailable);
@@ -241,7 +245,14 @@ const unanswered = computed(
 function askToAnswer(): void {
     if (canAnswer.value) {
         confirming.value = true;
+        // The answer button leaves the page; focus the question that replaced it.
+        void nextTick(() => confirmYes.value?.focus());
     }
+}
+
+function cancelConfirm(): void {
+    confirming.value = false;
+    void nextTick(() => answerButton.value?.focus());
 }
 
 function sendAnswer(): void {
@@ -277,6 +288,8 @@ watch(
             announcement.value = '';
             void nextTick(() => {
                 announcement.value = t('learning.assessments.saved');
+                // The confirm step is gone: go on from "next", or from the question when it is the last one.
+                (nextButton.value ?? heading.value)?.focus();
             });
         }
     },
@@ -367,12 +380,20 @@ function closeHandIn(): void {
                     {{ t('learning.assessments.answered') }}
                 </p>
 
-                <div v-else-if="confirming" class="attempt-player__confirm" data-testid="attempt-confirm">
-                    <p class="learn-card__lead">{{ t('learning.assessments.confirm') }}</p>
+                <div
+                    v-else-if="confirming"
+                    class="attempt-player__confirm"
+                    role="group"
+                    aria-labelledby="attempt-confirm-prompt"
+                    data-testid="attempt-confirm"
+                >
+                    <p id="attempt-confirm-prompt" class="learn-card__lead">{{ t('learning.assessments.confirm') }}</p>
                     <div class="p-actions">
                         <button
+                            ref="confirmYes"
                             type="button"
                             class="btn btn--brand learn-action"
+                            aria-describedby="attempt-confirm-prompt"
                             data-testid="attempt-confirm-yes"
                             :disabled="pending"
                             :aria-busy="pending ? 'true' : undefined"
@@ -384,7 +405,8 @@ function closeHandIn(): void {
                             type="button"
                             class="btn btn--ghost learn-action"
                             :disabled="pending"
-                            @click="confirming = false"
+                            data-testid="attempt-confirm-no"
+                            @click="cancelConfirm"
                         >
                             {{ t('learning.assessments.confirmNo') }}
                         </button>
@@ -393,6 +415,7 @@ function closeHandIn(): void {
 
                 <div v-else class="p-actions">
                     <button
+                        ref="answerButton"
                         type="submit"
                         class="btn btn--brand learn-action"
                         data-testid="attempt-answer"
@@ -417,6 +440,7 @@ function closeHandIn(): void {
                 <button
                     v-if="index < questions.length - 1"
                     type="button"
+                    ref="nextButton"
                     class="btn btn--ghost learn-action"
                     data-testid="attempt-next"
                     @click="nextOpen"

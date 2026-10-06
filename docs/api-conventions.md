@@ -625,6 +625,169 @@ through an allow-list (`LEARNING_ERROR_KEYS` in `resources/js/utils/learning.ts`
 with a generic fallback; the codes only a stale screen can meet reload the
 record and explain gently instead of refusing.
 
+## Endpoints (Phase 5)
+
+Twenty-six new endpoints in two new modules and two existing ones: the
+Assessment routes (`app/Modules/Assessment/routes/api_v1.php`: T3–T16,
+S1–S5), the Analytics routes (`app/Modules/Analytics/routes/api_v1.php`: T1,
+T2, O1, O2, G1), the practice start in the Learning routes (P1) and the Studio
+catalogue in the Content routes (C1). Middleware: `auth:sanctum`,
+`account.active`, `account.locale`, `password.current`, `institute.member`
+(institute paths), then the ability and a per-user limiter:
+`analytics-reads` (`vth.analytics.reads_per_minute`) for teacher and admin
+reads, `assessment-writes` (`vth.assessment.writes_per_minute`) for teacher
+writes, and the Phase 4 `learning-reads` / `learning-writes` for the
+student's and guardian's routes. No new token ability.
+
+**TI** = `/institutes/{institute}/my-classes/{instructorAssignment}`;
+**SA** = `/institutes/{institute}/my-assessments`.
+
+Phase 5 conventions:
+
+- **Features.** `class_insights` (T1–T3, O1) and `assessments` (T4–T16, O2,
+  S1–S5) are off by default (O-11); while off a route answers 403
+  `institute.feature_disabled` with `feature`. Teacher and admin routes also
+  need `academics`. P1 is part of `learning`; G1 is not feature-gated and
+  reports `paused` (a feature switched off after being on) and
+  `learning_started` instead.
+- **Children named by enrolment.** Staff responses and staff paths name a
+  child by the **current enrolment id** (`enrollment_id`, `{enrollment}`),
+  never the user id; lists of children are in the Phase 2 roster order.
+- **Browser session only.** T1, T2, T12, T13, T14 and T15 (child-level staff
+  data) refuse a personal access token whatever its abilities: 403
+  `auth.forbidden` (`ChildDataChannel`, D-233). The bank, builder, prints,
+  aggregates and the student's and guardian's own routes stay available to
+  tokens.
+- **Audit, fail-closed.** T1, T2, T12, T13, T14, T15 and the lifecycle writes
+  (T6, T8–T11) write one audit row before the response; if it fails the
+  request answers 500 with no data. A row of a read that lists children
+  carries `enrollment_ids`.
+- **Private JSON.** Every Phase 5 response (`PrivateJson`) is `{data: …}`, or
+  `{data: [...], meta: {...}}` plus pinned sibling keys for the paginated
+  lists (T4 adds `curriculum_available` and `filters`, O2 adds
+  `min_group_size`), with `Cache-Control: no-store, private` and `Pragma:
+  no-cache`; replayable writes add `Idempotent-Replayed: true|false`.
+- **Query allow-lists.** Every GET accepts exactly its listed query keys and
+  answers 422 `validation.failed` (`prohibited`) at any other key, including
+  `sort`, `order` and every id. T1, T2, T3, T7, T12, T13, T14, O1, S1 and S2
+  take no query key; T4 takes `topic_lineage_id`, `learning_concept_id`,
+  `learning_misconception_id`, `type`, `paper_only` (`0` or `1`), `page`,
+  `per_page`; T5 `status`, `page`, `per_page`; O2 `page`, `per_page`; T16
+  `copy` (`questions` or `key`); G1 `week`; C1 `curriculum_id`,
+  `curriculum_version_id`.
+- **No client scope or free text.** Every write body prohibits
+  `institute_id`, `class_section_id`, `class_subject_id`,
+  `instructor_assignment_id`, `student_user_id`, `enrollment_id`,
+  `student_enrollment_id`, `status`, `is_correct`, `correct`, `item_count`,
+  `curriculum_version_id`, `option_id`, `score`, `rank`, `sort`, `order`,
+  `note`, `comment`, `remark` and `reason` (422). The assessment title is the
+  only teacher free text (≤ 80, plain; a title naming a child of the section
+  is refused).
+- **Answer secrecy.** Student assessment responses never carry correctness,
+  correct numbers or orders, feedback, hints, explanations, misconceptions or
+  option and item row ids beyond the item id, before or after the end. After
+  the end a child sees "N of M right" only while at least 3 items are not
+  voided.
+- **Suppression.** Institute Admin counts are `CountBand {value, suppressed}`
+  with `min_group_size` (5, configurable, never below 3), which O1 and O2
+  return; T1 returns `stuck_spot_min_students`.
+
+### Teacher (active assignment; `institute.class_insights.view` / `institute.assessments.manage`)
+
+| # | Method | Path | Notes |
+| --- | --- | --- | --- |
+| T1 | GET | **TI**`/insights` | `ClassInsights`: concept states, recurring mistakes with names and teacher tips, mistakes in class tests, study days, stuck spots, `data_since`, `stuck_spot_min_students`; audited; browser only |
+| T2 | GET | **TI**`/insights/students/{enrollment}` | `StudentInsight` of one child of the section; audited; browser only |
+| T3 | GET | **TI**`/misconceptions/{learningMisconception}/practice-sheet` | `PracticeSheet`: printable practice for one misconception (no child data) |
+| T4 | GET | **TI**`/question-bank` | `BankPage`: question-set questions placed under the class subject's current curriculum version, with `used_in_ended_checks` |
+| T5 | GET | **TI**`/assessments` | `Paginated<TeacherAssessmentRow>`, newest first |
+| T6 | POST | **TI**`/assessments` | `create_key`, `title`, `delivery`; 201 new, 200 replayed |
+| T7 | GET | **TI**`/assessments/{assessment}` | `TeacherAssessment` with items and problems |
+| T8 | PUT | **TI**`/assessments/{assessment}` | draft save: `version`, `title`, `delivery`, `opens_on`, `closes_on`, `question_ids` (≤ 20, in order) |
+| T9 | POST | **TI**`/assessments/{assessment}/publish` | `version`; 422 `assessment.incomplete` + `problems`, 422 `assessment.open_limit` |
+| T10 | POST | **TI**`/assessments/{assessment}/close` | `version` |
+| T11 | POST | **TI**`/assessments/{assessment}/cancel` | `version`; 409 `assessment.has_responses` once answers or marks exist |
+| T12 | GET | **TI**`/assessments/{assessment}/results` | `AssessmentResults`: per question, per letter with the misconception behind each wrong letter, per child in roll order; audited; browser only |
+| T13 | GET | **TI**`/assessments/{assessment}/paper-sheets` | `PaperSheetRoster`; audited; browser only |
+| T14 | GET | **TI**`/assessments/{assessment}/paper-sheets/{enrollment}` | `PaperSheet`; audited; browser only |
+| T15 | PUT | **TI**`/assessments/{assessment}/paper-sheets/{enrollment}` | `version` (null for the first save), `absent`, `marks` (per item exactly one of `option_letter` A–D, `number`, `no_answer`); audited with counts only; browser only |
+| T16 | GET | **TI**`/assessments/{assessment}/print` | `PrintableAssessment`; `copy=questions` or `copy=key` (no child data) |
+
+An assignment an Institute Admin made for themselves answers 404 on T1–T16
+(D-234). Every assessment path is scoped to the assignment's section and
+class subject (404 otherwise).
+
+### Institute Admin (`institute.learning_overview.view` / `institute.assessments.oversee`)
+
+| # | Method | Path | Notes |
+| --- | --- | --- | --- |
+| O1 | GET | `/institutes/{institute}/oversight/learning` | `InstituteLearningOverview`: the active session's classes and subjects, sections merged, CountBands, `min_group_size`; no names or child ids |
+| O2 | GET | `/institutes/{institute}/oversight/assessments` | `Paginated<AssessmentOversightRow>` plus `min_group_size`: published, closed and cancelled checks with participation bands per section; no results |
+
+### Student (`institute.assessments.take`, practice under `institute.learning.use`)
+
+| # | Method | Path | Notes |
+| --- | --- | --- | --- |
+| P1 | POST | `/institutes/{institute}/learning/class-subjects/{classSubject}/practice-runs` | `request_key`, `learning_misconception_id`; starts or resumes a practice run (201 / 200); 409 `learning_practice.not_offered` + `reason` (`not_recurring`, `practised_today`, `daily_limit`) |
+| S1 | GET | **SA** | `StudentAssessments` of the current enrolment's section |
+| S2 | GET | **SA**`/{assessment}` | `StudentAssessmentView` |
+| S3 | POST | **SA**`/{assessment}/attempt` | `request_key`; starts or resumes the attempt (201 / 200) |
+| S4 | POST | **SA**`/{assessment}/attempt/answers` | `request_key`, `item_id`, exactly one of `option_key`, `number`, `arrangement`; answers without correctness |
+| S5 | POST | **SA**`/{assessment}/attempt/submit` | `request_key`; hands in (state-idempotent) |
+
+A child who moved section sees the old section's checks as 404, also on a
+replay.
+
+### Guardian and content staff
+
+| # | Method | Path | Notes |
+| --- | --- | --- | --- |
+| G1 | GET | `/guardian/children/{student}/weekly-summary` | `guardian:read`, `guardian.child`; `GuardianWeeklySummary` of the week `week` (one of this week and the three before, else 422 `analytics.validation.week_unavailable`); facts only, at the link's institute |
+| C1 | GET | `/admin/misconceptions` | `platform:read`; `platform.curriculum.view` or `platform.content.view`; the catalogue of a curriculum version with usage counts and `no_practice_set` / `few_links` warnings; no learner-derived data |
+
+### Changed endpoints (same routes and names)
+
+- Curriculum version responses add `misconceptions`; the document PUT accepts
+  `misconceptions` (absent = unchanged); new problem codes
+  `misconception_texts_missing` and `english_incomplete`.
+- `POST` and `GET /admin/contents` accept the kinds `practice` and
+  `question_set`; content version responses add `practice_target`,
+  `available_misconceptions`, `learning_misconception_id` on every option and
+  `wrong_numbers` on every question; the document PUT accepts them; the
+  preview adds `misconception`, `wrong_numbers` and `practice_target`.
+- L1 adds `practice_offers` (≤ 3); L2 adds `mistakes`; run states may be of
+  kind `practice` and add `focus_misconception`; a `NextStep` may be a
+  `practice_offer`.
+- `/me` institute contexts add `never_enabled_features`; the institute's own
+  `features` add `never_enabled` (O-11).
+- Library, coverage, L3 and L15 are unchanged (placement defaults exclude the
+  new kinds).
+
+### Error codes added in Phase 5
+
+| Code | HTTP | Extra fields |
+| --- | --- | --- |
+| `assessment.invalid_transition` | 409 | `status` |
+| `assessment.not_open` | 409 | `phase`, `opens_on`, `closes_on` |
+| `assessment.attempt_closed` | 409 | `status` |
+| `assessment.item_answered` | 409 | `item_id` |
+| `assessment.item_unavailable` | 409 | `item_id` |
+| `assessment.has_responses` | 409 | — |
+| `assessment.open_limit` | 422 | `max` |
+| `assessment.incomplete` | 422 | `problems` |
+| `assessment.draft_limit` | 422 | `max` |
+| `learning_practice.not_offered` | 409 | `reason` |
+
+Ten codes (`App\Support\Api\ApiErrorCode`) with Bangla and English messages
+in `lang/*/api.php` (child-facing codes use তুমি, staff-facing আপনি). Reused:
+`validation.failed`, `resource.not_found`, `resource.conflict`, `auth.*`,
+`institute.feature_disabled`, `institute.membership_inactive`,
+`guardian_link.inactive`, `http.rate_limited`, `learning.no_material`,
+`learning.key_reused`, `learning_run.*`, `curriculum_version.no_published`.
+The client maps them through allow-lists (`resources/js/utils/assessments.ts`,
+`resources/js/utils/learning.ts`); `practised_today` and `daily_limit` read
+as encouragement, never as an error.
+
 ## CORS
 
 The SPA is same-origin and native apps are not subject to CORS, so no

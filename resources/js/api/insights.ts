@@ -73,6 +73,7 @@ export interface ClassInsights {
     learning_paused: boolean;
     curriculum_available: boolean; // false → concepts: [], misconceptions: []
     windows: { activity_days: number; misconception_days: number; stuck_spot_days: number };
+    stuck_spot_min_students: number; // vth.analytics.stuck_spot_min_students: the fewest children a listed stuck spot has
     students: InsightStudentRow[]; // the section's children now, roll order; every *_ids entry is one of their enrollment_id values
     concepts: ConceptInsight[]; // taught concepts in version order, then foundation concepts with evidence
     misconceptions: MisconceptionInsight[]; // most recurring first, then most in tests, then catalogue order
@@ -139,9 +140,12 @@ export interface AssessmentOversightRow {
     created_by: { display_name: string | null };
     participation: CountBand; // against the section's active enrolment; null for a section of fewer than min_group_size
 }
+/** O2's page: the rows, their meta and the small-group threshold (vth.analytics.min_group_size) its legend names. */
+export type AssessmentOversightPage = Paginated<AssessmentOversightRow> & { min_group_size: number };
 export interface GuardianWeeklySummary {
     available: boolean; // the child's current enrolment is at the link's institute; false → subjects: []
-    paused: { learning: boolean; assessments: boolean };
+    paused: { learning: boolean; assessments: boolean }; // off after being on; a feature never switched on is not paused
+    learning_started: boolean; // false: learning was never switched on at the link's institute (O-11) → no day strip
     staff_insights: boolean; // class_insights is on at the link's institute → guardians.weekly.staffNotice (D-235)
     week: { start: string; end: string; is_current: boolean }; // end: today for the current week
     weeks: { start: string; end: string }[]; // 4, newest first
@@ -172,7 +176,7 @@ export interface InsightsApiMethods {
         institute: string,
         query: { page?: number; per_page?: number },
         signal?: AbortSignal,
-    ): Promise<Paginated<AssessmentOversightRow>>;
+    ): Promise<AssessmentOversightPage>;
     weeklySummary(student: string, week?: string | null, signal?: AbortSignal): Promise<GuardianWeeklySummary>;
 }
 
@@ -190,7 +194,7 @@ export function createInsightsApi(client: ApiClient): InsightsApiMethods {
         learningOverview: (institute, signal) =>
             get<InstituteLearningOverview>(`institutes/${institute}/oversight/learning`, signal),
         assessmentOversight: (institute, query, signal) =>
-            client.get<Paginated<AssessmentOversightRow>>(`institutes/${institute}/oversight/assessments`, {
+            client.get<AssessmentOversightPage>(`institutes/${institute}/oversight/assessments`, {
                 query,
                 signal,
             }),

@@ -95,9 +95,9 @@ export function makeReviewerApplication(overrides: Partial<ReviewerApplication> 
 export function makeInstituteView(overrides: Partial<InstituteAdminView> = {}): InstituteAdminView {
     return {
         features: [
-            { key: 'instructor_onboarding', enabled: true },
-            { key: 'student_onboarding', enabled: true },
-            { key: 'guardian_links', enabled: true },
+            { key: 'instructor_onboarding', enabled: true, never_enabled: false },
+            { key: 'student_onboarding', enabled: true, never_enabled: false },
+            { key: 'guardian_links', enabled: true, never_enabled: false },
         ],
         id: INSTITUTE_ID,
         name: 'রূপনগর সরকারি প্রাথমিক বিদ্যালয়',

@@ -1,8 +1,8 @@
 <script setup lang="ts">
 /**
  * "যে পাঠে বেশি ‘বুঝিনি’" (§9.3, section 4): up to five lessons with how many
- * children tapped and how often — never names (only spots with at least 3
- * children arrive, D-215). A lesson or refresher links to the Phase 3 lesson
+ * children tapped and how often — never names (only spots with at least
+ * `min` children arrive, the server's configured minimum, D-215). A lesson or refresher links to the Phase 3 lesson
  * page of the class; a practice set shows its title without a link (that page
  * places lessons and refreshers only).
  */
@@ -15,7 +15,7 @@ import type { StuckSpot } from '@/api/insights';
 import { useLocaleFormat } from '@/composables/useLocaleFormat';
 import { vScrollRegion } from '@/directives/scrollRegion';
 
-defineProps<{ spots: StuckSpot[]; days: number; instituteId: string; assignmentId: string }>();
+defineProps<{ spots: StuckSpot[]; days: number; min: number; instituteId: string; assignmentId: string }>();
 
 const { t } = useI18n();
 const { formatInteger } = useLocaleFormat();
@@ -24,7 +24,7 @@ const { formatInteger } = useLocaleFormat();
 <template>
     <div class="insight-section" data-testid="stuck-spots">
         <p v-if="spots.length === 0" class="p-empty">
-            {{ t('insights.class.stuckSpotsNone', { days: formatInteger(days) }) }}
+            {{ t('insights.class.stuckSpotsNone', { min: formatInteger(min), days: formatInteger(days) }) }}
         </p>
         <div v-else v-scroll-region class="data-table-wrap">
             <table class="data-table">

@@ -527,6 +527,106 @@ catalog 7/48/52). Only then:
    `learning` is enabled (Q3) and on learner-data retention (Q9). No institute
    enables `learning` on `vth_platform` before both exist.
 
+## Phase 5 migrations
+
+Eighteen new migrations (prefix `2026_10_01_1000NN_`, one table or one
+change per migration): **12 new tables** (Curriculum 3, Content 2,
+Learning 1, Assessment 6), 4 additive unique indexes on existing tables, 3
+CHECK replacements (`contents`, `learning_runs`,
+`institute_feature_states`), 1 nullable column with 2 foreign keys and 3
+indexes (`learning_runs`) and 1 catalog-data migration. They run on
+`vth_platform_test` in every Pest and Playwright run. **They have NOT run on
+`vth_platform`.** They reference Phase 3 and Phase 4 tables, so they wait for
+their own owner checkpoint, strictly **after** the Phase 3 and the Phase 4
+checkpoints (below); until then they may still be corrected in place, and
+after they run they are fix-forward only.
+
+| NN | Migration | Creates or changes | Destructive risk |
+| --- | --- | --- | --- |
+| 01 | `add_section_scope_unique_to_student_enrollments` | **existing table (Phase 2, holds real data on `vth_platform`)**: unique `student_enrollments_section_scope_unique` (id, student_user_id, institute_id, class_section_id) | none: index only, a superset of the primary key, so it cannot fail on existing rows; metadata lock |
+| 02 | `add_assessment_scope_unique_to_instructor_assignments` | **existing table (Phase 2, real data)**: unique `instructor_assignments_assessment_scope_unique` (id, class_section_id, class_subject_id, membership_id, instructor_user_id) | none: index only; metadata lock |
+| 03 | `create_learning_misconceptions_table` | the per-subject misconception registry (immutable keys) | new table |
+| 04 | `create_curriculum_version_misconceptions_table` | the catalogue rows of a curriculum version, each under one concept of that version | new table |
+| 05 | `create_curriculum_misconception_translations_table` | `title`, `learner_title`, `teacher_tip`, `guardian_tip` per locale | new table |
+| 06 | `widen_contents_for_practice_and_question_sets` | **existing table (Phase 3)**: one `ALTER TABLE` that adds `contents_kind_v2_check` (`lesson`, `refresher`, `practice`, `question_set`), drops `contents_kind_check` and adds unique `contents_kind_scope_unique` (id, kind) | CHECK replaced wider first; index only; every existing row stays valid |
+| 07 | `create_content_check_misconception_links_table` | wrong options and wrong numbers of a question linked to a misconception of the pinned catalogue | new table |
+| 08 | `create_content_practice_targets_table` | the one target misconception of a practice set | new table |
+| 09 | `add_practice_to_learning_runs` | **existing table (Phase 4, may hold pilot rows)**: nullable `focus_misconception_id`, `learning_runs_kind_v2_check` and `learning_runs_practice_check` (drops `learning_runs_kind_check`), unique `learning_runs_observation_scope_unique`, two foreign keys, three indexes; two `ALTER TABLE` statements | additive nullable column; CHECK replaced wider first; every existing row satisfies the new CHECKs |
+| 10 | `create_learning_misconception_observations_table` | append-only `hit` / `clean` observations (learner table, `timestamp(6)`) | new table |
+| 11 | `create_assessments_table` | class checks (title, delivery, window, lifecycle, the assignment and curriculum version they pin) | new table |
+| 12 | `create_assessment_items_table` | the exact question rows of a check (question sets only, by FK and CHECK) | new table |
+| 13 | `create_assessment_attempts_table` | one in-app attempt per child and check (learner table) | new table |
+| 14 | `create_assessment_answers_table` | append-only answers, one per item (learner table) | new table |
+| 15 | `create_assessment_paper_sheets_table` | one paper sheet per child and check (entered or absent) | new table |
+| 16 | `create_assessment_paper_marks_table` | the marks of a sheet (letter, number or no answer) | new table |
+| 17 | `widen_institute_feature_states_feature_check_for_phase5` | **existing table**: one `ALTER TABLE` that adds `institute_feature_states_feature_key_v5_check` (the six keys plus `class_insights` and `assessments`) and drops `…_v4_check` | CHECK replaced wider first |
+| 18 | `insert_phase5_access_catalog` | rows only: 5 permissions (`institute.class_insights.view`, `institute.learning_overview.view`, `institute.assessments.manage`, `institute.assessments.oversee`, `institute.assessments.take`) and 5 role links; idempotent insert-if-missing; `down()` removes only its own rows | data rows only |
+
+Notes and risks:
+
+- **Existing tables touched:** `student_enrollments` and
+  `instructor_assignments` (Phase 2 tables with real data, one additive unique
+  each, M01–M02), `contents` (Phase 3, M06), `learning_runs` (Phase 4, M09),
+  `institute_feature_states` (M17) and the catalog rows (M18). Nothing is
+  backfilled, renamed, retyped, dropped or made nullable, and no Phase 3 or
+  Phase 4 migration file is edited.
+- **Metadata locks.** M01 and M02 alter Phase 2 tables that hold real data on
+  `vth_platform`; M06, M09 and M17 validate every existing row against their
+  new CHECKs. Each statement waits behind any open transaction or long query
+  on its table: run the checkpoint when the application is quiet.
+- **Partial apply.** Create migrations issue several DDL statements and MySQL
+  commits DDL implicitly, so a failure can leave one migration half applied.
+  M09 is two `ALTER TABLE` statements (column and CHECKs, then keys); a
+  failure between them is recovered fix-forward (inspect what exists, then a
+  new migration). Never roll back, drop or recreate a real table.
+- `down()` of M01, M02, M06 and M09 fails while a Phase 5 foreign key uses its
+  key or a new-value row exists; `down()` of M17 fails while a Phase 5 feature
+  row exists. None is ever run on `vth_platform`.
+- After the run the catalog has **7 roles, 54 permissions (platform 16,
+  institute 36, account 2) and 58 links**. No learner, assessment or catalogue
+  rows are created, and `class_insights` and `assessments` resolve as
+  **disabled** by default (D-211, O-11), so every new permission stays paused
+  until a Global Admin enables the feature for the pilot institute.
+- Phase 5 schedules nothing of its own; the O-12 erasure
+  (`vth:learning:erase-departed`, below) also covers the Phase 5 learner and
+  paper tables and must be running before `learning` is enabled for real
+  children.
+
+### Phase 5 migration checkpoint (for the owner)
+
+The **Phase 3 checkpoint** (24 migrations, to 64 run) and the **Phase 4
+checkpoint** (27 migrations, to 91 run, catalog 7/49/53) come first, in that
+order. Only then:
+
+1. Code committed; working tree clean; resolved database confirmed as
+   `vth_platform` by name, without printing credentials.
+2. A fresh backup of `vth_platform` taken by the owner.
+3. `php artisan migrate:status`: the 91 earlier migrations run and exactly
+   these 18 pending.
+4. `php artisan migrate --pretend` reviewed statement by statement (the 12
+   tables with their indexes, CHECKs and foreign keys, the four unique
+   indexes, the three CHECK replacements, the `learning_runs` column and keys,
+   and the catalog inserts).
+5. A read-only baseline of row counts and per-table content hashes.
+6. Owner approval, then `php artisan migrate` when the application is quiet
+   (never `--force` against a shared database).
+7. Read-only verification: 109 run, 0 pending; the 12 new tables empty with
+   their uniques, CHECKs and foreign keys; the four new unique indexes present
+   beside the keys they extend; `contents_kind_v2_check`,
+   `learning_runs_kind_v2_check`, `learning_runs_practice_check` and
+   `institute_feature_states_feature_key_v5_check` present and the replaced
+   CHECKs gone; `learning_runs.focus_misconception_id` present and null on
+   every row; catalog 7/54/58; all other tables unchanged by content hash
+   except `migrations`, `permissions` and `role_permissions`.
+8. **Exit criteria (D-199):** the owner's recorded answers on retention (Q1:
+   answered by O-12 for learner and paper rows; the period for staff-access
+   audit rows is still open) and on where the features are enabled first (Q2:
+   answered by O-11, one pilot institute), including Q18 (whether staff views
+   may include learning recorded before `class_insights` was switched on;
+   D-235's default, "no", applies until it is answered). Neither
+   `class_insights` nor `assessments` is enabled on `vth_platform` for any
+   institute but the pilot, and not before the erasure schedule runs.
+
 ## Destructive operation guard
 
 `App\Support\Database\DestructiveDatabaseGuard` permits destructive operations

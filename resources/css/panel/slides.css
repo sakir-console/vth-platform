@@ -20,6 +20,8 @@
     box-shadow: var(--shadow-xs);
     overflow-wrap: anywhere;
 }
+/* The next slide's picture loads ahead but is never shown: the base `img { display: block }` beats `[hidden]`. */
+.slide-lookahead { display: none; }
 .slide-start {
     display: grid;
     gap: var(--sp-4);

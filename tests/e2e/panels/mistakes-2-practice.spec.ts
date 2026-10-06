@@ -50,7 +50,7 @@ import { capture, overflowProblems, writeIndex } from '../support/screenshots';
  * learner, assessment or guardian response. Screenshots 09–15.
  */
 const PHASE = 5;
-const INDEX_TITLE = 'Phase 5 — Assessment and analytics';
+const INDEX_TITLE = 'Phase 5 — Mistakes, practice, class checks and insights';
 const RUN = runSuffix();
 const PASSWORD = adminPassword();
 const STUDENT_ROLE = 'Student';
@@ -263,6 +263,14 @@ test.describe('Phase 5 mistakes, part 2: targeted practice and the guardian week
             lang: 'bn',
         });
         expect(state.lesson.variants.map((variant: { variant: string }) => variant.variant)).toEqual(['primary']);
+        // The page is titled as a practice, not a lesson.
+        await expect(page.getByRole('heading', { level: 1 })).toHaveText('অনুশীলন');
+        // The child steps through the remedy deck: its first slide (the main explanation) is on screen.
+        const slides = player.getByTestId('slide-player');
+        await slides.getByTestId('slide-start-manual').click();
+        await expect(slides).toHaveAttribute('data-mode', 'manual');
+        await expect(slides).toHaveAttribute('data-slide', '1');
+        await expect(slides).toContainText('‘ক্ষ’ হয় ‘ক’ আর ‘ষ’ মিলে; ‘ক্ত’ হয় ‘ক’ আর ‘ত’ মিলে।');
         await shot(
             page,
             'student-practice-remedy',

@@ -206,6 +206,17 @@ describe('teacher class checks', () => {
 
         expect(wrapper.get('.p-field__error').text()).toBe('শিরোনামে কোনো শিক্ষার্থীর নাম দেওয়া যাবে না।');
         expect(wrapper.get('[data-testid="assessment-title"]').attributes('aria-invalid')).toBe('true');
+        expect(wrapper.get('[role="dialog"] .panel-alert').text()).toContain(
+            'শিরোনামে কোনো শিক্ষার্থীর নাম দেওয়া যাবে না।',
+        );
+
+        // Editing the title clears the refusal: no banner or field error next to a title not checked yet.
+        await wrapper.get('[data-testid="assessment-title"]').setValue('যুক্তবর্ণের ছোট যাচাই');
+
+        expect(wrapper.find('[role="dialog"] .panel-alert').exists()).toBe(false);
+        expect(wrapper.find('.p-field__error').exists() ? wrapper.get('.p-field__error').text() : '').toBe('');
+        expect(wrapper.get('[data-testid="assessment-title"]').attributes('aria-invalid')).toBeUndefined();
+        expect(wrapper.text()).not.toContain('শিরোনামে কোনো শিক্ষার্থীর নাম দেওয়া যাবে না।');
     });
 
     it('builds a draft: adds from the bank, reorders, saves the whole draft with the pinned version', async () => {

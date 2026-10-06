@@ -138,7 +138,9 @@ describe('WeeklySummaryCard', () => {
             }),
         );
 
-        expect(wrapper.get('[data-testid="weekly-paused"]').text()).toBe('প্রতিষ্ঠান এখন শেখার অংশটি বন্ধ রেখেছে।');
+        // A paused learning feature is explained once, by the learning card below this one.
+        expect(wrapper.find('[data-testid="weekly-paused"]').exists()).toBe(false);
+        expect(wrapper.text()).not.toContain('শেখার অংশটি বন্ধ রেখেছে');
         expect(wrapper.get('[data-testid="weekly-paused-assessments"]').text()).toBe(
             'প্রতিষ্ঠান এখন শ্রেণির যাচাই বন্ধ রেখেছে।',
         );
@@ -146,6 +148,30 @@ describe('WeeklySummaryCard', () => {
             'আপনার সন্তান এখন এই প্রতিষ্ঠানে পড়ে না',
         );
         expect(wrapper.find('.weekly-day').exists()).toBe(false);
+    });
+
+    it('shows one neutral note, no day strip and no pause, where learning never started (O-11)', async () => {
+        const { wrapper } = await mountCard(
+            makeGuardianWeeklySummary({
+                learning_started: false,
+                paused: { learning: false, assessments: false },
+                days_studied: 0,
+                quiet: true,
+                lessons_finished: 0,
+                practice_done: 0,
+                assessments_done: 0,
+                subjects: [],
+                staff_insights: false,
+            }),
+        );
+
+        expect(wrapper.get('[data-testid="weekly-not-started"]').text()).toBe(
+            'এই প্রতিষ্ঠানে শেখার অংশ এখনো শুরু হয়নি। শুরু হলে সপ্তাহের খবর এখানে দেখা যাবে।',
+        );
+        expect(wrapper.find('[data-testid="weekly-days"]').exists()).toBe(false);
+        expect(wrapper.find('[data-testid="weekly-quiet"]').exists()).toBe(false);
+        expect(wrapper.find('[data-testid="weekly-paused-assessments"]').exists()).toBe(false);
+        expect(wrapper.text()).not.toContain('বন্ধ রেখেছে');
     });
 
     it('reads in English, names the subject and never uses a percentage', async () => {

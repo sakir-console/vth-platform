@@ -204,7 +204,7 @@ describe('student class checks', () => {
             item_id: assessmentItemId(1),
             option_key: 2,
         });
-        expect(wrapper.get('[data-testid="attempt-progress"]').text()).toBe('২টির মধ্যে ১টি');
+        expect(wrapper.get('[data-testid="attempt-progress"]').text()).toBe('২টি প্রশ্নের মধ্যে ১টির উত্তর দিয়েছ');
         expect(wrapper.get('[data-testid="attempt-live"]').text()).toBe('উত্তরটা রাখা হলো');
         for (const word of CORRECTNESS) {
             expect(wrapper.text()).not.toContain(word);

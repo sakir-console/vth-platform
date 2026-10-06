@@ -82,6 +82,7 @@ describe('insights API', () => {
         const page = {
             data: [makeAssessmentOversightRow()],
             meta: { current_page: 2, last_page: 2, per_page: 10, total: 11, from: 11, to: 11 },
+            min_group_size: 5,
         };
         const { api, calls } = setup([
             { status: 200, body: page },

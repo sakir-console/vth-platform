@@ -1,9 +1,19 @@
 import { expect, type Locator, type Page, test } from '@playwright/test';
 
-import { adminPassword, call, ORIGIN, runSuffix, violations } from '../support/full-stack';
+import {
+    adminPassword,
+    call,
+    changeFirstPassword,
+    createApprovedInstitute,
+    createStudent,
+    ORIGIN,
+    runSuffix,
+    violations,
+} from '../support/full-stack';
 import {
     AUTHOR_EMAIL,
     createLesson,
+    enableLearning,
     heading,
     imageBlock,
     ok,
@@ -14,6 +24,7 @@ import {
     publishCurriculum,
     readSentBodies,
     recordRequests,
+    rememberSession,
     REVIEWER_EMAIL,
     signIn,
     staffSession,
@@ -38,9 +49,15 @@ import { dotLottie, lottieJson, pdfDocument } from '../support/slides';
  * converted in the browser too (owner decision O-10), with their speaker
  * notes as captions and a warning about text in an old Bijoy font, where the
  * renderer loads only now and the .pptx itself never leaves the browser.
- * The preview plays the primary explanation as slides generated from its
- * blocks, and the reviewer plays the narrated pre-made deck before
- * publishing. Screenshots 04–10.
+ * The same PowerPoint then becomes the whole simpler-words deck, with an MP3
+ * narration and its transcript on the first slide. The preview plays the
+ * primary explanation as slides generated from its blocks, and a different
+ * account, the reviewer, plays the narrated pre-made deck before publishing
+ * (four eyes). Last, a Class 3 student of a fresh institute with learning on
+ * opens the published lesson, asks for it in simpler words and plays that
+ * PowerPoint deck by itself (the narration plays and the deck moves on) and
+ * by hand (next, back, pause), with the speaker notes as captions and the
+ * converted slide pictures streamed through the run. Screenshots 04–12.
  */
 const PHASE = 4;
 const INDEX_TITLE = 'Phase 4 — Learning, gamified slides and rewards';
@@ -88,6 +105,19 @@ const PPTX = {
         'I eat rice. আমি ভাত খাই। পাশে একটি নীল বর্গ',
     ],
 };
+/** About 12 s of silence: longer than the slide's 3 s, so autoplay waits for the narration's end. */
+const PPTX_NARRATION_FRAMES = 460;
+const PPTX_NARRATION_LABEL = `পাওয়ারপয়েন্টের বর্ণনা-অডিও ${RUN}`;
+const PPTX_TRANSCRIPT = 'শোনো আর গোনো: দুটি আপেল, তারপর আরও তিনটি আপেল। সব মিলিয়ে পাঁচটি আপেল।';
+const STUDENT = {
+    institute: `স্লাইড দেখার বিদ্যালয় ${RUN}`,
+    headName: 'স্লাইড দেখার প্রধান',
+    headPhone: `0178${RUN}`,
+    headPassword: 'deck learning head pass phrase',
+    name: `স্লাইড দেখা শিক্ষার্থী ${RUN}`,
+    password: 'deck learning student pass phrase',
+};
+const STUDENT_ROLE = 'Student';
 const PDF_ALTS = [
     'প্রথম পাতা: নীল আয়তক্ষেত্রের ওপরে লেখা Test page 1',
     '',
@@ -98,6 +128,9 @@ test.describe.configure({ mode: 'serial' });
 
 let curriculum: P4Curriculum;
 let versionId = '';
+let instituteId = '';
+let classSubjectId = '';
+let studentUsername = '';
 
 async function shot(page: Page, name: string, title: string, role: string) {
     expect(await violations(page), `accessibility of "${name}"`).toEqual([]);
@@ -706,6 +739,74 @@ test.describe('Phase 4 slide decks in the Studio (full stack)', () => {
         await expect(editor.getByTestId('slide-row')).toHaveCount(rowsBefore);
     });
 
+    test('the same PowerPoint becomes the simpler-words deck, with a narration on its first slide', async ({
+        page,
+    }) => {
+        test.setTimeout(180_000);
+        await openDraft(page);
+        await uploadMedia(
+            page,
+            { name: 'pptx-narration.mp3', bytes: silentMp3(PPTX_NARRATION_FRAMES), mime: 'audio/mpeg' },
+            PPTX_NARRATION_LABEL,
+        );
+        const editor = await premade(page, 'আরও সহজ কথায়', 'simpler_words');
+        await expect(editor.getByTestId('slide-row')).toHaveCount(0);
+        const importer = editor.getByTestId('pptx-importer');
+
+        await editor.getByTestId('slide-import-pptx').setInputFiles(PPTX_FIXTURE);
+        const slides = importer.getByTestId('pptx-slide');
+        await expect(slides).toHaveCount(3, { timeout: 90_000 });
+        await expect(importer.locator('textarea[name="pptx-slide-1-caption"]')).toHaveValue(PPTX.notes1);
+        await expect(importer.locator('textarea[name="pptx-slide-2-caption"]')).toHaveValue(PPTX.notes2);
+
+        for (const [index, alt] of PPTX.alts.entries()) {
+            await importer.locator(`textarea[name="pptx-slide-${index + 1}-alt"]`).fill(alt);
+        }
+
+        await importer.locator('textarea[name="pptx-slide-3-caption"]').fill(PPTX.caption3);
+        await importer.getByTestId('pptx-upload').click();
+        await expect(editor.getByTestId('slide-row')).toHaveCount(3, { timeout: 60_000 });
+        await expect(editor.getByTestId('slide-import-status')).toHaveText('PowerPoint থেকে ৩টি স্লাইড যোগ হয়েছে।');
+
+        // The author narrates the first slide (an MP3 from the library, with its transcript) and shortens the
+        // slides' time on screen to the least; a narrated slide stays until its narration ends.
+        await chooseMedia(
+            page,
+            page.locator('button[data-path="slides.simpler_words.0.translations.bn.audio_media_id"]'),
+            PPTX_NARRATION_LABEL,
+        );
+        await field(page, 'slides.simpler_words.0.translations.bn.transcript').fill(PPTX_TRANSCRIPT);
+
+        for (let index = 0; index < 3; index++) {
+            await field(page, `slides.simpler_words.${index}.hold_seconds`).fill('৩');
+        }
+
+        await saveLesson(page);
+        const saved = await detail(page);
+        expect(saved.variants.simpler_words).toEqual([]);
+        const deckSlides = saved.slides.simpler_words as {
+            type: string;
+            hold_seconds: number;
+            translations: {
+                bn: { alt: string; caption: string | null; transcript: string | null; audio_media_id: string | null };
+            };
+        }[];
+        expect(
+            deckSlides.map((slide) => [
+                slide.type,
+                slide.hold_seconds,
+                slide.translations.bn.alt,
+                slide.translations.bn.caption,
+                slide.translations.bn.transcript,
+                slide.translations.bn.audio_media_id !== null,
+            ]),
+        ).toEqual([
+            ['image', 3, PPTX.alts[0], PPTX.notes1, PPTX_TRANSCRIPT, true],
+            ['image', 3, PPTX.alts[1], PPTX.notes2, null, false],
+            ['image', 3, PPTX.alts[2], PPTX.caption3, null, false],
+        ]);
+    });
+
     test('the build carries the licences and notices of the third-party code it sends to authors', async ({
         request,
     }) => {
@@ -756,6 +857,7 @@ test.describe('Phase 4 slide decks in the Studio (full stack)', () => {
         await expect(section.getByRole('tab', { name: 'মূল ব্যাখ্যা' })).toHaveAttribute('aria-selected', 'true');
         await expect(section.getByRole('tab')).toHaveText([
             'মূল ব্যাখ্যা',
+            'আরও সহজ কথায়',
             'ছবি এঁকে',
             'বাস্তব উদাহরণে',
             'ছোট ছোট ধাপে',
@@ -837,6 +939,16 @@ test.describe('Phase 4 slide decks in the Studio (full stack)', () => {
             REVIEWER_ROLE,
         );
 
+        // The reviewer also plays the PowerPoint deck of the simpler-words explanation, with its narration.
+        await section.getByRole('tab', { name: 'আরও সহজ কথায়' }).click();
+        await expect(section.getByRole('tab', { name: 'আরও সহজ কথায়' })).toHaveAttribute('aria-selected', 'true');
+        await expect(player).toHaveAttribute('data-source', 'slides');
+        await expect(player).toHaveAttribute('data-slide', '1');
+        await expect(player.locator('.slide-counter')).toHaveText('স্লাইড ১ / ৩');
+        await expect(player.getByTestId('slide-caption')).toHaveText(PPTX_TRANSCRIPT);
+        await expect(player.locator('.slide-figure__caption')).toHaveText(PPTX.notes1);
+        await expect(player.locator('.slide-figure__image')).toHaveAttribute('alt', PPTX.alts[0]!);
+
         await page.getByTestId('workflow-bar').locator('button[data-action="publish"]').click();
         const dialog = page.getByRole('dialog', { name: 'প্রকাশ করবেন?' });
         await expect(dialog).toBeVisible();
@@ -845,5 +957,237 @@ test.describe('Phase 4 slide decks in the Studio (full stack)', () => {
         await expect(dialog).toBeHidden();
         await expect(page.getByText('পাঠটি প্রকাশ করা হয়েছে।')).toBeVisible();
         expect((await detail(page)).status).toBe('published');
+    });
+
+    test('a fresh institute with learning on enrols a Class 3 student', async ({ page }) => {
+        test.setTimeout(180_000);
+        instituteId = await createApprovedInstitute(page, {
+            headName: STUDENT.headName,
+            headPhone: STUDENT.headPhone,
+            headPassword: STUDENT.headPassword,
+            instituteName: STUDENT.institute,
+            eiin: `2${RUN}`,
+        });
+        const base = `/api/v1/institutes/${instituteId}`;
+        const year = new Date().getFullYear() + 1;
+        const session = await ok(
+            await call(page, 'POST', `${base}/academic-sessions`, {
+                name: `${RUN}-স্লাইড`,
+                starts_on: `${year}-01-01`,
+                ends_on: `${year}-12-31`,
+            }),
+        );
+        const catalog = await ok(await call(page, 'GET', `${base}/academic-catalog`));
+        const level = catalog.levels.find((entry: { key: string }) => entry.key === 'nctb_class_3');
+        const sessionClass = await ok(
+            await call(page, 'POST', `${base}/academic-sessions/${session.id}/classes`, {
+                academic_level_id: level.id,
+            }),
+        );
+        const english = sessionClass.subjects.find(
+            (entry: { subject: { key: string } }) => entry.subject.key === 'english',
+        );
+        expect(english, 'Class 3 is added with its compulsory subjects, including English').toBeTruthy();
+        classSubjectId = english.id;
+        const section = await ok(
+            await call(page, 'POST', `${base}/session-classes/${sessionClass.id}/sections`, { name: 'ক' }),
+        );
+        const student = await createStudent(page, instituteId, STUDENT.headPassword, STUDENT.name);
+        studentUsername = student.username;
+        await ok(
+            await call(page, 'POST', `${base}/enrollments`, {
+                membership_id: student.membershipId,
+                class_section_id: section.id,
+            }),
+        );
+        const draft = await ok(await call(page, 'GET', `${base}/academic-sessions/${session.id}`));
+        await ok(
+            await call(page, 'POST', `${base}/academic-sessions/${session.id}/activate`, { version: draft.version }),
+        );
+
+        // Learning starts off (D-156): the Global Admin turns it on for this institute.
+        await enableLearning(page, instituteId, true);
+
+        await signIn(page, studentUsername, student.temporaryPassword, 'username');
+        await changeFirstPassword(page, student.temporaryPassword, STUDENT.password);
+        await rememberSession(page, studentUsername);
+    });
+
+    test('the student plays the PowerPoint deck by itself and by hand, with its narration, notes and pictures', async ({
+        page,
+    }) => {
+        test.setTimeout(240_000);
+        // The learner's slide player runs with its animations, as in the learning flow.
+        await page.emulateMedia({ reducedMotion: 'no-preference' });
+        const log = recordRequests(page);
+        const chunks = pptxFiles();
+        await signIn(page, studentUsername, STUDENT.password, 'username');
+        await page.goto(`/student/${instituteId}/learn/subjects/${classSubjectId}`);
+        await expect(page.getByRole('heading', { level: 1 })).toHaveText('ইংরেজি — তৃতীয় শ্রেণি');
+        await page.getByRole('link', { name: LESSON }).click();
+        await expect(page).toHaveURL(/\/learn\/runs\/[0-9a-z]{26}$/i);
+        const runId = new URL(page.url()).pathname.split('/').pop()!;
+        const runMedia = new RegExp(`/learning/runs/${runId}/media/[0-9a-z]{26}$`, 'i');
+        const lesson = page.getByTestId('lesson-player');
+        const player = page.getByTestId('slide-player');
+        const narration = player.getByTestId('slide-narration');
+        const picture = player.locator('.slide-figure__image');
+        const notes = player.locator('.slide-figure__caption');
+        await expect(lesson).toHaveAttribute('data-stage', 'explaining');
+        await expect(player).toHaveAttribute('data-state', 'choosing');
+
+        // The child chooses "by itself"; "I didn't understand" brings the simpler-words PowerPoint deck.
+        await player.getByTestId('slide-start-autoplay').click();
+        await expect(player).toHaveAttribute('data-mode', 'autoplay');
+        await expect(player).toHaveAttribute('data-source', 'blocks');
+        const confusion = page.waitForResponse(
+            (response) =>
+                response.url().endsWith(`/runs/${runId}/confusions`) && response.request().method() === 'POST',
+        );
+        await page.getByTestId('explain-again').click();
+        const simpler = (await (await confusion).json()).data;
+        expect(simpler.variant.variant).toBe('simpler_words');
+        const deck = simpler.variant.deck;
+        expect(deck.source).toBe('slides');
+        expect(
+            (
+                deck.slides as {
+                    kind: string;
+                    hold_ms: number;
+                    alt: string;
+                    caption: string | null;
+                    transcript: string | null;
+                    narration: { mime_type: string } | null;
+                    visual: { mime_type: string };
+                }[]
+            ).map((slide) => [
+                slide.kind,
+                slide.hold_ms,
+                slide.alt,
+                slide.caption,
+                slide.transcript,
+                slide.narration?.mime_type ?? null,
+                slide.visual.mime_type,
+            ]),
+        ).toEqual([
+            ['image', 3000, PPTX.alts[0], PPTX.notes1, PPTX_TRANSCRIPT, 'audio/mpeg', 'image/webp'],
+            ['image', 3000, PPTX.alts[1], PPTX.notes2, null, null, 'image/webp'],
+            ['image', 3000, PPTX.alts[2], PPTX.caption3, null, null, 'image/webp'],
+        ]);
+
+        // AUTO-PLAY: slide 1's narration plays with its transcript, under the converted picture and its notes.
+        await expect(page.getByTestId('variant-heading')).toHaveText('আরও সহজ কথায়');
+        await expect(player).toHaveAttribute('data-source', 'slides');
+        await expect(player).toHaveAttribute('data-mode', 'autoplay');
+        await expect(player).toHaveAttribute('data-slide', '1');
+        await expect(narration).toHaveAttribute('data-narration', 'playing');
+        const narrating = Date.now();
+        await expect(player).toHaveAttribute('data-state', 'playing');
+        await expect(player.locator('.slide-counter')).toHaveText('স্লাইড ১ / ৩');
+        await expect(narration).toHaveAttribute('src', runMedia);
+        await expect(player.getByTestId('slide-caption')).toHaveText(PPTX_TRANSCRIPT);
+        await expect(notes).toHaveText(PPTX.notes1);
+        await expect(picture).toHaveAttribute('alt', PPTX.alts[0]!);
+        await expect(picture).toHaveAttribute('src', runMedia);
+        await expect
+            .poll(() => picture.evaluate((img: HTMLImageElement) => img.naturalWidth))
+            .toBe(deck.slides[0].visual.width);
+        expect(deck.slides[0].visual.width).toBeGreaterThan(0);
+        // Autoplay loads slide 2's picture ahead, through the run, without showing it under the controls.
+        const ahead = player.locator('img.slide-lookahead');
+        await expect(ahead).toHaveCount(1);
+        await expect(ahead).toHaveAttribute('src', runMedia);
+        await expect.poll(() => ahead.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+        await expect(ahead).toBeHidden();
+        await shot(
+            page,
+            'student-plays-pptx-autoplay',
+            'A student plays a PowerPoint deck by itself: its narration, the speaker notes as captions',
+            STUDENT_ROLE,
+        );
+
+        // The 3 s slide waits for its 12 s narration, then the deck moves on by itself to the end.
+        await expect(player).toHaveAttribute('data-slide', '2', { timeout: 30_000 });
+        expect(Date.now() - narrating, 'slide 1 stayed until its narration ended').toBeGreaterThan(10_000);
+        await expect(notes).toHaveText(PPTX.notes2);
+        await expect(picture).toHaveAttribute('alt', PPTX.alts[1]!);
+        await expect(player.getByTestId('slide-caption')).toHaveCount(0);
+        await expect(player).toHaveAttribute('data-slide', '3', { timeout: 10_000 });
+        await expect(notes).toHaveText(PPTX.caption3);
+        await expect(player.getByTestId('slide-end')).toBeVisible({ timeout: 10_000 });
+        await expect(player).toHaveAttribute('data-state', 'ended');
+
+        // MANUAL: autoplay off; back from the end, slide by slide, and nothing moves on by itself.
+        const toggle = player.getByTestId('slide-autoplay-toggle');
+        await toggle.click();
+        await expect(toggle).toHaveAttribute('aria-pressed', 'false');
+        await expect(player).toHaveAttribute('data-mode', 'manual');
+        const previous = player.getByTestId('slide-previous');
+        const next = player.getByTestId('slide-next');
+        const playPause = player.getByTestId('slide-play-pause');
+        await previous.click();
+        await expect(player).toHaveAttribute('data-slide', '3');
+
+        for (const [slide, alt, caption] of [
+            ['3', PPTX.alts[2]!, PPTX.caption3],
+            ['2', PPTX.alts[1]!, PPTX.notes2],
+            ['1', PPTX.alts[0]!, PPTX.notes1],
+        ] as const) {
+            if (slide !== '3') {
+                await previous.click();
+            }
+
+            await expect(player).toHaveAttribute('data-slide', slide);
+            await expect(picture).toHaveAttribute('alt', alt);
+            await expect(picture).toHaveAttribute('src', runMedia);
+            await expect.poll(() => picture.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+            await expect(notes).toHaveText(caption);
+        }
+
+        await expect(previous).toHaveAttribute('aria-disabled', 'true');
+        // By hand, the narration waits to be asked for; Play starts it and Pause stops it.
+        await expect(player).toHaveAttribute('data-state', 'paused');
+        await expect(narration).not.toHaveAttribute('data-narration', 'playing');
+        await expect(player.getByTestId('slide-caption')).toHaveText(PPTX_TRANSCRIPT);
+        await playPause.click();
+        await expect(narration).toHaveAttribute('data-narration', 'playing');
+        await expect(player).toHaveAttribute('data-state', 'playing');
+        await playPause.click();
+        await expect(narration).toHaveAttribute('data-narration', 'paused');
+        await expect(player).toHaveAttribute('data-state', 'paused');
+        await expect(player).toHaveAttribute('data-slide', '1');
+
+        await next.click();
+        await next.click();
+        await expect(player).toHaveAttribute('data-slide', '3');
+        await page.waitForTimeout(4_500);
+        expect(await player.getAttribute('data-slide'), 'by hand, slide 3 stays past its 3 s').toBe('3');
+
+        // The converted picture is the PowerPoint's slide 3: its blue picture (9.4–12.4 in × 1.0–3.25 in) is drawn.
+        const pixel = await picture.evaluate((img: HTMLImageElement) => {
+            const canvas = document.createElement('canvas');
+            canvas.width = img.naturalWidth;
+            canvas.height = img.naturalHeight;
+            const context = canvas.getContext('2d')!;
+            context.drawImage(img, 0, 0);
+            const scale = img.naturalWidth / 1600;
+
+            return [...context.getImageData(Math.round(1308 * scale), Math.round(255 * scale), 1, 1).data.slice(0, 3)];
+        });
+        [0x44, 0x72, 0xc4].forEach((channel, index) => expect(Math.abs(pixel[index]! - channel)).toBeLessThan(16));
+        await shot(
+            page,
+            'student-plays-pptx-manual',
+            'A student plays a PowerPoint deck by hand: Next, Back and Pause, a converted slide with its notes',
+            STUDENT_ROLE,
+        );
+
+        // The student pages never fetched the PowerPoint importer, nor anything from another origin.
+        expect(log.filter((request) => chunks.some((file) => request.url.endsWith(file)))).toEqual([]);
+        expect(
+            log
+                .filter((request) => !/^(data|blob|about):/.test(request.url) && !request.url.startsWith(`${ORIGIN}/`))
+                .map((request) => request.url),
+        ).toEqual([]);
     });
 });

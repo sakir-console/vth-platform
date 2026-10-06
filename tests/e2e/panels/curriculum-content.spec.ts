@@ -1247,24 +1247,8 @@ test.describe('Phase 3 curriculum and content (full stack)', () => {
     }) => {
         await apiSignIn(page, ADMIN_EMAIL, FIXTURE_PASSWORD);
         const featuresPath = `/api/v1/admin/institutes/${instituteId}/features`;
-        // Phase 4's `learning` and Phase 5's `class_insights` and `assessments` start off (D-156, spec §4.1); the
-        // page names a paused feature only when it is the one feature off, so those are turned on first.
-        for (const key of ['learning', 'class_insights', 'assessments']) {
-            const feature = (await data(await call(page, 'GET', featuresPath))).find(
-                (entry: { key: string }) => entry.key === key,
-            );
-
-            if (feature !== undefined && !feature.enabled) {
-                await data(
-                    await call(page, 'PUT', `${featuresPath}/${key}`, {
-                        enabled: true,
-                        version: feature.version,
-                        reason: 'ই-টু-ই পরীক্ষার জন্য চালু করা হলো',
-                    }),
-                );
-            }
-        }
-
+        // `learning`, `class_insights` and `assessments` stay off as they are by default (O-11): the account page
+        // names the feature of the refused page itself, whatever else is off.
         const library = (await data(await call(page, 'GET', featuresPath))).find(
             (feature: { key: string }) => feature.key === 'content_library',
         );

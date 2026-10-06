@@ -151,6 +151,21 @@ describe('learner routes (navigation only)', () => {
         expect(auth.accessDenial).toEqual({ reason: 'feature_disabled', feature: 'learning' });
     });
 
+    it('names learning even while the Phase 5 features are off too (the default institute)', async () => {
+        // O-11: learning, class insights and class checks all start off; the page's own permission decides.
+        const defaults = studentMe(
+            ['institute.student_workspace.view'],
+            ['institute.learning.use', 'institute.assessments.take'],
+            ['learning', 'class_insights', 'assessments'],
+        );
+        const { router, auth } = setup(defaults, defaults);
+
+        await router.push(base);
+
+        expect(router.currentRoute.value.name).toBe('account');
+        expect(auth.accessDenial).toEqual({ reason: 'feature_disabled', feature: 'learning' });
+    });
+
     it('explains the paused learning feature by name on the account page', async () => {
         setAuthApi(fakeAuthApi());
         const Root = defineComponent({ render: () => h(RouterView) });

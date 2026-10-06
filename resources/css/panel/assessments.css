@@ -76,6 +76,14 @@
     cursor: default;
 }
 
+/* The question-bank filters: a card like the bank questions under it (the fieldset's own border is reset). */
+.p-filters.bank-filters {
+    padding: var(--sp-4);
+    border: 1px solid var(--line);
+    border-radius: var(--r-md);
+    background: var(--surface);
+}
+
 /* Bank question cards. */
 .bank-list {
     display: grid;
@@ -275,11 +283,18 @@
     border-radius: var(--r-md);
     background: var(--surface);
 }
+/*
+ * The legend is floated, so it is laid out inside the card like any other line
+ * (a grid item of the fieldset) instead of on its top border: a long question
+ * that wraps on a phone stays wholly inside the card.
+ */
 .sheet-item legend {
+    float: inline-start;
     display: flex;
     flex-wrap: wrap;
     gap: 0.25rem 0.5rem;
-    padding: 0 0.25rem;
+    width: 100%;
+    padding: 0;
     font-weight: 700;
     overflow-wrap: anywhere;
 }

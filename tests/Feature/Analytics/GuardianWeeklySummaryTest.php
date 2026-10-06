@@ -17,12 +17,13 @@ use App\Modules\IdentityAccess\Models\User;
 use App\Modules\Institute\Access\FeatureKey;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Foundation\Testing\TestCase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Testing\TestResponse;
 
 uses(RefreshDatabase::class);
 
 const P5_WEEKLY_KEYS = [
-    'available', 'paused' => ['learning', 'assessments'], 'staff_insights', 'week' => ['start', 'end', 'is_current'],
+    'available', 'paused' => ['learning', 'assessments'], 'learning_started', 'staff_insights', 'week' => ['start', 'end', 'is_current'],
     'weeks' => ['*' => ['start', 'end']], 'days' => ['*' => ['date', 'studied', 'rest', 'future']], 'days_studied', 'quiet',
     'lessons_finished', 'practice_done', 'assessments_done',
     'subjects' => ['*' => [
@@ -61,7 +62,9 @@ it('answers the exact summary of this week', function () {
     expect($response->headers->get('Cache-Control'))->toContain('no-store');
 
     $response->assertJsonPath('data.available', true)
-        ->assertJsonPath('data.paused', ['learning' => false, 'assessments' => true])
+        // Class checks were never switched on at this institute: not rolled out, so not "paused".
+        ->assertJsonPath('data.paused', ['learning' => false, 'assessments' => false])
+        ->assertJsonPath('data.learning_started', true)
         ->assertJsonPath('data.staff_insights', false)
         ->assertJsonPath('data.week', ['start' => '2026-10-17', 'end' => '2026-10-20', 'is_current' => true])
         ->assertJsonPath('data.weeks', [
@@ -140,6 +143,20 @@ it('reports a quiet week, paused features and staff insights of the link institu
 
     setFeature($this->world['institute'], FeatureKey::ClassInsights, false, $this->world['admin']);
     p5Weekly($this, $this->guardian, $this->world['student'])->assertJsonPath('data.staff_insights', false);
+});
+
+it('tells features never switched on at the link institute apart from paused ones', function () {
+    // Learning never enabled there: nothing was paused, and the card shows that learning has not started.
+    DB::table('institute_feature_states')->where('institute_id', $this->world['institute']->id)->where('feature_key', 'learning')->delete();
+    p5Weekly($this, $this->guardian, $this->world['student'])->assertOk()
+        ->assertJsonPath('data.learning_started', false)
+        ->assertJsonPath('data.paused', ['learning' => false, 'assessments' => false]);
+
+    // Class checks switched on and off again: paused.
+    setFeature($this->world['institute'], FeatureKey::Assessments, true, $this->world['admin']);
+    setFeature($this->world['institute'], FeatureKey::Assessments, false, $this->world['admin']);
+    p5Weekly($this, $this->guardian, $this->world['student'])->assertOk()
+        ->assertJsonPath('data.paused', ['learning' => false, 'assessments' => true]);
 });
 
 it('counts rows of the link institute only, and no subjects once the child left it', function () {

@@ -46,6 +46,8 @@ export type MeContext =
           disabled_features?: string[];
           /** Permissions held but paused by a disabled feature; never usable, only explained. */
           paused_permissions?: string[];
+          /** Disabled features never switched on at this institute: not rolled out yet, so nothing is "paused". */
+          never_enabled_features?: string[];
       }
     /** The Guardian role. It grants no child by itself: each child needs a verified link. */
     | { type: 'guardian'; key: 'guardian' };

@@ -17,6 +17,37 @@ this file does not repeat them. It contains no secrets.
   (guardian-led enrolment and student/guardian panels), **1D-D** (institute
   feature control and Instructor delegation) and **1E** (five-panel usability).
   Do not start the next phase until the owner approves it.
+- **Phase 5 — assessment and analytics: built and reviewed (`b959036`, the
+  O-12 erasure `2b9350b`, and the review fixes), awaiting the owner's approval
+  and the migration checkpoint.** The platform remembers the kind of mistake
+  (a reviewed misconception catalogue per curriculum version, wrong options
+  and numbers linked to it, append-only observations from evidence answers,
+  "keeps coming back" = two days and two questions), offers five minutes of
+  targeted practice (content kind `practice`, played as a Phase 4 run), lets
+  the assigned teacher see class insights and run class checks in the app or
+  on paper with mark entry on one phone (question sets from the bank; results
+  per question, letter and child in roll order; assessments never write
+  learner state), gives Institute Admins suppressed aggregates (k = 5) and
+  check oversight, and gives guardians a weekly summary. New `Assessment` and
+  `Analytics` modules, Curriculum, Content and Learning additions; features
+  `class_insights` and `assessments` **off by default** (O-11: one pilot
+  institute); 5 permissions (catalog 7/54/58); 26 endpoints, 10 error codes,
+  14 new pages. Child-level staff data is served to signed-in browsers only,
+  audited fail-closed, named by enrolment id and never ranked. Owner decision
+  **O-12** is built: `vth:learning:erase-departed` (daily) erases a child's
+  learning and assessment history one year after the child left the institute.
+  Decisions D-199…D-235 (provisional) and O-11…O-14 in `decisions.md`; 18
+  migrations that have run **only on `vth_platform_test`**
+  (`database-safety.md`, "Phase 5 migration checkpoint", after the Phase 3 and
+  Phase 4 checkpoints). Details in `architecture.md` "Assessment and
+  analytics (Phase 5)" and `api-conventions.md` "Endpoints (Phase 5)".
+  Review fixes: a feature never switched on at an institute is no longer
+  announced as "paused" (`never_enabled_features` in `/me`, `never_enabled`
+  on the institute's features, `learning_started` in the guardian week); the
+  account page names the paused feature from the refused page's own
+  permission; the class-check player keeps keyboard focus through answer,
+  confirm and save; the oversight legend and the stuck-spot text name the
+  configured thresholds the server sends.
 - **Phase 4 — learning, gamified slides and rewards: built and reviewed
   (HEAD `2ee4f67` plus the review fixes), awaiting the owner's approval and
   the migration checkpoint.** Students learn their own class's placed lessons
@@ -55,6 +86,16 @@ this file does not repeat them. It contains no secrets.
   Latin font for Latin letters in lesson text so "I" is not a danda, the
   refresher line, the checklist ticks, and "এখনো" in learner copy).
   No migration. Details in `architecture.md` and `decisions.md` (O-10).
+  Owner follow-up (2026-09-30), closed: `decks.spec.ts` now takes the same
+  `.pptx` through the Studio importer as the simpler-words deck with an MP3
+  narration on slide 1, the author submits, the reviewer (a different
+  account) plays it and publishes, and a Class 3 student of a fresh institute
+  with learning on plays that deck by itself (narration, then it advances)
+  and by hand (next, back, pause), with the speaker notes as captions and the
+  converted pictures streamed through the run (screenshots 11–12,
+  `student-plays-pptx-autoplay` / `-manual`). Player fix found on the way:
+  the hidden look-ahead `<img class="slide-lookahead">` was shown because the
+  base `img { display: block }` beat `[hidden]` (`slides.css`).
 - **Phase 3 — curriculum and content: implemented (HEAD `a359b76` plus the
   review fixes), awaiting the owner's approval and the migration checkpoint.**
   Started on the owner's instruction of 2026-09-26, which waived Phase 2
@@ -131,8 +172,9 @@ this file does not repeat them. It contains no secrets.
     applied only if the record is unchanged. Account-creation forms clear
     drafts and temporary passwords when the institute or student changes.
   - Refused pages: the guard refreshes `/me` once, then stores an
-    allow-listed reason (`feature_disabled` with the feature when exactly one
-    is off, `membership_inactive`, `permission_denied`, `unknown`) shown on
+    allow-listed reason (`feature_disabled` naming the feature that gates the
+    page's own permission (Phase 5 review; it named one only when exactly one
+    feature was off), `membership_inactive`, `permission_denied`, `unknown`) shown on
     `/account` and cleared when that page is left. `/account` stays the
     post-login landing page.
   - `LoadState` actions by failure: retry only for network, 408, 429 and 5xx;
@@ -195,13 +237,19 @@ this file does not repeat them. It contains no secrets.
   academic structure, curriculum and content (lock order, locking reads,
   runtime requirements), learning, gamified slides and rewards (runs,
   grading, mastery, walks, the player, Lottie validation, privacy, learner
-  lock order), documents, audit, bootstrap, schedule
+  lock order), assessment and analytics (catalogue, practice, class checks,
+  read models, privacy rules, the Phase 5 lock order), documents, audit,
+  bootstrap, schedule
 - [`api-conventions.md`](api-conventions.md) — endpoints, abilities, error codes
-  (Phase 4: L1–L16, changed Phase 3 endpoints, learner idempotency)
-- [`decisions.md`](decisions.md) — owner answers and decisions (D-001…D-198, open items)
+  (Phase 4: L1–L16, changed Phase 3 endpoints, learner idempotency; Phase 5:
+  T1–T16, O1, O2, P1, S1–S5, G1, C1, browser-only child data, query
+  allow-lists)
+- [`decisions.md`](decisions.md) — owner answers (O-1…O-14) and decisions
+  (D-001…D-235, the Phase 5 lock order, erasure rules R1–R11, open items)
 - [`database-safety.md`](database-safety.md) — rules, migration protocol,
-  Phase 1D-B, 1D-C, 1D-D, Phase 2, Phase 3 and Phase 4 migrations, the Phase 3
-  and Phase 4 checkpoints, fix-forward recovery, `CommittedTestData`
+  Phase 1D-B, 1D-C, 1D-D, Phase 2, Phase 3, Phase 4 and Phase 5 migrations,
+  the Phase 3, Phase 4 and Phase 5 checkpoints, learner-data retention (O-12),
+  fix-forward recovery, `CommittedTestData`
 - [`localization.md`](localization.md), [`design-migration.md`](design-migration.md),
   [`english-copy-review.md`](english-copy-review.md)
 - Master product specification: not in the repository; the owner's phase
@@ -250,19 +298,46 @@ this file does not repeat them. It contains no secrets.
   criteria are the owner's answers on where `learning` is enabled first and
   on learner-data retention. `learning` defaults off, so no learner data can be
   collected until a Global Admin enables it.
+- **Phase 5 (18 migrations: 12 catalogue, link, observation and assessment
+  tables, four additive unique indexes on `student_enrollments`,
+  `instructor_assignments`, `contents` and `learning_runs`, three CHECK
+  replacements, a nullable `learning_runs.focus_misconception_id`, and the
+  Phase 5 catalog rows) has not run on `vth_platform` either.** Its
+  checkpoint comes strictly **after** the Phase 3 and Phase 4 checkpoints
+  (`database-safety.md`: backup, `migrate:status` with 91 run and 18 pending,
+  `--pretend` review, approval, read-only verification to 109 run and catalog
+  7/54/58). `class_insights` and `assessments` default off and are enabled
+  only for the pilot institute (O-11).
 - The owner has real Global Admin, Institute Admin and instructor data from
   manual testing. **Do not assume the database is empty**; row counts are
   unknown. Never record or print credentials.
 - `vth_platform_test`: test data only (Pest and Playwright). Pest's schema
   tests and Playwright's setup (`migrate` with `DB_DATABASE=vth_platform_test`)
-  exercise all 91 migrations. Note: `migrate:status --env=testing` reports
+  exercise all 109 migrations. Note: `migrate:status --env=testing` reports
   `vth_platform`, not the test database, so do not use it to check the test
   schema.
 - Never against `vth_platform`: `migrate:fresh`, `migrate:refresh`,
   `migrate:reset`, `migrate:rollback`, `db:wipe`, seeders, test-account
   commands. If a migration fails part-way, stop and propose a fix-forward repair.
 
-## Latest automated results (Phase 4 with the PowerPoint importer, O-10)
+## Latest automated results (Phase 5, after the review fixes)
+
+Pest **2973 passed** (full suite, `vth_platform_test`) · Vitest **910 passed**
+(131 files) · type-check, Pint and Prettier clean · `npm run build` done ·
+Playwright `panels --grep "Phase 5 mistakes"` **20 passed** (setup
+included; 39 views, 78 PNGs in `storage/playwright/screenshots/phase-5/`) ·
+`panels --grep "Phase 4 "` **28 passed** (70 PNGs) · the Phase 3 and Phase 4
+files whose feature-toggle workarounds were removed (the paused library and
+paused learning steps) pass with the Phase 5 features off as by default.
+
+## Earlier: Phase 4 with the PowerPoint importer (O-10)
+
+PowerPoint → student player follow-up (2026-10-06): `npm run build` done ·
+Playwright `panels --grep "Phase 4 "` **28/28 passed (setup included),
+twice in a row** · `panels --grep "Phase 5 mistakes"` **20 passed** ·
+homepage four-state smoke **21 passed**. **70 screenshots** (35 views:
+checks 01–03, decks 04–12, learner flow 13–35). The figures below are
+from before this follow-up.
 
 Pest **2400 passed** (full suite, serial, `vth_platform_test`) · Vitest
 **655 passed** (96 files; new: `pptxPackage`, `pptxDeck` with an injected
@@ -519,24 +594,34 @@ reviewed).
 
 ## Next
 
-1. Owner review and approval of Phase 4 (learning, gamified slides and
+1. Owner review and approval of Phase 5 (assessment and analytics): the
+   provisional decisions D-199…D-235 and the erasure rules R1–R11, the open
+   questions in `decisions.md` (Q18 on learning recorded before
+   `class_insights` was switched on is part of the checkpoint's exit
+   criteria; the retention of staff-access audit rows is open), the Bangla
+   copy and the Phase 5 screenshots in
+   `storage/playwright/screenshots/phase-5/index.html`. Commit the review
+   fixes first if they are not yet committed.
+2. Owner review and approval of Phase 4 (learning, gamified slides and
    rewards): the provisional decisions D-149…D-198 (D-177…D-184 are already
    owner decisions), the open questions in `decisions.md`, the Bangla
    child-facing copy and the 64 screenshots in
    `storage/playwright/screenshots/phase-4/index.html`. Commit the review
    fixes first if they are not yet committed.
-2. Owner review and approval of Phase 3 (curriculum and content), including
+3. Owner review and approval of Phase 3 (curriculum and content), including
    D-121…D-148 and its open questions, if not already given.
-3. The Phase 3 migration checkpoint on `vth_platform` (24 migrations), only
+4. The Phase 3 migration checkpoint on `vth_platform` (24 migrations), only
    with the owner's approval and a fresh backup (`database-safety.md`), then
    the deployment settings for media (`memory_limit` ≥ 256M on uploads,
    web-server body caps, one `VTH_CONTENT_MEDIA_ROOT` per environment).
-4. Then the Phase 4 migration checkpoint (27 migrations), with a fresh backup,
-   and the owner's recorded answers on enabling `learning` (Q3) and retention
-   (Q9) before any institute enables it.
-5. Phase 5 (assessment and analytics) only after the owner approves Phase 4
-   and briefs Phase 5. Do not start it before then.
-6. Owner manual testing and acceptance of Phase 2.
+5. Then the Phase 4 migration checkpoint (27 migrations), with a fresh backup
+   (Q3 and Q9 are answered by O-11 and O-12).
+6. Then the Phase 5 migration checkpoint (18 migrations), with a fresh backup,
+   the server scheduler running `vth:learning:erase-departed`, and only then
+   `learning`, `class_insights` and `assessments` for the pilot institute.
+7. Owner manual testing and acceptance of Phase 2.
+8. Phase 6 only after the owner approves Phase 5 and briefs Phase 6. Do not
+   start it before then.
 
 ## Working rules
 

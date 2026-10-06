@@ -92,6 +92,7 @@ final class ClassInsightsQuery
             'learning_paused' => ! $this->features->isEnabled($assignment->institute_id, FeatureKey::Learning),
             'curriculum_available' => $concepts !== null,
             'windows' => ['activity_days' => $activityDays, 'misconception_days' => $windowDays, 'stuck_spot_days' => $stuckDays],
+            'stuck_spot_min_students' => (int) config('vth.analytics.stuck_spot_min_students'),
             'students' => self::students($roster, $concepts, $folds, $states, $activity, $locale),
             'concepts' => $concepts === null ? [] : self::concepts($roster, $concepts, $folds, $locale),
             'misconceptions' => $misconceptions,

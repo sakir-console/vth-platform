@@ -98,6 +98,7 @@ final class InstitutePresenter
     public static function forInstituteAdmin(CurrentInstitute $context): array
     {
         $institute = $context->institute;
+        $features = app(InstituteFeatures::class)->overview($institute->id);
 
         return [
             ...self::institute($institute),
@@ -111,7 +112,7 @@ final class InstitutePresenter
                 'complete' => $institute->approved_at !== null && $institute->setup_completed_at !== null,
             ],
             'has_source_application' => $institute->source_application_id !== null,
-            'features' => InstituteFeaturePresenter::forInstitute(app(InstituteFeatures::class)->enabled($institute->id)),
+            'features' => InstituteFeaturePresenter::forInstitute($features['enabled'], $features['never_enabled']),
         ];
     }
 }

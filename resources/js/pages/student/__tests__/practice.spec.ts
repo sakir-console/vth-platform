@@ -163,6 +163,8 @@ describe('targeted practice (Phase 5)', () => {
         expect(header.text()).toBe('৩ মিনিটের অনুশীলন · ক্ষ আর ক্ত আলাদা করে চেনা');
         expect(header.get('span[lang="bn"]').text()).toBe('ক্ষ আর ক্ত আলাদা করে চেনা');
         expect(wrapper.text()).not.toContain(makeStaffMisconceptionRef().title);
+        // The page is titled as a practice, never "পাঠ".
+        expect(wrapper.get('h1').text()).toBe('অনুশীলন');
     });
 
     it('run page: a finished practice has its own headline and no next lesson or lesson line', async () => {

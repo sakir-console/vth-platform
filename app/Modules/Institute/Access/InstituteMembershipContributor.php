@@ -14,7 +14,10 @@ use App\Modules\IdentityAccess\Models\User;
  */
 final class InstituteMembershipContributor implements ContributesAccountAccess
 {
-    public function __construct(private readonly InstituteAccess $access) {}
+    public function __construct(
+        private readonly InstituteAccess $access,
+        private readonly InstituteFeatures $features,
+    ) {}
 
     public function contribute(User $user): AccessContribution
     {
@@ -46,7 +49,8 @@ final class InstituteMembershipContributor implements ContributesAccountAccess
                 $roles[] = ['key' => $key, 'scope' => AccessScope::Institute->value, 'institute_id' => $institute->id];
             }
 
-            $access = $this->access->evaluate($membership);
+            $features = $this->features->overview($institute->id);
+            $access = $this->access->evaluate($membership, enabledFeatures: $features['enabled']);
 
             $contexts[] = [
                 'type' => AccessScope::Institute->value,
@@ -61,6 +65,8 @@ final class InstituteMembershipContributor implements ContributesAccountAccess
                 'disabled_features' => array_map(fn (FeatureKey $feature) => $feature->value, $access->disabledFeatures),
                 // Permissions the roles or grants authorise that a disabled feature pauses; never usable.
                 'paused_permissions' => array_map(fn (PermissionKey $permission) => $permission->value, $access->paused),
+                // Disabled features that were never switched on here: not rolled out yet, so nothing was paused.
+                'never_enabled_features' => array_map(fn (FeatureKey $feature) => $feature->value, $features['never_enabled']),
             ];
 
             $permissions[] = [

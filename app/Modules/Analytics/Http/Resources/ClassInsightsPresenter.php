@@ -25,6 +25,8 @@ final class ClassInsightsPresenter
             'learning_paused' => $insights['learning_paused'],
             'curriculum_available' => $insights['curriculum_available'],
             'windows' => $insights['windows'],
+            // The configured minimum of children behind a stuck spot, so the page states the rule the server applied.
+            'stuck_spot_min_students' => $insights['stuck_spot_min_students'],
             'students' => $insights['students'],
             'concepts' => $insights['concepts'],
             'misconceptions' => $insights['misconceptions'],

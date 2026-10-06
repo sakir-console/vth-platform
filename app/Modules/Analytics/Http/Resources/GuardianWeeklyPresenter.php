@@ -19,6 +19,7 @@ final class GuardianWeeklyPresenter
         return [
             'available' => (bool) $summary['available'],
             'paused' => ['learning' => (bool) $summary['paused']['learning'], 'assessments' => (bool) $summary['paused']['assessments']],
+            'learning_started' => (bool) $summary['learning_started'],
             'staff_insights' => (bool) $summary['staff_insights'],
             'week' => ['start' => $summary['week']['start'], 'end' => $summary['week']['end'], 'is_current' => (bool) $summary['week']['is_current']],
             'weeks' => array_map(fn (array $week): array => ['start' => $week['start'], 'end' => $week['end']], $summary['weeks']),

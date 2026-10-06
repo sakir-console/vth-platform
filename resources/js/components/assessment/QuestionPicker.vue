@@ -101,7 +101,7 @@ onMounted(run);
 <template>
     <section class="check-section" :aria-labelledby="headingId" data-testid="question-picker">
         <h2 :id="headingId" class="check-section__title">{{ t('assessments.builder.bank') }}</h2>
-        <fieldset class="p-filters" :disabled="!data?.curriculum_available && data !== null">
+        <fieldset class="p-filters bank-filters" :disabled="!data?.curriculum_available && data !== null">
             <legend class="sr-only">{{ t('assessments.builder.filters') }}</legend>
             <label class="p-field">
                 <span class="p-field__label">{{ t('assessments.builder.filterTopic') }}</span>

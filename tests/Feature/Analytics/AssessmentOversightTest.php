@@ -55,8 +55,9 @@ it('lists published, closed and cancelled checks with participation bands, never
     $response = ($this->list)()
         ->assertOk()
         ->assertHeader('Cache-Control', 'no-store, private')
-        ->assertExactJsonStructure(['data' => ['*' => P5AO_ROW], 'meta' => ['current_page', 'last_page', 'per_page', 'total', 'from', 'to']]);
+        ->assertExactJsonStructure(['data' => ['*' => P5AO_ROW], 'meta' => ['current_page', 'last_page', 'per_page', 'total', 'from', 'to'], 'min_group_size']);
     $rows = $response->json('data');
+    expect($response->json('min_group_size'))->toBe(5);
 
     expect(array_map(fn (array $row): array => [$row['id'], $row['delivery'], $row['status'], $row['phase'], $row['participation']], $rows))->toBe([
         [$inApp->id, 'in_app', 'published', 'open', ['value' => 5, 'suppressed' => false]],
@@ -112,6 +113,21 @@ it('counts the children of the section now, and always hides a section of fewer 
     expect(array_column($rows, 'id'))->toBe([$small->id, $check->id])
         ->and($rows[0]['participation'])->toBe(['value' => null, 'suppressed' => true])
         ->and($rows[0]['section'])->toBe(['id' => $other->id, 'name' => 'খ']);
+});
+
+it('applies and states a tightened small-group threshold', function () {
+    config(['vth.analytics.min_group_size' => 7]);
+    $w = $this->w;
+    $check = p5aPublished($w, ['opens_on' => '2026-10-19', 'closes_on' => '2026-10-21']);
+
+    foreach (range(0, 5) as $index) {
+        p5AnswerFor(p5AttemptFor($check, $w['enrollments'][$index]), p5aItems($check)[0]);
+    }
+
+    // Six of twelve is exact at five but hidden at seven; the page carries the threshold its legend names.
+    $response = ($this->list)()->assertOk();
+    expect($response->json('min_group_size'))->toBe(7)
+        ->and($response->json('data.0.participation'))->toBe(['value' => null, 'suppressed' => true]);
 });
 
 it('orders by opens_on then id, newest first, and paginates', function () {

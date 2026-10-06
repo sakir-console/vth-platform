@@ -4,10 +4,14 @@ VTH (Virtual Tutorial Home) is a curriculum-aligned digital tutor for primary
 students in Bangladesh, starting with NCTB Class 3. This document describes the
 technical shape of the platform and is updated at the end of every phase.
 
-**Current phase:** 4 — learning, gamified slides and rewards (implemented
-and reviewed; its 27 migrations have run only on `vth_platform_test` and wait
-for the owner's Phase 4 migration checkpoint on `vth_platform`, which follows
-the Phase 3 checkpoint; awaiting the owner's approval). Phase 3 (curriculum
+**Current phase:** 5 — assessment and analytics (implemented and reviewed;
+its 18 migrations have run only on `vth_platform_test` and wait for the
+owner's Phase 5 migration checkpoint on `vth_platform`, which follows the
+Phase 3 and Phase 4 checkpoints; awaiting the owner's approval). Phase 4
+(learning, gamified slides and rewards, with the PowerPoint import of O-10)
+is implemented and awaits the owner's approval; its 27 migrations have run
+only on `vth_platform_test` and wait for their own checkpoint after Phase 3's.
+Phase 3 (curriculum
 and content) is implemented and awaits the owner's approval; its 24
 migrations have run only on `vth_platform_test` and wait for their own
 checkpoint. Phase 2 (academic structure and assignments) ran on `vth_platform` as batch 6;
@@ -123,6 +127,10 @@ app/
   Modules/Learning/          4: runs, rounds, answers, confusions, evidence, mastery, walks, rewards;
                              Support/ (pure rules: VariantSequence, RoundDraw, RoundScorer, MasteryMachine,
                              RemediationWalker, OptionOrder, ItemOrder, GameGrader, RewardRules, StreakCalendar)
+  Modules/Assessment/        5: class checks, bank, prints, results, attempts, paper sheets; Support/ (TeachingScope,
+                             StudentAssessmentScope, ChildDataChannel, AssessmentLocks, RosterOrder)
+  Modules/Analytics/         5: read models (class and child insights, overview, oversight, guardian week);
+                             Support/ (InsightsSince, SmallCount, SchoolWeek)
   Support/Text/              3: PlainText (cleaning), CleansPlainTextInput (Form Requests)
   Support/Hashing/           3: CanonicalJson (document hashes)
 bootstrap/app.php            routing, middleware, exception rendering
@@ -150,11 +158,14 @@ docs/                        architecture, conventions, decisions, handoff
 | IdentityAccess | 1C, 1D-A, 1D-C | users, identities, sessions and tokens, permission catalog, platform and account roles, student usernames, account access description |
 | Institute | 1D-A, 1D-B, 1D-C | institute applications and documents, institutes, memberships and their roles, institute directory, instructor applications, instructor accounts and workspace, student applications, guardian–student links, student and guardian accounts and workspaces |
 | Academic | 2 | sessions, academic levels, sections, subjects, assignments, enrolments |
-| Curriculum | 3 | curricula per catalog offering, versions (draft → in review → published → superseded, or discarded), chapters, topics, textbook exercises, the per-subject concept registry, version concepts, topic–concept links and the prerequisite graph; never imports `Content` (D-142) |
-| Content | 3, 4 | lessons and refreshers, versions with five variants, blocks and their translations, the media library, coverage, lesson placement, the institute library and lesson delivery; (4) check questions and mini-games, pre-made slides and generated decks (`Slides/`), Lottie media (`Media/LottieValidator`) |
-| Learning | 4 | learner runs, check rounds and answers, confusion records, append-only mastery evidence and the mastery projection, next-day refreshers, the foundation walk (remediation), stars, badges and streaks, the guardian learning card |
-| Assessment | 5 | questions, misconceptions, assessments, attempts |
-| Analytics | 5 | reporting read models |
+| Curriculum | 3, 5 | curricula per catalog offering, versions (draft → in review → published → superseded, or discarded), chapters, topics, textbook exercises, the per-subject concept registry, version concepts, topic–concept links and the prerequisite graph; (5) the misconception registry and each version's reviewed catalogue; never imports `Content` (D-142) |
+| Content | 3, 4, 5 | lessons and refreshers, versions with five variants, blocks and their translations, the media library, coverage, lesson placement, the institute library and lesson delivery; (4) check questions and mini-games, pre-made slides and generated decks (`Slides/`), Lottie media (`Media/LottieValidator`); (5) the kinds `practice` and `question_set`, wrong-answer links, practice targets, placement kinds and the Studio misconception catalogue |
+| Learning | 4, 5 | learner runs, check rounds and answers, confusion records, append-only mastery evidence and the mastery projection, next-day refreshers, the foundation walk (remediation), stars, badges and streaks, the guardian learning card; (5) misconception observations, practice runs and offers, the guarded `vth:testing:learning-history` command, the `LearnerLocks` permission argument and the O-12 erasure (`Erasure/`) |
+| Assessment | 5 | class checks (assessments, items, in-app attempts and answers, paper sheets and marks), the teacher's question bank, prints and practice sheets, results and the student's checks; writes no `learning_*` table and locks `learning_profiles` only through `LearnerLocks`; never imports Analytics |
+| Analytics | 5 | read-only models computed on read: teacher class and child insights, the Institute Admin learning overview and check oversight, the guardian weekly summary; writes only audit rows |
+
+Academic, Content, Curriculum, IdentityAccess, Institute and Learning never
+import Assessment or Analytics (D-200; architecture tests).
 
 Rules:
 
@@ -1135,6 +1146,185 @@ be compressed by the web server; `uploads_per_hour` for content media rose
 from 60 to 300 because a PDF deck uploads one picture per page (a PowerPoint
 import likewise uploads one picture per slide).
 
+## Assessment and analytics (Phase 5)
+
+The platform remembers the kind of mistake a child keeps making, offers five
+minutes of targeted practice for it, lets the assigned teacher see who is
+stuck and where and run class checks on phones or on paper, gives Institute
+Admins suppressed aggregates and tells families about the week. Everything is
+rule-based (no AI, D-184) and computed from authored, reviewed content.
+Decisions D-199…D-235 (provisional); the owner answers O-11…O-14 bind
+(`decisions.md`). Two new modules: **Assessment** (writes the class-check
+tables) and **Analytics** (read-only; writes only audit rows).
+
+**Features and access (D-211, O-11).** Two features, **off by default**:
+`class_insights` gates `institute.class_insights.view` (Instructor) and
+`institute.learning_overview.view` (Institute Admin); `assessments` gates
+`institute.assessments.manage` (Instructor), `institute.assessments.oversee`
+(Institute Admin) and `institute.assessments.take` (Student). None is core or
+delegable; teacher and admin routes also need `academics`. Practice is part of
+`learning`. Catalog: 7 roles, 54 permissions, 58 links. A Global Admin enables
+the features for the one pilot institute (O-11). `/me` lists, beside
+`disabled_features` and `paused_permissions`, the `never_enabled_features` of
+each institute context (off by default and never switched on there), and the
+institute's own feature list carries `never_enabled`: pages announce a
+"paused" feature only when it was on before, so a default-off feature that was
+never rolled out at an institute raises no warning. The account page names the
+paused feature of a refused page from the page's own permission
+(`FEATURE_PERMISSIONS` in `resources/js/api/features.ts`, pinned to
+`FeatureKey::permissions()` by `FeaturePermissionParityTest`).
+
+**Misconception catalogue (Curriculum, D-201).** A per-subject registry
+`learning_misconceptions` of immutable keys; each curriculum version declares
+misconceptions under its concepts (`curriculum_version_misconceptions`, at
+most 6 per concept and 150 per version) with reviewed texts
+(`curriculum_misconception_translations`: `title` and `teacher_tip` for
+staff, `learner_title` worded as a skill to practise for the child and the
+guardian, `guardian_tip` for home). Saved by the outline PUT, copied to new
+drafts, part of problems, four-eyes review, the frozen hash (only when
+non-empty) and publish; immutable once published.
+
+**Links, kinds and placement (Content, D-202, D-203).** Authors link a wrong
+option or word tile of a `choice` or `blank` question, or up to three wrong
+numbers of a `number` question, to a misconception of the version's pinned
+catalogue (`content_check_misconception_links`; FKs prove the option is wrong
+and the misconception is declared there). New content kinds: `practice` (a
+short remedy explanation and 3–8 questions for one fixed target,
+`content_practice_targets`) and `question_set` (1–20 questions, no
+explanation, the teacher's bank). `LessonPlacement` takes an explicit
+`$kinds` (default `['lesson', 'refresher']`), so the learner tree, library,
+progress, probes and rewards never see a practice or question set, and bank
+questions never reach a learner outside an assessment.
+
+**Observations and recurrence (Learning, D-204, D-205).** `AnswerQuestion`
+writes append-only `learning_misconception_observations` inside the learner
+transaction for **evidence** answers only: one `hit` for the link a wrong
+answer matches, one `clean` per misconception linked on a correctly answered
+question. Never from assessments, paper marks, staff input or confusion taps
+(D-210). The pure `MisconceptionTracker` decides, within 28 Asia/Dhaka days,
+`recurring` (hits on ≥ 2 dates and ≥ 2 question lineages), `fading` (then
+≥ 3 clean answers on ≥ 2 dates) or `seen`; thresholds live in
+`vth.misconceptions` (`Phase5ConfigTest`).
+
+**Targeted practice (D-206).** For each `recurring` misconception with placed
+practice material the child gets an offer (learn home, subject page, next
+step), never forced. A practice run is a Phase 4 run of kind `practice` in
+mode `full` with one round of up to 5 questions (linked ones first),
+`focus_misconception_id` FK-proven; grading, evidence, answer stars and the
+same-day review are Phase 4's. At most one practice per misconception and
+three per Asia/Dhaka date; an open usable practice run is resumed.
+
+**Class checks (Assessment, D-207…D-210, D-225…D-227).** The assigned
+teacher builds a check from the bank (`in_app` or `paper`, 3–20 items, window
+of at most 14 days, `draft → published → closed` or `cancelled`; phase
+`upcoming`/`open`/`ended` computed on read, nothing scheduled). In-app: one
+attempt per child of the section, one confirmed answer per item, options
+shuffled per attempt, **no correctness, answer or feedback ever sent to the
+child**; after the end the child sees "N of M right" only while at least 3
+items are not voided. Paper: printed question paper and separate answer key
+(browser print, no child data), then per-child mark entry on one phone (letter
+A–D, a number, "no answer", or absent), saved whole with a pinned `version`,
+graded on the server, audited with counts only. Results per question, per
+letter with the misconception behind each wrong letter, and per child in roll
+order. **Assessments never write learner state** (no evidence, mastery,
+observations, stars or streak days) and no teacher transaction locks a
+`learning_profiles` row.
+
+**Read models (Analytics, D-212…D-219, D-235).** Computed on read, lock-free,
+with a fixed number of queries (`Phase5QueryCountTest`); no projection table,
+cache or scheduler. Teacher class insights (T1) and the per-child page (T2):
+concept states folded from evidence of runs at the institute in the
+assignment's class subject (never `learning_concept_mastery`), recurring
+mistakes with names and a teacher tip, mistakes shown in class tests, study
+days, and stuck spots (aggregate, only where at least
+`vth.analytics.stuck_spot_min_students` children tapped; the payload carries
+that minimum). Only learning recorded since `class_insights` was switched on
+at the institute is folded (`data_since`, D-235). Institute Admin overview
+(O1) and check oversight (O2): aggregates of the active session with
+`CountBand` suppression (`SmallCount::band`, `vth.analytics.min_group_size`
+5, floor 3; a count or its complement of 1…min−1 is hidden; both payloads
+carry the threshold their legend names). Guardian weekly summary (G1):
+Saturday–Friday weeks, this week and three before, facts only (the client
+builds the sentences), `paused` only for a feature switched off after being
+on, `learning_started` false where learning was never switched on (one
+neutral note instead of a week of "did not study" days), and a staff-insights
+notice while `class_insights` is on.
+
+**Privacy rules.** Every list of children is in the Phase 2 roster order
+(`RosterOrder`); no endpoint accepts `sort` or `order` (every GET has an
+allow-list of query keys) and no response ranks, averages or compares
+children (D-213, D-181). Staff responses and paths name a child by the
+**current enrolment id**, never the user id. Teacher access is re-resolved
+per request from the active assignment, never from an assignment an
+Institute Admin made for themselves (D-234). The child-level staff endpoints
+(T1, T2, T12–T15) serve **signed-in browser sessions only**: a personal access
+token gets 403 (`ChildDataChannel`, D-233). Every child-level staff read or
+write writes one audit row first, fail-closed, naming the enrolment ids it
+showed (D-217). No staff free-text field about children exists (D-224);
+children and guardians see only the reviewed `learner_title` and
+`guardian_tip` (D-228). Phase 5 JSON is `PrivateJson` (`Cache-Control:
+no-store, private`).
+
+**Lock order (D-221, extending D-167, D-141 and D-119).**
+
+```
+learning_profiles (the child's own row: FIRST lock of every learner transaction; never taken by a teacher)
+users → platform_role_assignments
+  ─┬─ institute chain (D-119) … → student_enrollments → instructor_assignments
+   │     → assessments → assessment_items → assessment_paper_sheets → assessment_paper_marks
+   │     → guardian_student_links → account_role_assignments
+   │     └─ learner chain, branching from assessments (S, attempt writers only):
+   │           assessment_attempts → assessment_answers → learning_remediations → learning_runs
+   │           → learning_run_questions → learning_responses → learning_misconception_observations
+   │           → learning_confusions → learning_concept_evidence → learning_concept_mastery (asc concept)
+   │           → learning_remediation_steps → learning_star_events → learning_badge_awards
+   └─ content chain (D-141) … → curriculum_concept_prerequisites → learning_misconceptions
+         → curriculum_version_misconceptions → curriculum_misconception_translations → contents
+         → content_versions → … → content_check_items → … → content_check_misconception_links
+         → content_practice_targets → content_slides → content_slide_translations → media_assets
+      learner and teacher assessment writers: SHARED locks only, in chain order, after all their other locks —
+      curricula → the current curriculum_versions row → (T8, T9) contents → content_versions
+```
+
+Teacher writers (`AssessmentLocks::write`) hold only shared institute-chain
+locks, X on the assessment and its items, sheets and marks, then shared
+content-chain locks; rows another transaction may have committed during a
+lock wait are read with locking reads. Attempt writers run under
+`LearnerLocks::write(…, InstituteAssessmentsTake)`: profile X, enrolment S,
+assessment S by primary key, then their own attempt and answer rows. The O-12
+erasure follows the same order (learner batches: profile X → membership S →
+enrolments S; paper batches: membership S → enrolments S → assessments S →
+sheets X). Unique races of teacher writers go through
+`AssessmentIdempotency` (a create-key race re-runs once and replays; a first
+paper-sheet race answers 409 with the committed `version`).
+`Phase5ConcurrencyTest` proves each race. The full order and the reasoning
+are in `decisions.md` ("Phase 5 lock order").
+
+**Frontend.** New route areas `teaching.ts` (teacher insights, practice
+sheet, checks, builder, print, results, paper marks), `oversight.ts`
+(Institute Admin overview and check oversight) and `assessments.ts` (the
+student's checks and `AttemptPlayer`), plus the practice launcher in
+`learning.ts` and the catalogue page in `curriculum.ts`. Charts are accessible
+HTML tables and CSS bars with the number in text (no chart package); print
+pages use `print.css`. New i18n namespaces `insights` and `assessments`
+(staff, আপনি); child copy stays in `learning` (তুমি), guardian copy in
+`guardians`. No child data is kept in browser storage. A table whose every
+column matters on a phone (the misconception catalogue, the teacher's and
+the Institute Admin's check lists, the paper-marks roster) carries
+`.data-table--cards` (`panel.css`): at 640 px and below each row becomes a
+stacked card, each cell naming its column through `data-label` (drawn with
+an empty alternative text, so assistive tech reads the real header), instead
+of scrolling sideways. Other tables keep the Phase 1E scroll region.
+
+**Tests.** Pest: `tests/Feature/Phase5` (schema, routes, authorization
+matrix, privacy and query allow-lists, audit, concurrency, query counts,
+features), `tests/Feature/Analytics`, the Assessment, Learning, Content and
+Curriculum feature tests, and `Phase5ConfigTest`. Vitest covers the pages,
+components and tone tests. Playwright: `tests/e2e/panels/mistakes-1-studio`,
+`mistakes-2-practice` and `mistakes-3-classroom` (Class 3 Bangla, a fresh
+institute per file, multi-day history from the guarded
+`vth:testing:learning-history`).
+
 ## Documents (Phase 1D-A)
 
 - PDF, JPG/JPEG, PNG; at most 5 MB each; 5 active files per application
@@ -1212,6 +1402,8 @@ only; no endpoint):
 `vth:content-media:clean` (hourly), each without overlapping. Phase 4
 schedules nothing: refreshers and streaks are computed on read, and
 `vth:content-media:check-lottie` is a report-only command run by hand.
+Phase 5 schedules nothing of its own either: assessment phases, insights and
+the guardian week are computed on read (D-218, D-225).
 Owner decision O-12 adds `vth:learning:erase-departed` (daily, without
 overlapping): a child's learning and assessment history at an institute is
 erased one year after the child left it, children-first, in short batches,

@@ -65,10 +65,36 @@ it('pauses a disabled feature for sessions on the next request and restores it w
     expect($context['disabled_features'])->toBe(['instructor_onboarding', 'learning', 'class_insights', 'assessments'])
         ->and($context['paused_permissions'])->toContain('institute.instructor_applications.view', 'institute.instructor_accounts.create')
         ->and($context['paused_permissions'])->not->toContain('institute.student_applications.view')
+        // Default-off features never switched on here are not rolled out yet; a switched-off default is paused.
+        ->and($context['never_enabled_features'])->toBe(['learning', 'class_insights', 'assessments'])
         ->and(institutePermissionKeys($this, $institute))->not->toContain('institute.instructor_applications.view', 'institute.instructor_accounts.create');
 
     setFeature($institute, FeatureKey::InstructorOnboarding, true, $global);
     $this->getJson(institutePath($institute, '/instructor-applications'))->assertOk();
+});
+
+it('tells a feature never switched on apart from one paused after being on', function () {
+    [$institute, $admin] = readyInstitute();
+    $global = globalAdmin();
+    actAs($this, $admin);
+    $context = function () use ($institute): array {
+        return collect($this->getJson('/api/v1/me')->assertOk()->json('data.contexts'))->firstWhere('institute_id', $institute->id);
+    };
+    $features = fn (): array => collect($this->getJson(institutePath($institute))->assertOk()->json('data.features'))
+        ->mapWithKeys(fn (array $feature): array => [$feature['key'] => [$feature['enabled'], $feature['never_enabled']]])
+        ->all();
+
+    expect($context()['never_enabled_features'])->toBe(['learning', 'class_insights', 'assessments'])
+        ->and($features())->toMatchArray(['academics' => [true, false], 'class_insights' => [false, true], 'assessments' => [false, true]]);
+
+    // Switched on and off again: now paused, no longer "never enabled".
+    setFeature($institute, FeatureKey::ClassInsights, true, $global);
+    setFeature($institute, FeatureKey::ClassInsights, false, $global);
+    setFeature($institute, FeatureKey::Academics, false, $global);
+
+    expect($context()['never_enabled_features'])->toBe(['learning', 'assessments'])
+        ->and($context()['disabled_features'])->toBe(['academics', 'learning', 'class_insights', 'assessments'])
+        ->and($features())->toMatchArray(['academics' => [false, false], 'class_insights' => [false, false], 'assessments' => [false, true]]);
 });
 
 it('applies feature changes to existing bearer tokens without widening their abilities', function () {

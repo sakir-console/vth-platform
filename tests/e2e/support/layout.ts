@@ -141,3 +141,141 @@ export async function expectLottieContained(
         }
     }
 }
+
+/**
+ * At 375 px a `.data-table--cards` table is stacked into one card per row
+ * instead of scrolling sideways: its wrapper has no horizontal overflow, every
+ * given cell or control lies wholly inside the wrapper's visible box, and each
+ * labelled cell shows its column name before the value. The previous viewport
+ * is restored afterwards.
+ */
+export async function expectStackedOnPhone(page: Page, table: Locator, targets: Locator[]): Promise<void> {
+    const previous = page.viewportSize();
+    await page.setViewportSize({ width: 375, height: 812 });
+
+    try {
+        await expect(table).toHaveClass(/\bdata-table--cards\b/);
+        const wrap = table.locator('xpath=..');
+        await expect
+            .poll(() => wrap.evaluate((element) => element.scrollWidth - element.clientWidth), {
+                message: 'the table does not scroll sideways at 375 px',
+            })
+            .toBeLessThanOrEqual(1);
+        await expect(wrap).not.toHaveAttribute('data-more-end', '');
+
+        for (const target of targets) {
+            const placement = await target.evaluate((element) => {
+                const box = element.getBoundingClientRect();
+                const outer = element.closest('.data-table-wrap')!.getBoundingClientRect();
+                const cell = element.closest('td[data-label], th[data-label]');
+
+                return {
+                    inside: box.width > 0 && box.left >= outer.left - 0.5 && box.right <= outer.right + 0.5,
+                    label: cell === null ? null : getComputedStyle(cell, '::before').content,
+                    text: (element.textContent ?? '').trim().slice(0, 40),
+                };
+            });
+            expect(placement.inside, `“${placement.text}” lies inside the table at 375 px`).toBe(true);
+
+            if (placement.label !== null) {
+                expect(placement.label, `the cell of “${placement.text}” names its column`).not.toBe('none');
+            }
+        }
+    } finally {
+        if (previous !== null) {
+            await page.setViewportSize(previous);
+        }
+    }
+}
+
+/**
+ * At 1440 and 375 px every fieldset's legend lies inside the fieldset's box,
+ * below its top border, however many lines a long legend wraps to (a legend
+ * on the border would let wrapped text cross the card's edge). The previous
+ * viewport is restored afterwards.
+ */
+export async function expectLegendsInside(page: Page, fieldsets: Locator): Promise<void> {
+    const previous = page.viewportSize();
+
+    try {
+        for (const width of [1440, 375]) {
+            await page.setViewportSize({ width, height: 900 });
+            const placements = await fieldsets.evaluateAll((elements) =>
+                elements.map((fieldset) => {
+                    const outer = fieldset.getBoundingClientRect();
+                    const legend = fieldset.querySelector(':scope > legend')!.getBoundingClientRect();
+                    const border = parseFloat(getComputedStyle(fieldset).borderTopWidth) || 0;
+
+                    return {
+                        text: (fieldset.querySelector(':scope > legend')!.textContent ?? '').trim().slice(0, 40),
+                        inside:
+                            legend.top >= outer.top + border - 0.5 &&
+                            legend.bottom <= outer.bottom + 0.5 &&
+                            legend.left >= outer.left - 0.5 &&
+                            legend.right <= outer.right + 0.5,
+                    };
+                }),
+            );
+            expect(placements.length).toBeGreaterThan(0);
+
+            for (const placement of placements) {
+                expect(placement.inside, `the legend “${placement.text}” lies inside its card at ${width}px`).toBe(
+                    true,
+                );
+            }
+        }
+    } finally {
+        if (previous !== null) {
+            await page.setViewportSize(previous);
+        }
+    }
+}
+
+/**
+ * At 1440 and 375 px no word in the given elements is split across lines (a
+ * squeezed column that breaks Bangla words, even inside a conjunct, or an
+ * identifier such as a misconception key). Each whitespace-separated word's
+ * line boxes must share one line. The previous viewport is restored afterwards.
+ */
+export async function expectWordsWhole(page: Page, elements: Locator): Promise<void> {
+    const previous = page.viewportSize();
+
+    try {
+        for (const width of [1440, 375]) {
+            await page.setViewportSize({ width, height: 900 });
+            const split = await elements.evaluateAll((nodes) => {
+                const broken: string[] = [];
+
+                for (const element of nodes) {
+                    const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+
+                    for (let node = walker.nextNode(); node !== null; node = walker.nextNode()) {
+                        const text = node.textContent ?? '';
+
+                        for (const match of text.matchAll(/\S+/g)) {
+                            const range = document.createRange();
+                            range.setStart(node, match.index);
+                            range.setEnd(node, match.index + match[0].length);
+                            const tops = [...range.getClientRects()]
+                                .filter((rect) => rect.width > 0)
+                                .map((rect) => rect.top)
+                                .sort((a, b) => a - b);
+                            const lines = tops.filter((top, index) => index === 0 || top - tops[index - 1]! > 4);
+
+                            if (lines.length > 1) {
+                                broken.push(match[0]);
+                            }
+                        }
+                    }
+                }
+
+                return broken;
+            });
+            expect(split, `words split across lines at ${width}px`).toEqual([]);
+        }
+    } finally {
+        if (previous !== null) {
+            await page.setViewportSize(previous);
+        }
+    }
+}

@@ -125,6 +125,23 @@ function go(next: number): void {
     void router.replace({ query: { ...route.query, page: String(next) } });
 }
 
+/**
+ * A refused title is the teacher's to fix: once the title is edited, its error (the field's and the banner's,
+ * which repeats it) is cleared, so the dialog never shows a refusal next to a title that was not checked yet.
+ */
+watch(draftTitle, () => {
+    if (errors.value.title === undefined) {
+        return;
+    }
+
+    const { title, ...rest } = errors.value;
+    errors.value = rest;
+
+    if (dialogError.value === title) {
+        dialogError.value = Object.values(rest)[0] ?? '';
+    }
+});
+
 watch(page, run);
 onMounted(run);
 </script>
@@ -150,7 +167,7 @@ onMounted(run);
                 </p>
                 <template v-else>
                     <div v-scroll-region class="data-table-wrap">
-                        <table class="data-table">
+                        <table class="data-table data-table--cards">
                             <caption class="sr-only">
                                 {{
                                     t('assessments.list.title')
@@ -179,10 +196,14 @@ onMounted(run);
                                             t('assessments.list.items', { count: formatInteger(row.item_count) })
                                         }}</span>
                                     </th>
-                                    <td>{{ t(`assessments.delivery.${row.delivery}`) }}</td>
-                                    <td><AssessmentStatusBadge :phase="row.phase" /></td>
-                                    <td>{{ dates(row) }}</td>
-                                    <td>
+                                    <td :data-label="t('assessments.list.columns.delivery')">
+                                        {{ t(`assessments.delivery.${row.delivery}`) }}
+                                    </td>
+                                    <td :data-label="t('assessments.list.columns.phase')">
+                                        <AssessmentStatusBadge :phase="row.phase" />
+                                    </td>
+                                    <td :data-label="t('assessments.list.columns.dates')">{{ dates(row) }}</td>
+                                    <td :data-label="t('assessments.list.columns.participation')">
                                         <ul class="participation-list" data-testid="assessment-participation">
                                             <li v-for="line in participation(row)" :key="line">{{ line }}</li>
                                         </ul>
