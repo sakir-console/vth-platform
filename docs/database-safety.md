@@ -24,7 +24,7 @@ is `mysql`, and a test verifies it.
 | --- | --- | --- | --- |
 | Phases 1C, 1D-A, 1D-B, 1D-C, 1D-D and 2 | 40 | run (batches 1–6, each after owner approval and a backup, verified read-only) | run |
 | Phase 3 (`2026_09_27_*`) | 24 | **run** — checkpoint 1, batch 7 (2026-10-06, after owner approval and a backup, verified read-only) | run |
-| Phase 4 (`2026_09_29_*`) | 27 | **pending** — checkpoint 2 | run |
+| Phase 4 (`2026_09_29_*`) | 27 | **run** — checkpoint 2, batch 8 (2026-10-06, after owner approval and a fresh backup, verified read-only) | run |
 | Phase 5 (`2026_10_01_*`) | 18 | **pending** — checkpoint 3, after checkpoint 2 | run |
 
 Total 109 files in `database/migrations`. The checkpoints below run strictly
@@ -502,11 +502,11 @@ Twenty-seven new migrations (prefix `2026_09_29_1000NN_`, one table or one
 change per migration): **20 new tables** (9 Content, 11 Learning), 4 additive
 unique indexes on existing tables, 1 feature-CHECK replacement, 1
 catalog-data migration and 1 widening of `media_assets`. They run on
-`vth_platform_test` in every Pest and Playwright run. **They have NOT run on
-`vth_platform`.** They reference Phase 3 tables, so they wait for their own
-owner checkpoint, strictly **after** the Phase 3 checkpoint (which ran as
-batch 7); until then they may still be corrected in place, and after they run
-they are fix-forward only.
+`vth_platform_test` in every Pest and Playwright run. **They ran on
+`vth_platform` as batch 8 on 2026-10-06**, after the Phase 3 checkpoint (batch
+7) and the owner's own checkpoint for them ("The Phase 4 run on
+`vth_platform` (batch 8)" below), and are now **fix-forward only**: never
+edit these files; correct them with a new migration.
 
 | NN | Migration | Creates or changes |
 | --- | --- | --- |
@@ -604,6 +604,56 @@ catalog 7/48/52; done as batch 7). Only then:
    is enabled for the pilot only after the Phase 5 checkpoint and the
    erasure gate below.
 
+### The Phase 4 run on `vth_platform` (batch 8)
+
+**On 2026-10-06, after the owner took a fresh backup (after batch 7) and
+approved the 27 migrations, they ran on `vth_platform` as batch 8, all
+`DONE`, exit 0.** Prechecks matched: HEAD `94e08b8` on `main` with a clean
+working tree, resolved database `vth_platform` (MySQL 8.4.3), 64 run and 45
+pending with the 27 pending `2026_09_29_*` names identical to the files on
+disk, the `--pretend` SQL of exactly these 27 files reviewed (20
+`CREATE TABLE`, 265 `ALTER TABLE`, 2 inserts and the catalog's existence
+`SELECT`; no `DROP TABLE`, `DELETE`, `UPDATE`, `TRUNCATE`, dropped column or
+rename; the only drops are the four CHECKs replaced wider in the same
+statement), and a baseline of row counts and per-table SHA-256 content hashes
+of all 57 tables. All four tables that get a new unique index and
+`media_assets` were empty; `institute_feature_states` held one
+`instructor_onboarding` row. The command was
+`php artisan migrate --no-interaction` with one
+`--path=database/migrations/2026_09_29_1000NN_….php` per file, 01 to 27 in
+order. The four index and two CHECK statements on existing tables took 40–211
+ms each.
+
+Read-only verification after the run:
+
+- `migrate:status`: **91 run, 18 pending** — exactly the `2026_10_01_*`
+  files. Batch 8 holds exactly the 27 `2026_09_29_*` rows.
+- All **20 new tables** exist and are **empty**. On them: 54 foreign keys,
+  105 CHECKs, 35 unique indexes and 4 stored generated columns
+  (`content_check_options.correct_question_id`,
+  `learning_badge_awards.instance_scope`,
+  `learning_remediations.active_subject_id`, `learning_runs.open_target`).
+- The four new unique indexes sit beside the keys they extend:
+  `student_enrollments_learning_scope_unique`,
+  `class_subjects_learning_scope_unique`, `curricula_offering_scope_unique`
+  (with `curricula_offering_unique`) and
+  `content_blocks_variant_scope_unique` (with `content_blocks_lineage_unique`).
+- `institute_feature_states_feature_key_v4_check` lists the five earlier keys
+  plus `learning`; `…_v3_check` is gone; `…_version_check` is intact. No
+  `learning` feature row exists, so `learning` resolves as disabled.
+- `media_assets.duration_ms` is `int unsigned` nullable; `kind_v2`,
+  `type_v2`, `dimensions_v2` and `duration` CHECKs are present and the three
+  replaced CHECKs are gone (label, scan, size and status CHECKs untouched).
+- Catalog: **7 roles, 49 permissions (account 2, institute 31, platform 16),
+  53 links**; the only new rows are `institute.learning.use` (institute) and
+  its student link (student now has `institute.learning.use` and
+  `institute.student_workspace.view`).
+- Existing data unchanged: **54 of the 57 pre-existing tables have
+  byte-identical content hashes**. `migrations`, `permissions` and
+  `role_permissions` only gained rows: re-hashing their original rows
+  (first 64 and 48 by id; the 52 links on the original 48 permissions)
+  reproduces the baseline exactly, and `roles` is unchanged.
+
 ## Phase 5 migrations
 
 Eighteen new migrations (prefix `2026_10_01_1000NN_`, one table or one
@@ -615,8 +665,8 @@ indexes (`learning_runs`) and 1 catalog-data migration. They run on
 `vth_platform_test` in every Pest and Playwright run. **They have NOT run on
 `vth_platform`.** They reference Phase 3 and Phase 4 tables, so they wait for
 their own owner checkpoint, strictly **after** the Phase 3 and the Phase 4
-checkpoints (below); until then they may still be corrected in place, and
-after they run they are fix-forward only.
+checkpoints (both done: batches 7 and 8); until then they may still be
+corrected in place, and after they run they are fix-forward only.
 
 | NN | Migration | Creates or changes | Destructive risk |
 | --- | --- | --- | --- |
@@ -672,7 +722,8 @@ Notes and risks:
 ### Phase 5 migration checkpoint (for the owner)
 
 The **Phase 3 checkpoint** (24 migrations, to 64 run; done as batch 7) and
-the **Phase 4 checkpoint** (27 migrations, to 91 run, catalog 7/49/53) come
+the **Phase 4 checkpoint** (27 migrations, to 91 run, catalog 7/49/53;
+done as batch 8) come
 first, in that order. Only then:
 
 1. Code committed; working tree clean; resolved database confirmed as
