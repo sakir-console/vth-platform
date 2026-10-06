@@ -305,6 +305,11 @@ return [
     'retention' => [
         'learner_history_months' => 12,
         'erasure_batch_size' => 500,          // rows per delete statement (and per short transaction)
+        // Approval gate: erasure is irreversible, so it stays off until the owner has
+        // reviewed a dry run (`php artisan vth:learning:erase-departed --dry-run`) on the
+        // real database and enabled it. While off, scheduled and manual runs erase and
+        // audit nothing; the dry run always works and writes nothing.
+        'erasure_enabled' => (bool) env('VTH_LEARNER_ERASURE_ENABLED', false),
     ],
 
 ];

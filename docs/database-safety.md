@@ -18,6 +18,20 @@ their values are never printed or committed.
 There is **no SQLite fallback**: every `DB_CONNECTION` default in `config/`
 is `mysql`, and a test verifies it.
 
+## Current state (HEAD `9df78f6`, 2026-10-06)
+
+| Migrations | Count | `vth_platform` | `vth_platform_test` |
+| --- | --- | --- | --- |
+| Phases 1C, 1D-A, 1D-B, 1D-C, 1D-D and 2 | 40 | run (batches 1–6, each after owner approval and a backup, verified read-only) | run |
+| Phase 3 (`2026_09_27_*`) | 24 | **pending** — checkpoint 1 | run |
+| Phase 4 (`2026_09_29_*`) | 27 | **pending** — checkpoint 2, after checkpoint 1 | run |
+| Phase 5 (`2026_10_01_*`) | 18 | **pending** — checkpoint 3, after checkpoint 2 | run |
+
+Total 109 files in `database/migrations`. The checkpoints below run strictly
+in that order, each with a fresh owner backup. The O-12 erasure command must
+not run against `vth_platform` before checkpoint 3 and the owner's approval
+of its dry run ("Learner-data retention" below).
+
 ## State of `vth_platform` (Phase 1C migrations)
 
 - The first approved migration ran on `vth_platform` (batch 1) after the
@@ -525,7 +539,11 @@ catalog 7/48/52). Only then:
    `role_permissions`.
 8. **Exit criteria (D-149):** the owner's recorded answers on where and when
    `learning` is enabled (Q3) and on learner-data retention (Q9). No institute
-   enables `learning` on `vth_platform` before both exist.
+   enables `learning` on `vth_platform` before both exist. Both are now
+   recorded: O-11 (one pilot institute, enabled by a Global Admin) and O-12
+   (erased one year after the child leaves, built in Phase 5), so `learning`
+   is enabled for the pilot only after the Phase 5 checkpoint and the
+   erasure gate below.
 
 ## Phase 5 migrations
 
@@ -794,7 +812,32 @@ php artisan vth:learning:erase-departed --dry-run
 It reads only: it prints how many child–institute pairs are due and the rows
 per table that would be erased (counts only, no ids or names), deletes
 nothing and writes no audit row. Against `vth_platform` this is read-only and
-safe; the real run (without `--dry-run`) deletes children's data
-irreversibly and is left to the scheduler once the owner has approved the
-first dry-run counts. Pest runs the command only against `vth_platform_test`
+safe once the Phase 4 and Phase 5 tables exist (it reads `learning_runs`,
+`learning_remediations`, `assessment_attempts` and
+`assessment_paper_sheets`, so before checkpoint 3 it fails). The real run
+(without `--dry-run`) deletes children's data irreversibly. Pest runs the
+command only against `vth_platform_test`
 (`tests/Feature/Learning/LearnerRetentionTest.php`).
+
+### The approval gate
+
+Erasure is irreversible, so it is **disabled in code** until the owner
+approves it: `vth.retention.erasure_enabled` (env
+`VTH_LEARNER_ERASURE_ENABLED`, default `false`). While it is off, every run
+without `--dry-run`, scheduled or manual, erases nothing, writes no audit
+row, prints that erasure is disabled, and exits successfully. The dry run
+always works and writes nothing. The owner enables it after:
+
+1. Checkpoint 3 (Phase 5) has run on `vth_platform` (the command reads Phase 4
+   and Phase 5 tables).
+2. `php artisan vth:learning:erase-departed --dry-run` against `vth_platform`,
+   and the owner approves the counts (0 is expected until a child with
+   learner rows has had no enrolment there for 12 months).
+3. `VTH_LEARNER_ERASURE_ENABLED=true` is set on the server, before `learning`
+   is enabled for real children (O-12).
+
+"Left" is owner decision **O-15** (2026-10-06): no current or planned class
+enrolment at the institute; a membership that stays active does not keep the
+history, because V1 never ends a student membership. (The message of commit
+`9df78f6` claimed a gate and active-membership protection that were not in
+the code; the gate was added afterwards and O-15 settled the rule.)

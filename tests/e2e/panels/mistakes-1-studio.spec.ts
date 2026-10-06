@@ -32,7 +32,6 @@ import { capture, overflowProblems, resetPhase, writeIndex } from '../support/sc
  * 01–08 (phase 5 starts here).
  */
 const PHASE = 5;
-const INDEX_TITLE = 'Phase 5 — Mistakes, practice, class checks and insights';
 const RUN = runSuffix();
 const PASSWORD = adminPassword();
 const AUTHOR_ROLE = 'Content author';
@@ -78,7 +77,7 @@ async function saveContentEditor(page: Page) {
 }
 
 test.afterAll(() => {
-    writeIndex(PHASE, INDEX_TITLE);
+    writeIndex(5, 'Phase 5 — Mistakes, practice, class checks and insights');
 });
 
 test.beforeEach(async ({ page }) => {

@@ -4,19 +4,18 @@ VTH (Virtual Tutorial Home) is a curriculum-aligned digital tutor for primary
 students in Bangladesh, starting with NCTB Class 3. This document describes the
 technical shape of the platform and is updated at the end of every phase.
 
-**Current phase:** 5 — assessment and analytics (implemented and reviewed;
-its 18 migrations have run only on `vth_platform_test` and wait for the
-owner's Phase 5 migration checkpoint on `vth_platform`, which follows the
-Phase 3 and Phase 4 checkpoints; awaiting the owner's approval). Phase 4
-(learning, gamified slides and rewards, with the PowerPoint import of O-10)
-is implemented and awaits the owner's approval; its 27 migrations have run
-only on `vth_platform_test` and wait for their own checkpoint after Phase 3's.
-Phase 3 (curriculum
-and content) is implemented and awaits the owner's approval; its 24
-migrations have run only on `vth_platform_test` and wait for their own
-checkpoint. Phase 2 (academic structure and assignments) ran on `vth_platform` as batch 6;
-the owner's instruction of 2026-09-26 to continue waived its acceptance as a
-precondition of Phase 3 (D-121). Phases 1A (foundation), 1B (design migration,
+**Current phase:** 5 — assessment and analytics (implemented, reviewed and
+committed at `9df78f6`, with the O-12 learner-data erasure; awaiting the
+owner's approval). Its 18 migrations have run only on `vth_platform_test`
+and wait for the owner's Phase 5 migration checkpoint on `vth_platform`.
+Phase 4 (learning, gamified slides and rewards, with the PowerPoint import of
+O-10) and Phase 3 (curriculum and content) are implemented and await the
+owner's approval; their 27 and 24 migrations have run only on
+`vth_platform_test`. The three checkpoints run strictly in the order Phase 3
+→ Phase 4 → Phase 5 (40 → 64 → 91 → 109 migrations run). Phase 2 (academic
+structure and assignments) ran on `vth_platform` as batch 6 and awaits the
+owner's manual testing; the owner's instruction of 2026-09-26 to continue
+waived its acceptance as a precondition of Phase 3 (D-121). Phases 1A (foundation), 1B (design migration,
 see `docs/design-migration.md`), 1C (password authentication), 1D-A (Global
 Admin, institute registration and approval), 1D-B (instructors), 1D-C
 (students and guardians), 1D-D (feature control and delegation) and 1E (panel
@@ -91,6 +90,10 @@ ECharts NOTICE and d3 licence, and the pako licence inside JSZip's browser
 build), and every chunk with third-party code starts with a
 `/*! … */` banner pointing to both. The renderer chunk is above Vite's 500 KB advisory size; it is
 never on a learner's path.
+
+Phase 5 added no dependency (PHP or npm): charts are HTML tables and CSS
+bars, print pages use the browser's print with `print.css`, and paper marks
+are typed on a phone (no OCR).
 
 ## Repository layout
 
@@ -1094,9 +1097,9 @@ under reduced motion. Nothing is ever ranked or compared.
   rewards, and nothing compares children; the tone test refuses ranking
   words.
 - Mastery, stars, badges and streaks belong to the child across institutes;
-  the erasure order for a future retention decision is fixed children-first
-  (`learning_badge_awards` … `learning_profiles`) and reserved for
-  `app/Modules/Learning/Erasure/`.
+  the erasure order fixed children-first here (`learning_badge_awards` …
+  `learning_profiles`) is used by the O-12 erasure built in Phase 5
+  (`app/Modules/Learning/Erasure/`, `vth:learning:erase-departed`).
 
 **Frontend.** Seven lazy learner pages under `/student/{institute}/learn…`
 (`router/areas/learning.ts`, metaKey `studentPanel`): home, subject (with the
@@ -1300,6 +1303,21 @@ paper-sheet race answers 409 with the committed `version`).
 `Phase5ConcurrencyTest` proves each race. The full order and the reasoning
 are in `decisions.md` ("Phase 5 lock order").
 
+**Retention (O-12, Learning `Erasure/`).** `vth:learning:erase-departed`
+erases a child's learning and assessment history at an institute 12 months
+after the child left it (`LearnerDeparture`: no live enrolment there; the
+later of the last enrolment end and a revoked membership's end; an active
+membership with no live enrolment counts as left, because V1 never revokes a
+student membership). `EraseInstituteHistory` deletes children-first in short
+batches (`vth.retention.erasure_batch_size`, 500) under the lock order above,
+rebuilds the mastery projection from the evidence that remains, removes the
+`learning_profiles` row when nothing is left, and writes one counts-only
+`learning.history_erased` audit row; a failed re-check stops it
+(`interrupted`). It is scheduled daily with no code-level gate; the owner's
+approval of a `--dry-run` before the scheduler runs on `vth_platform` is the
+gate (`database-safety.md` → Learner-data retention; rules R1–R11 in
+`decisions.md`). `LearnerRetentionTest` covers it.
+
 **Frontend.** New route areas `teaching.ts` (teacher insights, practice
 sheet, checks, builder, print, results, paper marks), `oversight.ts`
 (Institute Admin overview and check oversight) and `assessments.ts` (the
@@ -1323,7 +1341,10 @@ Curriculum feature tests, and `Phase5ConfigTest`. Vitest covers the pages,
 components and tone tests. Playwright: `tests/e2e/panels/mistakes-1-studio`,
 `mistakes-2-practice` and `mistakes-3-classroom` (Class 3 Bangla, a fresh
 institute per file, multi-day history from the guarded
-`vth:testing:learning-history`).
+`vth:testing:learning-history`; `--grep "Phase 5 mistakes"`, 19 steps plus
+setup), which write 39 views at 1440 and 375 px (01–08 Studio, 09–15
+practice and the guardian week, 16–39 class checks and insights) to
+`storage/playwright/screenshots/phase-5/` (gitignored).
 
 ## Documents (Phase 1D-A)
 
@@ -1408,7 +1429,11 @@ Owner decision O-12 adds `vth:learning:erase-departed` (daily, without
 overlapping): a child's learning and assessment history at an institute is
 erased one year after the child left it, children-first, in short batches,
 with one counts-only audit row per erasure (`--dry-run` counts and writes
-nothing; see `docs/database-safety.md` → Learner-data retention).
+nothing; see `docs/database-safety.md` → Learner-data retention). Erasure is
+disabled in code until the owner approves it (`VTH_LEARNER_ERASURE_ENABLED`,
+default false; while off, runs erase and audit nothing and the dry run still
+works). "Left" means no current or planned class enrolment at the institute
+(owner decision O-15).
 
 The schedule runs only when the server's scheduler calls Laravel every minute.
 This is configured by the server operator, not by project tooling:
@@ -1432,12 +1457,19 @@ This is configured by the server operator, not by project tooling:
 | Production build | Vite | `npm run build` |
 | Browser: design parity, interactions, routes, accessibility | Playwright + axe | `npm run build && npm run test:e2e` |
 | Browser: full-stack password sign-in (test database) | Playwright | `npm run test:e2e -- --project=auth` |
-| Browser: institute, instructor, guardian and student onboarding and panels, academic structure, curriculum and content, check questions, slide decks and learning (test database) | Playwright + axe | `npm run test:e2e -- --project=panels` (Phase 4 only: add `--grep "Phase 4"`) |
+| Browser: institute, instructor, guardian and student onboarding and panels, academic structure, curriculum and content, check questions, slide decks, learning, mistakes, practice, class checks and insights (test database) | Playwright + axe | `npm run test:e2e -- --project=panels` (one phase: add `--grep "Phase 2 academic"`, `"Phase 3 curriculum"`, `"Phase 4 "` or `"Phase 5 mistakes"`) |
 
 Browser tests need the Chromium headless shell once: `npm run test:e2e:install`.
 They start a read-only server for `D:\VTH-Frontend` and `php artisan serve`
 with `APP_ENV=testing`, the test database, a high registration rate limit and
 documents stored under `storage/playwright/institute-documents`.
+
+The full-stack specs write review screenshots (each view at 1440 and 375 px,
+with `index.html` and `manifest.json`) to
+`storage/playwright/screenshots/phase-N/` (gitignored); the first spec of a
+phase empties its folder, so run a phase's specs together: Phase 2 22 views, Phase 3 29, Phase 4 35 (checks 01–03,
+decks 04–12 including the PowerPoint import and the student playing it,
+learner flow 13–35) and Phase 5 39.
 
 Database-backed tests are opt-in per file and restricted to `vth_platform_test`
 (see `database-safety.md`). Lock-contention tests hold row locks from a second

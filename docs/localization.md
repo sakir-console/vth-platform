@@ -17,7 +17,10 @@ language means adding it in both places plus its translation files.
   `Content-Language` and `Vary: Accept-Language`. Web requests keep Bangla so
   the SPA shell is never switched by a browser setting.
 - Files: `lang/bn/*.php` and `lang/en/*.php` — `api` (error envelope messages),
-  `validation`, `auth`, `pagination`, `passwords`, `web` (Blade shell noscript).
+  `validation`, `auth`, `pagination`, `passwords`, `web` (Blade shell
+  noscript), and per area `institutes`, `instructors`, `guardians`,
+  `academics`, `content_staff`, `curriculum`, `content`, `media`, `learning`,
+  `assessment` and `analytics`.
 - `tests/Feature/Localization/TranslationParityTest.php` requires identical key
   sets in `bn` and `en` and a message for every `ApiErrorCode` in both locales.
 
@@ -29,9 +32,10 @@ language means adding it in both places plus its translation files.
   `applications.json`, `admin.json`, `institute.json`, (Phase 1D-B)
   `instructors.json`, (Phase 1D-C) `guardians.json`, (Phase 1D-D)
   `features.json` (feature names, feature control, paused notices, Instructor
-  permissions and delegated tools), (Phase 2) `academics.json` and (Phase 3)
+  permissions and delegated tools), (Phase 2) `academics.json`, (Phase 3)
   `studio.json`, `curriculum.json`, `authoring.json`, `lessons.json` and
-  `staff.json`, all registered by glob. Backend instructor
+  `staff.json`, (Phase 4) `learning.json` and `slides.json`, and (Phase 5)
+  `insights.json` and `assessments.json`, all registered by glob. Backend instructor
   and guardian messages live in `lang/{bn,en}/instructors.php` and
   `lang/{bn,en}/guardians.php`. The student panel addresses the child
   informally (তুমি); guardian and admin pages use আপনি.
@@ -224,6 +228,13 @@ language means adding it in both places plus its translation files.
   delivered deck is entirely in the resolved language, and author text keeps
   its own `lang` inside the player while controls keep the interface
   language.
+- **PowerPoint import (O-10).** A `.pptx` slide's speaker notes pre-fill its
+  Bangla caption (≤ 250 characters, editable; the author adds English
+  separately). Text or notes in a legacy Bijoy font (SutonnyMJ, any *MJ font)
+  are warned about before anything is uploaded, because Bijoy-encoded text is
+  not Unicode Bangla and would read as Latin letters; unembedded Unicode
+  Bangla typefaces are drawn with Hind Siliguri. The importer's messages
+  live in `authoring.json` in both languages.
 
 ## Phase 5 (implemented)
 

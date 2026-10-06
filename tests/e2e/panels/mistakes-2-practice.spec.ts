@@ -50,7 +50,6 @@ import { capture, overflowProblems, writeIndex } from '../support/screenshots';
  * learner, assessment or guardian response. Screenshots 09–15.
  */
 const PHASE = 5;
-const INDEX_TITLE = 'Phase 5 — Mistakes, practice, class checks and insights';
 const RUN = runSuffix();
 const PASSWORD = adminPassword();
 const STUDENT_ROLE = 'Student';
@@ -133,7 +132,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 test.afterAll(() => {
-    writeIndex(PHASE, INDEX_TITLE);
+    writeIndex(5, 'Phase 5 — Mistakes, practice, class checks and insights');
 });
 
 test.describe('Phase 5 mistakes, part 2: targeted practice and the guardian week (full stack)', () => {

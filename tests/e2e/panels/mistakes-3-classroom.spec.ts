@@ -65,7 +65,6 @@ import { capture, overflowProblems, writeIndex } from '../support/screenshots';
  * guardian are refused. Screenshots 16–39.
  */
 const PHASE = 5;
-const INDEX_TITLE = 'Phase 5 — Mistakes, practice, class checks and insights';
 const RUN = runSuffix();
 const FIXTURE_PASSWORD = adminPassword();
 const INSTRUCTOR = 'Instructor';
@@ -171,7 +170,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 test.afterAll(() => {
-    writeIndex(PHASE, INDEX_TITLE);
+    writeIndex(5, 'Phase 5 — Mistakes, practice, class checks and insights');
 });
 
 test.describe('Phase 5 mistakes, part 3: class checks on phones and paper, and class insights (full stack)', () => {

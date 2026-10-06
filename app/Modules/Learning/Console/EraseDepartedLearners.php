@@ -16,6 +16,12 @@ use Throwable;
  * App\Modules\Learning\Erasure\EraseInstituteHistory and
  * docs/database-safety.md → Learner-data retention.
  *
+ * Approval gate: erasure is irreversible, so it stays disabled
+ * (`vth.retention.erasure_enabled`, env VTH_LEARNER_ERASURE_ENABLED, default
+ * false) until the owner has reviewed a `--dry-run` on the real database and
+ * enabled it. While disabled, every run without `--dry-run` erases and audits
+ * nothing and exits successfully.
+ *
  * Scheduled daily without overlapping (routes/console.php). Idempotent: a
  * finished erasure leaves nothing in scope, so a second run erases and
  * audits nothing. `--dry-run` counts what is due and writes nothing (no
@@ -32,10 +38,20 @@ final class EraseDepartedLearners extends Command
 
     public function handle(LearnerDeparture $departure, EraseInstituteHistory $erase): int
     {
+        $dryRun = (bool) $this->option('dry-run');
+
+        // Approval gate (config vth.retention.erasure_enabled): nothing is erased or
+        // audited until the owner has reviewed a dry run and enabled erasure. The
+        // scheduled run then exits successfully, so the scheduler does not alarm.
+        if (! $dryRun && ! config('vth.retention.erasure_enabled')) {
+            $this->components->warn('Learner-data erasure is disabled until the owner approves it (VTH_LEARNER_ERASURE_ENABLED). Nothing was erased. Use --dry-run to see what is due.');
+
+            return self::SUCCESS;
+        }
+
         $now = now()->toImmutable();
         $cutoff = LearnerDeparture::cutoff($now);
         $due = $departure->due($now);
-        $dryRun = (bool) $this->option('dry-run');
         $totals = array_fill_keys([...EraseInstituteHistory::LEARNER_ORDER, ...EraseInstituteHistory::PAPER_ORDER], 0);
         $outcomes = [ErasureResult::COMPLETE => 0, ErasureResult::INTERRUPTED => 0, ErasureResult::FAILED => 0];
         $profiles = 0;

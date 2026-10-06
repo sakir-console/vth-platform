@@ -130,6 +130,10 @@ stored locale takes precedence. Responses carry `Content-Language`.
   feature needs an ability the current token lacks.
 - Token abilities and user permissions are both required. Abilities are a
   ceiling, never a permission.
+- **Browser-only endpoints (Phase 5, D-233).** The child-level staff
+  endpoints T1, T2 and T12–T15 refuse any personal access token, whatever its
+  abilities (403 `auth.forbidden`); they serve signed-in browser sessions
+  only. No new token ability was added in Phases 2–5.
 
 ## Endpoints (Phase 1D-A)
 

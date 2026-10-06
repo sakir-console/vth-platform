@@ -296,6 +296,9 @@ function rtAudits(): array
 }
 
 beforeEach(function () {
+    // The approval gate is off by default; these tests exercise an approved erasure.
+    // The gate itself is proven by 'erases nothing until the owner enables erasure'.
+    config(['vth.retention.erasure_enabled' => true]);
     $this->travelTo(CarbonImmutable::parse('2026-10-05 06:00:00', 'UTC'));
     $this->world = learningWorld();
     $this->first = $this->world['outline']['concepts']['first'];
@@ -571,6 +574,37 @@ it('stops without erasing when the child re-enrols after the erasure was decided
         ->and(rtCounts($a['student']->id))->toBe($before)
         ->and(rtAudits()[0]->properties['erasure_outcome'])->toBe('interrupted');
 });
+
+it('erases nothing until the owner enables erasure, while the dry run still counts', function () {
+    $world = $this->world;
+    rtHistory($world, $this->kit, $this->long, [[$this->first->id, true, 1]], 'first_lesson', 1);
+    rtSettle($world['student']->id);
+    rtLeave($world, 400);
+    $before = rtCounts($world['student']->id);
+    config(['vth.retention.erasure_enabled' => false]);
+
+    expect(rtErase())->toBe(0)
+        ->and(Artisan::output())->toContain('disabled until the owner approves')
+        ->and(rtCounts($world['student']->id))->toBe($before)
+        ->and(rtAudits())->toBe([]);
+
+    expect(rtErase(['--dry-run' => true]))->toBe(0)
+        ->and(Artisan::output())->toContain('Dry run: 1 departed child-institute pairs are due')
+        ->and(rtCounts($world['student']->id))->toBe($before)
+        ->and(rtAudits())->toBe([]);
+
+    config(['vth.retention.erasure_enabled' => true]);
+
+    expect(rtErase())->toBe(0)
+        ->and(DB::table('learning_runs')->where('student_user_id', $world['student']->id)->exists())->toBeFalse()
+        ->and(rtAudits())->toHaveCount(1);
+});
+
+it('keeps erasure disabled by default', function () {
+    $config = require base_path('config/vth.php');
+
+    expect($config['retention']['erasure_enabled'])->toBeFalse();
+})->skip(fn () => getenv('VTH_LEARNER_ERASURE_ENABLED') !== false, 'VTH_LEARNER_ERASURE_ENABLED is set in this environment');
 
 it('schedules the erasure daily without overlapping', function () {
     Artisan::call('schedule:list');
