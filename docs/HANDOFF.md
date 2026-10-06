@@ -27,13 +27,16 @@ this file does not repeat them. It contains no secrets.
   | Phase | Commits | Migrations | On `vth_platform` | Waiting for |
   | --- | --- | --- | --- | --- |
   | 2 — academic structure and assignments | `fcbe168` … `81ee3f8` | 13 | **ran as batch 6** (owner approval, fresh backup, verified read-only) | the owner's manual testing and acceptance |
-  | 3 — curriculum and content | `a359b76`, `8837e89`, `9ef97bf` | 24 | not run (checkpoint 1) | approval (D-121…D-148), then checkpoint 1 |
+  | 3 — curriculum and content | `a359b76`, `8837e89`, `9ef97bf` | 24 | **ran as batch 7** (checkpoint 1, 2026-10-06: owner approval, fresh backup, verified read-only) | approval (D-121…D-148); authoring on `vth_platform` waits for checkpoint 3 (below) |
   | 4 — learning, gamified slides and rewards | `2ee4f67`, `7f6fb98`, `e534302` (O-10), PowerPoint → player proof in `9df78f6` | 27 | not run (checkpoint 2) | approval (D-149…D-198), then checkpoint 2 |
   | 5 — assessment and analytics | `b959036`, `2b9350b` (O-12 erasure), `9df78f6` (review fixes) | 18 | not run (checkpoint 3) | approval (D-199…D-235, R1–R11), then checkpoint 3 |
 
   The three checkpoints run strictly in the order Phase 3 → 4 → 5 (each
-  references the tables of the one before): 40 migrations run today → 64 →
-  91 → 109, catalog 5/38/38 → 7/48/52 → 7/49/53 → 7/54/58.
+  references the tables of the one before): 40 → 64 (checkpoint 1, done) →
+  91 → 109, catalog 5/38/38 → 7/48/52 (done) → 7/49/53 → 7/54/58. Until
+  checkpoint 3 has run, curriculum and content authoring on `vth_platform`
+  errors, because the HEAD code also reads Phase 4 and 5 tables
+  (`database-safety.md`, "Current state").
 - **Phase 5 — assessment and analytics: built and reviewed (`b959036`, the
   O-12 erasure `2b9350b`, and the review fixes `9df78f6`), awaiting the
   owner's approval and the migration checkpoint.** The platform remembers the kind of mistake
@@ -301,17 +304,21 @@ this file does not repeat them. It contains no secrets.
   content hash (only `migrations`, `permissions` and `role_permissions`
   changed). Fix-forward only; a single migration can partially apply, so
   inspect before repairing (see `database-safety.md`).
-- **Phase 3 (24 migrations: 22 curriculum and content tables, the
+- **Phase 3 (batch 7, 2026-10-06: 22 curriculum and content tables, the
   `institute_feature_states` CHECK widened for `content_library`, and the
-  content roles and permissions) has not run on `vth_platform`.** It waits for
-  the owner's checkpoint (`database-safety.md`: backup, `migrate:status`,
-  `--pretend` review, approval, read-only verification to 64 run and catalog
-  7/48/52). Until then, exercise Phase 3 only against `vth_platform_test`.
+  content roles and permissions) ran after owner approval and a fresh backup,
+  restricted with `--path` to its 24 files,** and was verified read-only: 64
+  run and 45 pending (exactly Phases 4 and 5), the 22 tables empty with their
+  45 foreign keys, 69 CHECKs, 29 unique indexes and 5 generated columns, the
+  v3 feature CHECK in place of the old one, catalog 7/48/52 with exactly the
+  approved new rows, and 31 of 35 pre-existing tables byte-identical by
+  content hash (the other four only gained rows; their original rows hash to
+  the baseline). Fix-forward only (see `database-safety.md`).
 - **Phase 4 (27 migrations: 20 learning, check-question and slide tables, four
   additive unique indexes on `student_enrollments`, `class_subjects`,
   `curricula` and `content_blocks`, the feature CHECK widened to v4 for
   `learning`, `media_assets` widened for Lottie, and the `institute.learning.use`
-  catalog rows) has not run on `vth_platform` either.** Its checkpoint comes
+  catalog rows) has not run on `vth_platform`.** Its checkpoint comes
   strictly **after** the Phase 3 checkpoint (`database-safety.md`: backup,
   `migrate:status` with 64 run and 27 pending, `--pretend` review, approval,
   read-only verification to 91 run and catalog 7/49/53). Its exit criteria,

@@ -18,19 +18,27 @@ their values are never printed or committed.
 There is **no SQLite fallback**: every `DB_CONNECTION` default in `config/`
 is `mysql`, and a test verifies it.
 
-## Current state (HEAD `9df78f6`, 2026-10-06)
+## Current state (HEAD `7efe513`, 2026-10-06)
 
 | Migrations | Count | `vth_platform` | `vth_platform_test` |
 | --- | --- | --- | --- |
 | Phases 1C, 1D-A, 1D-B, 1D-C, 1D-D and 2 | 40 | run (batches 1–6, each after owner approval and a backup, verified read-only) | run |
-| Phase 3 (`2026_09_27_*`) | 24 | **pending** — checkpoint 1 | run |
-| Phase 4 (`2026_09_29_*`) | 27 | **pending** — checkpoint 2, after checkpoint 1 | run |
+| Phase 3 (`2026_09_27_*`) | 24 | **run** — checkpoint 1, batch 7 (2026-10-06, after owner approval and a backup, verified read-only) | run |
+| Phase 4 (`2026_09_29_*`) | 27 | **pending** — checkpoint 2 | run |
 | Phase 5 (`2026_10_01_*`) | 18 | **pending** — checkpoint 3, after checkpoint 2 | run |
 
 Total 109 files in `database/migrations`. The checkpoints below run strictly
 in that order, each with a fresh owner backup. The O-12 erasure command must
 not run against `vth_platform` before checkpoint 3 and the owner's approval
 of its dry run ("Learner-data retention" below).
+
+**Between checkpoints 1 and 3** the application code (HEAD) is ahead of the
+`vth_platform` schema: saving a curriculum or a lesson, the curriculum outline
+and the lesson presenter read Phase 4 and Phase 5 tables
+(`content_slides`, `content_check_questions`, `content_practice_targets`,
+`curriculum_version_misconceptions`, …), so curriculum and content authoring
+on `vth_platform` errors until checkpoint 3 has run. Nobody authors there in
+the meantime; the checkpoints run back to back.
 
 ## State of `vth_platform` (Phase 1C migrations)
 
@@ -352,10 +360,11 @@ Read-only verification after the run:
 
 Twenty-four new migrations (prefix `2026_09_27_1000NN_`): **22 new tables**,
 1 CHECK replacement on an existing table and 1 catalog-data migration. They
-run on `vth_platform_test` in every Pest and Playwright run. **They have not
-run on `vth_platform`.** They wait for the owner's migration checkpoint
-(below); until then they may still be corrected in place, and after they run
-they are fix-forward only.
+run on `vth_platform_test` in every Pest and Playwright run. **They ran on
+`vth_platform` as batch 7 on 2026-10-06** after the owner's checkpoint
+("The Phase 3 run on `vth_platform` (batch 7)" below) and are now
+**fix-forward only**: never edit these files; correct them with a new
+migration.
 
 | NN | Migration | Creates or changes |
 | --- | --- | --- |
@@ -415,16 +424,65 @@ Notes and risks:
    `CREATE TABLE`, index, CHECK and foreign-key statements of the 22 tables, the
    one `institute_feature_states` CHECK replacement and the catalog inserts).
 5. A read-only baseline of row counts and per-table content hashes.
-6. Owner approval, then `php artisan migrate` (never `--force` against a shared
-   database).
-7. Read-only verification: 64 run, 0 pending; the 22 tables with their
-   generated columns, uniques, CHECKs and foreign keys; the new feature CHECK
-   present and the old one gone; catalog 7/48/52; the 22 new tables empty; all
-   other tables unchanged by content hash except `migrations`, `roles`,
-   `permissions` and `role_permissions`.
+6. Owner approval, then `php artisan migrate` restricted with one `--path=`
+   per file to exactly these 24 (the Phase 4 and 5 files are also pending and
+   must not run in the same step; never `--force` against a shared database).
+   `--pretend` in step 4 takes the same `--path=` list.
+7. Read-only verification: 64 run, 45 pending (exactly the Phase 4 and 5
+   files); the 22 tables with their generated columns, uniques, CHECKs and
+   foreign keys; the new feature CHECK present and the old one gone; catalog
+   7/48/52; the 22 new tables empty; all other tables unchanged by content
+   hash except `migrations`, `roles`, `permissions` and `role_permissions`.
 8. Deployment settings before the library is used: `memory_limit` ≥ 256M for
    uploads, the web-server body caps and one `VTH_CONTENT_MEDIA_ROOT` per
    environment (`architecture.md`, runtime requirements).
+
+### The Phase 3 run on `vth_platform` (batch 7)
+
+**On 2026-10-06, after the owner took a fresh backup and approved the 24
+migrations, they ran on `vth_platform` as batch 7, all `DONE`, exit 0.**
+Prechecks matched: HEAD `7efe513` on `main` with a clean working tree,
+resolved database `vth_platform` (confirmed by name, no credentials printed),
+40 migrations run and 69 pending, the `--pretend` SQL of exactly these 24
+files reviewed, and a baseline of row counts and per-table SHA-256 content
+hashes of all 35 tables (no row data printed). The command was
+`php artisan migrate --no-interaction` with one `--path=database/migrations/2026_09_27_1000NN_….php`
+per file, 01 to 24 in order. The `institute_feature_states` CHECK swap took
+81 ms.
+
+Read-only verification after the run:
+
+- `migrate:status`: **64 run, 45 pending** — exactly the 27 `2026_09_29_*`
+  and 18 `2026_10_01_*` files. Batch 7 holds exactly the 24 `2026_09_27_*`
+  rows.
+- All **22 new tables** exist and are **empty**. On them: 45 foreign keys
+  (including the self-referencing `source_version_id` keys of
+  `curriculum_versions` and `content_versions`), 69 CHECKs, 29 unique indexes
+  and 5 stored generated columns (`curriculum_versions.open_curriculum_id` and
+  `current_curriculum_id`, `content_versions.open_content_id` and
+  `published_content_id`, `curriculum_topic_concepts.introduces_concept_id`).
+- `institute_feature_states_feature_key_v3_check` lists `instructor_onboarding`,
+  `student_onboarding`, `guardian_links`, `academics` and `content_library`;
+  the old `institute_feature_states_feature_key_check` is gone;
+  `institute_feature_states_version_check` is intact.
+- Catalog: **7 roles, 48 permissions, 52 links** — global_admin 12,
+  institute_admin 26, content_author 4, content_reviewer 4, instructor 3,
+  guardian 2, student 1. The new rows are exactly the approved ones: roles
+  `content_author` and `content_reviewer`; the 10 permissions
+  `platform.curriculum.{view,author,review}`,
+  `platform.content.{view,author,review}`,
+  `platform.content_staff.{view,manage}`, `institute.content_library.view` and
+  `institute.assigned_content.view`; and 14 links.
+- Existing data unchanged: **31 of the 35 pre-existing tables have
+  byte-identical content hashes** (users, identities, sessions, login
+  histories, tokens, role assignments, institutes, memberships and their
+  roles, applications, documents, status histories, guardian links, audit
+  logs, feature states, permission grants and every Phase 2 academic table).
+  The four that changed only gained rows: re-hashing just their original rows
+  reproduces the baseline exactly for `migrations` (first 40),
+  `roles` (first 5), `permissions` (first 38) and `role_permissions` (the 38
+  links between the original roles and permissions), so no existing grant was
+  removed or altered.
 
 ### First-migration preflight (used in Phase 1C)
 
@@ -446,9 +504,9 @@ unique indexes on existing tables, 1 feature-CHECK replacement, 1
 catalog-data migration and 1 widening of `media_assets`. They run on
 `vth_platform_test` in every Pest and Playwright run. **They have NOT run on
 `vth_platform`.** They reference Phase 3 tables, so they wait for their own
-owner checkpoint, strictly **after** the Phase 3 checkpoint (below); until
-then they may still be corrected in place, and after they run they are
-fix-forward only.
+owner checkpoint, strictly **after** the Phase 3 checkpoint (which ran as
+batch 7); until then they may still be corrected in place, and after they run
+they are fix-forward only.
 
 | NN | Migration | Creates or changes |
 | --- | --- | --- |
@@ -516,21 +574,22 @@ Notes and risks:
 ### Phase 4 migration checkpoint (for the owner)
 
 The **Phase 3 checkpoint comes first** (its 24 migrations, to 64 run and
-catalog 7/48/52). Only then:
+catalog 7/48/52; done as batch 7). Only then:
 
 1. Code committed; working tree clean; resolved database confirmed as
    `vth_platform` by name, without printing credentials.
 2. A fresh backup of `vth_platform` taken by the owner.
-3. `php artisan migrate:status`: the 64 earlier migrations run and exactly
-   these 27 pending.
-4. `php artisan migrate --pretend` reviewed statement by statement (the 20
-   tables with their indexes, CHECKs and foreign keys, the four unique indexes,
-   the `institute_feature_states` CHECK replacement, the `media_assets`
+3. `php artisan migrate:status`: the 64 earlier migrations run and 45
+   pending — these 27 and the 18 Phase 5 files.
+4. `php artisan migrate --pretend` with one `--path=` per file for exactly
+   these 27, reviewed statement by statement (the 20 tables with their
+   indexes, CHECKs and foreign keys, the four unique indexes, the
+   `institute_feature_states` CHECK replacement, the `media_assets`
    `ALTER TABLE` and the catalog inserts).
 5. A read-only baseline of row counts and per-table content hashes.
-6. Owner approval, then `php artisan migrate` when the application is quiet
-   (never `--force` against a shared database).
-7. Read-only verification: 91 run, 0 pending; the 20 new tables empty with
+6. Owner approval, then `php artisan migrate` with the same `--path=` list
+   when the application is quiet (never `--force` against a shared database).
+7. Read-only verification: 91 run, 18 pending (the Phase 5 files); the 20 new tables empty with
    their generated columns, uniques, CHECKs and foreign keys; the four new
    unique indexes present beside the keys they extend; the v4 feature CHECK
    present and v3 gone; `media_assets.duration_ms` and the four new CHECKs
@@ -612,9 +671,9 @@ Notes and risks:
 
 ### Phase 5 migration checkpoint (for the owner)
 
-The **Phase 3 checkpoint** (24 migrations, to 64 run) and the **Phase 4
-checkpoint** (27 migrations, to 91 run, catalog 7/49/53) come first, in that
-order. Only then:
+The **Phase 3 checkpoint** (24 migrations, to 64 run; done as batch 7) and
+the **Phase 4 checkpoint** (27 migrations, to 91 run, catalog 7/49/53) come
+first, in that order. Only then:
 
 1. Code committed; working tree clean; resolved database confirmed as
    `vth_platform` by name, without printing credentials.
