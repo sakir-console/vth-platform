@@ -27,20 +27,20 @@ this file does not repeat them. It contains no secrets.
   | Phase | Commits | Migrations | On `vth_platform` | Waiting for |
   | --- | --- | --- | --- | --- |
   | 2 — academic structure and assignments | `fcbe168` … `81ee3f8` | 13 | **ran as batch 6** (owner approval, fresh backup, verified read-only) | the owner's manual testing and acceptance |
-  | 3 — curriculum and content | `a359b76`, `8837e89`, `9ef97bf` | 24 | **ran as batch 7** (checkpoint 1, 2026-10-06: owner approval, fresh backup, verified read-only) | approval (D-121…D-148); authoring on `vth_platform` waits for checkpoint 3 (below) |
+  | 3 — curriculum and content | `a359b76`, `8837e89`, `9ef97bf` | 24 | **ran as batch 7** (checkpoint 1, 2026-10-06: owner approval, fresh backup, verified read-only) | approval (D-121…D-148) |
   | 4 — learning, gamified slides and rewards | `2ee4f67`, `7f6fb98`, `e534302` (O-10), PowerPoint → player proof in `9df78f6` | 27 | **ran as batch 8** (checkpoint 2, 2026-10-06: owner approval, fresh backup, verified read-only) | approval (D-149…D-198); `learning` stays off until checkpoint 3 and the erasure gate |
-  | 5 — assessment and analytics | `b959036`, `2b9350b` (O-12 erasure), `9df78f6` (review fixes) | 18 | not run (checkpoint 3) | approval (D-199…D-235, R1–R11), then checkpoint 3 |
+  | 5 — assessment and analytics | `b959036`, `2b9350b` (O-12 erasure), `9df78f6` (review fixes) | 18 | **ran as batch 9** (checkpoint 3, 2026-10-06: owner approval, fresh backup, verified read-only) | approval (D-199…D-235, R1–R11); features stay off until the pilot rollout and the erasure gate |
 
-  The three checkpoints run strictly in the order Phase 3 → 4 → 5 (each
-  references the tables of the one before): 40 → 64 (checkpoint 1, done) →
-  91 (checkpoint 2, done) → 109, catalog 5/38/38 → 7/48/52 → 7/49/53 (done)
-  → 7/54/58. Until
-  checkpoint 3 has run, curriculum and content authoring on `vth_platform`
-  errors, because the HEAD code also reads Phase 4 and 5 tables
-  (`database-safety.md`, "Current state").
+  The three checkpoints ran on 2026-10-06, back to back and in order
+  (Phase 3 → 4 → 5, each with its own fresh owner backup, `--pretend`
+  review, approval and read-only verification): 40 → 64 → 91 → **109 run, 0
+  pending**, catalog 5/38/38 → 7/48/52 → 7/49/53 → **7/54/58**. The
+  `vth_platform` schema is now identical to `vth_platform_test`
+  (`database-safety.md`, "Current state"). `learning`, `class_insights` and
+  `assessments` stay off until the pilot rollout.
 - **Phase 5 — assessment and analytics: built and reviewed (`b959036`, the
-  O-12 erasure `2b9350b`, and the review fixes `9df78f6`), awaiting the
-  owner's approval and the migration checkpoint.** The platform remembers the kind of mistake
+  O-12 erasure `2b9350b`, and the review fixes `9df78f6`), migrated on
+  `vth_platform` (batch 9), awaiting the owner's approval.** The platform remembers the kind of mistake
   (a reviewed misconception catalogue per curriculum version, wrong options
   and numbers linked to it, append-only observations from evidence answers,
   "keeps coming back" = two days and two questions), offers five minutes of
@@ -58,9 +58,9 @@ this file does not repeat them. It contains no secrets.
   **O-12** is built: `vth:learning:erase-departed` (daily) erases a child's
   learning and assessment history one year after the child left the institute.
   Decisions D-199…D-235 (provisional) and O-11…O-14 in `decisions.md`; 18
-  migrations that have run **only on `vth_platform_test`**
-  (`database-safety.md`, "Phase 5 migration checkpoint", after the Phase 3 and
-  Phase 4 checkpoints). Details in `architecture.md` "Assessment and
+  migrations, run on `vth_platform` as batch 9 after the Phase 3 and Phase 4
+  checkpoints (`database-safety.md`, "The Phase 5 run on `vth_platform`
+  (batch 9)"). Details in `architecture.md` "Assessment and
   analytics (Phase 5)" and `api-conventions.md` "Endpoints (Phase 5)".
   Review fixes: a feature never switched on at an institute is no longer
   announced as "paused" (`never_enabled_features` in `/me`, `never_enabled`
@@ -70,8 +70,8 @@ this file does not repeat them. It contains no secrets.
   confirm and save; the oversight legend and the stuck-spot text name the
   configured thresholds the server sends.
 - **Phase 4 — learning, gamified slides and rewards: built and reviewed
-  (`2ee4f67`, review fixes `7f6fb98`), awaiting the owner's approval and
-  the migration checkpoint.** Students learn their own class's placed lessons
+  (`2ee4f67`, review fixes `7f6fb98`), migrated on `vth_platform` (batch 8),
+  awaiting the owner's approval.** Students learn their own class's placed lessons
   as slides that play by themselves or at the child's pace (pre-made picture,
   Lottie and PDF-converted decks, or decks generated from the blocks), answer
   server-graded mini-games (`choice`, `number`, `match`, `order`, `blank`),
@@ -85,11 +85,10 @@ this file does not repeat them. It contains no secrets.
   16 learner endpoints (L1–L16), 9 error codes, 7 learner pages, and the two
   owner-approved packages `lottie-web` 5.13.0 (light build, lazy) and
   `pdfjs-dist` 6.3.289 (Studio only, lazy). Decisions D-149…D-198
-  (D-177…D-184 are owner decisions). 27 migrations that have run **only on
-  `vth_platform_test`** (`database-safety.md`, "Phase 4 migration
-  checkpoint"). Details in `architecture.md` "Learning, gamified slides and
-  rewards (Phase 4)". The Phase 3 migration checkpoint must run before the
-  Phase 4 one.
+  (D-177…D-184 are owner decisions). 27 migrations, run on `vth_platform` as
+  batch 8 after the Phase 3 checkpoint (`database-safety.md`, "The Phase 4
+  run on `vth_platform` (batch 8)"). Details in `architecture.md` "Learning,
+  gamified slides and rewards (Phase 4)".
 - Phase 4 addition, owner decision **O-10** (`e534302`; the student-player
   proof below is in `9df78f6`):
   direct PowerPoint (`.pptx`) upload in the Studio, converted in the
@@ -119,8 +118,8 @@ this file does not repeat them. It contains no secrets.
   the hidden look-ahead `<img class="slide-lookahead">` was shown because the
   base `img { display: block }` beat `[hidden]` (`slides.css`).
 - **Phase 3 — curriculum and content: implemented (`a359b76`, review fixes
-  `8837e89`, visual polish `9ef97bf`), awaiting the owner's approval and the
-  migration checkpoint.**
+  `8837e89`, visual polish `9ef97bf`), migrated on `vth_platform` (batch 7),
+  awaiting the owner's approval.**
   Started on the owner's instruction of 2026-09-26, which waived Phase 2
   acceptance as a precondition (D-121). Content-staff accounts
   (`content_author`, `content_reviewer`) created by a Global Admin; curricula
@@ -130,8 +129,8 @@ this file does not repeat them. It contains no secrets.
   library (images re-encoded to WebP, MP3 frames only); the institute library
   for Institute Admins and instructors (feature `content_library`); staff
   coverage. New `Curriculum` and `Content` modules; decisions D-121…D-148;
-  24 migrations that have run **only on `vth_platform_test`** (see
-  `database-safety.md`, "Phase 3 migration checkpoint"). Details in
+  24 migrations, run on `vth_platform` as batch 7 (see `database-safety.md`,
+  "The Phase 3 run on `vth_platform` (batch 7)"). Details in
   `architecture.md` "Curriculum and content (Phase 3)".
 - Phase 3 review fixes (after `a359b76`): plain-text fields cleaned before
   validation (no empty reasons, messages, labels or editions; 422 instead of a
@@ -333,17 +332,20 @@ this file does not repeat them. It contains no secrets.
   learner-data retention, are recorded: O-11 (one pilot institute) and O-12
   (erased one year after the child leaves; built in Phase 5). `learning`
   defaults off, so no learner data can be collected until a Global Admin
-  enables it, and that waits for checkpoint 3 and the erasure gate below.
+  enables it, and that waits for the erasure gate below (checkpoint 3 is done).
 - **Phase 5 (18 migrations: 12 catalogue, link, observation and assessment
   tables, four additive unique indexes on `student_enrollments`,
   `instructor_assignments`, `contents` and `learning_runs`, three CHECK
   replacements, a nullable `learning_runs.focus_misconception_id`, and the
-  Phase 5 catalog rows) has not run on `vth_platform`.** Its
-  checkpoint comes strictly **after** the Phase 3 and Phase 4 checkpoints
-  (both done)
-  (`database-safety.md`: backup, `migrate:status` with 91 run and 18 pending,
-  `--pretend` review, approval, read-only verification to 109 run and catalog
-  7/54/58). `class_insights` and `assessments` default off and are enabled
+  Phase 5 catalog rows) ran as batch 9 (2026-10-06) after owner approval
+  and a fresh backup,** and was verified read-only: 109 run and 0 pending,
+  the 12 tables empty with their 49 foreign keys, 51 CHECKs and 24 unique
+  indexes, the new indexes and keys on the four existing tables, the three
+  wider CHECKs in place of the old ones, `focus_misconception_id` null on
+  every row, catalog 7/54/58 with exactly the five approved links, and 74 of
+  77 pre-existing tables byte-identical by content hash (the other three only
+  gained rows; their original rows hash to the baseline). The whole schema is
+  identical to `vth_platform_test`. `class_insights` and `assessments` default off and are enabled
   only for the pilot institute (O-11), after the erasure gate below and with
   Q18 still open (D-235's default applies: staff views start on the day
   `class_insights` is switched on).
@@ -377,11 +379,12 @@ this file does not repeat them. It contains no secrets.
   default **false**): while off, every run without `--dry-run`, scheduled or
   manual, erases and audits nothing and exits successfully; the dry run
   always works and writes nothing. The owner enables it after these steps: (1) only after checkpoint 3 (the command reads Phase 4 and Phase 5
-  tables such as `learning_runs` and `assessment_attempts`, so against a
-  `vth_platform` without them every run would fail); (2) run
+  tables such as `learning_runs` and `assessment_attempts`) — **done,
+  batch 9**; (2) run
   `php artisan vth:learning:erase-departed --dry-run` against `vth_platform`
   and approve the counts (0 is expected until a child with learner rows has
-  been gone for 12 months); (3) only then set `VTH_LEARNER_ERASURE_ENABLED=true` on the server, and
+  been gone for 12 months) — **run on 2026-10-06 right after checkpoint 3:
+  0 due, 0 rows in every table; the owner's approval is open**; (3) only then set `VTH_LEARNER_ERASURE_ENABLED=true` on the server, and
   before `learning` is enabled for real children (O-12).
 - **"Left" (owner decision O-15, 2026-10-06):** a child has left a school
   when they have had no current or planned class enrolment there; a
@@ -783,23 +786,22 @@ For the owner, in this order:
    questions; the child-facing copy; the 35 views in `phase-4/index.html`)
    and Phase 3 (D-121…D-148 and its questions; 29 views in
    `phase-3/index.html`), if not already given.
-4. **Backup.** Before each checkpoint, a fresh backup of `vth_platform` taken
-   by the owner (never by an agent), with the working tree clean.
-5. **Checkpoint 1 — Phase 3** (24 migrations; 40 → 64 run; catalog 7/48/52;
-   `database-safety.md` → "Phase 3 migration checkpoint"), then the media
-   deployment settings (`memory_limit` ≥ 256M on uploads, web-server body
-   caps, one `VTH_CONTENT_MEDIA_ROOT` per environment).
-6. **Checkpoint 2 — Phase 4** (27 migrations; 64 → 91; catalog 7/49/53), with
-   a fresh backup.
-7. **Checkpoint 3 — Phase 5** (18 migrations; 91 → 109; catalog 7/54/58), with
-   a fresh backup. Each checkpoint: `migrate:status`, `--pretend` reviewed,
-   a read-only baseline, owner approval, `php artisan migrate` while the
-   application is quiet, read-only verification. Never `migrate:fresh`,
-   `refresh`, `reset`, `rollback`, `db:wipe` or seeders.
-8. **Erasure gate.** `php artisan vth:learning:erase-departed --dry-run`
-   against `vth_platform`, approve the counts, then configure the server
-   scheduler (`schedule:run` every minute).
-9. **Pilot institute rollout (O-11).** Content first: two content people
+4. **Backup and checkpoints 1–3: done on 2026-10-06.** Phase 3 (batch
+   7), Phase 4 (batch 8) and Phase 5 (batch 9), each after a fresh owner
+   backup, `migrate:status`, a `--pretend` review restricted with `--path`
+   to that phase's files, a read-only baseline, owner approval and read-only
+   verification (`database-safety.md`, "The Phase 3/4/5 run on
+   `vth_platform`"). Any later schema change is a new fix-forward migration
+   with its own checkpoint. Never `migrate:fresh`, `refresh`, `reset`,
+   `rollback`, `db:wipe` or seeders.
+5. **Media deployment settings** before the library is used for real:
+   `memory_limit` ≥ 256M on uploads, web-server body caps, one
+   `VTH_CONTENT_MEDIA_ROOT` per environment.
+6. **Erasure gate.** The dry run against `vth_platform` has run (0 due);
+   approve the counts, configure the server scheduler (`schedule:run` every
+   minute), then set `VTH_LEARNER_ERASURE_ENABLED=true` before `learning` is
+   enabled for real children.
+7. **Pilot institute rollout (O-11).** Content first: two content people
    besides the Global Admin (four-eyes) publish the Class 3 curriculum
    version with its misconception catalogue, lessons with check questions
    (and linked wrong answers), practice sets and question sets. Then the
@@ -808,13 +810,13 @@ For the owner, in this order:
    enables, on that institute's features page only, `learning` first and
    then `class_insights` and `assessments`. Teacher views start on the day
    `class_insights` is switched on (D-235). Every other institute stays off.
-10. **Manual testing.** Phase 2 acceptance (the owner's manual testing), then
-    a pilot walk-through per role — content author and reviewer, Global
-    Admin, Institute Admin, instructor, student (on a phone), guardian —
-    using the screenshot indexes as the script, plus a printed paper check
-    with mark entry on one phone.
-11. Widen the rollout only after the pilot. Phase 6 only after the owner
-    approves Phase 5 and briefs Phase 6; do not start it before then.
+8. **Manual testing.** Phase 2 acceptance (the owner's manual testing), then
+   a pilot walk-through per role — content author and reviewer, Global
+   Admin, Institute Admin, instructor, student (on a phone), guardian —
+   using the screenshot indexes as the script, plus a printed paper check
+   with mark entry on one phone.
+9. Widen the rollout only after the pilot. Phase 6 only after the owner
+   approves Phase 5 and briefs Phase 6; do not start it before then.
 
 ## Working rules
 

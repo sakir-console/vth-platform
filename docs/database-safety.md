@@ -25,20 +25,22 @@ is `mysql`, and a test verifies it.
 | Phases 1C, 1D-A, 1D-B, 1D-C, 1D-D and 2 | 40 | run (batches 1–6, each after owner approval and a backup, verified read-only) | run |
 | Phase 3 (`2026_09_27_*`) | 24 | **run** — checkpoint 1, batch 7 (2026-10-06, after owner approval and a backup, verified read-only) | run |
 | Phase 4 (`2026_09_29_*`) | 27 | **run** — checkpoint 2, batch 8 (2026-10-06, after owner approval and a fresh backup, verified read-only) | run |
-| Phase 5 (`2026_10_01_*`) | 18 | **pending** — checkpoint 3, after checkpoint 2 | run |
+| Phase 5 (`2026_10_01_*`) | 18 | **run** — checkpoint 3, batch 9 (2026-10-06, after owner approval and a fresh backup, verified read-only) | run |
 
 Total 109 files in `database/migrations`. The checkpoints below run strictly
 in that order, each with a fresh owner backup. The O-12 erasure command must
 not run against `vth_platform` before checkpoint 3 and the owner's approval
 of its dry run ("Learner-data retention" below).
 
-**Between checkpoints 1 and 3** the application code (HEAD) is ahead of the
-`vth_platform` schema: saving a curriculum or a lesson, the curriculum outline
-and the lesson presenter read Phase 4 and Phase 5 tables
-(`content_slides`, `content_check_questions`, `content_practice_targets`,
-`curriculum_version_misconceptions`, …), so curriculum and content authoring
-on `vth_platform` errors until checkpoint 3 has run. Nobody authors there in
-the meantime; the checkpoints run back to back.
+**All 109 migrations have run on both databases, and after checkpoint 3 the
+two schemas are identical** (compared read-only through
+`information_schema`: 89 tables, 1022 columns with type, nullability,
+default, generation expression and collation, 1017 index columns, 262 CHECKs
+and 463 foreign-key columns with their rules). Every migration file is now
+fix-forward only. (Between checkpoints 1 and 3 the HEAD code was ahead of
+the `vth_platform` schema, because curriculum and content saving read Phase 4
+and 5 tables; the three checkpoints ran back to back on 2026-10-06 and
+nobody authored in between.)
 
 ## State of `vth_platform` (Phase 1C migrations)
 
@@ -662,11 +664,11 @@ Learning 1, Assessment 6), 4 additive unique indexes on existing tables, 3
 CHECK replacements (`contents`, `learning_runs`,
 `institute_feature_states`), 1 nullable column with 2 foreign keys and 3
 indexes (`learning_runs`) and 1 catalog-data migration. They run on
-`vth_platform_test` in every Pest and Playwright run. **They have NOT run on
-`vth_platform`.** They reference Phase 3 and Phase 4 tables, so they wait for
-their own owner checkpoint, strictly **after** the Phase 3 and the Phase 4
-checkpoints (both done: batches 7 and 8); until then they may still be
-corrected in place, and after they run they are fix-forward only.
+`vth_platform_test` in every Pest and Playwright run. **They ran on
+`vth_platform` as batch 9 on 2026-10-06**, after the Phase 3 and Phase 4
+checkpoints (batches 7 and 8) and the owner's own checkpoint for them ("The
+Phase 5 run on `vth_platform` (batch 9)" below), and are now **fix-forward
+only**: never edit these files; correct them with a new migration.
 
 | NN | Migration | Creates or changes | Destructive risk |
 | --- | --- | --- | --- |
@@ -754,6 +756,64 @@ first, in that order. Only then:
    D-235's default, "no", applies until it is answered). Neither
    `class_insights` nor `assessments` is enabled on `vth_platform` for any
    institute but the pilot, and not before the erasure schedule runs.
+
+### The Phase 5 run on `vth_platform` (batch 9)
+
+**On 2026-10-06, after the owner took a fresh backup (after batch 8) and
+approved the 18 migrations, they ran on `vth_platform` as batch 9, all
+`DONE`, exit 0.** Prechecks matched: HEAD `b27b338` on `main` with a clean
+working tree, resolved database `vth_platform` (MySQL 8.4.3), 91 run and 18
+pending with the pending names identical to the `2026_10_01_*` files on
+disk, the `--pretend` SQL of exactly these 18 files reviewed (12
+`CREATE TABLE`, 184 `ALTER TABLE`, 10 inserts and the catalog's existence
+`SELECT`s; no `DROP TABLE`, `DELETE`, `UPDATE`, `TRUNCATE`, dropped column or
+rename; the only drops are the three CHECKs replaced wider in the same
+statement), and a baseline of row counts and per-table SHA-256 content hashes
+of all 77 tables. `student_enrollments`, `instructor_assignments`,
+`contents` and `learning_runs` were empty; `institute_feature_states` held
+one `instructor_onboarding` row. The command was
+`php artisan migrate --no-interaction` with one
+`--path=database/migrations/2026_10_01_1000NN_….php` per file, 01 to 18 in
+order. The statements on existing tables took 26–407 ms each.
+
+Read-only verification after the run:
+
+- `migrate:status`: **109 run, 0 pending.** Batch 9 holds exactly the 18
+  `2026_10_01_*` rows.
+- All **12 new tables** exist and are **empty**. On them: 49 foreign keys,
+  51 CHECKs and 24 unique indexes.
+- `student_enrollments_section_scope_unique`,
+  `instructor_assignments_assessment_scope_unique`,
+  `contents_kind_scope_unique` and `learning_runs_observation_scope_unique`
+  exist, as do `learning_runs_practice_target_fk_index`,
+  `learning_runs_focus_misconception_fk_index` and
+  `learning_runs_practice_day_index`.
+- `contents_kind_v2_check`, `learning_runs_kind_v2_check`,
+  `learning_runs_practice_check` and
+  `institute_feature_states_feature_key_v5_check` are present; the replaced
+  `contents_kind_check`, `learning_runs_kind_check` and `…_v4_check` are gone;
+  `…_version_check` is intact.
+- `learning_runs.focus_misconception_id` is `char(26)` nullable and null on
+  every row, with `learning_runs_practice_target_fk` →
+  `content_practice_targets` and `learning_runs_focus_misconception_fk` →
+  `curriculum_version_misconceptions`.
+- Catalog: **7 roles, 54 permissions (account 2, institute 36, platform 16),
+  58 links**; the only new links are institute_admin →
+  `institute.learning_overview.view` and `institute.assessments.oversee`,
+  instructor → `institute.class_insights.view` and
+  `institute.assessments.manage`, and student → `institute.assessments.take`.
+  No `learning`, `class_insights` or `assessments` feature row exists, so all
+  three resolve as disabled.
+- Existing data unchanged: **74 of the 77 pre-existing tables have
+  byte-identical content hashes**. `migrations`, `permissions` and
+  `role_permissions` only gained rows: re-hashing their original rows (first
+  91 and 49 by id; the 53 links on the original 49 permissions) reproduces
+  the baseline exactly, and `roles` is unchanged.
+- The `vth_platform` schema is identical to `vth_platform_test` ("Current
+  state" above).
+- The erasure dry run (`vth:learning:erase-departed --dry-run`, read-only)
+  ran cleanly against `vth_platform`: 0 child–institute pairs due, 0 rows in
+  every table; erasure stays disabled.
 
 ## Destructive operation guard
 
@@ -922,9 +982,10 @@ php artisan vth:learning:erase-departed --dry-run
 It reads only: it prints how many child–institute pairs are due and the rows
 per table that would be erased (counts only, no ids or names), deletes
 nothing and writes no audit row. Against `vth_platform` this is read-only and
-safe once the Phase 4 and Phase 5 tables exist (it reads `learning_runs`,
+safe now that the Phase 4 and Phase 5 tables exist (it reads `learning_runs`,
 `learning_remediations`, `assessment_attempts` and
-`assessment_paper_sheets`, so before checkpoint 3 it fails). The real run
+`assessment_paper_sheets`). The first dry run against `vth_platform`
+(2026-10-06, right after checkpoint 3) found 0 pairs due. The real run
 (without `--dry-run`) deletes children's data irreversibly. Pest runs the
 command only against `vth_platform_test`
 (`tests/Feature/Learning/LearnerRetentionTest.php`).
@@ -939,10 +1000,11 @@ row, prints that erasure is disabled, and exits successfully. The dry run
 always works and writes nothing. The owner enables it after:
 
 1. Checkpoint 3 (Phase 5) has run on `vth_platform` (the command reads Phase 4
-   and Phase 5 tables).
+   and Phase 5 tables). **Done: batch 9, 2026-10-06.**
 2. `php artisan vth:learning:erase-departed --dry-run` against `vth_platform`,
    and the owner approves the counts (0 is expected until a child with
-   learner rows has had no enrolment there for 12 months).
+   learner rows has had no enrolment there for 12 months). **Run on
+   2026-10-06: 0 due; the owner's approval of it is still open.**
 3. `VTH_LEARNER_ERASURE_ENABLED=true` is set on the server, before `learning`
    is enabled for real children (O-12).
 

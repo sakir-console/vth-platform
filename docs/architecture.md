@@ -6,13 +6,14 @@ technical shape of the platform and is updated at the end of every phase.
 
 **Current phase:** 5 — assessment and analytics (implemented, reviewed and
 committed at `9df78f6`, with the O-12 learner-data erasure; awaiting the
-owner's approval). Its 18 migrations have run only on `vth_platform_test`
-and wait for the owner's Phase 5 migration checkpoint on `vth_platform`.
-Phase 4 (learning, gamified slides and rewards, with the PowerPoint import of
-O-10) and Phase 3 (curriculum and content) are implemented and await the
-owner's approval; their 27 and 24 migrations have run only on
-`vth_platform_test`. The three checkpoints run strictly in the order Phase 3
-→ Phase 4 → Phase 5 (40 → 64 → 91 → 109 migrations run). Phase 2 (academic
+owner's approval). Phase 4 (learning, gamified slides and rewards, with the
+PowerPoint import of O-10) and Phase 3 (curriculum and content) are
+implemented and await the owner's approval. Their 24, 27 and 18 migrations
+ran on `vth_platform` on 2026-10-06 as batches 7, 8 and 9, one owner
+checkpoint each in the order Phase 3 → Phase 4 → Phase 5 (40 → 64 → 91 →
+109 migrations run, verified read-only; the schema is identical to
+`vth_platform_test`). `learning`, `class_insights` and `assessments` stay
+off until the pilot rollout (O-11). Phase 2 (academic
 structure and assignments) ran on `vth_platform` as batch 6 and awaits the
 owner's manual testing; the owner's instruction of 2026-09-26 to continue
 waived its acceptance as a precondition of Phase 3 (D-121). Phases 1A (foundation), 1B (design migration,
