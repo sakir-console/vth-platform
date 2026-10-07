@@ -87,6 +87,48 @@ export async function waitUntil(page: Page, predicate: () => boolean, timeout = 
     throw new Error(`Timed out waiting for: ${predicate.toString()}`);
 }
 
+/**
+ * The hero counters start counting only when their IntersectionObserver reports the stats strip,
+ * which a slow first page can deliver after the clock has already been run, so a capture could
+ * land mid-count. Step the paused clock until every counter shows its final number (the
+ * reference's data-count, the Vue page's screen-reader value), then top up to `budget` ms so both
+ * pages always end at the same page time (the demo's countdown keeps ticking on that clock).
+ */
+export async function settleCounters(page: Page, budget: number): Promise<void> {
+    let spent = 0;
+
+    while (
+        !(await page.evaluate(() => {
+            const digits = (text: string) =>
+                text.replace(/[০-৯]/g, (digit) => String('০১২৩৪৫৬৭৮৯'.indexOf(digit))).replace(/[^0-9]/g, '');
+            const counters = Array.from(document.querySelectorAll<HTMLElement>('.stat__num'));
+
+            return (
+                counters.length > 0 &&
+                counters.every((counter) => {
+                    const target =
+                        counter.dataset.count ??
+                        digits(counter.parentElement?.querySelector('.sr-only')?.textContent ?? '');
+
+                    return target !== '' && digits(counter.textContent ?? '') === target;
+                })
+            );
+        }))
+    ) {
+        if (spent >= budget) {
+            throw new Error(`The hero counters did not reach their final numbers within ${budget} ms of page time`);
+        }
+
+        await page.waitForTimeout(50); // real time: lets a late IntersectionObserver deliver its entry
+        await page.clock.runFor(100);
+        spent += 100;
+    }
+
+    if (spent < budget) {
+        await page.clock.runFor(budget - spent);
+    }
+}
+
 export async function waitForContent(page: Page, selector: string): Promise<void> {
     await page.locator(selector).first().waitFor({ state: 'attached' });
     await page.evaluate(() => document.fonts.ready.then(() => true));

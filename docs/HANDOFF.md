@@ -489,9 +489,20 @@ Other results:
 Screenshot folders after that run are complete: `phase-2` 22 views,
 `phase-3` 29, `phase-4` 38, `phase-5` 39.
 
-Open item from this check: fix the parity harness so it waits for the hero
-counters, without changing the homepage or the 0.001 threshold. The
-fixed-date Pest item is done; see the date-safety cleanup above.
+Both open items from this check are done (2026-10-07):
+- The fixed-date Pest item: see the date-safety cleanup above.
+- The parity flake:
+  - **Cause:** the hero counters start on an IntersectionObserver, and the
+    harness waited a fixed 250 ms of real time before running the paused page
+    clock, so a slow first page was captured mid-count.
+  - **Fix:** `settleCounters()` in `tests/e2e/support/browser.ts` steps the clock
+    until every counter shows its final number (the reference's `data-count`,
+    the Vue page's screen-reader value), then tops up to a fixed 2000 ms, so
+    both pages end at the same page time. The page then stands at 5 s, before
+    the demo's 6 s advance.
+  - **Unchanged:** the homepage, the reference and the 0.001 threshold.
+  - **Result:** before the fix, the parity project failed in 2 of 4 runs. With
+    the fix it passed 34/34 in 6 of 6 runs.
 
 Release check of the final Phase 5 state (2026-10-06, after the O-12 approval
 gate and O-15; every check in one pass, nothing failed): Pest **2975 passed**
@@ -865,10 +876,21 @@ reviewed).
 
 For the next session (no owner action needed):
 
-1. Fix the homepage parity harness so it waits for the hero counters
-   ("home 1440px light" fails intermittently; never loosen the threshold).
+1. Homepage wording: a natural rewrite is drafted for the owner's line-by-line
+   review in a private review page (77 rewrites and 45 flagged claims the
+   product cannot back yet). Once the owner marks it finished, apply the
+   chosen lines to `resources/js/i18n/locales/{bn,en}/home.json`. The hero
+   line also goes in `meta.json`, `lang/bn/web.php` and the two e2e tests
+   that assert it.
+   - Parity (owner decision, 2026-10-07): copy the approved reference page
+     into the repository and put the approved wording there.
+     `D:\VTH-Frontend` stays untouched and the 0.001 threshold stays.
+   - Then update CLAUDE.md rule 1/11 wording, `docs/design-migration.md` and
+     the parity notes.
 
 Done on 2026-10-07:
+- the homepage parity flake (34/34 in 6 of 6 parity runs; see "Latest
+  automated results");
 - the fixed-date Pest cleanup (2975 of 2975; see "Latest automated results");
 - a clean tree;
 - both former browser failures passed in the full run;

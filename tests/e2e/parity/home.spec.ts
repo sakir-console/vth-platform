@@ -7,6 +7,7 @@ import {
     preparePage,
     type PrepareOptions,
     scrollThrough,
+    settleCounters,
     THEMES,
     VIEWPORTS,
     waitForContent,
@@ -26,6 +27,7 @@ async function openHome(page: Page, testInfo: TestInfo, options: PrepareOptions)
     await waitForContent(page, '#faq');
     await page.waitForTimeout(250); // let IntersectionObservers deliver their first entries
     await page.clock.runFor(3000); // counters finish; the demo reveals question 1's answer
+    await settleCounters(page, 2000); // a late counter still finishes; both pages end at the same page time
     await scrollThrough(page); // scroll reveals and lazy images
     await waitForImages(page);
     await page.clock.runFor(100); // flush animation-frame work queued while scrolling
