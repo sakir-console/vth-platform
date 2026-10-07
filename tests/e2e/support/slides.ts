@@ -1,9 +1,13 @@
+import { deflateRawSync, inflateRawSync } from 'node:zlib';
+
 /**
  * Synthetic slide media for the Phase 4 browser flow (D-175), built in memory
  * so no binary fixture is committed: a Lottie animation the server's
- * validator accepts (or refuses for its expression), a stored `.lottie`
- * archive around it, and a small hand-written PDF whose pages the Studio
- * turns into pictures in the browser.
+ * validator accepts (or refuses for its expression), a `.lottie` archive
+ * around it (its entries stored, or deflated as real archives usually are),
+ * a deflated copy of any ZIP package (such as the PowerPoint fixture), and a
+ * small hand-written PDF whose pages the Studio turns into pictures in the
+ * browser.
  */
 
 export interface LottieOptions {
@@ -110,8 +114,19 @@ function crc32(bytes: Buffer): number {
     return (crc ^ 0xffffffff) >>> 0;
 }
 
-/** A ZIP archive whose entries are stored (method 0), with a correct central directory. */
-function storedZip(entries: { name: string; data: Buffer }[]): Buffer {
+export interface ZipFile {
+    name: string;
+    data: Buffer;
+}
+
+/** ZIP compression methods: 0 stores an entry as it is, 8 deflates it. */
+export type ZipMethod = 0 | 8;
+
+/**
+ * A ZIP archive with a correct central directory, every entry stored (method 0) or deflated (method 8, raw
+ * DEFLATE from node:zlib), with its sizes and CRC-32 in the local header (no data descriptor).
+ */
+function zipArchive(entries: ZipFile[], method: ZipMethod): Buffer {
     const locals: Buffer[] = [];
     const centrals: Buffer[] = [];
     let offset = 0;
@@ -119,30 +134,31 @@ function storedZip(entries: { name: string; data: Buffer }[]): Buffer {
     for (const entry of entries) {
         const name = Buffer.from(entry.name, 'utf8');
         const crc = crc32(entry.data);
+        const body = method === 8 ? deflateRawSync(entry.data, { level: 9 }) : entry.data;
         const local = Buffer.alloc(30);
         local.writeUInt32LE(0x04034b50, 0);
         local.writeUInt16LE(20, 4); // version needed
         local.writeUInt16LE(0x0800, 6); // UTF-8 names
-        local.writeUInt16LE(0, 8); // stored
+        local.writeUInt16LE(method, 8);
         local.writeUInt16LE(0, 10); // time
         local.writeUInt16LE(0x21, 12); // date: 1980-01-01
         local.writeUInt32LE(crc, 14);
-        local.writeUInt32LE(entry.data.length, 18);
+        local.writeUInt32LE(body.length, 18);
         local.writeUInt32LE(entry.data.length, 22);
         local.writeUInt16LE(name.length, 26);
         local.writeUInt16LE(0, 28);
-        locals.push(local, name, entry.data);
+        locals.push(local, name, body);
 
         const central = Buffer.alloc(46);
         central.writeUInt32LE(0x02014b50, 0);
         central.writeUInt16LE(20, 4); // version made by
         central.writeUInt16LE(20, 6); // version needed
         central.writeUInt16LE(0x0800, 8);
-        central.writeUInt16LE(0, 10);
+        central.writeUInt16LE(method, 10);
         central.writeUInt16LE(0, 12);
         central.writeUInt16LE(0x21, 14);
         central.writeUInt32LE(crc, 16);
-        central.writeUInt32LE(entry.data.length, 20);
+        central.writeUInt32LE(body.length, 20);
         central.writeUInt32LE(entry.data.length, 24);
         central.writeUInt16LE(name.length, 28);
         central.writeUInt16LE(0, 30); // extra
@@ -153,7 +169,7 @@ function storedZip(entries: { name: string; data: Buffer }[]): Buffer {
         central.writeUInt32LE(offset, 42);
         centrals.push(central, name);
 
-        offset += local.length + name.length + entry.data.length;
+        offset += local.length + name.length + body.length;
     }
 
     const directory = Buffer.concat(centrals);
@@ -170,8 +186,67 @@ function storedZip(entries: { name: string; data: Buffer }[]): Buffer {
     return Buffer.concat([...locals, directory, end]);
 }
 
-/** A dotLottie 1 archive: `manifest.json` naming one animation, and `animations/<id>.json`. */
-export function dotLottie(json: string, id = 'circle'): Buffer {
+/**
+ * The entries of a ZIP archive (no ZIP64, no encryption), read through its central directory: each one's name,
+ * compression method and uncompressed bytes (a deflated entry is inflated with node:zlib and its size checked).
+ */
+export function zipEntries(archive: Buffer): (ZipFile & { method: number })[] {
+    let end = archive.length - 22;
+
+    while (end >= 0 && archive.readUInt32LE(end) !== 0x06054b50) {
+        end--;
+    }
+
+    if (end < 0) {
+        throw new Error('Not a ZIP archive: no end of central directory record.');
+    }
+
+    const count = archive.readUInt16LE(end + 10);
+    let offset = archive.readUInt32LE(end + 16);
+    const entries: (ZipFile & { method: number })[] = [];
+
+    for (let index = 0; index < count; index++) {
+        if (archive.readUInt32LE(offset) !== 0x02014b50) {
+            throw new Error('Not a ZIP archive: a central directory entry is missing.');
+        }
+
+        const method = archive.readUInt16LE(offset + 10);
+        const compressed = archive.readUInt32LE(offset + 20);
+        const size = archive.readUInt32LE(offset + 24);
+        const nameLength = archive.readUInt16LE(offset + 28);
+        const local = archive.readUInt32LE(offset + 42);
+        const name = archive.toString('utf8', offset + 46, offset + 46 + nameLength);
+        const start = local + 30 + archive.readUInt16LE(local + 26) + archive.readUInt16LE(local + 28);
+        const body = archive.subarray(start, start + compressed);
+        const data = method === 8 ? inflateRawSync(body) : method === 0 ? Buffer.from(body) : null;
+
+        if (data === null || data.length !== size) {
+            throw new Error(`Cannot read ZIP entry ${name} (method ${method}).`);
+        }
+
+        entries.push({ name, method, data });
+        offset += 46 + nameLength + archive.readUInt16LE(offset + 30) + archive.readUInt16LE(offset + 32);
+    }
+
+    return entries;
+}
+
+/**
+ * The same package with every entry deflated (method 8), in the same order and with the same contents, as an
+ * archiver such as PowerPoint writes it: the browser must inflate each part it reads.
+ */
+export function deflatedCopy(archive: Buffer): Buffer {
+    return zipArchive(
+        zipEntries(archive).map(({ name, data }) => ({ name, data })),
+        8,
+    );
+}
+
+/**
+ * A dotLottie 1 archive: `manifest.json` naming one animation, and `animations/<id>.json`, both stored (method 0)
+ * or both deflated (method 8, as real `.lottie` files usually are).
+ */
+export function dotLottie(json: string, id = 'circle', method: ZipMethod = 0): Buffer {
     const manifest = JSON.stringify({
         version: '1.0',
         generator: 'vth-e2e',
@@ -179,10 +254,13 @@ export function dotLottie(json: string, id = 'circle'): Buffer {
         animations: [{ id, speed: 1, loop: false, autoplay: false }],
     });
 
-    return storedZip([
-        { name: 'manifest.json', data: Buffer.from(manifest, 'utf8') },
-        { name: `animations/${id}.json`, data: Buffer.from(json, 'utf8') },
-    ]);
+    return zipArchive(
+        [
+            { name: 'manifest.json', data: Buffer.from(manifest, 'utf8') },
+            { name: `animations/${id}.json`, data: Buffer.from(json, 'utf8') },
+        ],
+        method,
+    );
 }
 
 /**

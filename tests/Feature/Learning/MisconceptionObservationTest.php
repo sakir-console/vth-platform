@@ -130,6 +130,9 @@ it('observes practice answers', function () {
 
 it('dates observations by the Asia/Dhaka date of the answer', function () {
     // 17:59:59Z is 23:59:59 in Dhaka on D; 18:00:00Z is 00:00:00 on D + 1.
+    // Learner instants only move forward (D-170) and the world's profile was stamped when it was made, on the real
+    // clock: stamp it before D first, as p5MakeRecurring does, or a run after D would date both answers by today.
+    DB::table('learning_profiles')->where('student_user_id', $this->world['student']->id)->update(['updated_at' => learningStamp(new DateTimeImmutable('2026-10-06 17:00:00'))]);
     $this->travelTo('2026-10-06 17:59:59');
     $first = p5LessonDay($this, $this->world, ['পাঠ প্রশ্ন ১']);
     $this->travelTo('2026-10-06 18:00:00');

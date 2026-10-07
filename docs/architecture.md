@@ -1022,8 +1022,12 @@ and document downloads keep `default-src 'none'; sandbox`.
 `SlidePlayer` is shared by the
 learner run and the Studio preview; the library shows pre-made decks as a
 static deck. Before the first deck the child picks "নিজে নিজে চলুক"
-(autoplay: a slide advances when its hold time has passed and its narration
-has ended, then 800 ms later, stopping at the end card) or "আমি নিজে এগোব"
+(autoplay: a slide advances when its hold time has passed, its narration
+has ended and a non-looping Lottie that plays, or is wanted and still
+loading, has ended, then 800 ms later, stopping at the end card; a Lottie
+file that has not arrived `LOTTIE_LOAD_WAIT_MS` = 10 s after the hold stops
+holding the slide, and Pause keeps what is left of that wait; D-190 as
+amended on 2026-10-07) or "আমি নিজে এগোব"
 (manual); the choice lives in memory for the run. Pause/play, previous, next
 and "I didn't understand" are always there; a hidden page pauses; a narrated
 slide shows its whole transcript until captions are hidden; under
@@ -1468,9 +1472,9 @@ documents stored under `storage/playwright/institute-documents`.
 The full-stack specs write review screenshots (each view at 1440 and 375 px,
 with `index.html` and `manifest.json`) to
 `storage/playwright/screenshots/phase-N/` (gitignored); the first spec of a
-phase empties its folder, so run a phase's specs together: Phase 2 22 views, Phase 3 29, Phase 4 35 (checks 01–03,
-decks 04–12 including the PowerPoint import and the student playing it,
-learner flow 13–35) and Phase 5 39.
+phase empties its folder, so run a phase's specs together: Phase 2 22 views, Phase 3 29, Phase 4 38 (checks 01–03,
+decks 04–15 including the PowerPoint import and the student playing the PowerPoint, picture, animation and PDF
+decks, learner flow 16–38) and Phase 5 39.
 
 Database-backed tests are opt-in per file and restricted to `vth_platform_test`
 (see `database-safety.md`). Lock-contention tests hold row locks from a second

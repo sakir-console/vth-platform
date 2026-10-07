@@ -2,7 +2,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ref } from 'vue';
 
 import type { DeliveredSlide } from '@/api/library';
-import { ADVANCE_GAP_MS, type PlaybackEnvironment, useSlidePlayback } from '@/components/slides/useSlidePlayback';
+import {
+    ADVANCE_GAP_MS,
+    LOTTIE_LOAD_WAIT_MS,
+    type PlaybackEnvironment,
+    useSlidePlayback,
+} from '@/components/slides/useSlidePlayback';
 import { makeImageSlide, makeLottieSlide, makeNarrationMedia } from '@/test-utils/library';
 
 function narrated(index: number, hold_ms: number): DeliveredSlide {
@@ -396,6 +401,259 @@ describe('useSlidePlayback', () => {
 
         reduce(false);
         expect(playback.animationWanted.value).toBe(false);
+    });
+
+    it('waits in autoplay for a non-looping animation whose file arrived late, so it is never cut off', () => {
+        const { playback } = setup([makeLottieSlide(1, { hold_ms: 5000 }), silent(2, 3000)]);
+        playback.start('autoplay');
+        expect(playback.animationWanted.value).toBe(true);
+        expect(playback.state.value).toBe('playing');
+
+        // The file arrives 4.5 s late: the 2 s animation plays from 4.5 s to 6.5 s, past the slide's 5 s.
+        advance(4500);
+        playback.onAnimationState('playing');
+        advance(500 + ADVANCE_GAP_MS + 500);
+        expect(playback.index.value).toBe(0);
+        expect(playback.state.value).toBe('playing');
+
+        playback.onAnimationState('ended');
+        expect(playback.state.value).toBe('playing'); // the 800 ms gap
+        advance(ADVANCE_GAP_MS - 1);
+        expect(playback.index.value).toBe(0);
+        advance(1);
+        expect(playback.index.value).toBe(1);
+    });
+
+    it('waits in autoplay while the wanted animation is still loading past the hold, within 10 s, then for its end', () => {
+        const { playback } = setup([makeLottieSlide(1, { hold_ms: 4000 }), silent(2, 3000)]);
+        playback.start('autoplay');
+
+        // The file arrives on the last millisecond of the wait: the animation then plays, however long it lasts.
+        advance(4000 + LOTTIE_LOAD_WAIT_MS - 1);
+        expect(playback.index.value).toBe(0);
+        expect(playback.animation.value).toBe('loading');
+        expect(playback.state.value).toBe('playing');
+
+        playback.onAnimationState('still');
+        playback.onAnimationState('playing');
+        advance(60_000);
+        expect(playback.index.value).toBe(0);
+        expect(playback.state.value).toBe('playing');
+        playback.onAnimationState('ended');
+        advance(ADVANCE_GAP_MS - 1);
+        expect(playback.index.value).toBe(0);
+        advance(1);
+        expect(playback.index.value).toBe(1);
+    });
+
+    it('stops waiting for a Lottie file that never arrives 10 s after the hold, then moves on 800 ms later', () => {
+        const { playback } = setup([makeLottieSlide(1, { hold_ms: 4000 }), silent(2, 3000)]);
+        playback.start('autoplay');
+        expect(playback.animationWanted.value).toBe(true);
+
+        advance(4000 + LOTTIE_LOAD_WAIT_MS - 1);
+        expect(playback.index.value).toBe(0);
+        expect(playback.animation.value).toBe('loading');
+        expect(playback.state.value).toBe('playing');
+
+        advance(1); // the wait is over: the 800 ms gap follows
+        expect(playback.state.value).toBe('playing');
+        advance(ADVANCE_GAP_MS - 1);
+        expect(playback.index.value).toBe(0);
+        advance(1);
+        expect(playback.index.value).toBe(1);
+        expect(playback.animation.value).toBeNull();
+    });
+
+    it('starts the 10 s wait for a missing Lottie file only once the hold is over, whatever runs during the hold', () => {
+        const { playback } = setup([makeLottieSlide(1, { hold_ms: 4000 }), silent(2, 3000)]);
+        playback.start('autoplay');
+
+        // Pause, Play and the animation's own toggle all re-check the slide while the hold still runs.
+        advance(1000);
+        playback.pause();
+        playback.play();
+        playback.setAnimation(true);
+        expect(playback.animation.value).toBe('loading');
+
+        advance(3000 + LOTTIE_LOAD_WAIT_MS - 1);
+        expect(playback.index.value).toBe(0);
+        expect(playback.state.value).toBe('playing');
+        advance(1 + ADVANCE_GAP_MS - 1);
+        expect(playback.index.value).toBe(0);
+        advance(1);
+        expect(playback.index.value).toBe(1);
+    });
+
+    it('moves on when reduced motion turns on while the wanted Lottie file is still loading past the hold', () => {
+        const { playback, reduce } = setup([makeLottieSlide(1, { hold_ms: 4000 }), silent(2, 3000)]);
+        playback.start('autoplay');
+        advance(5000);
+        expect(playback.index.value).toBe(0);
+        expect(playback.animation.value).toBe('loading');
+
+        // A still picture does not hold the slide, so it need not wait for the file.
+        reduce(true);
+        expect(playback.animationWanted.value).toBe(false);
+        advance(ADVANCE_GAP_MS - 1);
+        expect(playback.index.value).toBe(0);
+        advance(1);
+        expect(playback.index.value).toBe(1);
+    });
+
+    it('waits afresh for the next Lottie file after giving up on one, and again on a replay', () => {
+        const { playback, onEnded } = setup([
+            makeLottieSlide(1, { hold_ms: 4000 }),
+            makeLottieSlide(2, { hold_ms: 3000 }),
+        ]);
+        playback.start('autoplay');
+        advance(4000 + LOTTIE_LOAD_WAIT_MS + ADVANCE_GAP_MS);
+        expect(playback.index.value).toBe(1);
+        expect(playback.animation.value).toBe('loading');
+        expect(playback.animationWanted.value).toBe(true);
+
+        // Slide 2's file never arrives either: its own hold, then a whole 10 s again.
+        advance(3000 + LOTTIE_LOAD_WAIT_MS + ADVANCE_GAP_MS - 1);
+        expect(playback.index.value).toBe(1);
+        expect(playback.ended.value).toBe(false);
+        advance(1);
+        expect(playback.ended.value).toBe(true);
+        expect(onEnded).toHaveBeenCalledTimes(1);
+
+        // Replay from the end card: slide 1 waits its hold and a whole 10 s once more.
+        expect(playback.play()).toBe('replay');
+        expect(playback.index.value).toBe(0);
+        advance(4000 + LOTTIE_LOAD_WAIT_MS + ADVANCE_GAP_MS - 1);
+        expect(playback.index.value).toBe(0);
+        advance(1);
+        expect(playback.index.value).toBe(1);
+    });
+
+    it('keeps what is left of the wait for a Lottie file across Pause, and waits afresh after a mode change', () => {
+        const paused = setup([makeLottieSlide(1, { hold_ms: 4000 }), silent(2, 3000)]);
+        paused.playback.start('autoplay');
+        advance(4000 + 6000); // 6 s into the wait
+        paused.playback.pause();
+        advance(60_000);
+        expect(paused.playback.index.value).toBe(0);
+        expect(paused.playback.state.value).toBe('paused');
+
+        paused.playback.play();
+        expect(paused.playback.animationWanted.value).toBe(true);
+        advance(LOTTIE_LOAD_WAIT_MS - 6000 + ADVANCE_GAP_MS - 1);
+        expect(paused.playback.index.value).toBe(0);
+        advance(1);
+        expect(paused.playback.index.value).toBe(1);
+
+        const switched = setup([makeLottieSlide(1, { hold_ms: 4000 }), silent(2, 3000)]);
+        switched.playback.start('autoplay');
+        advance(4000 + 6000);
+        switched.playback.setMode('manual');
+        advance(60_000);
+        expect(switched.playback.index.value).toBe(0);
+
+        switched.playback.setMode('autoplay');
+        advance(LOTTIE_LOAD_WAIT_MS + ADVANCE_GAP_MS - 1);
+        expect(switched.playback.index.value).toBe(0);
+        advance(1);
+        expect(switched.playback.index.value).toBe(1);
+    });
+
+    it('clears the wait for a Lottie file when the deck ends or the player goes away', () => {
+        const ended = setup([makeLottieSlide(1, { hold_ms: 4000 })]);
+        ended.playback.start('autoplay');
+        advance(4000 + 2000);
+        expect(vi.getTimerCount()).toBe(1); // the wait for the file
+        expect(ended.playback.next()).toBe('end');
+        expect(vi.getTimerCount()).toBe(0);
+
+        const disposed = setup([makeLottieSlide(1, { hold_ms: 4000 }), silent(2, 3000)]);
+        disposed.playback.start('autoplay');
+        advance(4000 + 2000);
+        expect(vi.getTimerCount()).toBe(1);
+        disposed.playback.dispose();
+        expect(vi.getTimerCount()).toBe(0);
+        advance(60_000);
+        expect(disposed.playback.index.value).toBe(0);
+    });
+
+    it('still moves on after the hold when the animation ended first, failed, loops, is still or was paused by its toggle', () => {
+        const ended = setup([makeLottieSlide(1, { hold_ms: 5000 }), silent(2, 3000)]);
+        ended.playback.start('autoplay');
+        ended.playback.onAnimationState('playing');
+        advance(2000);
+        ended.playback.onAnimationState('ended');
+        advance(3000 + ADVANCE_GAP_MS - 1);
+        expect(ended.playback.index.value).toBe(0);
+        advance(1);
+        expect(ended.playback.index.value).toBe(1);
+
+        const failed = setup([makeLottieSlide(1, { hold_ms: 4000 }), silent(2, 3000)]);
+        failed.playback.start('autoplay');
+        failed.playback.onAnimationState('failed');
+        advance(4000 + ADVANCE_GAP_MS);
+        expect(failed.playback.index.value).toBe(1);
+
+        const looping = setup([makeLottieSlide(1, { hold_ms: 4000, loop: true }), silent(2, 3000)]);
+        looping.playback.start('autoplay');
+        looping.playback.onAnimationState('playing');
+        advance(4000 + ADVANCE_GAP_MS);
+        expect(looping.playback.index.value).toBe(1);
+
+        const still = setup([makeLottieSlide(1, { hold_ms: 4000 }), silent(2, 3000)], { reduced: true });
+        still.playback.start('autoplay');
+        expect(still.playback.animationWanted.value).toBe(false);
+        still.playback.onAnimationState('still');
+        advance(4000 + ADVANCE_GAP_MS);
+        expect(still.playback.index.value).toBe(1);
+
+        const toggled = setup([makeLottieSlide(1, { hold_ms: 4000 }), silent(2, 3000)]);
+        toggled.playback.start('autoplay');
+        toggled.playback.onAnimationState('playing');
+        advance(4500);
+        expect(toggled.playback.index.value).toBe(0);
+        toggled.playback.setAnimation(false); // the picture's own "বিরতি": the animation alone pauses
+        toggled.playback.onAnimationState('paused');
+        advance(ADVANCE_GAP_MS);
+        expect(toggled.playback.index.value).toBe(1);
+    });
+
+    it('moves on once reduced motion stills an animation that held its slide past the hold', () => {
+        const { playback, reduce } = setup([makeLottieSlide(1, { hold_ms: 4000 }), silent(2, 3000)]);
+        playback.start('autoplay');
+        advance(3000);
+        playback.onAnimationState('playing');
+        advance(1000 + ADVANCE_GAP_MS);
+        expect(playback.index.value).toBe(0);
+
+        reduce(true);
+        playback.onAnimationState('still');
+        advance(ADVANCE_GAP_MS);
+        expect(playback.index.value).toBe(1);
+    });
+
+    it('keeps a late animation paused by Pause and its slide with it, and waits for its end after Play', () => {
+        const { playback } = setup([makeLottieSlide(1, { hold_ms: 4000 }), silent(2, 3000)]);
+        playback.start('autoplay');
+        advance(3500);
+        playback.onAnimationState('playing');
+        advance(1000); // the hold is over; the animation plays on
+
+        playback.pause();
+        expect(playback.animationWanted.value).toBe(false);
+        playback.onAnimationState('paused');
+        advance(60_000);
+        expect(playback.index.value).toBe(0);
+        expect(playback.state.value).toBe('paused');
+
+        playback.play();
+        expect(playback.animationWanted.value).toBe(true);
+        playback.onAnimationState('playing');
+        advance(ADVANCE_GAP_MS + 500);
+        expect(playback.index.value).toBe(0);
+        playback.onAnimationState('ended');
+        advance(ADVANCE_GAP_MS);
+        expect(playback.index.value).toBe(1);
     });
 
     it('never starts a Lottie by itself under reduced motion, but Play starts it', () => {

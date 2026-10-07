@@ -397,6 +397,51 @@ this file does not repeat them. It contains no secrets.
 
 ## Latest automated results
 
+Slide-format evidence check (2026-10-07, owner request before Phase 4
+approval; all on `vth_platform_test`, `vth_platform` untouched). The serial
+describe "Phase 4 slide decks in the Studio (full stack)"
+(`tests/e2e/panels/decks.spec.ts`, 30 tests) now carries every supported format
+through Studio import → processing → storage → review by a second account →
+UI publish → student opening the lesson → real playback: PowerPoint (stored and
+deflated `.pptx`), PDF, Lottie `.json`, deflated `.lottie`, PNG and JPEG, with
+MP3 narration uploaded through the media-library page. It also covers:
+- auto-play, manual next/previous and pause/resume, including on a picture
+  slide and on a narrated slide;
+- reduced motion;
+- private delivery: the run route only, `Cache-Control: private`, `nosniff`,
+  401, 403 and 404;
+- published-version resolution: a draft never reaches a run; after v2 is
+  published, the open run keeps v1 and a new run gets v2;
+- the refusal of `.ppt`, GIF, WebP, SVG and WAV.
+
+The checks found one product bug, which is now fixed. A Lottie whose file
+arrived late was cut short in auto-play (spec §5.8; D-190 amended, with a 10 s
+cap for a file that never arrives).
+
+Full results (2026-10-07): Playwright, all projects, **213 of 214 passed**
+(45.4 min); all 30 decks tests passed. The only failure was the homepage
+parity "home 1440px light" hero: the counters were captured while still
+counting up. That failure is unrelated to this change: no homepage file
+changed, and only the learning lesson player and the Studio preview import the
+slide player. In three parity-project reruns it failed once and passed twice,
+so it is an open item. Earlier, all Phase 4 browser tests passed **46 of 46**.
+Other results:
+- **Pest:** full suite 2975 tests, **2974 passed**. The one failure was a test
+  that travels to the fixed date 2026-10-06 and broke once the real clock
+  passed it (D-170 forward-only learner clock). It is fixed in the test, and
+  its file passed 8 of 8.
+- **Other checks:** Vitest **921 passed** (131 files), with mutation proofs for
+  the player fix. Type-check, Prettier, Pint and the build are clean.
+
+Screenshot folders after that run are complete: `phase-2` 22 views,
+`phase-3` 29, `phase-4` 38, `phase-5` 39.
+
+Open items from this check:
+1. Fix the parity harness so it waits for the hero counters, without changing
+   the homepage or the 0.001 threshold.
+2. Make the remaining fixed-date Pest tests (travel dates up to 2026-10-25)
+   independent of the real clock before those dates pass.
+
 Release check of the final Phase 5 state (2026-10-06, after the O-12 approval
 gate and O-15; every check in one pass, nothing failed): Pest **2975 passed**
 (full suite, serial, `vth_platform_test`) · Vitest **910 passed** (131 files) ·
@@ -420,9 +465,9 @@ Gitignored; each view at 1440 and 375 px, with `index.html` and
 
 | Folder | Spec files | A complete run | In the folder now |
 | --- | --- | --- | --- |
-| `storage/playwright/screenshots/phase-2/` | `academic-structure.spec.ts` | 22 views (44 PNGs) | **14 views (28 PNGs), 01–14**: the 2026-10-06 rerun stopped at step 8 |
+| `storage/playwright/screenshots/phase-2/` | `academic-structure.spec.ts` | 22 views (44 PNGs) | complete (2026-10-07 full run) |
 | `storage/playwright/screenshots/phase-3/` | `curriculum-content.spec.ts` | 29 views (58 PNGs) | complete |
-| `storage/playwright/screenshots/phase-4/` | `checks`, `decks`, `learning` | 35 views (70 PNGs): checks 01–03, decks 04–12 (`08-studio-slides-pptx`, `11`/`12-student-plays-pptx-autoplay`/`-manual`), learner flow 13–35 | **29 views (58 PNGs), 01–29**: the rerun crashed in the foundation walk |
+| `storage/playwright/screenshots/phase-4/` | `checks`, `decks`, `learning` | 38 views (76 PNGs): checks 01–03, decks 04–15 (`08-studio-slides-pptx`, `11`/`12-student-plays-pptx-autoplay`/`-manual`, `13-student-plays-picture-deck`, `14-student-plays-animation-deck`, `15-student-plays-pdf-deck`), learner flow 16–38 | complete (2026-10-07 full run) |
 | `storage/playwright/screenshots/phase-5/` | `mistakes-1-studio` (01–08), `mistakes-2-practice` (09–15), `mistakes-3-classroom` (16–39) | 39 views (78 PNGs) | complete |
 
 Refill phase-2 and phase-4 with
@@ -773,7 +818,7 @@ For the next session (no owner action needed):
    tree is clean (every checkpoint starts from a clean tree).
 2. Rerun and diagnose the two failed browser steps (`npm run build`, then
    `npm run test:e2e -- --project=panels --grep "Phase 2 academic|Phase 4 "`),
-   which also refills the phase-2 (22 views) and phase-4 (35 views)
+   which also refills the phase-2 (22 views) and phase-4 (38 views)
    screenshot folders. Fix any product fault found before the owner reviews.
 
 For the owner, in this order:
@@ -783,7 +828,7 @@ For the owner, in this order:
    of checkpoint 3 —, the Bangla copy and the 39 views in
    `storage/playwright/screenshots/phase-5/index.html`), Phase 4 (D-149…D-198;
    D-177…D-184 and O-10…O-14 are already owner decisions; the remaining
-   questions; the child-facing copy; the 35 views in `phase-4/index.html`)
+   questions; the child-facing copy; the 38 views in `phase-4/index.html`)
    and Phase 3 (D-121…D-148 and its questions; 29 views in
    `phase-3/index.html`), if not already given.
 4. **Backup and checkpoints 1–3: done on 2026-10-06.** Phase 3 (batch

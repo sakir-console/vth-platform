@@ -64,7 +64,7 @@ import { lottieJson } from '../support/slides';
  * with stars and a badge; progress, rewards, the paused feature and the dark
  * theme with reduced motion follow. No answer leaks in any learner or
  * guardian response, no pdf.js reaches a learner, and Lottie data comes only
- * from the run's own media route. Screenshots 13–35.
+ * from the run's own media route. Screenshots 16–38.
  */
 const PHASE = 4;
 const INDEX_TITLE = 'Phase 4 — Learning, gamified slides and rewards';

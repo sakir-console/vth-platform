@@ -1194,12 +1194,22 @@ export function recordRequests(page: Page): RecordedRequest[] {
     return log;
 }
 
-/** What the page itself sent with fetch(): each request's form parts (their type and first bytes) or body start. */
+/** A form part the page sent: its type and first bytes and, for a file, its name, size and SHA-256 (hex). */
+export interface SentPart {
+    name: string;
+    type: string | null;
+    head: number[] | null;
+    fileName: string | null;
+    size: number | null;
+    sha256: string | null;
+}
+
+/** What the page itself sent with fetch(): each request's form parts or body start. */
 export interface SentBody {
     url: string;
     method: string;
     contentType: string | null;
-    parts: { name: string; type: string | null; head: number[] | null }[];
+    parts: SentPart[];
     bodyHead: number[] | null;
 }
 
@@ -1207,8 +1217,10 @@ export interface SentBody {
  * Chromium leaves Blob parts out of a request's post data, so a multipart
  * upload's file bytes never reach the request log. This init script wraps
  * the page's fetch() (the SPA's only transport) and records, as each request
- * is sent, the type and first five bytes of every form part, or the first
- * bytes of any other body. `readSentBodies` returns the record.
+ * is sent, the type and first five bytes of every form part (and of a
+ * file part its name, size and SHA-256, so a test can tell the exact bytes
+ * sent), or the first bytes of any other body. `readSentBodies` returns the
+ * record.
  */
 export async function watchSentBodies(page: Page): Promise<void> {
     await page.addInitScript(() => {
@@ -1216,7 +1228,14 @@ export async function watchSentBodies(page: Page): Promise<void> {
             url: string;
             method: string;
             contentType: string | null;
-            parts: { name: string; type: string | null; head: number[] | null }[];
+            parts: {
+                name: string;
+                type: string | null;
+                head: number[] | null;
+                fileName: string | null;
+                size: number | null;
+                sha256: string | null;
+            }[];
             bodyHead: number[] | null;
         };
         const log: Entry[] = [];
@@ -1225,6 +1244,17 @@ export async function watchSentBodies(page: Page): Promise<void> {
                 .slice(0, 5)
                 .arrayBuffer()
                 .then((buffer) => into(Array.from(new Uint8Array(buffer))));
+        const digest = (blob: Blob, into: (hex: string) => void) =>
+            void blob
+                .arrayBuffer()
+                .then((buffer) => crypto.subtle.digest('SHA-256', buffer))
+                .then((hash) =>
+                    into(
+                        Array.from(new Uint8Array(hash))
+                            .map((byte) => byte.toString(16).padStart(2, '0'))
+                            .join(''),
+                    ),
+                );
         (window as unknown as { __vthSent: Entry[] }).__vthSent = log;
         const original = window.fetch.bind(window);
 
@@ -1243,11 +1273,26 @@ export async function watchSentBodies(page: Page): Promise<void> {
                 if (body instanceof FormData) {
                     for (const [name, value] of body.entries()) {
                         if (value instanceof Blob) {
-                            const part = { name, type: value.type, head: null as number[] | null };
+                            const part = {
+                                name,
+                                type: value.type,
+                                head: null as number[] | null,
+                                fileName: value instanceof File ? value.name : null,
+                                size: value.size,
+                                sha256: null as string | null,
+                            };
                             entry.parts.push(part);
                             head(value, (bytes) => (part.head = bytes));
+                            digest(value, (hex) => (part.sha256 = hex));
                         } else {
-                            entry.parts.push({ name, type: null, head: null });
+                            entry.parts.push({
+                                name,
+                                type: null,
+                                head: null,
+                                fileName: null,
+                                size: null,
+                                sha256: null,
+                            });
                         }
                     }
                 } else if (body instanceof Blob) {

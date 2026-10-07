@@ -7,6 +7,15 @@
  * - `mode` is chosen on the start card and then kept for the run.
  * - Autoplay: a slide advances when its hold time has elapsed and its
  *   narration has ended, then 800 ms later; the end card stops everything.
+ *   A non-looping Lottie that plays (or is about to) holds its slide until
+ *   it has ended too: its hold covers its length (§5.8) from the slide's
+ *   start, and a file that arrives late must not cut the animation off.
+ *   Only a file that never arrives is not waited for without end: once the
+ *   hold has elapsed, a wanted Lottie still loading holds its slide for at
+ *   most `LOTTIE_LOAD_WAIT_MS` more of autoplay (paused with the player),
+ *   then the slide moves on as usual. An animation that has started playing
+ *   holds its slide until it ends or fails, as its length is bounded. Every
+ *   slide, mode change and restart waits afresh.
  * - Manual: nothing advances by itself; narration plays when asked; a Lottie
  *   starts by itself when its slide appears, unless reduced motion is on or
  *   the child holds the player paused (`userPaused`).
@@ -33,6 +42,8 @@ export type PlaybackNotice = 'audioFailed' | 'paused' | 'ended' | null;
 export const ADVANCE_GAP_MS = 800;
 /** The next narration is preloaded once the current one has this little left. */
 export const LOOK_AHEAD_NARRATION_MS = 5000;
+/** How long past its hold autoplay waits for a wanted Lottie whose file has not arrived. */
+export const LOTTIE_LOAD_WAIT_MS = 10_000;
 
 export interface PlaybackTimers {
     setTimeout(callback: () => void, ms: number): unknown;
@@ -126,6 +137,11 @@ export function useSlidePlayback(options: SlidePlaybackOptions) {
     let holdStartedAt = 0;
     let gapHandle: unknown = null;
     let preloadHandle: unknown = null;
+    /** The wait for a Lottie file past the hold: what is left of it, and whether the slide stopped waiting. */
+    let loadWaitHandle: unknown = null;
+    let loadWaitStartedAt = 0;
+    let loadWaitRemaining = LOTTIE_LOAD_WAIT_MS;
+    let loadGivenUp = false;
 
     const slides = computed(() => options.slides());
     const slide = computed<DeliveredSlide | undefined>(() => slides.value[index.value]);
@@ -185,8 +201,25 @@ export function useSlidePlayback(options: SlidePlaybackOptions) {
         }
     }
 
+    /** Stops the wait for a Lottie file, keeping what is left of it (like the hold). */
+    function pauseLoadWait(): void {
+        if (loadWaitHandle !== null) {
+            timers.clearTimeout(loadWaitHandle);
+            loadWaitHandle = null;
+            loadWaitRemaining = Math.max(0, loadWaitRemaining - (timers.now() - loadWaitStartedAt));
+        }
+    }
+
+    /** A new slide, mode or start: the wait for a Lottie file begins afresh. */
+    function resetLoadWait(): void {
+        pauseLoadWait();
+        loadWaitRemaining = LOTTIE_LOAD_WAIT_MS;
+        loadGivenUp = false;
+    }
+
     function stopTimers(): void {
         pauseHold();
+        pauseLoadWait();
         clearGap();
         clearPreload();
     }
@@ -214,10 +247,74 @@ export function useSlidePlayback(options: SlidePlaybackOptions) {
         }, holdRemaining.value);
     }
 
+    function nonLoopingLottie(): boolean {
+        const current = slide.value;
+
+        return current?.kind === 'lottie' && !current.loop;
+    }
+
+    /** A wanted, non-looping animation whose file has not arrived yet. */
+    function waitingForFile(): boolean {
+        return nonLoopingLottie() && animationWanted.value && animation.value === 'loading';
+    }
+
+    /**
+     * A non-looping animation that plays, or is about to (wanted while its file loads or it is being started):
+     * autoplay waits for its end, so an animation whose file arrived late is never cut off. One that is still
+     * (reduced motion), paused by its own toggle, ended or failed does not hold the slide, and neither does a file
+     * that has not arrived within `LOTTIE_LOAD_WAIT_MS` after the hold.
+     */
+    function animationPending(): boolean {
+        if (!nonLoopingLottie()) {
+            return false;
+        }
+
+        const value = animation.value;
+
+        return (
+            value === 'playing' ||
+            (animationWanted.value &&
+                ((value === 'loading' && !loadGivenUp) || value === 'still' || value === 'paused'))
+        );
+    }
+
+    /**
+     * Runs the wait for a Lottie file while autoplay runs past the hold and the file is still awaited; stops it
+     * (keeping what is left) otherwise. When it runs out, the slide no longer waits for that file.
+     */
+    function syncLoadWait(): void {
+        if (!autoRunning.value || !holdDone || loadGivenUp || ended.value || !waitingForFile()) {
+            pauseLoadWait();
+
+            return;
+        }
+
+        if (loadWaitHandle !== null) {
+            return;
+        }
+
+        loadWaitStartedAt = timers.now();
+        loadWaitHandle = timers.setTimeout(() => {
+            loadWaitHandle = null;
+            loadWaitRemaining = 0;
+            loadGivenUp = true;
+            maybeAdvance();
+        }, loadWaitRemaining);
+    }
+
     function maybeAdvance(): void {
+        syncLoadWait();
+
         const narrationDone = !hasNarration.value || narration.value === 'ended';
 
-        if (!autoRunning.value || !holdDone || !narrationDone || gapHandle !== null || ended.value) {
+        if (
+            !autoRunning.value ||
+            !holdDone ||
+            !narrationDone ||
+            animationPending() ||
+            gapHandle !== null ||
+            ended.value
+        ) {
             return;
         }
 
@@ -297,6 +394,7 @@ export function useSlidePlayback(options: SlidePlaybackOptions) {
     /** Shows slide `target` in the current mode, keeping whether the player plays (rule 4). */
     function enter(target: number): void {
         stopTimers();
+        resetLoadWait();
         pauseNarration();
         index.value = Math.max(0, Math.min(target, total.value - 1));
         ended.value = false;
@@ -349,6 +447,7 @@ export function useSlidePlayback(options: SlidePlaybackOptions) {
     /** A new deck (another variant): slide 1 in the chosen mode; the start card while none is chosen (rule 1). */
     function reset(chosen: PlayMode | null): void {
         stopTimers();
+        resetLoadWait();
         pauseNarration();
         stopLookAhead();
         ended.value = false;
@@ -481,6 +580,7 @@ export function useSlidePlayback(options: SlidePlaybackOptions) {
         }
 
         mode.value = chosen;
+        resetLoadWait();
 
         if (report) {
             options.onModeChange?.(chosen);
@@ -554,11 +654,15 @@ export function useSlidePlayback(options: SlidePlaybackOptions) {
         if (value === 'ended' || value === 'failed') {
             animationWanted.value = false;
         }
+
+        // An animation that has ended (or stopped holding the slide) lets a slide whose time is over move on.
+        maybeAdvance();
     }
 
     /** The Lottie's own toggle ("ছবি চালু"), or another animation on the page taking over. */
     function setAnimation(play: boolean): void {
         animationWanted.value = play && isLottie.value;
+        maybeAdvance();
     }
 
     function hideCaptions(): void {
@@ -575,6 +679,7 @@ export function useSlidePlayback(options: SlidePlaybackOptions) {
             // Narration and the timer go on; a playing Lottie goes still and waits (rule 10).
             if (reduce && animationWanted.value) {
                 animationWanted.value = false;
+                maybeAdvance();
             }
         }),
     ];
