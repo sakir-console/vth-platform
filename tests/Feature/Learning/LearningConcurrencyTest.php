@@ -30,6 +30,7 @@ use App\Modules\Content\Models\ContentVersion;
 use App\Modules\Learning\Support\MasteryMachine;
 use App\Modules\Learning\Support\VariantSequence;
 use App\Support\Database\ConcurrentTransaction;
+use Carbon\CarbonInterface;
 use Illuminate\Database\ConnectionInterface;
 use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Database\Events\TransactionBeginning;
@@ -577,7 +578,10 @@ it('(15) writes exactly the rewards of each transaction when two lesson runs clo
 
 it('(16) awards one streak badge when the first activity of a day is sent twice', function () {
     $w = $this->w;
-    $this->travelTo('2026-10-08 04:00:00'); // Thursday 10:00 in Dhaka
+    // A Thursday 10:00 in Dhaka 8 to 14 days ahead: after the world's real-clock stamp, as learner instants only
+    // move forward (D-170) and a fixed past date would be clamped, and far enough that the world's own completed run
+    // (real yesterday) is never the Monday before it, so the streak is exactly Tuesday, Wednesday and Thursday.
+    $this->travelTo(now()->setTimezone('Asia/Dhaka')->next(CarbonInterface::THURSDAY)->addWeek()->setTime(10, 0)->utc());
     p4CompletedRun($w, [], now()->subDays(2));
     p4CompletedRun($w, [], now()->subDay());
     [$runId, $questions] = p4RaceRound($this, $w);

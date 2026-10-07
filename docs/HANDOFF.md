@@ -397,6 +397,58 @@ this file does not repeat them. It contains no secrets.
 
 ## Latest automated results
 
+Pest date-safety cleanup (2026-10-07; test changes only, on
+`vth_platform_test`; `vth_platform` untouched). An audit of all 204 PHP test
+files found hard-coded dates in 53 files (736 literals on 523 lines, plus one
+in Bengali digits):
+- **No change needed in 46 files:**
+  - 8 unit tests pass explicit dates to clock-free calculations;
+  - 21 feature tests already freeze the clock first in `beforeEach`;
+  - 17 have inert dates: database-constraint inputs, academic-session dates
+    checked only against each other, and labels.
+- **7 files were at risk:** they built their world on the real clock and then
+  travelled back to fixed instants, and the forward-only learner clock (D-170)
+  clamped every later write. At a simulated 2026-10-26, 16 of 538 tests failed.
+  Fixes:
+  - `RewardsTest`, `MasteryFlowTest`, `AnswerLeakTest`, `CheckRoundTest` and
+    `LearningHomeTest` now freeze at `2026-10-07 03:00:00` (Wednesday 09:00
+    Dhaka) before the world is built.
+  - `MisconceptionObservationTest` freezes at `2026-10-06 12:00:00` and drops
+    the one-off profile-stamp workaround from `81f8cd7`.
+  - `LearningConcurrencyTest` (16) now travels to the Thursday 10:00 Dhaka 8–14
+    days ahead, so the streak is always Tuesday, Wednesday and Thursday.
+- **No literal was rewritten as relative:** every past, future or window
+  condition is judged against an explicit date or a frozen clock, so the
+  Dhaka-midnight, Friday rest-day and week-boundary dates stay readable.
+- **No assertion changed.**
+
+Results:
+- **Full Pest suite on the real clock: 2975 passed, 0 failed, 0 skipped.**
+- **Changed files after the fix:** 58 of 58 pass on the real clock and at six
+  simulated dates (2026-10-07 18:30, Friday 2026-10-09, 2026-10-26, 2027-07-01,
+  2028-02-29 17:59, 2029-03-01 00:30). All 53 date files pass 538 of 538 at
+  2026-10-26.
+- **Full suite at simulated clocks:** 2973 of 2975 at 2029-03-01 00:30 and at
+  2026-10-08 18:30Z, which is Friday 00:30 in Dhaka, the rest day, with the
+  Dhaka date ahead of the UTC date.
+  - The 2 failures are a simulation artifact. The media and document cleanup
+    compares file modification times (OS clock) with `now()`, so a PHP-only
+    shift beyond the 24 h orphan cutoff ages fresh files.
+  - Both pass with a 13 h shift inside the same Dhaka-ahead window.
+- **Other checks:** Vitest 921 passed; type-check, Prettier and Pint clean.
+
+How the simulation worked: a temporary, uncommitted `setUp` hook in
+`tests/TestCase.php` ran `Carbon::setTestNow(fn ($real) =>
+$real->addSeconds($shift))` from an env var, so the shifted clock kept ticking.
+
+Low-priority notes, with no failing test:
+- `PracticeRunTest` and `PracticeOfferTest` travel to fixed dates but stay safe
+  because `p5MakeRecurring` re-stamps the profile.
+- Some raw-row helpers in `tests/Helpers/Learning.php` and
+  `LearnerHelpers.php` default `*_on`/`local_date` to the UTC date where the
+  product uses the Dhaka date. This matters only for future tests that assert
+  those dates between 18:00 and 24:00 UTC.
+
 Slide-format evidence check (2026-10-07, owner request before Phase 4
 approval; all on `vth_platform_test`, `vth_platform` untouched). The serial
 describe "Phase 4 slide decks in the Studio (full stack)"
@@ -429,18 +481,17 @@ Other results:
 - **Pest:** full suite 2975 tests, **2974 passed**. The one failure was a test
   that travels to the fixed date 2026-10-06 and broke once the real clock
   passed it (D-170 forward-only learner clock). It is fixed in the test, and
-  its file passed 8 of 8.
+  its file passed 8 of 8. The date-safety cleanup above superseded this:
+  2975 of 2975.
 - **Other checks:** Vitest **921 passed** (131 files), with mutation proofs for
   the player fix. Type-check, Prettier, Pint and the build are clean.
 
 Screenshot folders after that run are complete: `phase-2` 22 views,
 `phase-3` 29, `phase-4` 38, `phase-5` 39.
 
-Open items from this check:
-1. Fix the parity harness so it waits for the hero counters, without changing
-   the homepage or the 0.001 threshold.
-2. Make the remaining fixed-date Pest tests (travel dates up to 2026-10-25)
-   independent of the real clock before those dates pass.
+Open item from this check: fix the parity harness so it waits for the hero
+counters, without changing the homepage or the 0.001 threshold. The
+fixed-date Pest item is done; see the date-safety cleanup above.
 
 Release check of the final Phase 5 state (2026-10-06, after the O-12 approval
 gate and O-15; every check in one pass, nothing failed): Pest **2975 passed**
@@ -816,10 +867,12 @@ For the next session (no owner action needed):
 
 1. Fix the homepage parity harness so it waits for the hero counters
    ("home 1440px light" fails intermittently; never loosen the threshold).
-2. Make the fixed-date Pest tests (travel dates up to 2026-10-25) independent
-   of the real clock before those dates pass (see "Latest automated results").
-   (Done on 2026-10-07: the tree is clean, both former browser failures passed
-   in the full run, and every screenshot folder is complete.)
+
+Done on 2026-10-07:
+- the fixed-date Pest cleanup (2975 of 2975; see "Latest automated results");
+- a clean tree;
+- both former browser failures passed in the full run;
+- every screenshot folder is complete.
 
 For the owner, in this order:
 

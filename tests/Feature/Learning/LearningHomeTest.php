@@ -16,6 +16,9 @@ use Illuminate\Support\Facades\DB;
 uses(RefreshDatabase::class);
 
 beforeEach(function () {
+    // Wednesday 09:00 in Dhaka, frozen before the world is built: learner instants only move forward (D-170), so
+    // the dated travels below must not start from a world stamped on the real clock.
+    $this->travelTo('2026-10-07 03:00:00');
     $this->world = p4World();
     $this->concepts = $this->world['outline']['concepts'];
     p4Question($this->world['version'], 'choice', 1, $this->concepts['first']->id);
