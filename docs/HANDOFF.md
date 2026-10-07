@@ -710,10 +710,10 @@ reviewed).
 ## Open items
 
 - Phase 5 small visual backlog (minor, from the last visual review; the review passed): at 375 px some staff tables still scroll or cramp: the per-child check results in view 34 (the result column sits past the edge), the "needs help" table in 32 (five columns, headers wrap), the optional per-subject counts in 36 (caption clipped), and the long feature descriptions in 09. A stacked phone layout, as used for view 38, would fix them. Roll numbers stay in the digits they were typed with (D-103).
-- Two browser failures seen on 2026-10-06 (Phase 2 "ending the assignment", Phase 4 "foundation walk") did not reproduce in three further runs each; their timing matched Windows Update and Defender activity on the test machine (not proven). A sign-in check that never gets an answer leaves a page loading forever because the client has no request timeout; whether to add one is a product decision.
+- Two browser failures seen on 2026-10-06 (Phase 2 "ending the assignment", Phase 4 "foundation walk") did not reproduce in three further runs each, and both passed in the full 2026-10-07 run; their timing matched Windows Update and Defender activity on the test machine (not proven). A sign-in check that never gets an answer leaves a page loading forever because the client has no request timeout; whether to add one is a product decision.
 
-- **Migration checkpoints pending** on `vth_platform`, strictly in this
-  order: Phase 3 (24), Phase 4 (27), Phase 5 (18). Phase 4's exit criteria
+- **Migration checkpoints: done** on `vth_platform` on 2026-10-06, in
+  order: Phase 3 (24, batch 7), Phase 4 (27, batch 8), Phase 5 (18, batch 9). Phase 4's exit criteria
   (Q3, Q9) are answered by O-11 and O-12; Phase 5's are answered except Q18
   (D-235's default applies) and the audit-row retention. `learning`,
   `class_insights` and `assessments` stay off on `vth_platform` until the
@@ -814,12 +814,12 @@ reviewed).
 
 For the next session (no owner action needed):
 
-1. Commit or discard the cosmetic edit of the three Phase 5 specs, so the
-   tree is clean (every checkpoint starts from a clean tree).
-2. Rerun and diagnose the two failed browser steps (`npm run build`, then
-   `npm run test:e2e -- --project=panels --grep "Phase 2 academic|Phase 4 "`),
-   which also refills the phase-2 (22 views) and phase-4 (38 views)
-   screenshot folders. Fix any product fault found before the owner reviews.
+1. Fix the homepage parity harness so it waits for the hero counters
+   ("home 1440px light" fails intermittently; never loosen the threshold).
+2. Make the fixed-date Pest tests (travel dates up to 2026-10-25) independent
+   of the real clock before those dates pass (see "Latest automated results").
+   (Done on 2026-10-07: the tree is clean, both former browser failures passed
+   in the full run, and every screenshot folder is complete.)
 
 For the owner, in this order:
 
