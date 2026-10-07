@@ -39,7 +39,7 @@
             "inputLabel": "Search by class, subject or page number",
             "placeholder": "Type a class, subject or page number…",
             "escapeKey": "ESC",
-            "popular": "Popular searches",
+            "popular": "Try searching for",
             "tags": {
                 "conjuncts": "Conjunct letters",
                 "tables": "Times tables",
@@ -61,10 +61,10 @@
             "kicker": {
                 "textbooks": "NCTB textbooks",
                 "notUnderstood": "“I didn't understand”",
-                "repeat": "As often as needed"
+                "repeat": "Explained another way"
             },
-            "titleLine1": "A virtual tutor at hand,",
-            "titleLine2": "so children learn at home",
+            "titleLine1": "Didn't get it in class?",
+            "titleLine2": "Let them get it at home",
             "lede": "In villages a private tutor costs {cost} a month — more than many families can afford. VTH works from the pages of the child's own NCTB textbook: it explains, asks questions and spots mistakes — and when the child says “I didn't understand”, it explains again, more simply.",
             "ledeCost": "Tk 500–1,500",
             "seeHow": "See how it works",

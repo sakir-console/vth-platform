@@ -5,7 +5,8 @@ import { defineConfig } from '@playwright/test';
 /**
  * Browser tests for the public site.
  *
- * - reference: captures the approved static design (D:\VTH-Frontend, served
+ * - reference: captures the approved static design (tests/e2e/parity/reference,
+ *   the in-repo copy of D:\VTH-Frontend with the owner-approved wording; served
  *   read-only) into storage/playwright/parity.
  * - parity:    renders the Vue candidate in the same states and compares each
  *   screenshot against the reference capture.
@@ -98,7 +99,7 @@ export default defineConfig({
             command: 'node tests/e2e/support/reference-server.mjs',
             url: `${REFERENCE_URL}/index.html`,
             reuseExistingServer: false,
-            env: { PORT: '5190', VTH_REFERENCE_DIR: process.env.VTH_REFERENCE_DIR ?? 'D:/VTH-Frontend' },
+            env: { PORT: '5190', VTH_REFERENCE_DIR: process.env.VTH_REFERENCE_DIR ?? 'tests/e2e/parity/reference' },
         },
         {
             command: 'php artisan serve --host=127.0.0.1 --port=8010',

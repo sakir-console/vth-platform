@@ -7,6 +7,8 @@ this file does not repeat them. It contains no secrets.
 
 - Project: `D:\VTH-Platform` — Laravel 13 REST API + Vue 3 (TypeScript) SPA.
 - Read-only design reference: `D:\VTH-Frontend` (never modify; 19 files).
+  Parity uses its in-repo copy `tests/e2e/parity/reference/`, which carries the
+  owner-approved wording (2026-10-07).
 - Agent rules: [`CLAUDE.md`](../CLAUDE.md) (identical to `AGENTS.md`).
 
 ## Status
@@ -876,17 +878,21 @@ reviewed).
 
 For the next session (no owner action needed):
 
-1. Homepage wording: a natural rewrite is drafted for the owner's line-by-line
-   review in a private review page (77 rewrites and 45 flagged claims the
-   product cannot back yet). Once the owner marks it finished, apply the
-   chosen lines to `resources/js/i18n/locales/{bn,en}/home.json`. The hero
-   line also goes in `meta.json`, `lang/bn/web.php` and the two e2e tests
-   that assert it.
-   - Parity (owner decision, 2026-10-07): copy the approved reference page
-     into the repository and put the approved wording there.
-     `D:\VTH-Frontend` stays untouched and the 0.001 threshold stays.
-   - Then update CLAUDE.md rule 1/11 wording, `docs/design-migration.md` and
-     the parity notes.
+1. Homepage wording, in progress.
+   - **Applied on 2026-10-07:** the owner decided 7 of the 108 reviewable lines
+     on the private review page (claude.ai artifact `94yGdhnnDJ5MTuZfpgeVFa`).
+     Four of them changed text: the hero title "ক্লাসে যা বোঝেনি, / ঘরে বসেই
+     বুঝে নিক", the hero tag "অন্যভাবে বোঝায়" and the search hint "যেমন খুঁজতে
+     পারেন". The English lines and the page title (`meta.json`,
+     `lang/*/web.php`, two e2e tests) changed with them. "ফ্রি ট্রায়াল" was
+     kept by choice.
+   - **Waiting for the owner:** the other 101 lines, including all 45 flagged
+     claims, stay as they are until the owner decides them on the same page.
+     Apply any later choices the same way: the locale files and the in-repo
+     reference `tests/e2e/parity/reference/index.html` together.
+   - **Parity (owner decision, 2026-10-07):** runs against that in-repo copy of
+     `D:\VTH-Frontend`. The original is untouched and the threshold is 0.001
+     (CLAUDE.md rules 1 and 11, `docs/design-migration.md`).
 
 Done on 2026-10-07:
 - the homepage parity flake (34/34 in 6 of 6 parity runs; see "Latest

@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /**
- * Read-only static server for the approved design reference (D:\VTH-Frontend).
+ * Read-only static server for the approved design reference: the in-repo copy
+ * tests/e2e/parity/reference (D:\VTH-Frontend with the owner-approved wording).
  *
  * Used only by the Playwright parity project. It never writes to the
  * reference directory: only GET and HEAD are accepted, paths are resolved
@@ -10,7 +11,7 @@ import { createReadStream, statSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { extname, join, normalize, resolve, sep } from 'node:path';
 
-const root = resolve(process.env.VTH_REFERENCE_DIR ?? 'D:/VTH-Frontend');
+const root = resolve(process.env.VTH_REFERENCE_DIR ?? 'tests/e2e/parity/reference');
 const port = Number(process.env.PORT ?? 5190);
 
 const types = {

@@ -25,7 +25,7 @@ test.describe('public routes', () => {
 
     test('the server renders route metadata for public, sign-in and account pages', async ({ request }) => {
         const home = await (await request.get('/')).text();
-        expect(home).toContain('<title>ভিটিএইচ — ভার্চুয়াল টিউটরে এসে, শিশু শিখুক ঘরে বসে</title>');
+        expect(home).toContain('<title>ভিটিএইচ — ক্লাসে যা বোঝেনি, ঘরে বসেই বুঝে নিক</title>');
         expect(home).not.toContain('name="robots"');
 
         for (const [path, title] of [

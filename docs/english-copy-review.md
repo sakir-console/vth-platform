@@ -126,7 +126,7 @@ Placeholders such as `{count}` are filled at runtime with locale digits.
 | `home.search.inputLabel` | শ্রেণি, বিষয় বা পাতার নম্বর দিয়ে সার্চ করুন | Search by class, subject or page number |
 | `home.search.placeholder` | শ্রেণি, বিষয় বা পাতার নম্বর লিখুন… | Type a class, subject or page number… |
 | `home.search.escapeKey` | ESC | ESC |
-| `home.search.popular` | জনপ্রিয় সার্চ | Popular searches |
+| `home.search.popular` | যেমন খুঁজতে পারেন | Try searching for |
 | `home.search.tags.conjuncts` | যুক্তবর্ণ | Conjunct letters |
 | `home.search.tags.tables` | নামতা | Times tables |
 | `home.search.tags.fractions` | ভগ্নাংশ | Fractions |
@@ -151,9 +151,9 @@ Placeholders such as `{count}` are filled at runtime with locale digits.
 | `home.hero.imageAlt` | স্কুলের সামনে দাঁড়িয়ে এক ছাত্রী মোবাইলে ভিটিএইচ অ্যাপে বাংলা পাঠ দেখাচ্ছে | A schoolgirl in front of her school showing a Bangla lesson on the VTH app on her phone |
 | `home.hero.kicker.textbooks` | এনসিটিবি পাঠ্যবই | NCTB textbooks |
 | `home.hero.kicker.notUnderstood` | “আমি বুঝিনি” | “I didn't understand” |
-| `home.hero.kicker.repeat` | যতবার দরকার | As often as needed |
-| `home.hero.titleLine1` | ভার্চুয়াল টিউটরে এসে, | A virtual tutor at hand, |
-| `home.hero.titleLine2` | শিশু শিখুক ঘরে বসে | so children learn at home |
+| `home.hero.kicker.repeat` | অন্যভাবে বোঝায় | Explained another way |
+| `home.hero.titleLine1` | ক্লাসে যা বোঝেনি, | Didn't get it in class? |
+| `home.hero.titleLine2` | ঘরে বসেই বুঝে নিক | Let them get it at home |
 | `home.hero.lede` | গ্রামে প্রাইভেট টিউটরের খরচ মাসে {cost} — অনেক পরিবারের সাধ্যের বাইরে। ভিটিএইচ শিশুর নিজের এনসিটিবি বইয়ের পাতা ধরেই বোঝায়, প্রশ্ন করে, ভুল ধরে — আর “আমি বুঝিনি” বললে আরও সহজ করে আবার বোঝায়। | In villages a private tutor costs {cost} a month — more than many families can afford. VTH works from the pages of the child's own NCTB textbook: it explains, asks questions and spots mistakes — and when the child says “I didn't understand”, it explains again, more simply. |
 | `home.hero.ledeCost` | ৫০০–১,৫০০ টাকা | Tk 500–1,500 |
 | `home.hero.seeHow` | কীভাবে কাজ করে দেখুন | See how it works |
@@ -685,7 +685,7 @@ Placeholders such as `{count}` are filled at runtime with locale digits.
 
 | Key | Bangla (approved) | English (draft) |
 | --- | --- | --- |
-| `meta.home.title` | ভিটিএইচ — ভার্চুয়াল টিউটরে এসে, শিশু শিখুক ঘরে বসে | VTH — A virtual tutor so children can learn at home |
+| `meta.home.title` | ভিটিএইচ — ক্লাসে যা বোঝেনি, ঘরে বসেই বুঝে নিক | VTH — Didn't get it in class? Let them get it at home |
 | `meta.home.description` | তৃতীয় শ্রেণির শিক্ষার্থীদের জন্য ভার্চুয়াল টিউটোরিয়াল হোম (ভিটিএইচ)। এনসিটিবি পাঠ্যবইয়ের পাতা ধরে বোঝায়, প্রশ্ন করে, ভুল ধরে — আর “আমি বুঝিনি” বললে আরও সহজ করে আবার বোঝায়। | Virtual Tutorial Home (VTH) for Class 3 students. It works from the NCTB textbook page by page, explains, asks questions, spots mistakes — and explains again more simply when a child says “I didn't understand”. |
 
 ## `meta.login`

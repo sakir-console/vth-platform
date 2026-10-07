@@ -61,7 +61,7 @@ composer audit
 npm audit
 ```
 
-Browser tests (design parity against `D:\VTH-Frontend`, interactions, routes
+Browser tests (design parity against `tests/e2e/parity/reference`, the in-repo copy of `D:\VTH-Frontend`, interactions, routes
 and accessibility) use Playwright with a project-local Chromium:
 
 ```sh
@@ -94,3 +94,5 @@ Database-backed tests use `vth_platform_test` only (see
 The approved static design lives in `D:\VTH-Frontend` and is treated as a
 read-only visual reference. Phase 1B migrated it into Vue components; the
 Playwright `parity` project compares the two screenshot by screenshot.
+Parity uses the in-repo copy `tests/e2e/parity/reference/`, which differs from
+the original only by owner-approved wording (see `docs/design-migration.md`).

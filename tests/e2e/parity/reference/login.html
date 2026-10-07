@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="bn" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b0714">
+<title>লগইন — ভিটিএইচ</title>
+<meta name="description" content="মোবাইল নম্বর দিয়ে ভিটিএইচ-এ ঢুকুন। পাসওয়ার্ড মনে রাখার দরকার নেই — এক ফোনে ভাইবোনের আলাদা প্রোফাইল।">
+<meta name="robots" content="noindex">
+
+<script>
+  (function () {
+    try {
+      var saved = localStorage.getItem('vth-theme');
+      var sysDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      document.documentElement.dataset.theme = saved || (sysDark ? 'dark' : 'light');
+    } catch (e) {}
+  })();
+</script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="assets/css/tokens.css">
+<link rel="stylesheet" href="assets/css/base.css">
+<link rel="stylesheet" href="assets/css/login.css">
+</head>
+
+<body>
+<a class="skip-link" href="#authCard">মূল ফর্মে যান</a>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+ <symbol id="i-arrow-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+ <symbol id="i-arrow-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 18l-6-6 6-6"/></symbol>
+ <symbol id="i-phone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.2 3.5h11.6a1.7 1.7 0 011.7 1.7v13.6a1.7 1.7 0 01-1.7 1.7H6.2a1.7 1.7 0 01-1.7-1.7V5.2a1.7 1.7 0 011.7-1.7z"/><path d="M10.4 17.8h3.2"/></symbol>
+ <symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7.5 3v5.6c0 4.6-3.1 8-7.5 9.4-4.4-1.4-7.5-4.8-7.5-9.4V6L12 3z"/><path d="M9 12.2l2.2 2.2 4-4.2"/></symbol>
+ <symbol id="i-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.4"/><path d="M2.5 20a6.5 6.5 0 0113 0M16 5.2a3.4 3.4 0 010 6.6M17.5 20a6.6 6.6 0 00-2-4.7"/></symbol>
+ <symbol id="i-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v11M7.5 10L12 14.5 16.5 10M4 18.5h16"/></symbol>
+ <symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.6C10.4 5 8.4 4.4 4.5 6.5v13c3.9 0 5.9.6 7.5 2.2 1.6-1.6 3.6-2.2 7.5-2.2v-13c-3.9 0-5.9.6-7.5 2.2zM12 6.6v13.2"/></symbol>
+ <symbol id="i-headset" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15v-3a8 8 0 0116 0v3"/><path d="M4 14.6h2.2a1 1 0 011 1v3.2a1 1 0 01-1 1H5.4A1.4 1.4 0 014 18.4v-3.8zM20 14.6h-2.2a1 1 0 00-1 1v3.2a1 1 0 001 1h.8a1.4 1.4 0 001.4-1.4v-3.8z"/></symbol>
+ <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5l5 5 10-11"/></symbol>
+ <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.2 5.2l1.4 1.4M17.4 17.4l1.4 1.4M18.8 5.2l-1.4 1.4M6.6 17.4l-1.4 1.4"/></symbol>
+ <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.2A8.2 8.2 0 019.8 4 8.6 8.6 0 1020 14.2z"/></symbol>
+ <symbol id="i-edit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16.2 3.8a2.3 2.3 0 013.3 3.3L8.4 18.2 4 19.5l1.3-4.4L16.2 3.8z"/></symbol>
+</svg>
+
+<main class="auth">
+
+  <!-- ================= Brand panel ================= -->
+  <aside class="auth__brand">
+    <div class="auth__brand-inner">
+      <a class="auth__logo" href="index.html" aria-label="ভিটিএইচ — হোম পেজ">
+        <img src="assets/img/vth-logo.png" alt="ভিটিএইচ — ভার্চুয়াল টিউটোরিয়াল হোম"
+             width="1774" height="887" fetchpriority="high" decoding="async">
+      </a>
+
+      <h1 class="auth__brand-title">
+        পাসওয়ার্ড মনে রাখার
+        <span>দরকার নেই</span>
+      </h1>
+      <p class="auth__brand-lede">
+        শুধু মোবাইল নম্বরটা দিন। একটি কোড পাঠাব, সেটাই আপনার চাবি।
+      </p>
+
+      <ul class="auth__points">
+        <li>
+          <span class="auth__point-ico"><svg><use href="#i-users"/></svg></span>
+          <span><b>এক ফোনে কয়েকজন</b>ভাইবোনের আলাদা প্রোফাইল, আলাদা অগ্রগতি</span>
+        </li>
+        <li>
+          <span class="auth__point-ico"><svg><use href="#i-download"/></svg></span>
+          <span><b>অফলাইনেও চলে</b>একবার ঢুকলে সপ্তাহের পাঠ নামানো থাকে</span>
+        </li>
+        <li>
+          <span class="auth__point-ico"><svg><use href="#i-shield"/></svg></span>
+          <span><b>নম্বরটা আমাদের কাছেই</b>কারও সাথে শেয়ার করা হয় না</span>
+        </li>
+      </ul>
+    </div>
+
+    <figure class="auth__art">
+      <img src="assets/img/siblings-shared-phone.jpg"
+           alt="ঘরের মেঝেতে বসে ভাইবোন একটি মোবাইল ঘিরে পাঠ্যবই পড়ছে, পাশে মা বসে আছেন"
+           width="1376" height="768" loading="lazy" decoding="async">
+    </figure>
+  </aside>
+
+  <!-- ================= Form panel ================= -->
+  <section class="auth__panel">
+    <div class="auth__top">
+      <a class="auth__back" href="index.html"><svg><use href="#i-arrow-left"/></svg> ওয়েবসাইটে ফিরুন</a>
+      <button class="icon-btn theme-toggle" id="themeToggle" aria-label="থিম পরিবর্তন করুন">
+        <svg class="sun"><use href="#i-sun"/></svg>
+        <svg class="moon"><use href="#i-moon"/></svg>
+      </button>
+    </div>
+
+    <div class="auth__card" id="authCard">
+
+      <!-- progress -->
+      <ol class="steps-dots" id="stepDots" aria-label="ধাপ">
+        <li class="is-active"><span>১</span>নম্বর</li>
+        <li><span>২</span>কোড</li>
+        <li><span>৩</span>প্রোফাইল</li>
+      </ol>
+
+      <!-- ---------- Step 1 · phone ---------- -->
+      <form class="step is-active" data-step="phone" id="formPhone" novalidate>
+        <h2 class="step__title">মোবাইল নম্বর দিন</h2>
+        <p class="step__sub">যে নম্বরে কোডটি পাঠানো যাবে</p>
+
+        <label class="field" for="phone">
+          <span class="field__label">মোবাইল নম্বর</span>
+          <span class="field__box">
+            <span class="field__prefix">+৮৮০</span>
+            <input id="phone" name="phone" type="tel" inputmode="numeric"
+                   autocomplete="tel-national" placeholder="১৭xxxxxxxx"
+                   aria-describedby="phoneErr" maxlength="13" required>
+          </span>
+          <span class="field__err" id="phoneErr" role="alert"></span>
+        </label>
+
+        <button class="btn btn--brand btn--block btn--lg" type="submit">
+          কোড পাঠান <svg><use href="#i-arrow-right"/></svg>
+        </button>
+
+        <p class="step__note">
+          চালিয়ে গেলে আপনি আমাদের <a href="#">শর্তাবলি</a> ও
+          <a href="#">গোপনীয়তা নীতি</a> মেনে নিচ্ছেন।
+        </p>
+      </form>
+
+      <!-- ---------- Step 2 · OTP ---------- -->
+      <form class="step" data-step="otp" id="formOtp" novalidate>
+        <h2 class="step__title">কোডটি লিখুন</h2>
+        <p class="step__sub">
+          কোড পাঠানো হয়েছে <b id="otpTarget">+৮৮০ ১৭xxxxxxxx</b> নম্বরে।
+          <button type="button" class="step__edit" id="editPhone">
+            <svg><use href="#i-edit"/></svg> বদলান
+          </button>
+        </p>
+
+        <div class="otp" id="otpBoxes" role="group" aria-label="ছয় সংখ্যার কোড">
+          <input type="text" inputmode="numeric" maxlength="1" aria-label="কোডের ১ম সংখ্যা" autocomplete="one-time-code">
+          <input type="text" inputmode="numeric" maxlength="1" aria-label="কোডের ২য় সংখ্যা">
+          <input type="text" inputmode="numeric" maxlength="1" aria-label="কোডের ৩য় সংখ্যা">
+          <input type="text" inputmode="numeric" maxlength="1" aria-label="কোডের ৪র্থ সংখ্যা">
+          <input type="text" inputmode="numeric" maxlength="1" aria-label="কোডের ৫ম সংখ্যা">
+          <input type="text" inputmode="numeric" maxlength="1" aria-label="কোডের ৬ষ্ঠ সংখ্যা">
+        </div>
+        <p class="field__err" id="otpErr" role="alert"></p>
+
+        <button class="btn btn--brand btn--block btn--lg" type="submit" id="otpSubmit">
+          যাচাই করুন <svg><use href="#i-check"/></svg>
+        </button>
+
+        <p class="step__note">
+          কোড আসেনি?
+          <button type="button" class="link-btn" id="resendBtn" disabled>
+            আবার পাঠান
+          </button>
+          <span class="step__timer" id="resendTimer">০১:০০</span>
+        </p>
+      </form>
+
+      <!-- ---------- Step 3 · profile ---------- -->
+      <div class="step" data-step="profile">
+        <h2 class="step__title">কে পড়বে আজ?</h2>
+        <p class="step__sub">এই ফোনের প্রোফাইলগুলো — একজন বেছে নিন</p>
+
+        <ul class="profiles" id="profiles">
+          <li>
+            <button type="button" data-name="সাজিদ">
+              <span class="profiles__pic" data-tone="a">সা</span>
+              <span class="profiles__name">সাজিদ</span>
+              <span class="profiles__cls">৩য় শ্রেণি</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" data-name="রুমি">
+              <span class="profiles__pic" data-tone="b">রু</span>
+              <span class="profiles__name">রুমি</span>
+              <span class="profiles__cls">৩য় শ্রেণি</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" data-name="মিম">
+              <span class="profiles__pic" data-tone="c">মি</span>
+              <span class="profiles__name">মিম</span>
+              <span class="profiles__cls">৩য় শ্রেণি</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="profiles__add" data-name="new">
+              <span class="profiles__pic profiles__pic--add">+</span>
+              <span class="profiles__name">নতুন প্রোফাইল</span>
+              <span class="profiles__cls">যোগ করুন</span>
+            </button>
+          </li>
+        </ul>
+
+        <p class="step__note step__note--center" id="profileNote">
+          অভিভাবক হিসেবে ঢুকতে চাইলে <a href="#">এখানে চাপুন</a>
+        </p>
+      </div>
+
+      <!-- ---------- Done ---------- -->
+      <div class="step" data-step="done">
+        <div class="done">
+          <span class="done__tick"><svg><use href="#i-check"/></svg></span>
+          <h2 class="step__title">স্বাগতম, <span id="doneName">সাজিদ</span>!</h2>
+          <p class="step__sub">আজকের পাঠ প্রস্তুত — চলুন শুরু করি।</p>
+          <a class="btn btn--brand btn--block btn--lg" href="index.html">
+            <svg><use href="#i-book"/></svg> আজকের পাঠে যান
+          </a>
+        </div>
+      </div>
+
+    </div>
+
+    <p class="auth__help">
+      সমস্যা হচ্ছে? <a href="#"><svg><use href="#i-headset"/></svg> সহায়তা নিন</a>
+      · <a href="index.html#faq">সচরাচর জিজ্ঞাসা</a>
+    </p>
+  </section>
+</main>
+
+<script src="assets/js/login.js"></script>
+</body>
+</html>

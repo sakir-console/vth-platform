@@ -1,0 +1,1227 @@
+<!DOCTYPE html>
+<html lang="bn" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b0714">
+<title>ভিটিএইচ — ক্লাসে যা বোঝেনি, ঘরে বসেই বুঝে নিক</title>
+<meta name="description" content="তৃতীয় শ্রেণির শিক্ষার্থীদের জন্য ভার্চুয়াল টিউটোরিয়াল হোম (ভিটিএইচ)। এনসিটিবি পাঠ্যবইয়ের পাতা ধরে বোঝায়, প্রশ্ন করে, ভুল ধরে — আর “আমি বুঝিনি” বললে আরও সহজ করে আবার বোঝায়।">
+
+<!-- Prevent theme flash: applied before first paint -->
+<script>
+  (function () {
+    try {
+      var saved = localStorage.getItem('vth-theme');
+      var sysDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      document.documentElement.dataset.theme = saved || (sysDark ? 'dark' : 'light');
+    } catch (e) {}
+  })();
+</script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="assets/css/tokens.css">
+<link rel="stylesheet" href="assets/css/base.css">
+<link rel="stylesheet" href="assets/css/header.css">
+<link rel="stylesheet" href="assets/css/hero.css">
+<link rel="stylesheet" href="assets/css/sections.css">
+<link rel="stylesheet" href="assets/css/sections2.css">
+</head>
+
+<body>
+<a class="skip-link" href="#main">মূল কনটেন্টে যান</a>
+
+<!-- ==================================================================== -->
+<!-- Icon sprite — 24x24 stroke icons, referenced with <use href="#i-…">  -->
+<!-- ==================================================================== -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+ <symbol id="i-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></symbol>
+ <symbol id="i-arrow-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+ <symbol id="i-arrow-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
+ <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></symbol>
+ <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.2 5.2l1.4 1.4M17.4 17.4l1.4 1.4M18.8 5.2l-1.4 1.4M6.6 17.4l-1.4 1.4"/></symbol>
+ <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.2A8.2 8.2 0 019.8 4 8.6 8.6 0 1020 14.2z"/></symbol>
+ <symbol id="i-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20a7.5 7.5 0 0115 0"/></symbol>
+ <symbol id="i-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.4"/><path d="M2.5 20a6.5 6.5 0 0113 0M16 5.2a3.4 3.4 0 010 6.6M17.5 20a6.6 6.6 0 00-2-4.7"/></symbol>
+ <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5l5 5 10-11"/></symbol>
+ <symbol id="i-minus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 12h14"/></symbol>
+ <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></symbol>
+ <symbol id="i-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+ <symbol id="i-play" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.8v14.4a1 1 0 001.53.85l11-7.2a1 1 0 000-1.7l-11-7.2A1 1 0 007 4.8z"/></symbol>
+ <symbol id="i-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v11M7.5 10L12 14.5 16.5 10M4 18.5h16"/></symbol>
+ <symbol id="i-target" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.6"/><circle cx="12" cy="12" r="1.1" fill="currentColor"/></symbol>
+ <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.6"/><path d="M12 7.4V12l3.2 2"/></symbol>
+ <symbol id="i-trophy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.5 4h9v5.2a4.5 4.5 0 11-9 0V4zM7.5 5.4H5a2.4 2.4 0 000 4.8h.9M16.5 5.4H19a2.4 2.4 0 010 4.8h-.9M12 14v3.6M8.6 20.5h6.8"/></symbol>
+ <symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.6C10.4 5 8.4 4.4 4.5 4.4v13c3.9 0 5.9.6 7.5 2.2 1.6-1.6 3.6-2.2 7.5-2.2v-13c-3.9 0-5.9.6-7.5 2.2zM12 6.6v13.2"/></symbol>
+ <symbol id="i-chart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16M7.5 20v-6M12 20V7M16.5 20v-9"/></symbol>
+ <symbol id="i-layers" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.2l8.5 4.4-8.5 4.4L3.5 7.6 12 3.2zM4 12.4l8 4.2 8-4.2M4 16.8l8 4.2 8-4.2"/></symbol>
+ <symbol id="i-compass" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.6"/><path d="M15.4 8.6l-2 4.8-4.8 2 2-4.8 4.8-2z"/></symbol>
+ <symbol id="i-bolt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13.2 2.5L4.8 13.4h6L10.8 21.5l8.4-10.9h-6l.0-8.1z"/></symbol>
+ <symbol id="i-grid" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.8"/></symbol>
+ <symbol id="i-file" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8l-5-5z"/><path d="M14 3v5h5M8.6 13h6.8M8.6 16.6h4.6"/></symbol>
+ <symbol id="i-cap" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4l9.5 4.4L12 12.8 2.5 8.4 12 4z"/><path d="M6.5 10.6v4.6c0 1.7 2.5 3 5.5 3s5.5-1.3 5.5-3v-4.6M20.6 9v5.4"/></symbol>
+ <symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7.5 3v5.6c0 4.6-3.1 8-7.5 9.4-4.4-1.4-7.5-4.8-7.5-9.4V6L12 3z"/><path d="M9 12.2l2.2 2.2 4-4.2"/></symbol>
+ <symbol id="i-spark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.2l1.9 5.1 5.1 1.9-5.1 1.9-1.9 5.1-1.9-5.1L5 10.2l5.1-1.9L12 3.2zM18.5 16.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8.8-2z"/></symbol>
+ <symbol id="i-bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 9a6 6 0 10-12 0c0 5-2 6.5-2 6.5h16S18 14 18 9zM10.3 19.2a2 2 0 003.4 0"/></symbol>
+ <symbol id="i-flame" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21c3.6 0 6.2-2.4 6.2-5.8 0-4.4-4.5-6-4.5-9.4 0-1-.5-2-1.4-2.8-.4 3.4-3.2 4.2-4.6 7A7.6 7.6 0 005.8 15c0 3.6 2.6 6 6.2 6z"/><path d="M12 21c1.7 0 2.9-1.1 2.9-2.8 0-2-2.2-2.8-2.2-4.4-1 .8-2.5 2-2.5 4 0 1.9 1.1 3.2 1.8 3.2z"/></symbol>
+ <symbol id="i-phone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.2 3.5h11.6a1.7 1.7 0 011.7 1.7v13.6a1.7 1.7 0 01-1.7 1.7H6.2a1.7 1.7 0 01-1.7-1.7V5.2a1.7 1.7 0 011.7-1.7z"/><path d="M10.4 17.8h3.2"/></symbol>
+ <symbol id="i-headset" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15v-3a8 8 0 0116 0v3"/><path d="M4 14.6h2.2a1 1 0 011 1v3.2a1 1 0 01-1 1H5.4A1.4 1.4 0 014 18.4v-3.8zM20 14.6h-2.2a1 1 0 00-1 1v3.2a1 1 0 001 1h.8a1.4 1.4 0 001.4-1.4v-3.8z"/></symbol>
+ <symbol id="i-list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6.5h11M9 12h11M9 17.5h11M4.4 6.5h.01M4.4 12h.01M4.4 17.5h.01"/></symbol>
+ <symbol id="i-pen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16.2 3.8a2.3 2.3 0 013.3 3.3L8.4 18.2 4 19.5l1.3-4.4L16.2 3.8z"/></symbol>
+ <symbol id="i-scale" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16M6.5 20h11M4 9l3-4.4L10 9M14 9l3-4.4L20 9"/><path d="M4 9a3 3 0 006 0M14 9a3 3 0 006 0"/></symbol>
+ <symbol id="i-crown" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3.6 7.6l4.2 3.4L12 4.6l4.2 6.4 4.2-3.4-1.6 9H5.2l-1.6-9z"/><path d="M5.6 20.4h12.8"/></symbol>
+ <symbol id="i-bank" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.4L20.6 8H3.4L12 3.4z"/><path d="M6.2 11v6M10.1 11v6M13.9 11v6M17.8 11v6M3.2 20.4h17.6"/></symbol>
+ <symbol id="i-building" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4.2 20.6V5.1a1.2 1.2 0 011.2-1.2h7.2a1.2 1.2 0 011.2 1.2v15.5M13.8 10.2h4.6a1.2 1.2 0 011.2 1.2v9.2M2.8 20.6h18.4"/><path d="M7 7.4h1.1M10.7 7.4h1.1M7 11h1.1M10.7 11h1.1M7 14.6h1.1M10.7 14.6h1.1M16.4 14.2h1.1M16.4 17.4h1.1"/></symbol>
+ <symbol id="i-gavel" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14.6 2.9a1.1 1.1 0 011.6 0l4.4 4.4a1.1 1.1 0 010 1.6l-1.3 1.3a1.1 1.1 0 01-1.6 0l-4.4-4.4a1.1 1.1 0 010-1.6l1.3-1.3z"/><path d="M12.7 8.3l-8 8a1.6 1.6 0 000 2.3l.7.7a1.6 1.6 0 002.3 0l8-8M11.4 21.4h9.2"/></symbol>
+ <symbol id="i-heart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.2S3.8 15.4 3.8 9.6A4.4 4.4 0 0112 7.4a4.4 4.4 0 018.2 2.2c0 5.8-8.2 10.6-8.2 10.6z"/></symbol>
+ <!-- Brand-ish store marks, drawn as neutral geometry -->
+ <symbol id="i-android" viewBox="0 0 24 24" fill="currentColor"><path d="M4.2 6.4l14.4 8.3-2.5 1.4L3.6 8.7a1.6 1.6 0 01.6-2.3zM3.4 10.4l8.1 4.7-8.1 4.7a1.7 1.7 0 01-.3-1V11.4c0-.4.1-.7.3-1zM16.7 16.8l2.8-1.6a1.7 1.7 0 000-3l-2.8-1.6-3.9 3.1 3.9 3.1z"/></symbol>
+ <symbol id="i-apple" viewBox="0 0 24 24" fill="currentColor"><path d="M16.4 12.6c0-2.2 1.8-3.3 1.9-3.4-1-1.5-2.6-1.7-3.2-1.7-1.4-.1-2.7.8-3.4.8-.7 0-1.8-.8-3-.8-1.5 0-2.9.9-3.7 2.3-1.6 2.7-.4 6.8 1.1 9 .8 1.1 1.7 2.3 2.9 2.2 1.2 0 1.6-.7 3-.7s1.8.7 3 .7c1.3 0 2.1-1.1 2.8-2.2.9-1.2 1.3-2.5 1.3-2.5s-2.5-1-2.7-3.7zM14.2 5.9c.6-.8 1.1-1.9 1-3-.9 0-2.1.6-2.8 1.5-.6.7-1.1 1.8-1 2.9 1 .1 2.1-.5 2.8-1.4z"/></symbol>
+ <symbol id="i-windows" viewBox="0 0 24 24" fill="currentColor"><path d="M3 5.6l7.6-1v7.1H3V5.6zm8.8-1.2L21 3.2v8.5h-9.2V4.4zM3 12.9h7.6V20L3 19V12.9zm8.8 0H21v8.5l-9.2-1.3v-7.2z"/></symbol>
+ <symbol id="i-mac" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.4" width="18" height="12" rx="1.9"/><path d="M2 19.6h20"/></symbol>
+ <!-- Full-colour store marks (own fills, not currentColor) -->
+ <symbol id="i-gplay-c" viewBox="0 0 24 24">
+  <path fill="#00d3ff" d="M3.4 2.3a1.6 1.6 0 00-.5 1.2v17c0 .5.2.9.5 1.2l.1.1 9.5-9.6v-.3L3.5 2.3h-.1z"/>
+  <path fill="#ffd400" d="M16.2 15.3L13 12.1v-.3l3.2-3.2.1.1 3.8 2.2c1.1.6 1.1 1.6 0 2.2l-3.8 2.2h-.1z"/>
+  <path fill="#ff3a44" d="M16.3 15.2L13 11.9l-9.6 9.8c.4.4 1 .4 1.7 0l11.2-6.5"/>
+  <path fill="#00c853" d="M16.3 8.7L5.1 2.3c-.7-.4-1.3-.4-1.7 0L13 12l3.3-3.3z"/>
+ </symbol>
+ <symbol id="i-appstore-c" viewBox="0 0 24 24">
+  <defs><linearGradient id="asg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#1ac8fb"/><stop offset="1" stop-color="#1a6df4"/>
+  </linearGradient></defs>
+  <rect width="24" height="24" rx="5.4" fill="url(#asg)"/>
+  <g stroke="#fff" stroke-width="1.75" stroke-linecap="round" fill="none">
+   <path d="M7.4 16.4l4.6-8"/><path d="M16.6 16.4L12 8.4"/>
+   <path d="M6.2 14.1h11.6"/><path d="M9.3 18.1l-.5-.9"/>
+  </g>
+ </symbol>
+ <symbol id="i-windows-c" viewBox="0 0 24 24">
+  <path fill="#00a4ef" d="M3 5.6l7.6-1v7.1H3V5.6zm8.8-1.2L21 3.2v8.5h-9.2V4.4zM3 12.9h7.6V20L3 19V12.9zm8.8 0H21v8.5l-9.2-1.3v-7.2z"/>
+ </symbol>
+ <symbol id="i-mac-c" viewBox="0 0 24 24">
+  <rect width="24" height="24" rx="5.4" fill="#28a8ec"/>
+  <path fill="#eef9ff" d="M12 0h6.6A5.4 5.4 0 0124 5.4v13.2a5.4 5.4 0 01-5.4 5.4H12z"/>
+  <g stroke="#16283a" stroke-width="1.45" stroke-linecap="round" fill="none">
+   <path d="M8.1 8.6v2.7"/><path d="M16 8.6v2.7"/>
+   <path d="M8.3 15.1c1.7 1.6 5.7 1.6 7.4 0"/>
+  </g>
+ </symbol>
+ <!-- Hero line-art decorations -->
+ <symbol id="i-deco-book" viewBox="0 0 48 40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M24 10.5C20 6.5 13.5 5 4.5 6.5v25C13.5 30 20 31.5 24 35.5c4-4 10.5-5.5 19.5-4v-25C34.5 5 28 6.5 24 10.5z"/>
+  <path d="M24 10.5v25"/>
+  <path d="M9.5 13.2h9M9.5 18.4h9M9.5 23.6h6M29.5 13.2h9M29.5 18.4h9M32.5 23.6h6"/>
+ </symbol>
+ <symbol id="i-deco-pencil" viewBox="0 0 48 48">
+  <g transform="rotate(-45 24 24)">
+   <rect x="19.5" y="4" width="9" height="6.5" rx="2.4" fill="#ff7a97"/>
+   <rect x="19.5" y="9.6" width="9" height="2.6" fill="#e8e8f2"/>
+   <rect x="19.5" y="11.8" width="9" height="25" fill="#ffc93c"/>
+   <rect x="24.6" y="11.8" width="3.9" height="25" fill="#f0a91f"/>
+   <path d="M19.5 36.8h9L24 44.4z" fill="#f6e6c4"/>
+   <path d="M22.3 41.4h3.4L24 44.4z" fill="#33334d"/>
+  </g>
+ </symbol>
+ <symbol id="i-pause" viewBox="0 0 24 24" fill="currentColor"><rect x="7" y="5" width="3.4" height="14" rx="1.2"/><rect x="13.6" y="5" width="3.4" height="14" rx="1.2"/></symbol>
+ <symbol id="i-flag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 21V4M5.5 5.2h11l-2 3.6 2 3.6h-11"/></symbol>
+ <symbol id="i-fb" viewBox="0 0 24 24" fill="currentColor"><path d="M13.5 21v-8h2.7l.4-3.1h-3.1V7.9c0-.9.25-1.5 1.55-1.5H16.7V3.6c-.3 0-1.3-.13-2.45-.13-2.42 0-4.08 1.48-4.08 4.2v2.22H7.45V13h2.72v8h3.33z"/></symbol>
+ <symbol id="i-yt" viewBox="0 0 24 24" fill="currentColor"><path d="M21.5 7.6a2.6 2.6 0 00-1.8-1.85C18.1 5.3 12 5.3 12 5.3s-6.1 0-7.7.45A2.6 2.6 0 002.5 7.6 27.5 27.5 0 002.05 12c0 1.5.15 3 .45 4.4a2.6 2.6 0 001.8 1.85c1.6.45 7.7.45 7.7.45s6.1 0 7.7-.45a2.6 2.6 0 001.8-1.85c.3-1.4.45-2.9.45-4.4s-.15-3-.45-4.4zM10.05 14.9V9.1L15.05 12l-5 2.9z"/></symbol>
+ <symbol id="i-li" viewBox="0 0 24 24" fill="currentColor"><path d="M6.94 8.9H3.6V21h3.34V8.9zM5.27 3A1.93 1.93 0 103.34 4.93 1.93 1.93 0 005.27 3zM21 14.36c0-3.5-1.87-5.13-4.36-5.13a3.77 3.77 0 00-3.42 1.88h-.05V8.9H9.96V21h3.34v-5.99c0-1.58.3-3.11 2.26-3.11s1.98 1.8 1.98 3.21V21H21v-6.64z"/></symbol>
+ <symbol id="i-x" viewBox="0 0 24 24" fill="currentColor"><path d="M17.7 3h3.3l-7.2 8.2L22.3 21h-6.6l-5.2-6.8L4.6 21H1.3l7.7-8.8L1.7 3h6.8l4.7 6.2L17.7 3zm-1.2 16h1.8L7.6 4.9H5.7L16.5 19z"/></symbol>
+</svg>
+
+<!-- ==================================================================== -->
+<!-- HEADER                                                                -->
+<!-- ==================================================================== -->
+<header class="header" id="header">
+  <div class="container header__inner">
+
+    <a class="logo" href="#" aria-label="ভিটিএইচ — ভার্চুয়াল টিউটোরিয়াল হোম, হোম পেজ">
+      <img class="logo__img" src="assets/img/vth-logo.png"
+           alt="ভিটিএইচ — ভার্চুয়াল টিউটোরিয়াল হোম"
+           width="1774" height="887" fetchpriority="high" decoding="async">
+    </a>
+
+    <nav class="nav" aria-label="প্রধান মেনু">
+      <div class="nav__item" data-dropdown>
+        <button class="nav__link" aria-expanded="false" aria-haspopup="true">
+          ভিটিএইচ কী <svg class="caret"><use href="#i-chevron"/></svg>
+        </button>
+        <div class="mega">
+          <a class="mega__link" href="#how">
+            <span class="icon-tile tone-brand"><svg><use href="#i-book"/></svg></span>
+            <span><span class="mega__t">কীভাবে পড়ায়</span><span class="mega__d">বোঝায়, প্রশ্ন করে, আবার বোঝায়</span></span>
+          </a>
+          <a class="mega__link" href="#mentors">
+            <span class="icon-tile tone-gold"><svg><use href="#i-users"/></svg></span>
+            <span><span class="mega__t">বাস্তব চিত্র</span><span class="mega__d">ঘরে, উঠানে ও শ্রেণিকক্ষে</span></span>
+          </a>
+          <a class="mega__link" href="#stories">
+            <span class="icon-tile tone-teal"><svg><use href="#i-heart"/></svg></span>
+            <span><span class="mega__t">যাঁদের কাজে লেগেছে</span><span class="mega__d">অভিভাবক ও শিক্ষকের কথা</span></span>
+          </a>
+        </div>
+      </div>
+
+      <div class="nav__item" data-dropdown>
+        <button class="nav__link" aria-expanded="false" aria-haspopup="true">
+          পাঠ্যবই <svg class="caret"><use href="#i-chevron"/></svg>
+        </button>
+        <div class="mega mega--wide">
+          <a class="mega__link" href="#categories">
+            <span class="icon-tile tone-accent"><svg><use href="#i-book"/></svg></span>
+            <span><span class="mega__t">বাংলা</span><span class="mega__d">বর্ণ, যুক্তবর্ণ ও পড়া</span></span>
+          </a>
+          <a class="mega__link" href="#categories">
+            <span class="icon-tile tone-danger"><svg><use href="#i-chart"/></svg></span>
+            <span><span class="mega__t">গণিত</span><span class="mega__d">নামতা থেকে ভগ্নাংশ</span></span>
+          </a>
+          <a class="mega__link" href="#categories">
+            <span class="icon-tile tone-violet"><svg><use href="#i-pen"/></svg></span>
+            <span><span class="mega__t">ইংরেজি</span><span class="mega__d">শব্দ ও বাক্য গঠন</span></span>
+          </a>
+          <a class="mega__link" href="#categories">
+            <span class="icon-tile tone-success"><svg><use href="#i-spark"/></svg></span>
+            <span><span class="mega__t">বিজ্ঞান</span><span class="mega__d">চারপাশের পরিবেশ</span></span>
+          </a>
+          <a class="mega__link" href="#categories">
+            <span class="icon-tile tone-gold"><svg><use href="#i-compass"/></svg></span>
+            <span><span class="mega__t">বিশ্বপরিচয়</span><span class="mega__d">দেশ, সমাজ ও ইতিহাস</span></span>
+          </a>
+          <a class="mega__link" href="#guideline">
+            <span class="icon-tile tone-brand"><svg><use href="#i-layers"/></svg></span>
+            <span><span class="mega__t">বিষয়ভিত্তিক পাঠ <em class="chip chip--accent">৩য় শ্রেণি</em></span><span class="mega__d">অধ্যায় ও পৃষ্ঠা ধরে</span></span>
+          </a>
+        </div>
+      </div>
+
+      <div class="nav__item" data-dropdown>
+        <button class="nav__link" aria-expanded="false" aria-haspopup="true">
+          খরচ <svg class="caret"><use href="#i-chevron"/></svg>
+        </button>
+        <div class="mega">
+          <a class="mega__link" href="#packages">
+            <span class="icon-tile tone-success"><svg><use href="#i-spark"/></svg></span>
+            <span><span class="mega__t">ফ্রি পাঠ</span><span class="mega__d">টাকা ছাড়াই শুরু করুন</span></span>
+          </a>
+          <a class="mega__link" href="#packages">
+            <span class="icon-tile tone-danger"><svg><use href="#i-users"/></svg></span>
+            <span><span class="mega__t">পরিবার প্যাক</span><span class="mega__d">ভাইবোন মিলে এক প্যাকে</span></span>
+          </a>
+          <a class="mega__link" href="#packages">
+            <span class="icon-tile tone-gold"><svg><use href="#i-cap"/></svg></span>
+            <span><span class="mega__t">বিদ্যালয় প্যাক</span><span class="mega__d">শিক্ষক ও প্রতিষ্ঠানের জন্য</span></span>
+          </a>
+        </div>
+      </div>
+
+      <a class="nav__link" href="#features">কেন আলাদা</a>
+      <a class="nav__link" href="#faq">যোগাযোগ</a>
+    </nav>
+
+    <div class="header__tools">
+      <button class="icon-btn" id="searchOpen" aria-label="সার্চ করুন">
+        <svg><use href="#i-search"/></svg>
+      </button>
+      <button class="icon-btn theme-toggle" id="themeToggle" aria-label="থিম পরিবর্তন করুন">
+        <svg class="sun"><use href="#i-sun"/></svg>
+        <svg class="moon"><use href="#i-moon"/></svg>
+      </button>
+      <a class="header__login" href="login.html"><svg><use href="#i-user"/></svg> লগইন</a>
+      <a class="btn btn--brand btn--sm" href="#packages">ফ্রি ট্রায়াল</a>
+      <button class="burger" id="burger" aria-label="মেনু" aria-expanded="false"><span></span></button>
+    </div>
+  </div>
+</header>
+
+<!-- Search overlay -->
+<div class="search-panel" id="searchPanel" role="dialog" aria-modal="true" aria-label="সার্চ">
+  <div class="search-panel__box">
+    <label class="search-field">
+      <svg><use href="#i-search"/></svg>
+      <input type="search" id="searchInput" placeholder="শ্রেণি, বিষয় বা পাতার নম্বর লিখুন…" autocomplete="off">
+      <kbd class="chip">ESC</kbd>
+    </label>
+    <p class="search-hint">যেমন খুঁজতে পারেন</p>
+    <div class="search-tags">
+      <button type="button">যুক্তবর্ণ</button>
+      <button type="button">নামতা</button>
+      <button type="button">ভগ্নাংশ</button>
+      <button type="button">গুণ ও ভাগ</button>
+      <button type="button">শব্দ গঠন</button>
+      <button type="button">উদ্ভিদ ও প্রাণী</button>
+    </div>
+  </div>
+</div>
+
+<!-- Mobile drawer -->
+<div class="drawer-scrim" id="drawerScrim"></div>
+<aside class="drawer" id="drawer" aria-label="মোবাইল মেনু">
+  <div class="drawer__head">
+    <img class="logo__img logo__img--sm" src="assets/img/vth-logo.png"
+         alt="ভিটিএইচ — ভার্চুয়াল টিউটোরিয়াল হোম"
+         width="1774" height="887" loading="lazy" decoding="async">
+    <button class="icon-btn" id="drawerClose" aria-label="মেনু বন্ধ করুন"><svg><use href="#i-close"/></svg></button>
+  </div>
+  <div class="drawer__body">
+    <div class="acc-nav" data-acc-nav>
+      <button class="acc-nav__btn">ভিটিএইচ কী <svg><use href="#i-chevron"/></svg></button>
+      <div class="acc-nav__panel"><div class="acc-nav__inner">
+        <a href="#how">কীভাবে কাজ করে</a><a href="#mentors">বাস্তব চিত্র</a><a href="#stories">যাঁদের কাজে লেগেছে</a>
+      </div></div>
+    </div>
+    <div class="acc-nav" data-acc-nav>
+      <button class="acc-nav__btn">পাঠ্যবই <svg><use href="#i-chevron"/></svg></button>
+      <div class="acc-nav__panel"><div class="acc-nav__inner">
+        <a href="#categories">বাংলা</a><a href="#categories">গণিত</a><a href="#categories">ইংরেজি</a>
+        <a href="#categories">বিজ্ঞান</a><a href="#guideline">বিষয়ভিত্তিক পাঠ</a>
+      </div></div>
+    </div>
+    <div class="acc-nav" data-acc-nav>
+      <button class="acc-nav__btn">খরচ <svg><use href="#i-chevron"/></svg></button>
+      <div class="acc-nav__panel"><div class="acc-nav__inner">
+        <a href="#packages">ফ্রি পাঠ</a><a href="#packages">পরিবার প্যাক</a><a href="#packages">বিদ্যালয় প্যাক</a>
+      </div></div>
+    </div>
+    <div class="acc-nav"><button class="acc-nav__btn" onclick="location.hash='#features'">কেন আলাদা</button></div>
+    <div class="acc-nav"><button class="acc-nav__btn" onclick="location.hash='#faq'">যোগাযোগ</button></div>
+
+    <div class="drawer__cta">
+      <a class="btn btn--brand btn--block" href="#download">অ্যাপ ডাউনলোড করুন</a>
+      <a class="btn btn--ghost btn--block" href="login.html"><svg><use href="#i-user"/></svg> লগইন</a>
+    </div>
+    <p class="drawer__meta">সহায়তা: ০৯৬xx-xxxxxx · প্রতিদিন সকাল ৯টা – রাত ১০টা</p>
+  </div>
+</aside>
+
+<main id="main">
+
+<!-- ==================================================================== -->
+<!-- HERO                                                                  -->
+<!-- ==================================================================== -->
+<section class="hero">
+  <div class="hero__bg">
+    <img src="assets/img/hero-student-app.jpg"
+         alt="স্কুলের সামনে দাঁড়িয়ে এক ছাত্রী মোবাইলে ভিটিএইচ অ্যাপে বাংলা পাঠ দেখাচ্ছে"
+         width="1376" height="768" fetchpriority="high" decoding="async">
+  </div>
+
+  <div class="container hero__inner">
+    <div class="hero__copy">
+      <p class="hero__kicker">
+        <span><i class="k1"></i>এনসিটিবি পাঠ্যবই</span>
+        <span><i class="k2"></i>“আমি বুঝিনি”</span>
+        <span><i class="k3"></i>অন্যভাবে বোঝায়</span>
+      </p>
+
+      <h1>
+        <span class="line1">ক্লাসে যা বোঝেনি,</span>
+        <span class="line2">ঘরে বসেই বুঝে নিক</span>
+      </h1>
+
+      <p class="hero__lede">
+        গ্রামে প্রাইভেট টিউটরের খরচ মাসে <span class="mark">৫০০–১,৫০০ টাকা</span> — অনেক পরিবারের
+        সাধ্যের বাইরে। ভিটিএইচ শিশুর নিজের এনসিটিবি বইয়ের পাতা ধরেই বোঝায়, প্রশ্ন করে,
+        ভুল ধরে — আর “আমি বুঝিনি” বললে আরও সহজ করে আবার বোঝায়।
+      </p>
+
+      <div class="hero__cta">
+        <a class="btn btn--brand btn--lg" href="#demo"><svg><use href="#i-book"/></svg> কীভাবে কাজ করে দেখুন</a>
+        <a class="btn btn--accent btn--lg" href="#download"><svg><use href="#i-download"/></svg> অ্যাপ ডাউনলোড করুন</a>
+      </div>
+
+      <!-- Was a floating pill layer over the hero; static here so it reads as
+           content instead of clutter drifting across the illustration. -->
+      <ul class="hero__chips">
+        <li><i></i>৩য় শ্রেণি</li>
+        <li><i></i>বাংলা</li>
+        <li><i></i>গণিত</li>
+        <li><i></i>ইংরেজি</li>
+        <li><i></i>বিজ্ঞান</li>
+      </ul>
+    </div>
+
+
+    <div class="stats" id="stats">
+      <div class="stat">
+        <span class="stat__icon"><svg><use href="#i-book"/></svg></span>
+        <div class="stat__num" data-count="6" data-suffix=" বিষয়">০</div>
+        <div class="stat__label">তৃতীয় শ্রেণির সব এনসিটিবি বই</div>
+      </div>
+      <div class="stat">
+        <span class="stat__icon"><svg><use href="#i-clock"/></svg></span>
+        <div class="stat__num" data-count="4" data-suffix=" ভাবে">০</div>
+        <div class="stat__label">একই পড়া আবার বোঝানো</div>
+      </div>
+      <div class="stat">
+        <span class="stat__icon"><svg><use href="#i-download"/></svg></span>
+        <div class="stat__num" data-count="5" data-suffix=" মিনিট">০</div>
+        <div class="stat__label">দুর্বলতা ধরে আলাদা প্র্যাকটিস</div>
+      </div>
+      <div class="stat">
+        <span class="stat__icon"><svg><use href="#i-users"/></svg></span>
+        <div class="stat__num" data-count="20" data-suffix=" মিনিট">০</div>
+        <div class="stat__label">প্রতিদিনের ছোট রুটিন</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================================================================== -->
+<!-- LIVE CIRCULAR TICKER                                                  -->
+<!-- ==================================================================== -->
+<div class="ticker" id="circulars">
+  <span class="ticker__label">
+    <span class="dot-live"></span><svg><use href="#i-book"/></svg> ৩য় শ্রেণির পাঠ
+  </span>
+  <div class="ticker__viewport">
+    <div class="ticker__track" id="tickerTrack">
+      <a class="ticker__item" href="#"><span class="chip">বাংলা</span> আমার বাংলা বই · অধ্যায় ২ · যুক্তবর্ণ</a>
+      <a class="ticker__item" href="#">প্রাথমিক গণিত · অধ্যায় ২ · যোগ ও বিয়োগ</a>
+      <a class="ticker__item" href="#"><span class="chip">গণিত</span> প্রাথমিক গণিত · অধ্যায় ৪ · গুণ ও নামতা</a>
+      <a class="ticker__item" href="#">English For Today · Unit 5 · Making Sentences</a>
+      <a class="ticker__item" href="#"><span class="chip">বিজ্ঞান</span> প্রাথমিক বিজ্ঞান · অধ্যায় ৩ · উদ্ভিদ ও প্রাণী</a>
+      <a class="ticker__item" href="#">প্রাথমিক গণিত · অধ্যায় ৫ · ভাগ</a>
+      <a class="ticker__item" href="#"><span class="chip">বিশ্বপরিচয়</span> বাংলাদেশ ও বিশ্বপরিচয় · অধ্যায় ৪ · আমাদের সমাজ</a>
+      <a class="ticker__item" href="#"><span class="chip">ধর্ম</span> ধর্ম ও নৈতিক শিক্ষা · অধ্যায় ২</a>
+    </div>
+  </div>
+  <button class="ticker__pause" id="tickerPause" aria-label="তালিকার স্ক্রল থামান" aria-pressed="false">
+    <svg class="ic-pause"><use href="#i-pause"/></svg>
+    <svg class="ic-play"><use href="#i-play"/></svg>
+  </button>
+  <a class="ticker__all" href="#">সব বিষয় দেখুন <svg><use href="#i-arrow-right"/></svg></a>
+</div>
+
+<!-- ==================================================================== -->
+<!-- 01 · HOW IT WORKS                                                     -->
+<!-- ==================================================================== -->
+<section class="section" id="how">
+  <div class="container">
+    <div class="sec-head reveal">
+      <span class="eyebrow eyebrow--emoji">📖 যেভাবে পড়ায়</span>
+      <h2>টিউটর যেভাবে পড়ায়, <span class="grad-text">ঠিক সেভাবেই</span></h2>
+      <p>ভিডিও শেষ করে কুইজ নয় — বোঝানো, প্রশ্ন করা, ভুল ধরা, আবার বোঝানো।</p>
+    </div>
+
+    <div class="steps">
+      <article class="step step--1 reveal" style="--reveal-delay:0ms">
+        <span class="step__num">০১</span>
+        <span class="icon-tile icon-tile--xl tone-brand"><svg><use href="#i-headset"/></svg></span>
+        <h4>প্রথমে বুঝিয়ে দেয়</h4>
+        <p>শিশু বিষয় আর পাতার নম্বর দেয় — ভিটিএইচ ওই পাঠটাই ধরে বুঝিয়ে বলে।</p>
+      </article>
+      <article class="step step--2 reveal" style="--reveal-delay:90ms">
+        <span class="step__num">০২</span>
+        <span class="icon-tile icon-tile--xl tone-accent"><svg><use href="#i-pen"/></svg></span>
+        <h4>তারপর প্রশ্ন করে</h4>
+        <p>“বুঝেছ? তাহলে এটা করে দেখাও” — ছোট দু-তিনটি প্রশ্নে যাচাই করে নেয়।</p>
+      </article>
+      <article class="step step--3 reveal" style="--reveal-delay:180ms">
+        <span class="step__num">০৩</span>
+        <span class="icon-tile icon-tile--xl tone-violet"><svg><use href="#i-spark"/></svg></span>
+        <h4>বুঝিনি বললে আবার</h4>
+        <p>এবার অন্যভাবে — আরও সহজ কথায়, ছবি এঁকে, বাস্তব উদাহরণে, ছোট ছোট ধাপে।</p>
+      </article>
+      <article class="step step--4 reveal" style="--reveal-delay:270ms">
+        <span class="step__num">০৪</span>
+        <span class="icon-tile icon-tile--xl tone-success"><svg><use href="#i-layers"/></svg></span>
+        <h4>তবুও না হলে পিছিয়ে যায়</h4>
+        <p>সমস্যা এই পাঠে না-ও হতে পারে। গোড়ার দুর্বল জায়গাটা ঠিক করে তবেই সামনে এগোয়।</p>
+      </article>
+
+      <!-- Decorative dashed connectors, sitting in the gaps above the cards -->
+      <svg class="step-arrow step-arrow--1" viewBox="0 0 160 46" fill="none" aria-hidden="true">
+        <path d="M6 36C36 10 96 4 140 19" stroke="currentColor" stroke-width="2.6"
+              stroke-linecap="round" stroke-dasharray="6 7"/>
+        <path d="M128 22.5 142.5 19 133 8.5" stroke="currentColor" stroke-width="2.6"
+              stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <svg class="step-arrow step-arrow--2" viewBox="0 0 160 46" fill="none" aria-hidden="true">
+        <path d="M6 36C36 10 96 4 140 19" stroke="currentColor" stroke-width="2.6"
+              stroke-linecap="round" stroke-dasharray="6 7"/>
+        <path d="M128 22.5 142.5 19 133 8.5" stroke="currentColor" stroke-width="2.6"
+              stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <svg class="step-arrow step-arrow--3" viewBox="0 0 160 46" fill="none" aria-hidden="true">
+        <path d="M6 36C36 10 96 4 140 19" stroke="currentColor" stroke-width="2.6"
+              stroke-linecap="round" stroke-dasharray="6 7"/>
+        <path d="M128 22.5 142.5 19 133 8.5" stroke="currentColor" stroke-width="2.6"
+              stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- ==================================================================== -->
+<!-- 02 · JOB CATEGORIES                                                   -->
+<!-- ==================================================================== -->
+<section class="section section--alt" id="categories">
+  <div class="container">
+    <div class="sec-head reveal">
+      <span class="eyebrow eyebrow--accent eyebrow--emoji">📚 পাঠ্যবইয়ের বিষয়</span>
+      <h2>এনসিটিবি বইয়ের <span class="grad-text">প্রতিটি বিষয়</span></h2>
+      <p>নতুন সিলেবাস নয়, নতুন বই নয় — শিশুর হাতে যে বইটা আছে ঠিক সেটাই।</p>
+    </div>
+
+    <div class="cats">
+      <a class="cat cat--orange reveal" href="#" style="--reveal-delay:0ms">
+        <span class="cat__icon"><svg><use href="#i-book"/></svg></span>
+        <span class="cat__name">বাংলা</span>
+        <span class="cat__sub">আমার বাংলা বই</span>
+        <span class="cat__badge"><svg><use href="#i-target"/></svg> বর্ণ, যুক্তবর্ণ ও পড়া</span>
+      </a>
+      <a class="cat cat--red reveal" href="#" style="--reveal-delay:60ms">
+        <span class="cat__icon"><svg><use href="#i-chart"/></svg></span>
+        <span class="cat__name">গণিত</span>
+        <span class="cat__sub">প্রাথমিক গণিত</span>
+        <span class="cat__badge"><svg><use href="#i-target"/></svg> নামতা থেকে ভগ্নাংশ</span>
+      </a>
+      <a class="cat cat--purple reveal" href="#" style="--reveal-delay:120ms">
+        <span class="cat__icon"><svg><use href="#i-pen"/></svg></span>
+        <span class="cat__name">ইংরেজি</span>
+        <span class="cat__sub">English For Today</span>
+        <span class="cat__badge"><svg><use href="#i-target"/></svg> শব্দ ও বাক্য গঠন</span>
+      </a>
+      <a class="cat cat--green reveal" href="#" style="--reveal-delay:180ms">
+        <span class="cat__icon"><svg><use href="#i-spark"/></svg></span>
+        <span class="cat__name">বিজ্ঞান</span>
+        <span class="cat__sub">প্রাথমিক বিজ্ঞান</span>
+        <span class="cat__badge"><svg><use href="#i-target"/></svg> চারপাশের পরিবেশ</span>
+      </a>
+      <a class="cat cat--gold reveal" href="#" style="--reveal-delay:240ms">
+        <span class="cat__icon"><svg><use href="#i-compass"/></svg></span>
+        <span class="cat__name">বিশ্বপরিচয়</span>
+        <span class="cat__sub">বাংলাদেশ ও বিশ্বপরিচয়</span>
+        <span class="cat__badge"><svg><use href="#i-target"/></svg> দেশ, সমাজ ও ইতিহাস</span>
+      </a>
+      <a class="cat cat--indigo reveal" href="#" style="--reveal-delay:300ms">
+        <span class="cat__icon"><svg><use href="#i-heart"/></svg></span>
+        <span class="cat__name">ধর্ম শিক্ষা</span>
+        <span class="cat__sub">ধর্ম ও নৈতিক শিক্ষা</span>
+        <span class="cat__badge"><svg><use href="#i-target"/></svg> সব ধর্মের আলাদা বই</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ==================================================================== -->
+<!-- 03 · FEATURES (bento)                                                 -->
+<!-- ==================================================================== -->
+<section class="section" id="features">
+  <div class="container">
+    <div class="sec-head reveal">
+      <span class="eyebrow eyebrow--emoji">✨ যা ভিটিএইচ-কে আলাদা করে</span>
+      <h2>ভিডিও দেখানো নয়, <span class="grad-text">বুঝিয়ে দেওয়া</span></h2>
+      <p>“তুমি কোথায় আটকে আছ সেটা খুঁজে বের করি, তারপর যত সহজ করে দরকার বুঝিয়ে দিই।”</p>
+    </div>
+
+    <div class="fcar reveal">
+      <div class="fcar__track" id="fcarTrack">
+        <article class="fcard fcard--dark">
+          <div class="fcard__top">
+            <span class="fcard__icon fcard__icon--light"><svg><use href="#i-spark"/></svg></span>
+            <span class="fpill fpill--gold">✨ মূল সুবিধা</span>
+          </div>
+          <h4>“আমি বুঝিনি” বাটন</h4>
+          <span class="fcard__label">যতবার দরকার, ততবার</span>
+          <p>পাঠ শেষ করতে বাধ্য করে না। না বুঝলে চাপো — একই বিষয় আরও সহজ কথায়, ছবি এঁকে,
+             বাস্তব উদাহরণে, ছোট ছোট ধাপে আবার বোঝাবে।</p>
+        </article>
+
+        <article class="fcard">
+          <div class="fcard__top">
+            <span class="fcard__icon tone-violet"><svg><use href="#i-search"/></svg></span>
+            <span class="fpill fpill--violet">শিকড় খোঁজা</span>
+          </div>
+          <h4>দুর্বলতা কোথায় শুরু</h4>
+          <p>ভাগ আটকাচ্ছে? হয়তো সমস্যা গুণে, তারও আগে নামতায়। ছোট প্রশ্ন দিয়ে গোড়ার
+             দুর্বল জায়গাটা খুঁজে বের করে সেখান থেকেই শুরু করায়।</p>
+        </article>
+
+        <article class="fcard">
+          <div class="fcard__top">
+            <span class="fcard__icon tone-accent"><svg><use href="#i-book"/></svg></span>
+            <span class="fpill fpill--orange">পাঠ্যবই সঙ্গী</span>
+          </div>
+          <h4>বইয়ের পাতা ধরেই</h4>
+          <p>আলাদা সিলেবাস নয়। তৃতীয় শ্রেণি · গণিত · অধ্যায় ৪ · পৃষ্ঠা ২৮ · ৩ নম্বর অঙ্ক —
+             বই খুলে বসলেই টিউটর পাশে।</p>
+        </article>
+
+        <article class="fcard">
+          <div class="fcard__top">
+            <span class="fcard__icon tone-danger"><svg><use href="#i-list"/></svg></span>
+            <span class="fpill fpill--red">ভুলের হিসাব</span>
+          </div>
+          <h4>ভুলের ধরন মনে রাখে</h4>
+          <p>শুধু নম্বর নয় — কোন ভুলটা বারবার হচ্ছে সেটা মনে রাখে। যেমন লব-হর গুলিয়ে ফেলা,
+             বা ইংরেজিতে ক্রিয়ার কাল ভুল করা।</p>
+        </article>
+
+        <article class="fcard">
+          <div class="fcard__top">
+            <span class="fcard__icon tone-success"><svg><use href="#i-clock"/></svg></span>
+            <span class="fpill fpill--green">ঝালাই</span>
+          </div>
+          <h4>৫ মিনিটের আলাদা প্র্যাকটিস</h4>
+          <p>যে ভুলটা ঘুরেফিরে আসছে, তার জন্য ছোট্ট একটা অনুশীলন — পরের দিন আবার
+             তিন মিনিটের ঝালাই।</p>
+        </article>
+
+        <article class="fcard">
+          <div class="fcard__top">
+            <span class="fcard__icon tone-brand"><svg><use href="#i-users"/></svg></span>
+            <span class="fpill fpill--blue">শেয়ার্ড ফোন</span>
+          </div>
+          <h4>ভাইবোনের আলাদা প্রোফাইল</h4>
+          <p>ঘরে ফোন একটাই। প্রত্যেকের আলাদা প্রোফাইল, আলাদা অগ্রগতি, আলাদা দুর্বলতার হিসাব।</p>
+        </article>
+
+        <article class="fcard">
+          <div class="fcard__top">
+            <span class="fcard__icon tone-teal"><svg><use href="#i-download"/></svg></span>
+            <span class="fpill fpill--blue">অফলাইন</span>
+          </div>
+          <h4>নেটওয়ার্ক ছাড়াও চলে</h4>
+          <p>ভারী ভিডিওর বদলে কণ্ঠস্বর আর ছবি। একবার নামিয়ে নিলে সপ্তাহভর ইন্টারনেট ছাড়াই পড়া চলে।</p>
+        </article>
+      </div>
+
+      <button class="fcar__nav fcar__nav--prev" id="fcarPrev" aria-label="আগের ফিচার">
+        <svg><use href="#i-arrow-right"/></svg>
+      </button>
+      <button class="fcar__nav fcar__nav--next" id="fcarNext" aria-label="পরের ফিচার">
+        <svg><use href="#i-arrow-right"/></svg>
+      </button>
+    </div>
+
+    <div class="fcar__dots" id="fcarDots"></div>
+
+    <div class="sec-foot reveal">
+      <a class="btn btn--brand" href="#download">অ্যাপে সব দেখে নিন <svg><use href="#i-arrow-right"/></svg></a>
+    </div>
+  </div>
+</section>
+
+<!-- ==================================================================== -->
+<!-- 04 · FREE DEMO EXAM (dark)                                            -->
+<!-- ==================================================================== -->
+<section class="section section--ink demo" id="demo">
+  <div class="container demo__grid">
+    <div class="demo__copy reveal">
+      <span class="eyebrow eyebrow--onink">ভুল থেকে শেখা</span>
+      <h2>ভুল হলে বকা নয়, <span class="line2">“কেন ভুল হলো দেখি”</span></h2>
+      <p>শিশু উত্তর দেয়, ভিটিএইচ দেখে কোথায় আটকাচ্ছে। প্রতিটি ভুলের পাশে থাকে সহজ কারণ —
+         আর একই ভুল ঘুরেফিরে এলে বুঝে নেয়, সমস্যাটা এই পাঠে নয়, আগের কোনো ভিতে।</p>
+
+      <div class="demo__facts">
+        <div class="demo__fact"><b>২০</b><span>মিনিটের রুটিন</span></div>
+        <div class="demo__fact"><b>৬</b><span>বিষয়ের এনসিটিবি বই</span></div>
+        <div class="demo__fact"><b>০</b><span>টাকা, শুরু করতে</span></div>
+      </div>
+
+      <div class="demo__actions">
+        <a class="btn btn--accent btn--lg" href="#download"><svg><use href="#i-download"/></svg> অ্যাপ ডাউনলোড করুন</a>
+        <a class="link-arrow" href="#how">কীভাবে কাজ করে <svg><use href="#i-arrow-right"/></svg></a>
+      </div>
+    </div>
+
+    <div class="exam reveal" style="--reveal-delay:120ms">
+      <div class="exam__bar">
+        <span class="exam__timer"><svg><use href="#i-clock"/></svg> <span id="examTimer">১৯:৪৫</span></span>
+        <span class="exam__count">প্রশ্ন <span id="examIndex">০১</span> / ০৪</span>
+      </div>
+      <div class="exam__progress"><i id="examBar"></i></div>
+      <div class="exam__body">
+        <p class="exam__subject" id="examSubject">৩য় শ্রেণি · প্রাথমিক গণিত</p>
+        <p class="exam__q" id="examQ">৭ × ৬ = কত?</p>
+        <div class="exam__opts" id="examOpts"></div>
+        <p class="exam__why" id="examWhy" hidden></p>
+      </div>
+      <div class="exam__foot">
+        <span>নমুনা পাঠ · নিজে থেকেই চলছে</span>
+        <span class="exam__dots" id="examDots"></span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================================================================== -->
+<!-- 05 · PACKAGES                                                         -->
+<!-- ==================================================================== -->
+<section class="section section--muted" id="packages">
+  <div class="container">
+    <div class="sec-head reveal">
+      <span class="eyebrow eyebrow--accent">প্রিমিয়াম প্যাকেজ</span>
+      <h2>সব প্যাকেজ <span class="grad-text--brand grad-text">এক নজরে</span></h2>
+      <p>প্রয়োজন আর মেয়াদ অনুযায়ী সঠিক প্যাকেজটি বেছে নিন।</p>
+    </div>
+
+    <div class="packs scroll-rail">
+      <article class="pack reveal" style="--reveal-delay:0ms">
+        <div class="pack__top">
+          <span class="icon-tile tone-success"><svg><use href="#i-spark"/></svg></span>
+          <span class="chip chip--success">সবসময় ফ্রি</span>
+        </div>
+        <h4>ফ্রি পাঠ</h4>
+        <p class="pack__desc">টাকা ছাড়াই শুরু। প্রতিদিন কয়েকটি পাঠ, কোনো কার্ড বা বিকাশ লাগবে না।</p>
+        <div class="pack__price"><span class="pack__now pack__now--free">৳০</span></div>
+        <p class="pack__term">মেয়াদ: চিরকাল</p>
+        <ul class="pack__list">
+          <li><svg><use href="#i-check"/></svg> প্রতিদিন ৩টি পাঠ</li>
+          <li><svg><use href="#i-check"/></svg> তিনটি বিষয় খোলা</li>
+          <li class="off"><svg><use href="#i-minus"/></svg> অফলাইনে নামানো</li>
+        </ul>
+        <a class="btn btn--brand btn--block" href="#download">শুরু করুন</a>
+        <div class="pack__more"><a class="link-arrow" href="#">বিস্তারিত <svg><use href="#i-arrow-right"/></svg></a></div>
+      </article>
+
+      <article class="pack reveal" style="--reveal-delay:70ms">
+        <div class="pack__top">
+          <span class="icon-tile tone-brand"><svg><use href="#i-book"/></svg></span>
+          <span class="chip">মাসিক</span>
+        </div>
+        <h4>মাসিক পাঠ</h4>
+        <p class="pack__desc">এক শিশুর জন্য পুরো মাস — টিউশনির একদিনের খরচেরও কম।</p>
+        <div class="pack__price"><span class="pack__now">৳৪৯</span></div>
+        <p class="pack__term">মেয়াদ: ৩০ দিন</p>
+        <ul class="pack__list">
+          <li><svg><use href="#i-check"/></svg> সব পাঠ, সব বিষয়</li>
+          <li><svg><use href="#i-check"/></svg> অফলাইনে নামানো যায়</li>
+          <li><svg><use href="#i-check"/></svg> অভিভাবকের ভয়েস আপডেট</li>
+        </ul>
+        <a class="btn btn--brand btn--block" href="#download">নিয়ে নিন</a>
+        <div class="pack__more"><a class="link-arrow" href="#">বিস্তারিত <svg><use href="#i-arrow-right"/></svg></a></div>
+      </article>
+
+      <article class="pack pack--featured reveal" style="--reveal-delay:140ms">
+        <span class="pack__ribbon">সবচেয়ে বেশি নেওয়া হয়</span>
+        <div class="pack__top">
+          <span class="icon-tile tone-danger"><svg><use href="#i-users"/></svg></span>
+          <span class="chip chip--danger">ভাইবোন মিলে</span>
+        </div>
+        <h4>পরিবার প্যাক</h4>
+        <p class="pack__desc">ঘরের সব ভাইবোনের জন্য এক প্যাক — এক ফোনে আলাদা আলাদা প্রোফাইল।</p>
+        <div class="pack__price">
+          <span class="pack__was">৳১,১৮৮</span><span class="pack__now">৳৪৯৯</span>
+        </div>
+        <p class="pack__term">মেয়াদ: ১ বছর · ৪ জন পর্যন্ত</p>
+        <ul class="pack__list">
+          <li><svg><use href="#i-check"/></svg> ৪টি আলাদা প্রোফাইল</li>
+          <li><svg><use href="#i-check"/></svg> ৩য় শ্রেণির সব বিষয়</li>
+          <li><svg><use href="#i-check"/></svg> অফলাইনে নামানো যায়</li>
+        </ul>
+        <a class="btn btn--accent btn--block" href="#download">নিয়ে নিন</a>
+        <div class="pack__more"><a class="link-arrow" href="#">বিস্তারিত <svg><use href="#i-arrow-right"/></svg></a></div>
+      </article>
+
+      <article class="pack reveal" style="--reveal-delay:210ms">
+        <div class="pack__top">
+          <span class="icon-tile tone-violet"><svg><use href="#i-clock"/></svg></span>
+          <span class="chip chip--brand">সাশ্রয়ী</span>
+        </div>
+        <h4>বার্ষিক পাঠ</h4>
+        <p class="pack__desc">এক শিশুর জন্য পুরো বছর। একবারে দিলে মাসে পড়ে ২৫ টাকারও কম।</p>
+        <div class="pack__price">
+          <span class="pack__was">৳৫৮৮</span><span class="pack__now">৳২৯৯</span>
+        </div>
+        <p class="pack__term">মেয়াদ: ১ বছর</p>
+        <ul class="pack__list">
+          <li><svg><use href="#i-check"/></svg> সব পাঠ, সব বিষয়</li>
+          <li><svg><use href="#i-check"/></svg> অফলাইনে নামানো যায়</li>
+          <li><svg><use href="#i-check"/></svg> অভিভাবকের ভয়েস আপডেট</li>
+        </ul>
+        <a class="btn btn--brand btn--block" href="#download">নিয়ে নিন</a>
+        <div class="pack__more"><a class="link-arrow" href="#">বিস্তারিত <svg><use href="#i-arrow-right"/></svg></a></div>
+      </article>
+
+      <article class="pack reveal" style="--reveal-delay:280ms">
+        <div class="pack__top">
+          <span class="icon-tile tone-gold"><svg><use href="#i-cap"/></svg></span>
+          <span class="chip chip--gold">বিদ্যালয়</span>
+        </div>
+        <h4>শিক্ষক ও বিদ্যালয় প্যাক</h4>
+        <p class="pack__desc">এক শিক্ষক, এক ফোন — পুরো ক্লাসের খাতা ছাপানো উত্তরপত্রে যাচাই।</p>
+        <div class="pack__price"><span class="pack__now">আলোচনাসাপেক্ষ</span></div>
+        <p class="pack__term">সরকারি ও এনজিও বিদ্যালয়ের জন্য</p>
+        <ul class="pack__list">
+          <li><svg><use href="#i-check"/></svg> পুরো ক্লাসের প্রোফাইল</li>
+          <li><svg><use href="#i-check"/></svg> ছাপানো উত্তরপত্র</li>
+          <li><svg><use href="#i-check"/></svg> বিষয়ভিত্তিক অগ্রগতি</li>
+        </ul>
+        <a class="btn btn--brand btn--block" href="#faq">যোগাযোগ করুন</a>
+        <div class="pack__more"><a class="link-arrow" href="#">বিস্তারিত <svg><use href="#i-arrow-right"/></svg></a></div>
+      </article>
+    </div>
+
+    <div class="sec-foot reveal">
+      <a class="btn btn--ghost" href="#faq">দাম নিয়ে প্রশ্ন আছে? <svg><use href="#i-arrow-right"/></svg></a>
+    </div>
+  </div>
+</section>
+
+<!-- ==================================================================== -->
+<!-- 06 · MENTORS                                                          -->
+<!-- ==================================================================== -->
+<section class="section" id="mentors">
+  <div class="container">
+    <div class="sec-head reveal">
+      <span class="eyebrow">বাস্তব চিত্র</span>
+      <h2>ভিটিএইচ যেখানে <span class="grad-text">কাজে লাগে</span></h2>
+      <p>ঘরে, উঠানে, শ্রেণিকক্ষে — যেখানে বোঝানোর মানুষটা নেই, সেখানেই।</p>
+    </div>
+
+    <div class="mentors">
+      <article class="mentor reveal" style="--reveal-delay:0ms">
+        <div class="mentor__photo">
+          <img src="assets/img/students-school.jpg"
+               alt="বই হাতে একদল শিক্ষার্থী গ্রামের প্রাথমিক বিদ্যালয় থেকে বাড়ি ফিরছে"
+               width="1213" height="855" loading="lazy" decoding="async">
+        </div>
+        <h4 class="mentor__name">ক্লাস শেষ, প্রশ্ন রয়ে গেছে</h4>
+        <p class="mentor__role">বুঝতে না পারলে জিজ্ঞেস করার মানুষটাই থাকে না</p>
+        <span class="mentor__tag">সমস্যা এখান থেকেই শুরু</span>
+      </article>
+      <article class="mentor reveal" style="--reveal-delay:90ms">
+        <div class="mentor__photo">
+          <img src="assets/img/siblings-shared-phone.jpg"
+               alt="ঘরের মেঝেতে বসে ভাইবোন একটি মোবাইল ঘিরে পাঠ্যবই পড়ছে, পাশে মা বসে আছেন"
+               width="1376" height="768" loading="lazy" decoding="async">
+        </div>
+        <h4 class="mentor__name">এক ফোন, কয়েক ভাইবোন</h4>
+        <p class="mentor__role">প্রত্যেকের আলাদা প্রোফাইল, আলাদা শ্রেণির পাঠ</p>
+        <span class="mentor__tag">ঘরে · সন্ধ্যাবেলা</span>
+      </article>
+      <article class="mentor reveal" style="--reveal-delay:180ms">
+        <div class="mentor__photo">
+          <img src="assets/img/study-group-textbook.jpg"
+               alt="মাঠে মাদুর পেতে বসে শিক্ষার্থীরা এনসিটিবি পাঠ্যবই ও মোবাইল নিয়ে একসাথে পড়ছে"
+               width="1376" height="768" loading="lazy" decoding="async">
+        </div>
+        <h4 class="mentor__name">বই খুলেই পাশে টিউটর</h4>
+        <p class="mentor__role">অধ্যায় আর পৃষ্ঠা ধরে বোঝানো, অফলাইনেও চলে</p>
+        <span class="mentor__tag">উঠানে · দুপুরবেলা</span>
+      </article>
+      <article class="mentor reveal" style="--reveal-delay:270ms">
+        <div class="mentor__photo">
+          <img src="assets/img/teacher-classroom.jpg"
+               alt="শ্রেণিকক্ষে শিক্ষক মোবাইলে শিক্ষার্থীদের উত্তরপত্র যাচাই করছেন"
+               width="1376" height="768" loading="lazy" decoding="async">
+        </div>
+        <h4 class="mentor__name">শিক্ষকের হাতে বাড়তি সময়</h4>
+        <p class="mentor__role">ছাপানো উত্তরপত্র আর একটি ফোনেই পুরো ক্লাস যাচাই</p>
+        <span class="mentor__tag">বিদ্যালয়ে · ক্লাসের ফাঁকে</span>
+      </article>
+    </div>
+
+    <div class="sec-foot reveal">
+      <a class="btn btn--ghost" href="#download">আপনার ঘরেও শুরু করুন <svg><use href="#i-arrow-right"/></svg></a>
+    </div>
+  </div>
+</section>
+
+<!-- ==================================================================== -->
+<!-- 07 · GUIDELINE TABS                                                   -->
+<!-- ==================================================================== -->
+<section class="section section--alt" id="guideline">
+  <div class="container">
+    <div class="sec-head reveal">
+      <span class="eyebrow eyebrow--gold">তৃতীয় শ্রেণি</span>
+      <h2>প্রতিটি বিষয়ের <span class="grad-text">আলাদা যত্ন</span></h2>
+      <p>তৃতীয় শ্রেণিতে কোন বিষয়ের কোন জায়গায় শিশুরা সবচেয়ে বেশি আটকায় — সেটা ধরেই পাঠ সাজানো।</p>
+    </div>
+
+    <div class="tabs reveal" role="tablist">
+      <button class="tab is-active" role="tab" aria-selected="true" data-tab="bangla">বাংলা</button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="math">গণিত</button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="english">ইংরেজি</button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="science">বিজ্ঞান</button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="world">বিশ্বপরিচয়</button>
+    </div>
+
+    <div class="guide is-active reveal" data-panel="bangla">
+      <div>
+        <span class="eyebrow">আমার বাংলা বই</span>
+        <h3>যুক্তবর্ণেই সবচেয়ে বেশি আটকায়</h3>
+        <p>তৃতীয় শ্রেণিতে এসে পড়ার গতি বাড়ে, কিন্তু যুক্তবর্ণ না চিনলে পড়াটাই থেমে যায়। ভিটিএইচ শব্দ ভেঙে দেখিয়ে দেয় কোন দুটি বর্ণ মিলেছে।</p>
+        <a class="btn btn--brand" href="#download">এই বিষয়ের পাঠ দেখুন <svg><use href="#i-arrow-right"/></svg></a>
+      </div>
+      <div class="guide__points">
+        <span class="guide__point"><span class="icon-tile tone-brand"><svg><use href="#i-book"/></svg></span> যুক্তবর্ণ চেনা ও লেখা</span>
+        <span class="guide__point"><span class="icon-tile tone-accent"><svg><use href="#i-pen"/></svg></span> বানান ও শব্দ গঠন</span>
+        <span class="guide__point"><span class="icon-tile tone-success"><svg><use href="#i-list"/></svg></span> পড়ে বুঝে উত্তর দেওয়া</span>
+        <span class="guide__point"><span class="icon-tile tone-gold"><svg><use href="#i-spark"/></svg></span> ছড়া ও গল্প পড়া</span>
+      </div>
+    </div>
+
+    <div class="guide reveal" data-panel="math">
+      <div>
+        <span class="eyebrow">প্রাথমিক গণিত</span>
+        <h3>নামতা দুর্বল হলে গুণ-ভাগ কঠিন লাগে</h3>
+        <p>এই শ্রেণিতেই গুণ আর ভাগ শুরু হয়। ভাগে আটকালে ভিটিএইচ আগে দেখে নেয় গুণটা ঠিক আছে কি না, তারও আগে নামতাটা।</p>
+        <a class="btn btn--brand" href="#download">এই বিষয়ের পাঠ দেখুন <svg><use href="#i-arrow-right"/></svg></a>
+      </div>
+      <div class="guide__points">
+        <span class="guide__point"><span class="icon-tile tone-brand"><svg><use href="#i-chart"/></svg></span> নামতা ও গুণ</span>
+        <span class="guide__point"><span class="icon-tile tone-accent"><svg><use href="#i-layers"/></svg></span> ভাগ ও ভাগশেষ</span>
+        <span class="guide__point"><span class="icon-tile tone-success"><svg><use href="#i-grid"/></svg></span> যোগ-বিয়োগের ঝালাই</span>
+        <span class="guide__point"><span class="icon-tile tone-gold"><svg><use href="#i-target"/></svg></span> জ্যামিতির শুরু</span>
+      </div>
+    </div>
+
+    <div class="guide reveal" data-panel="english">
+      <div>
+        <span class="eyebrow">English For Today</span>
+        <h3>শব্দ চেনা থেকে বাক্য বানানো</h3>
+        <p>অক্ষর চেনা হয়ে গেলেও বাক্য গড়তে গিয়ে অনেকে থেমে যায়। ছোট ছোট ধাপে শব্দ থেকে বাক্যে নিয়ে যাওয়া হয়।</p>
+        <a class="btn btn--brand" href="#download">এই বিষয়ের পাঠ দেখুন <svg><use href="#i-arrow-right"/></svg></a>
+      </div>
+      <div class="guide__points">
+        <span class="guide__point"><span class="icon-tile tone-brand"><svg><use href="#i-pen"/></svg></span> Words &amp; Spelling</span>
+        <span class="guide__point"><span class="icon-tile tone-accent"><svg><use href="#i-book"/></svg></span> Making Sentences</span>
+        <span class="guide__point"><span class="icon-tile tone-success"><svg><use href="#i-headset"/></svg></span> উচ্চারণ শুনে শেখা</span>
+        <span class="guide__point"><span class="icon-tile tone-gold"><svg><use href="#i-list"/></svg></span> ছোট প্রশ্নের উত্তর</span>
+      </div>
+    </div>
+
+    <div class="guide reveal" data-panel="science">
+      <div>
+        <span class="eyebrow">প্রাথমিক বিজ্ঞান</span>
+        <h3>মুখস্থ নয়, চারপাশ দেখে বোঝা</h3>
+        <p>উদ্ভিদ, প্রাণী আর পরিবেশের পাঠগুলো ঘরের চেনা উদাহরণ দিয়ে বোঝানো হয় — যাতে মুখস্থ করতে না হয়।</p>
+        <a class="btn btn--brand" href="#download">এই বিষয়ের পাঠ দেখুন <svg><use href="#i-arrow-right"/></svg></a>
+      </div>
+      <div class="guide__points">
+        <span class="guide__point"><span class="icon-tile tone-brand"><svg><use href="#i-spark"/></svg></span> উদ্ভিদ ও প্রাণী</span>
+        <span class="guide__point"><span class="icon-tile tone-accent"><svg><use href="#i-compass"/></svg></span> আমাদের পরিবেশ</span>
+        <span class="guide__point"><span class="icon-tile tone-success"><svg><use href="#i-heart"/></svg></span> স্বাস্থ্য ও পরিচ্ছন্নতা</span>
+        <span class="guide__point"><span class="icon-tile tone-gold"><svg><use href="#i-shield"/></svg></span> নিরাপদ থাকা</span>
+      </div>
+    </div>
+
+    <div class="guide reveal" data-panel="world">
+      <div>
+        <span class="eyebrow">বাংলাদেশ ও বিশ্বপরিচয়</span>
+        <h3>পরিবার থেকে দেশ পর্যন্ত</h3>
+        <p>নাম আর সাল মুখস্থ করানোর বদলে পরিবার, সমাজ আর দেশের সম্পর্কটা গল্পের মতো করে বোঝানো হয়।</p>
+        <a class="btn btn--brand" href="#download">এই বিষয়ের পাঠ দেখুন <svg><use href="#i-arrow-right"/></svg></a>
+      </div>
+      <div class="guide__points">
+        <span class="guide__point"><span class="icon-tile tone-brand"><svg><use href="#i-users"/></svg></span> পরিবার ও সমাজ</span>
+        <span class="guide__point"><span class="icon-tile tone-accent"><svg><use href="#i-compass"/></svg></span> আমাদের দেশ</span>
+        <span class="guide__point"><span class="icon-tile tone-success"><svg><use href="#i-building"/></svg></span> গ্রাম ও শহর</span>
+        <span class="guide__point"><span class="icon-tile tone-gold"><svg><use href="#i-book"/></svg></span> মুক্তিযুদ্ধের গল্প</span>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ==================================================================== -->
+<!-- 08 · SUCCESS STORIES                                                  -->
+<!-- ==================================================================== -->
+<section class="section section--muted" id="stories">
+  <div class="container">
+    <div class="stories-head reveal">
+      <h2>যাঁদের ঘরে <span>এটা কাজে লেগেছে</span></h2>
+      <p style="color:var(--text-muted); max-width:640px; margin:var(--sp-3) auto 0">
+        বড় সাফল্যের গল্প নয় — ছোট ছোট বদল। একটা অঙ্ক বুঝে ফেলা, “বুঝিনি” বলতে
+        পারা, ক্লাসে আবার হাত তোলা।
+      </p>
+    </div>
+
+    <div class="stories">
+      <article class="story reveal" style="--reveal-delay:0ms">
+        <span class="story__badge">অভিভাবক</span>
+        <span class="story__quote" aria-hidden="true">&rdquo;</span>
+        <span class="story__name">টিউটর রাখতে পারিনি, কিন্তু মেয়ে এখন নিজেই বইটা খোলে।</span>
+        <span class="story__meta">রেহানা বেগম · গৃহিণী, নেত্রকোনা</span>
+      </article>
+      <article class="story reveal" style="--reveal-delay:90ms">
+        <span class="story__badge">শিক্ষার্থী</span>
+        <span class="story__quote" aria-hidden="true">&rdquo;</span>
+        <span class="story__name">বুঝিনি চাপলে রাগ করে না, আবার বুঝিয়ে দেয়।</span>
+        <span class="story__meta">সাজিদ · ৩য় শ্রেণি, কুড়িগ্রাম</span>
+      </article>
+      <article class="story reveal" style="--reveal-delay:180ms">
+        <span class="story__badge">শিক্ষক</span>
+        <span class="story__quote" aria-hidden="true">&rdquo;</span>
+        <span class="story__name">কে কোথায় আটকে আছে, এখন ক্লাসেই ধরতে পারি।</span>
+        <span class="story__meta">মো. জাহাঙ্গীর আলম · সহকারী শিক্ষক</span>
+      </article>
+      <article class="story reveal" style="--reveal-delay:270ms">
+        <span class="story__badge">অভিভাবক</span>
+        <span class="story__quote" aria-hidden="true">&rdquo;</span>
+        <span class="story__name">পড়তে জানি না, তবু সপ্তাহের কথাটা শুনে বুঝি।</span>
+        <span class="story__meta">আব্দুল মালেক · কৃষক, শরীয়তপুর</span>
+      </article>
+    </div>
+
+    <div class="sec-foot reveal">
+      <a class="btn btn--ghost" href="#download">আপনার ঘরে শুরু করুন <svg><use href="#i-arrow-right"/></svg></a>
+    </div>
+  </div>
+</section>
+
+<!-- ==================================================================== -->
+<!-- 09 · FAQ                                                              -->
+<!-- ==================================================================== -->
+<section class="section" id="faq">
+  <div class="container faq__grid">
+    <div class="faq__aside reveal">
+      <span class="eyebrow">সচরাচর জিজ্ঞাসা</span>
+      <h2>আপনার <span>প্রশ্ন</span>,<br>আমাদের উত্তর</h2>
+      <p>বাবা-মা ও শিক্ষকেরা যা সবচেয়ে বেশি জানতে চান। আরও কিছু জানার থাকলে সরাসরি ফোন করুন।</p>
+      <div class="faq__call">
+        <span class="icon-tile tone-brand"><svg><use href="#i-headset"/></svg></span>
+        <div>
+          <b>আমাদের কল করুন</b>
+          <span>প্রতিদিন সকাল ৯টা – রাত ১০টা</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="acc reveal" style="--reveal-delay:120ms">
+      <div class="acc__item is-open">
+        <button class="acc__btn" aria-expanded="true">
+          ইউটিউব বা কোচিং থেকে ভিটিএইচ আলাদা কীভাবে?
+          <span class="acc__icon"><svg><use href="#i-plus"/></svg></span>
+        </button>
+        <div class="acc__panel"><div class="acc__inner">
+          <p>ইউটিউব বলে “এই ভিডিওটা দেখো”, কোচিং বলে “আমাদের ক্লাসটা করো”। ভিটিএইচ বলে — “তুমি কোথায় আটকে আছ সেটা আমি খুঁজে বের করি, তারপর যত সহজ করে দরকার বুঝিয়ে দিই।” পাঠ শেষ করাই লক্ষ্য নয়, বোঝাটাই লক্ষ্য।</p>
+        </div></div>
+      </div>
+      <div class="acc__item">
+        <button class="acc__btn" aria-expanded="false">
+          “আমি বুঝিনি” চাপলে ঠিক কী হয়?
+          <span class="acc__icon"><svg><use href="#i-plus"/></svg></span>
+        </button>
+        <div class="acc__panel"><div class="acc__inner">
+          <p>একই ব্যাখ্যা আবার চালানো হয় না। বিষয়টা নতুন করে সাজিয়ে বলা হয় — আরও সহজ কথায়, ছবি এঁকে, বাস্তব জীবনের উদাহরণ দিয়ে, আর ছোট ছোট ধাপে ভেঙে। যতবার দরকার, ততবার।</p>
+        </div></div>
+      </div>
+      <div class="acc__item">
+        <button class="acc__btn" aria-expanded="false">
+          আমার সন্তান আগের শ্রেণির পড়াই ভালো বোঝে না — তাতে চলবে?
+          <span class="acc__icon"><svg><use href="#i-plus"/></svg></span>
+        </button>
+        <div class="acc__panel"><div class="acc__inner">
+          <p>চলবে, এবং এটাই ভিটিএইচ-এর কাজ। তৃতীয় শ্রেণির ভাগ আটকালে ছোট কিছু প্রশ্ন করে দেখা হয় সমস্যাটা আসলে গুণে, নাকি তারও আগে নামতায়। গোড়ার জায়গাটা ঠিক করে তবেই আবার আসল পাঠে ফেরানো হয়।</p>
+        </div></div>
+      </div>
+      <div class="acc__item">
+        <button class="acc__btn" aria-expanded="false">
+          নতুন কোনো বই বা সিলেবাস কিনতে হবে?
+          <span class="acc__icon"><svg><use href="#i-plus"/></svg></span>
+        </button>
+        <div class="acc__panel"><div class="acc__inner">
+          <p>না। ভিটিএইচ আলাদা সিলেবাস বানায় না — তৃতীয় শ্রেণির এনসিটিবি বইগুলোই কেন্দ্র। বিষয়, অধ্যায় আর পৃষ্ঠার নম্বর দিলেই ওই অঙ্ক বা ওই পড়াটা ধরে বোঝানো শুরু হয়।</p>
+        </div></div>
+      </div>
+      <div class="acc__item">
+        <button class="acc__btn" aria-expanded="false">
+          ভিটিএইচ কি শিক্ষক বা প্রাইভেট টিউটরের জায়গা নেবে?
+          <span class="acc__icon"><svg><use href="#i-plus"/></svg></span>
+        </button>
+        <div class="acc__panel"><div class="acc__inner">
+          <p>না। শ্রেণিশিক্ষক, পাঠ্যবই বা টিউটর — কারও বিকল্প এটি নয়। যেসব পরিবারের পক্ষে মাসে ৫০০–১,৫০০ টাকা টিউশনি দেওয়া সম্ভব নয়, তাদের শিশুর না-বোঝা পড়াটা যেন থেমে না থাকে — ভিটিএইচ সেই ফাঁকটুকু পূরণ করে।</p>
+        </div></div>
+      </div>
+      <div class="acc__item">
+        <button class="acc__btn" aria-expanded="false">
+          ইন্টারনেট দুর্বল, আর ঘরে ফোন একটাই — চলবে?
+          <span class="acc__icon"><svg><use href="#i-plus"/></svg></span>
+        </button>
+        <div class="acc__panel"><div class="acc__inner">
+          <p>চলবে। পাঠগুলো ভারী ভিডিও নয়, কণ্ঠস্বর আর ছবিতে তৈরি, তাই ডেটা কম লাগে; একবার নামিয়ে নিলে সপ্তাহভর ইন্টারনেট ছাড়াই পড়া যায়। আর একটি ফোনেই ভাইবোনের আলাদা প্রোফাইল থাকে, কার কোথায় দুর্বলতা সেটাও আলাদা করে মনে রাখা হয়।</p>
+        </div></div>
+      </div>
+      <div class="acc__item">
+        <button class="acc__btn" aria-expanded="false">
+          আমি পড়তে জানি না, সন্তানের অগ্রগতি বুঝব কীভাবে?
+          <span class="acc__icon"><svg><use href="#i-plus"/></svg></span>
+        </button>
+        <div class="acc__panel"><div class="acc__inner">
+          <p>কোনো জটিল রিপোর্ট বা চার্ট দেখতে হবে না। সপ্তাহে একবার ছোট একটি বাংলা ভয়েস বার্তা আসে — কী শেখা হয়েছে, কোন জায়গাটায় এখনো সাহায্য দরকার, সহজ কথায় বলা থাকে।</p>
+        </div></div>
+      </div>
+      <div class="acc__item">
+        <button class="acc__btn" aria-expanded="false">
+          খরচ কত পড়বে?
+          <span class="acc__icon"><svg><use href="#i-plus"/></svg></span>
+        </button>
+        <div class="acc__panel"><div class="acc__inner">
+          <p>শুরু করতে কোনো টাকা লাগে না — ফ্রি পাঠ সবসময়ই থাকে। পুরো সুবিধার জন্য মাসে ৪৯ টাকা, বছরে ২৯৯ টাকা। ভাইবোন মিলে এক বছরের পরিবার প্যাক ৪৯৯ টাকা।</p>
+        </div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="container sec-foot reveal">
+    <a class="link-arrow" href="#download">অ্যাপ ডাউনলোড করে দেখে নিন <svg><use href="#i-arrow-right"/></svg></a>
+  </div>
+</section>
+
+<!-- ==================================================================== -->
+<!-- 10 · DOWNLOAD CTA                                                     -->
+<!-- ==================================================================== -->
+<section class="section section--alt" id="download">
+  <div class="container">
+    <div class="dlwrap reveal">
+      <div>
+        <span class="eyebrow eyebrow--onink">পুরনো ফোনেও চলে</span>
+        <h2>আজ রাতেই শুরু হোক <span class="line2">না-বোঝা পড়াটা</span></h2>
+        <p>ডাউনলোড ফ্রি, শুরু করাও ফ্রি। কার্ড লাগবে না, বিকাশও লাগবে না।</p>
+
+        <div class="store-grid">
+          <a class="store-card" href="#">
+            <svg viewBox="0 0 24 24"><use href="#i-gplay-c"/></svg>
+            <div><small>GET IT ON</small><b>Google Play</b></div>
+          </a>
+          <a class="store-card" href="#">
+            <svg viewBox="0 0 24 24"><use href="#i-appstore-c"/></svg>
+            <div><small>DOWNLOAD ON THE</small><b>App Store</b></div>
+          </a>
+          <a class="store-card" href="#">
+            <svg viewBox="0 0 24 24"><use href="#i-windows-c"/></svg>
+            <div><small>DOWNLOAD FOR</small><b>Windows</b></div>
+          </a>
+          <a class="store-card" href="#">
+            <svg viewBox="0 0 24 24"><use href="#i-mac-c"/></svg>
+            <div><small>DOWNLOAD FOR</small><b>macOS</b></div>
+          </a>
+        </div>
+
+        <p class="dl-rating"><svg style="width:16px;height:16px;color:var(--gold)"><use href="#i-download"/></svg> আকারে ছোট · পুরনো অ্যান্ড্রয়েড ফোনেও চলে · অফলাইনে কাজ করে</p>
+      </div>
+
+      <div class="phone" aria-hidden="true">
+        <div class="phone__screen">
+          <div class="phone__notch"><i></i></div>
+          <div class="phone__body">
+            <div class="phone__row accent">
+              <span class="icon-tile"><svg><use href="#i-book"/></svg></span>
+              <div><b>আজকের পাঠ</b><small>৩য় শ্রেণি · গণিত, পৃষ্ঠা ২৮</small></div>
+            </div>
+            <div class="phone__row">
+              <span class="icon-tile"><svg><use href="#i-headset"/></svg></span>
+              <div><b>শুনে বুঝুন</b><small>২ মিনিটের সহজ বাংলা ব্যাখ্যা</small></div>
+            </div>
+            <div class="phone__row">
+              <span class="icon-tile"><svg><use href="#i-layers"/></svg></span>
+              <div><b>আগের ভিত</b><small>নামতা দুর্বল · আগে সেটাই</small></div>
+            </div>
+            <div class="phone__row">
+              <span class="icon-tile"><svg><use href="#i-download"/></svg></span>
+              <div><b>অফলাইনে নামানো</b><small>এই সপ্তাহের পাঠ প্রস্তুত</small></div>
+            </div>
+            <div class="phone__row">
+              <span class="icon-tile"><svg><use href="#i-users"/></svg></span>
+              <div><b>প্রোফাইল</b><small>সাজিদ · রুমি · মিম</small></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- ==================================================================== -->
+<!-- FOOTER                                                                -->
+<!-- ==================================================================== -->
+<footer class="footer">
+  <div class="container">
+    <div class="footer__grid">
+      <div class="footer__brand">
+        <a class="logo" href="#" aria-label="ভিটিএইচ — ভার্চুয়াল টিউটোরিয়াল হোম, হোম পেজ">
+          <img class="logo__img logo__img--footer" src="assets/img/vth-logo.png"
+               alt="ভিটিএইচ — ভার্চুয়াল টিউটোরিয়াল হোম"
+               width="1774" height="887" loading="lazy" decoding="async">
+        </a>
+        <p class="footer__about">
+          ভিটিএইচ শিশুর নিজের এনসিটিবি পাঠ্যবইয়ের উপরেই সহজ বাংলা ব্যাখ্যা দেয়।
+          প্রাইভেট টিউটরের খরচ যেখানে সাধ্যের বাইরে, সেখানে না-বোঝা পড়াটা
+          বুঝিয়ে দেওয়ার দায়িত্ব নেয় ভিটিএইচ।
+        </p>
+        <div class="footer__stores">
+          <a class="store-card" href="#"><svg viewBox="0 0 24 24"><use href="#i-gplay-c"/></svg><div><small>GET IT ON</small><b>Google Play</b></div></a>
+          <a class="store-card" href="#"><svg viewBox="0 0 24 24"><use href="#i-appstore-c"/></svg><div><small>DOWNLOAD ON</small><b>App Store</b></div></a>
+        </div>
+      </div>
+
+      <div class="footer__col">
+        <h5>ভিটিএইচ</h5>
+        <ul>
+          <li><a href="#how">কীভাবে কাজ করে</a></li>
+          <li><a href="#features">গ্রামের বাস্তবতা</a></li>
+          <li><a href="#packages">খরচ কত</a></li>
+          <li><a href="#demo">নমুনা পাঠ</a></li>
+          <li><a href="#mentors">বাস্তব চিত্র</a></li>
+        </ul>
+      </div>
+
+      <div class="footer__col">
+        <h5>ফিচার</h5>
+        <ul>
+          <li><a href="#features">“আমি বুঝিনি”</a></li>
+          <li><a href="#features">দুর্বলতা খোঁজা</a></li>
+          <li><a href="#features">পাঠ্যবই সঙ্গী</a></li>
+          <li><a href="#features">ভুলের হিসাব</a></li>
+          <li><a href="#features">৫ মিনিটের ঝালাই</a></li>
+        </ul>
+      </div>
+
+      <div class="footer__col">
+        <h5>বিষয়</h5>
+        <ul>
+          <li><a href="#categories">বাংলা</a></li>
+          <li><a href="#categories">গণিত</a></li>
+          <li><a href="#categories">ইংরেজি</a></li>
+          <li><a href="#categories">বিজ্ঞান</a></li>
+          <li><a href="#categories">বাংলাদেশ ও বিশ্বপরিচয়</a></li>
+        </ul>
+      </div>
+
+      <div class="footer__col">
+        <h5>সহায়তা</h5>
+        <ul>
+          <li><a href="#faq">সচরাচর জিজ্ঞাসা</a></li>
+          <li><a href="#faq">শিক্ষক ও বিদ্যালয়</a></li>
+          <li><a href="#">গোপনীয়তা নীতি</a></li>
+          <li><a href="#">শর্তাবলি</a></li>
+          <li><a href="#">যোগাযোগ</a></li>
+        </ul>
+      </div>    </div>
+
+    <div class="footer__news">
+      <p><b>নতুন পাঠ যোগ হলে জেনে নিন</b>
+         মাসে একটি বার্তা, শুধু কাজের খবর।</p>
+      <form class="news-form" id="newsForm">
+        <input type="email" placeholder="আপনার ইমেইল ঠিকানা" aria-label="ইমেইল" required>
+        <button class="btn btn--accent" type="submit">সাবস্ক্রাইব</button>
+      </form>
+    </div>
+
+    <div class="footer__bottom">
+      <p>© <span id="year">২০২৬</span> ভার্চুয়াল টিউটোরিয়াল হোম (ভিটিএইচ)। সর্বস্বত্ব সংরক্ষিত।</p>
+      <div class="socials">
+        <a href="#" aria-label="Facebook"><svg><use href="#i-fb"/></svg></a>
+        <a href="#" aria-label="YouTube"><svg><use href="#i-yt"/></svg></a>
+        <a href="#" aria-label="LinkedIn"><svg><use href="#i-li"/></svg></a>
+        <a href="#" aria-label="X"><svg><use href="#i-x"/></svg></a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<button class="to-top" id="toTop" aria-label="উপরে যান"><svg><use href="#i-arrow-up"/></svg></button>
+
+<script src="assets/js/main.js"></script>
+</body>
+</html>

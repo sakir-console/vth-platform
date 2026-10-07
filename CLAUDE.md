@@ -7,7 +7,10 @@ Read `docs/architecture.md` before making changes.
 ## Non-negotiable rules
 
 1. `D:\VTH-Frontend` is the approved, read-only visual reference. Never modify,
-   move, rename or delete anything in it.
+   move, rename or delete anything in it. Parity runs against its in-repo copy
+   `tests/e2e/parity/reference/`, which differs only by wording the owner has
+   approved (2026-10-07). Change that copy's text only together with the same
+   owner-approved text in the app, and never its design (CSS, layout, images).
 2. Work only in the currently approved phase. Stop and wait for approval at the
    end of each phase.
 3. Database safety (`docs/database-safety.md`):
@@ -26,6 +29,8 @@ Read `docs/architecture.md` before making changes.
 9. All authorization is enforced by Laravel. Frontend visibility is never authorization.
 10. Never trust an `institute_id` supplied by a client.
 11. Do not redesign the approved homepage or login; migrate them with visual parity.
+    Wording changes need the owner's approval and are made in both the app and the
+    in-repo reference (rule 1).
 
 ## Conventions
 
@@ -34,8 +39,8 @@ Read `docs/architecture.md` before making changes.
 - No hard-coded visible text in Vue components; use `resources/js/i18n`.
   Bangla is the default and fallback.
 - Modules live in `app/Modules/<Module>` and are created only when their phase starts.
-- The design reference stays read-only (rule 1). Parity
-  screenshots are compared with `maxDiffPixelRatio 0.001` and must not be loosened.
+- The design reference stays read-only (rule 1). Parity compares against the
+  in-repo copy; screenshots are compared with `maxDiffPixelRatio 0.001` and must not be loosened.
 - V1 has no OTP or SMS: every account signs in with a password (see `docs/architecture.md`).
 - `vth_platform` has been migrated: schema changes are new fix-forward migrations only.
 - `php artisan vth:testing:auth-accounts` creates browser-test accounts; it runs only with

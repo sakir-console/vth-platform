@@ -5,6 +5,20 @@ migrated into the Vue application with measured visual and behavioural
 parity. The static design is a read-only reference: its files were never
 modified, and their SHA-256 hashes were verified before and after the phase.
 
+> **Owner-approved wording (2026-10-07).** Parity now runs against an in-repo
+> copy of the design, `tests/e2e/parity/reference/` (all 19 files copied
+> byte-identical from `D:\VTH-Frontend`, which stays untouched). The copy
+> differs from the original only by wording the owner approved on a
+> line-by-line review page, and the same text changed in the app:
+> - the hero title, now "ক্লাসে যা বোঝেনি, / ঘরে বসেই বুঝে নিক";
+> - the hero tag, now "অন্যভাবে বোঝায়";
+> - the search hint, now "যেমন খুঁজতে পারেন";
+> - the page title.
+>
+> The design (CSS, layout and images) and the `0.001` threshold are unchanged.
+> The Bangla copy is therefore verbatim from the approved HTML, except for
+> these owner-approved lines.
+
 > **Phase 1C update.** The login part of this migration was intentionally
 > replaced by password sign-in (`/login` for guardians and students,
 > `/staff/login` for staff, `/account`, `/account/password`). The OTP, resend,
@@ -187,7 +201,8 @@ sent or verified code and never shows profiles.
 ## Parity method
 
 Playwright runs two projects against the same Chromium build (headless shell
-151.0.7922.34): `reference` serves `D:\VTH-Frontend` read-only and captures
+151.0.7922.34): `reference` serves the in-repo copy
+`tests/e2e/parity/reference/` read-only (see the note at the top) and captures
 each region; `parity` renders the Vue candidate in the same state and
 compares with `maxDiffPixelRatio: 0.001` and `threshold: 0.2`.
 
@@ -256,4 +271,4 @@ How it got there (every failure was inspected before anything changed):
 4. 230 / 230.
 
 Screenshots are written to the git-ignored `storage/playwright/` and are
-regenerated from `D:\VTH-Frontend` on every run; no baselines are committed.
+regenerated from the reference copy on every run; no baselines are committed.

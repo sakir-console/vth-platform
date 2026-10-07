@@ -15,7 +15,7 @@ export default function globalSetup(): void {
         throw new Error('public/hot exists: stop the Vite dev server so the production build is served.');
     }
 
-    const reference = process.env.VTH_REFERENCE_DIR ?? 'D:/VTH-Frontend';
+    const reference = process.env.VTH_REFERENCE_DIR ?? 'tests/e2e/parity/reference';
 
     if (!existsSync(`${reference}/index.html`) || !existsSync(`${reference}/login.html`)) {
         throw new Error(`The design reference was not found at ${reference}.`);

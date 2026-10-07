@@ -7,3 +7,6 @@ composer.lock
 package-lock.json
 *.php
 *.blade.php
+
+# The approved design reference, copied verbatim from D:\VTH-Frontend (never reformat)
+/tests/e2e/parity/reference

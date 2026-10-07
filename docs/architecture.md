@@ -1465,7 +1465,9 @@ This is configured by the server operator, not by project tooling:
 | Browser: institute, instructor, guardian and student onboarding and panels, academic structure, curriculum and content, check questions, slide decks, learning, mistakes, practice, class checks and insights (test database) | Playwright + axe | `npm run test:e2e -- --project=panels` (one phase: add `--grep "Phase 2 academic"`, `"Phase 3 curriculum"`, `"Phase 4 "` or `"Phase 5 mistakes"`) |
 
 Browser tests need the Chromium headless shell once: `npm run test:e2e:install`.
-They start a read-only server for `D:\VTH-Frontend` and `php artisan serve`
+They start a read-only server for the design reference (the in-repo copy
+`tests/e2e/parity/reference/` of `D:\VTH-Frontend`, with the owner-approved
+wording) and `php artisan serve`
 with `APP_ENV=testing`, the test database, a high registration rate limit and
 documents stored under `storage/playwright/institute-documents`.
 
