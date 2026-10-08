@@ -1,0 +1,380 @@
+{
+    "title": "Start here: signing in and passwords",
+    "intro": "This guide is for everyone. It shows how to sign in, how to set your password and what is switched on today.",
+    "sections": [
+        {
+            "id": "your-guide",
+            "title": "Which guide is yours",
+            "blocks": [
+                {
+                    "type": "p",
+                    "text": "VTH is a website. Open it in the browser on your phone or computer. There is no VTH app in the app stores yet; the Google Play and App Store badges at the bottom of the page are not ready yet."
+                },
+                {
+                    "type": "p",
+                    "text": "Read this guide first. Then find your role below and read that guide too. In VTH, a school is called an “institute”."
+                },
+                {
+                    "type": "table",
+                    "head": ["Role", "What they do in VTH"],
+                    "rows": [
+                        [
+                            "Guardian",
+                            "Applies to enrol a child. Sets the child’s first password. Sees the child’s class details."
+                        ],
+                        [
+                            "Student",
+                            "Sees their own class and subjects. Where lessons are switched on, learns from slide lessons and collects stars."
+                        ],
+                        [
+                            "Instructor",
+                            "On the “My classes” page, sees their own classes, student lists and each class’s curriculum."
+                        ],
+                        [
+                            "Institute Admin",
+                            "Approves instructor and enrolment applications. Adds instructors, students and guardians. Sets up classes, sections and teaching assignments."
+                        ],
+                        ["Content author", "Writes drafts of curricula and lessons and sends them for review."],
+                        ["Content reviewer", "Reviews lessons written by others and publishes them."],
+                        [
+                            "Global Admin",
+                            "Part of the VTH team. Approves institute registrations. Decides which features are on at each institute. Opens accounts for content staff."
+                        ]
+                    ]
+                },
+                {
+                    "type": "note",
+                    "text": "One person can have more than one role. For example, an instructor can also be the guardian of their own child. Then read both guides."
+                },
+                {
+                    "type": "p",
+                    "text": "To open these guides again, tap “Get help” on the sign-in page. When you are signed in, tap “Help” at the top of your panel. On a phone it shows no word, only a round button with a headset picture; tap that."
+                }
+            ]
+        },
+        {
+            "id": "sign-in",
+            "title": "Signing in: guardians and students",
+            "blocks": [
+                {
+                    "type": "steps",
+                    "items": [
+                        "On the home page, tap “Log in” at the top. On a phone, first tap the menu button (three lines) at the top.",
+                        "The “Log in” page opens. “Guardian” is already chosen.",
+                        "Enter your “Mobile number”. Bangla or English digits both work.",
+                        "Enter your “Password”. Tap “Show” to check what you typed.",
+                        "Tap “Log in”."
+                    ]
+                },
+                {
+                    "type": "shot",
+                    "id": "login-guardian",
+                    "alt": "The “Log in” page. “Guardian” is chosen at the top. Below are the “Mobile number” and “Password” fields and the “Log in” button.",
+                    "caption": "Signing in as a guardian"
+                },
+                {
+                    "type": "p",
+                    "text": "A student signs in with their username:"
+                },
+                {
+                    "type": "steps",
+                    "items": [
+                        "On the “Log in” page, tap “Student”.",
+                        "Enter the “Username”. It starts with the letter s, for example sab2c3d4. Capital or small letters both work. It is not the roll number.",
+                        "Enter the “Password” and tap “Log in”."
+                    ]
+                },
+                {
+                    "type": "shot",
+                    "id": "login-student",
+                    "alt": "The “Log in” page. “Student” is chosen at the top. Below are the “Username” and “Password” fields.",
+                    "caption": "Signing in as a student"
+                },
+                {
+                    "type": "note",
+                    "text": "VTH makes each student’s username. If the institute opened the account, the institute tells you the username. A guardian can also see it on the “Child’s information” page."
+                }
+            ]
+        },
+        {
+            "id": "staff-sign-in",
+            "title": "Signing in: instructors and staff",
+            "blocks": [
+                {
+                    "type": "p",
+                    "text": "Instructors, Institute Admins, Content authors, Content reviewers and Global Admins sign in on the “Staff sign-in” page."
+                },
+                {
+                    "type": "steps",
+                    "items": [
+                        "Near the bottom of the “Log in” page, tap “Staff sign-in”.",
+                        "Enter the “Mobile number or email” your account was created with. Content staff and Global Admins use their email.",
+                        "Enter your “Password” and tap “Log in”."
+                    ]
+                },
+                {
+                    "type": "shot",
+                    "id": "staff-login",
+                    "alt": "The “Staff sign-in” page. It has the “Mobile number or email” and “Password” fields and the “Log in” button. Below are the links “Main sign-in”, “Register your institute” and “Apply as an instructor”.",
+                    "caption": "The staff sign-in page"
+                },
+                {
+                    "type": "note",
+                    "text": "If a guardian or student lands here by mistake, tap “Main sign-in” at the bottom."
+                }
+            ]
+        },
+        {
+            "id": "my-account",
+            "title": "After you sign in: My account",
+            "blocks": [
+                {
+                    "type": "p",
+                    "text": "After you sign in, the “My account” page opens. It has one button for each of your roles. Tap yours to open your panel."
+                },
+                {
+                    "type": "table",
+                    "head": ["You are", "Tap this button"],
+                    "rows": [
+                        ["Guardian", "“Guardian panel”"],
+                        ["Student", "The button with your institute’s name, then “— student panel”"],
+                        ["Instructor", "The button with your institute’s name, then “— instructor panel”"],
+                        ["Institute Admin", "The button with your institute’s name, then “— institute panel”"],
+                        ["Content author or reviewer", "“Curriculum and lessons panel”"],
+                        ["Global Admin", "“Global Admin panel”"]
+                    ]
+                },
+                {
+                    "type": "shot",
+                    "id": "account",
+                    "alt": "The “My account” page. A welcome line, buttons that open panels, and the “Change password” and “Log out” buttons.",
+                    "caption": "My account"
+                },
+                {
+                    "type": "note",
+                    "text": "If a new account has no panel yet, you see “Account setup required”. Start with the application button shown there."
+                }
+            ]
+        },
+        {
+            "id": "first-password",
+            "title": "Where your first password comes from",
+            "blocks": [
+                {
+                    "type": "p",
+                    "text": "If you open your own account, you choose your own password:"
+                },
+                {
+                    "type": "bullets",
+                    "items": [
+                        "Guardians: “Register as a guardian” on the “Log in” page.",
+                        "Heads of institutes: “Register your institute” on the “Staff sign-in” page.",
+                        "Instructors: “Apply as an instructor” on the “Staff sign-in” page."
+                    ]
+                },
+                {
+                    "type": "p",
+                    "text": "Others get their first password like this:"
+                },
+                {
+                    "type": "bullets",
+                    "items": [
+                        "A child enrolled through a guardian’s application: the guardian sets the child’s first password, once.",
+                        "Someone whose account the institute opens (an instructor, student or guardian): the institute gives a temporary password.",
+                        "Content staff: the Global Admin opens the account and gives a temporary password."
+                    ]
+                }
+            ]
+        },
+        {
+            "id": "temporary-password",
+            "title": "First sign-in with a temporary password",
+            "blocks": [
+                {
+                    "type": "p",
+                    "text": "A temporary password has 16 letters and numbers. It works for 72 hours, that is three days. Sign in and set your own password within that time."
+                },
+                {
+                    "type": "steps",
+                    "items": [
+                        "Sign in with the temporary password.",
+                        "The “Change password” page opens by itself. At the top it says “You signed in with a temporary password. Please set your own new password before continuing.”",
+                        "In “Current password”, type the temporary password.",
+                        "In “New password”, type your own new password. Use at least 8 characters.",
+                        "Type the same password in “Type the new password again”.",
+                        "Tap the “Change password” button. The “My account” page opens."
+                    ]
+                },
+                {
+                    "type": "note",
+                    "text": "No other page opens until you do this. Do not use your mobile number, your username or a very common password. A long phrase of a few words is easy to remember and hard to guess."
+                }
+            ]
+        },
+        {
+            "id": "change-password",
+            "title": "Changing your password later",
+            "blocks": [
+                {
+                    "type": "steps",
+                    "items": [
+                        "Tap “My account” at the top of your panel.",
+                        "Tap “Change password”.",
+                        "Type your “Current password”.",
+                        "Type the new password in “New password” and “Type the new password again”.",
+                        "Tap the “Change password” button."
+                    ]
+                },
+                {
+                    "type": "shot",
+                    "id": "change-password",
+                    "alt": "The “Change password” page. It has the “Current password”, “New password” and “Type the new password again” fields, tips for a good password, the “Change password” button and the “Back to my account” link.",
+                    "caption": "Changing your password"
+                },
+                {
+                    "type": "p",
+                    "text": "You are then signed out on all your other phones and computers. The instructor panel and the student panel also have their own “Change password” button."
+                }
+            ]
+        },
+        {
+            "id": "forgot-password",
+            "title": "If you forget your password",
+            "blocks": [
+                {
+                    "type": "p",
+                    "text": "On the “Log in” page, tap “Forgot your password?” below the “Log in” button. It shows the short rules."
+                },
+                {
+                    "type": "shot",
+                    "id": "forgot-password",
+                    "alt": "The “Log in” page with “Forgot your password?” opened. The text below says VTH has no password reset yet.",
+                    "caption": "What to do if you forget your password"
+                },
+                {
+                    "type": "bullets",
+                    "items": [
+                        "VTH has no password reset yet.",
+                        "If you chose your password yourself, nobody can reset it in VTH yet. This includes a child’s password set by a guardian.",
+                        "Tell your Institute Admin. Content staff tell the Global Admin. There is no way yet to contact a VTH support team from inside the website.",
+                        "So keep your password safe."
+                    ]
+                },
+                {
+                    "type": "note",
+                    "text": "A new temporary password can be given in one case only: the institute opened an instructor’s or student’s account, and they have not set their own password yet. Then the Institute Admin taps “New temporary password” on the “Members and roles” page. The old temporary password stops working."
+                }
+            ]
+        },
+        {
+            "id": "sign-in-problems",
+            "title": "If you cannot sign in",
+            "blocks": [
+                {
+                    "type": "table",
+                    "head": ["The message", "What to do"],
+                    "rows": [
+                        [
+                            "“The sign-in details are incorrect. Please try again.”",
+                            "Check that you chose the right one: “Guardian” or “Student”. Check the number or username and the password, then try again."
+                        ],
+                        [
+                            "“Too many unsuccessful attempts. …”",
+                            "Wait for the number of seconds shown, then try again."
+                        ],
+                        [
+                            "“Your temporary password has expired. …”",
+                            "Contact your institute. For an instructor or a student, the Institute Admin can give a new temporary password."
+                        ],
+                        ["“Your account is temporarily suspended. …”", "Contact your institute."]
+                    ]
+                }
+            ]
+        },
+        {
+            "id": "log-out",
+            "title": "Logging out",
+            "blocks": [
+                {
+                    "type": "bullets",
+                    "items": [
+                        "Every panel has a “Log out” button at the top. The “My account” page has one too.",
+                        "Guardians and students then return to the “Log in” page. Staff return to “Staff sign-in”.",
+                        "If several people share one phone, always log out when you finish. Each child signs in with their own username."
+                    ]
+                }
+            ]
+        },
+        {
+            "id": "language-theme",
+            "title": "Language and theme",
+            "blocks": [
+                {
+                    "type": "bullets",
+                    "items": [
+                        "The first time, VTH opens in Bangla.",
+                        "Tap “EN” at the top to see everything in English. Tap “বাং” to go back to Bangla.",
+                        "This phone or computer remembers the language you chose. If you change it while signed in, your account remembers it too.",
+                        "Next to it is a button with a sun or a moon. It switches between the light and dark theme. At first it follows your phone’s own setting."
+                    ]
+                }
+            ]
+        },
+        {
+            "id": "whats-on",
+            "title": "What is switched on today",
+            "blocks": [
+                {
+                    "type": "p",
+                    "text": "On at every institute from the start:"
+                },
+                {
+                    "type": "bullets",
+                    "items": [
+                        "Signing in, “My account” and changing your password. These are never switched off.",
+                        "Institute registration, instructor applications and enrolment applications.",
+                        "Linking guardians to their children.",
+                        "Sessions, classes, sections, subjects and teaching assignments. Today there is only Class 3, with three subjects: Bangla, English and Mathematics.",
+                        "Published curricula and lessons. Writing, reviewing and publishing lessons by the content team."
+                    ]
+                },
+                {
+                    "type": "p",
+                    "text": "These three start switched off at every institute:"
+                },
+                {
+                    "type": "bullets",
+                    "items": [
+                        "“Learning and progress”: students learn from slide lessons, answer game-like questions and earn stars and badges. Guardians see the week’s news.",
+                        "“Class learning insights”: instructors see who in their own class is stuck, and where. Every time an instructor looks, it is recorded.",
+                        "“Class checks”: instructors give short checks on phones or on printed paper."
+                    ]
+                },
+                {
+                    "type": "p",
+                    "text": "The Global Admin will switch them on first at one pilot institute only. A pilot means trying something at one place first. Other institutes may follow later."
+                }
+            ]
+        },
+        {
+            "id": "when-off",
+            "title": "When a feature is off",
+            "blocks": [
+                {
+                    "type": "bullets",
+                    "items": [
+                        "Students see this on their panel: “Your school has paused lessons for now. They will appear here when they are back.” There is no “Let's learn” button.",
+                        "Guardians see this on the “Child’s information” page: “Learning hasn’t started at this school yet. …”, and under “Learning and progress”: “The school has paused lessons for now.” Both mean lessons are not running yet.",
+                        "Instructors and Institute Admins do not see buttons or menus for these features.",
+                        "If you open a page of a feature that is off, for example from an old link, VTH takes you to “My account”. It shows “That page could not be opened” and names the feature.",
+                        "If new applications are paused, applicants see: “This institute is not taking new applications for now. …” Applications already sent stay as they are."
+                    ]
+                },
+                {
+                    "type": "note",
+                    "text": "Only the Global Admin can switch a feature on or off. An Institute Admin cannot. Switching off deletes nothing. Signing in and accounts always keep working. When a feature is switched back on, everything works as before."
+                }
+            ]
+        }
+    ]
+}

@@ -64,6 +64,10 @@
             "title": "Student panel — VTH",
             "description": "See your institute, profile and guardians."
         },
+        "help": {
+            "title": "Help and user guide — VTH",
+            "description": "Step-by-step guides with screenshots for guardians, students, instructors, Institute Admins and the VTH team."
+        },
         "notFound": {
             "title": "Page not found — VTH",
             "description": "The page you are looking for does not exist or has been moved."

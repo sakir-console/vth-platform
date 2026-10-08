@@ -21,7 +21,7 @@ use Illuminate\Http\Response;
 final class SpaShell
 {
     /** Pages with server-rendered metadata (lang/{locale}/web.php → meta), in file order. */
-    public const PAGES = ['home', 'login', 'staffLogin', 'account', 'accountPassword', 'instituteRegistration', 'applications', 'adminPanel', 'contentPanel', 'institutePanel', 'instructorRegistration', 'instructorApplications', 'instructorPanel', 'guardianRegistration', 'guardianPanel', 'studentPanel', 'notFound'];
+    public const PAGES = ['home', 'login', 'staffLogin', 'account', 'accountPassword', 'instituteRegistration', 'applications', 'adminPanel', 'contentPanel', 'institutePanel', 'instructorRegistration', 'instructorApplications', 'instructorPanel', 'guardianRegistration', 'guardianPanel', 'studentPanel', 'help', 'notFound'];
 
     public function __construct(private readonly Vite $vite) {}
 

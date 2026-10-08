@@ -1,0 +1,60 @@
+{
+    "help": {
+        "link": "Help",
+        "index": {
+            "eyebrow": "Help",
+            "title": "VTH user guide",
+            "lede": "Choose your role. Each guide shows the steps one by one, with pictures of the screens.",
+            "listLabel": "Guides by role",
+            "startHere": "New? Start here"
+        },
+        "roles": {
+            "start": {
+                "name": "Start here",
+                "text": "Signing in, passwords, and which guide is yours."
+            },
+            "guardian": {
+                "name": "Guardian",
+                "text": "Apply to enrol your child, set their first password and follow their learning."
+            },
+            "student": {
+                "name": "Student",
+                "text": "Sign in, learn from slide lessons, answer questions and collect stars."
+            },
+            "instructor": {
+                "name": "Instructor",
+                "text": "Your classes, student lists, class checks and progress."
+            },
+            "instituteAdmin": {
+                "name": "Institute Admin",
+                "text": "Register your institute, approve applications, set up classes, members and students."
+            },
+            "content": {
+                "name": "Content author and reviewer",
+                "text": "Write, review and publish curricula, lessons and questions."
+            },
+            "globalAdmin": {
+                "name": "Global Admin",
+                "text": "Institute applications, content staff accounts and which features are on."
+            }
+        },
+        "page": {
+            "breadcrumb": "You are here",
+            "documentTitle": "{title} — VTH",
+            "onThisPage": "On this page",
+            "otherGuides": "Other guides",
+            "backToAll": "See all guides",
+            "loading": "Opening the guide…",
+            "error": "The guide could not be opened. Check your internet connection and try again.",
+            "retry": "Try again"
+        },
+        "note": {
+            "label": "Remember:"
+        },
+        "shot": {
+            "label": "Picture:",
+            "open": "View full size",
+            "newTab": "(opens in a new tab)"
+        }
+    }
+}

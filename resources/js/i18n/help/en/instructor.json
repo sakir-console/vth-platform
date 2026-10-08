@@ -1,0 +1,496 @@
+{
+    "title": "Instructor guide",
+    "intro": "For teachers at a school on VTH. Join your institute, see your classes and lessons, give short class checks, and see which children need help.",
+    "sections": [
+        {
+            "id": "apply",
+            "title": "Apply to an institute",
+            "blocks": [
+                {
+                    "type": "p",
+                    "text": "VTH is a website. Open it in the browser on your phone or computer. You can apply to your institute yourself. Or your Institute Admin can make an account for you; then go straight to signing in below."
+                },
+                {
+                    "type": "steps",
+                    "items": [
+                        "Open the “Staff sign-in” page and press “Apply as an instructor” at the bottom.",
+                        "Enter “Your name”.",
+                        "Enter “Your mobile number” or “Your email”, or both. You will sign in with it.",
+                        "Type a password in “Password” and again in “Type the password again”. Use at least 8 characters.",
+                        "In “Find your institute”, type the institute’s name or EIIN and press “Search”.",
+                        "Choose your institute from the list.",
+                        "If you like, fill in “Designation” and “Message to the institute”, for example the classes you teach.",
+                        "Tick the declaration and press “Create account and submit application”."
+                    ]
+                },
+                {
+                    "type": "shot",
+                    "id": "instructor-apply",
+                    "alt": "The “Apply as an instructor” form with fields for name, mobile number or email, password, the institute search, designation and a message.",
+                    "caption": "Applying as an instructor"
+                },
+                {
+                    "type": "note",
+                    "text": "Only institutes active on VTH appear in the search. If yours is missing, check the spelling or the EIIN."
+                },
+                {
+                    "type": "note",
+                    "text": "Already have a VTH account? Do not make a second one. Press “Sign in and apply” and sign in. Choose the institute, tick the declaration and press “Submit application”. Your password stays the same."
+                }
+            ]
+        },
+        {
+            "id": "application",
+            "title": "Follow your application",
+            "blocks": [
+                {
+                    "type": "steps",
+                    "items": [
+                        "Sign in.",
+                        "On “My account”, press “My instructor applications”.",
+                        "Press the institute’s name to open your application."
+                    ]
+                },
+                {
+                    "type": "p",
+                    "text": "VTH sends no SMS or email. Check back now and then. You see no institute information until the Institute Admin approves."
+                },
+                {
+                    "type": "table",
+                    "head": ["Status", "What to do"],
+                    "rows": [
+                        ["“Waiting for the institute”", "The Institute Admin is looking at it. Wait."],
+                        [
+                            "“More information needed”",
+                            "Read the “Message from the institute”. Write at least 10 characters in “Your answer”, tick the declaration and press “Submit again”."
+                        ],
+                        ["“Approved”", "You now teach at this institute on VTH. Press “Open the instructor panel”."],
+                        [
+                            "“Rejected”",
+                            "The reason is under “Message from the institute”. Your account stays active. To try again, press “Apply to an institute” on “My instructor applications”."
+                        ]
+                    ]
+                },
+                {
+                    "type": "note",
+                    "text": "Changed your mind? Press “Withdraw application”, then “Withdraw”. It cannot be reopened. You can have up to 3 open applications, and only one per institute."
+                }
+            ]
+        },
+        {
+            "id": "sign-in",
+            "title": "Sign in and passwords",
+            "blocks": [
+                {
+                    "type": "p",
+                    "text": "Every day:"
+                },
+                {
+                    "type": "steps",
+                    "items": [
+                        "On the VTH home page, press “Log in” at the top. On a phone, press the menu button (☰) first, then “Log in”.",
+                        "Press “Staff sign-in” near the bottom.",
+                        "Enter your “Mobile number or email” and “Password”, then press “Log in”.",
+                        "On “My account”, press “(institute name) — instructor panel”. If you teach at more than one institute, each has its own button."
+                    ]
+                },
+                {
+                    "type": "p",
+                    "text": "If your Institute Admin made your account, they give you a temporary password in person. The first time:"
+                },
+                {
+                    "type": "steps",
+                    "items": [
+                        "Within 72 hours, sign in on “Staff sign-in” with the mobile number or email the admin used and the temporary password.",
+                        "The “Change password” page opens. Type the temporary password in “Current password”.",
+                        "Type your own password in “New password” and “Type the new password again”.",
+                        "Press “Change password”. No other page opens until you do this."
+                    ]
+                },
+                {
+                    "type": "note",
+                    "text": "Temporary password expired? Ask your Institute Admin for a new one. They can do this only until you have set your own password."
+                },
+                {
+                    "type": "note",
+                    "text": "VTH cannot reset a forgotten password yet. Pick one you will remember, such as a phrase of a few words. If you forget it, tell your Institute Admin or the VTH support team."
+                },
+                {
+                    "type": "p",
+                    "text": "To change your password, press “Change password” on “My account” or in the instructor panel. You need your current password. You are then signed out on your other devices."
+                }
+            ]
+        },
+        {
+            "id": "classes",
+            "title": "Your classes",
+            "blocks": [
+                {
+                    "type": "p",
+                    "text": "Your Institute Admin decides which section and subject you teach. You cannot pick classes yourself. If a class is wrong or missing, tell your Institute Admin."
+                },
+                {
+                    "type": "steps",
+                    "items": [
+                        "Open your instructor panel.",
+                        "Under “Tasks given by your institute”, press “My classes”.",
+                        "Each class is a card with the subject, “Class”, “Section” and the number of students."
+                    ]
+                },
+                {
+                    "type": "shot",
+                    "id": "instructor-classes",
+                    "alt": "The “My classes” page with one card per class, showing the subject, class, section, number of students and the class buttons.",
+                    "caption": "Your classes"
+                },
+                {
+                    "type": "bullets",
+                    "items": [
+                        "“Open student list”: each student’s roll, name and status.",
+                        "“Curriculum”: the lessons for this subject.",
+                        "“Class learning picture” and “Checks”: shown only when they are switched on at your institute."
+                    ]
+                },
+                {
+                    "type": "shot",
+                    "id": "instructor-class",
+                    "alt": "One class’s student list in roll order, with each student’s status.",
+                    "caption": "A class’s student list"
+                },
+                {
+                    "type": "note",
+                    "text": "“You have no class in the current session yet.” means no class has been given to you yet, or your class starts with the next session."
+                },
+                {
+                    "type": "p",
+                    "text": "Your Institute Admin may give you extra tasks. Then “Institute profile” or “Instructor applications” also appear under “Tasks given by your institute”."
+                },
+                {
+                    "type": "note",
+                    "text": "VTH can turn off a feature at your institute for a while. A notice then appears on “My classes” or in the instructor panel. If you open a page that is paused, you are taken to “My account” and see “That page could not be opened”. When the feature is back on, everything works as before."
+                }
+            ]
+        },
+        {
+            "id": "library",
+            "title": "Lesson library",
+            "blocks": [
+                {
+                    "type": "steps",
+                    "items": [
+                        "On a class card, press “Curriculum”. You see the chapters, topics, textbook problems and published lessons.",
+                        "To find a textbook page, type its number in “Textbook page” and press “Find page”. Press “Show all pages” to see everything again.",
+                        "Press a lesson’s name to open it.",
+                        "Some lessons are explained in more than one way. Then buttons such as “Main explanation”, “In simpler words” or “With drawings” appear above the lesson. Press one to see it.",
+                        "Press “Back to the curriculum” to go back."
+                    ]
+                },
+                {
+                    "type": "note",
+                    "text": "The library is for reading only. You cannot change a lesson; the VTH content team writes and publishes them. “No published lesson here yet.” means that part is not published yet."
+                }
+            ]
+        },
+        {
+            "id": "create-check",
+            "title": "Make a class check",
+            "blocks": [
+                {
+                    "type": "p",
+                    "text": "A check is a short test for your class. You take the questions from VTH’s question bank. Children answer on a phone or on printed paper."
+                },
+                {
+                    "type": "note",
+                    "text": "Checks are off at first. VTH switches them on for each institute separately; your Institute Admin cannot switch them on. If there is no “Checks” button on your class card, checks are not on at your institute yet."
+                },
+                {
+                    "type": "steps",
+                    "items": [
+                        "On “My classes”, press “Checks” on the class card. The “Class checks” page opens.",
+                        "Press “New check”.",
+                        "Type a “Title”. Do not put a child’s name in it; VTH will not accept that.",
+                        "Under “How will you give it?”, choose “On the phone” or “On printed paper”.",
+                        "Press “Create”. The check opens as a draft."
+                    ]
+                },
+                {
+                    "type": "p",
+                    "text": "To open a check later, press its title in the “Class checks” list."
+                },
+                {
+                    "type": "p",
+                    "text": "Now set the dates and choose the questions:"
+                },
+                {
+                    "type": "steps",
+                    "items": [
+                        "Fill in “Opens on” and “Closes on” as year-month-day, for example 2026-10-12. The opening date must be today or later. The two dates can be at most 14 days apart.",
+                        "Look through the “Question bank”. To narrow it, use “Topic”, “Concept”, “Mistake pattern” or “Question type”.",
+                        "Press “Add” on each question you want. Use at least 3 and at most 20 questions.",
+                        "Change the order with “Move up” and “Move down”. Take a question out with “Remove”.",
+                        "Press “Save”. You see “The draft was saved.”",
+                        "Press “Publish”. When asked “Publish this check?”, press “Publish” again."
+                    ]
+                },
+                {
+                    "type": "shot",
+                    "id": "instructor-check-builder",
+                    "alt": "A draft check: the title, “How will you give it?”, the dates, “To fix before publishing”, the chosen questions with “Move up”, “Move down” and “Remove”, and the “Save”, “Publish” and “Cancel the check” buttons.",
+                    "caption": "A draft check"
+                },
+                {
+                    "type": "bullets",
+                    "items": [
+                        "If something is missing, “To fix before publishing” lists it. Fix it and try again.",
+                        "Each bank question shows its correct answer.",
+                        "Some questions say “This question was in an earlier check; students may know its answer”. Think before you use them.",
+                        "A paper check can only use multiple choice, fill in the blank and number questions.",
+                        "After publishing, the questions cannot change.",
+                        "One section and subject can have at most 5 published checks at a time.",
+                        "You cannot make a check until the subject’s curriculum is published."
+                    ]
+                }
+            ]
+        },
+        {
+            "id": "phone-check",
+            "title": "Checks on the phone",
+            "blocks": [
+                {
+                    "type": "bullets",
+                    "items": [
+                        "From the opening date, children find the check in their student panel under “See the checks”.",
+                        "Each child needs their own sign-in, and can take the check once.",
+                        "Questions come one at a time. An answer cannot be changed once given.",
+                        "Children are not told which answers are right. After the check ends, they see only how many they got right.",
+                        "After the closing date, no more answers are taken."
+                    ]
+                }
+            ]
+        },
+        {
+            "id": "paper-check",
+            "title": "Checks on paper",
+            "blocks": [
+                {
+                    "type": "p",
+                    "text": "Print the paper:"
+                },
+                {
+                    "type": "steps",
+                    "items": [
+                        "On the check’s page, press “Print the question paper”.",
+                        "The page never prints by itself. When you are ready, press “Print”.",
+                        "For marking, press “Print the answer key”, then “Print”. This button appears once the check is published."
+                    ]
+                },
+                {
+                    "type": "p",
+                    "text": "No child’s name is printed. Children write their own name, roll and date on the paper."
+                },
+                {
+                    "type": "p",
+                    "text": "Enter the answers on your phone, from the opening date:"
+                },
+                {
+                    "type": "steps",
+                    "items": [
+                        "On the check’s page, press “Enter marks”. The “Students” list appears in roll order.",
+                        "Press “Enter answers” next to a child.",
+                        "If the child was away, turn on “Absent”. No answers are needed then.",
+                        "For each question, choose the letter the child wrote: A, B, C or D. For a number question, type the child’s number.",
+                        "If the child left a question empty, choose “No answer”. Every question needs something.",
+                        "Press “Save and next child”. The next child without answers opens."
+                    ]
+                },
+                {
+                    "type": "shot",
+                    "id": "instructor-paper-marks",
+                    "alt": "Entering one child’s paper answers: a letter or number for each question, with “No answer”, “Absent” and “Save and next child”.",
+                    "caption": "Entering a child’s paper answers"
+                },
+                {
+                    "type": "bullets",
+                    "items": [
+                        "To save without moving on, press “Save”.",
+                        "When everyone is done, you see “Answers are entered for everyone.”",
+                        "To fix a mistake, press “Correct” next to that child in the list.",
+                        "VTH marks the answers for you. Entered answers are not kept on your phone."
+                    ]
+                }
+            ]
+        },
+        {
+            "id": "close-check",
+            "title": "Close or cancel a check",
+            "blocks": [
+                {
+                    "type": "bullets",
+                    "items": [
+                        "“Close the check”: possible from the opening date. Press “Close the check” again to confirm. After that, no more answers or marks can be entered, and it cannot be reopened.",
+                        "A phone check stops taking answers after its closing date. For a paper check, you can enter marks until you close it.",
+                        "“Cancel the check”: works on a draft. It also works on a published check that no child has started and that has no marks yet. Press “Cancel the check” again to confirm. Children do not see a cancelled check, and it cannot be started again."
+                    ]
+                },
+                {
+                    "type": "table",
+                    "head": ["State", "What it means", "What you can do"],
+                    "rows": [
+                        ["“Draft”", "Not published yet", "Change questions, “Publish”, “Cancel the check”"],
+                        [
+                            "“Opens soon”",
+                            "Published, the opening date has not come",
+                            "“See the results”, print, “Cancel the check”"
+                        ],
+                        ["“Open”", "The check is running", "“See the results”, “Enter marks”, “Close the check”"],
+                        [
+                            "“Time is over”",
+                            "The closing date has passed, not closed yet",
+                            "“See the results”, “Enter marks”, “Close the check”"
+                        ],
+                        ["“Closed”", "Nothing changes any more", "“See the results”"],
+                        ["“Cancelled”", "Children do not see it", "Nothing"]
+                    ]
+                },
+                {
+                    "type": "note",
+                    "text": "“Enter marks” is only for paper checks. In “Open” or “Time is over”, “Cancel the check” also shows while no child has started and no marks are entered. You can print a paper check’s question paper in every state except “Cancelled”."
+                }
+            ]
+        },
+        {
+            "id": "check-results",
+            "title": "See a check’s results",
+            "blocks": [
+                {
+                    "type": "steps",
+                    "items": [
+                        "On the check’s page, press “See the results”. You can look while the check is still running.",
+                        "“Participation” shows how many children are in each state, for example “Handed in” or “Not entered”.",
+                        "“By question” shows how many children chose each letter. The right letter is marked “Correct”. A wrong letter shows its “Mistake pattern”: the misunderstanding behind it.",
+                        "“Mistake patterns seen in this check” lists each mistake with how many children made it and their names.",
+                        "“Students” lists every child in roll order with their state and result, such as “3 of 4”."
+                    ]
+                },
+                {
+                    "type": "shot",
+                    "id": "instructor-check-results",
+                    "alt": "A check’s results: “Participation”, then for each question how many children chose each letter, with the correct letter and the mistake pattern.",
+                    "caption": "A check’s results"
+                },
+                {
+                    "type": "note",
+                    "text": "There are no rankings, averages or comparisons. The Institute Admin sees only how many children took part, never names or results. Children do not see paper check results on VTH."
+                }
+            ]
+        },
+        {
+            "id": "insights",
+            "title": "Class learning picture",
+            "blocks": [
+                {
+                    "type": "p",
+                    "text": "This page shows who in your class is stuck, and where, and which mistakes keep coming back. It uses the lessons children do on VTH and your class checks."
+                },
+                {
+                    "type": "note",
+                    "text": "This is also off at first, and VTH switches it on for each institute separately. If there is no “Class learning picture” button on your class card, it is not on at your institute yet."
+                },
+                {
+                    "type": "steps",
+                    "items": [
+                        "On “My classes”, press “Class learning picture” on the class card.",
+                        "Read “About the information on this page” at the top.",
+                        "Look at “Data from (date)”. Lesson data counts only from that day."
+                    ]
+                },
+                {
+                    "type": "p",
+                    "text": "The page has four parts:"
+                },
+                {
+                    "type": "bullets",
+                    "items": [
+                        "“Children who need a little help”: children who need help with a concept, or who keep making the same mistake. Below it you see how many more are getting on fine.",
+                        "“Where children are stuck”: for each concept, how many children are at “Needs help”, “Learning”, “Nearly there”, “Got it” or “Not started yet”. Press “Who needs help (number)” to see the names.",
+                        "“Mistakes that keep coming back”: one card per mistake. A mistake counts as coming back when a child makes it on two different days, in two different questions, within 28 days, in VTH lessons.",
+                        "“Lessons with the most “I don’t get it””: lessons where at least 3 children pressed “I didn't understand” in the last 28 days. No names are shown here."
+                    ]
+                },
+                {
+                    "type": "shot",
+                    "id": "instructor-insights",
+                    "alt": "The class learning picture: the note about the information, the children who need a little help, and where children are stuck.",
+                    "caption": "The class learning picture"
+                },
+                {
+                    "type": "note",
+                    "text": "At first the page may be nearly empty and say “The children have not started any lessons yet.” If children’s lessons (“Learning and progress”) are off, a notice says so; you then see only earlier data and mistakes from your checks."
+                }
+            ]
+        },
+        {
+            "id": "mistakes",
+            "title": "Work on one mistake",
+            "blocks": [
+                {
+                    "type": "steps",
+                    "items": [
+                        "On a mistake card, press “Show the names” to see who keeps making it.",
+                        "The line “Seen in class checks: …” names children who made it in a check.",
+                        "Read “What you can do in class” for a teaching tip.",
+                        "If the card says “Practice is available in the app”, children can practise this mistake on VTH. “No practice in the app yet” means children cannot practise it on VTH yet.",
+                        "When practice is available, press “Print a practice sheet”, then “Print”. Page one has the questions, page two the answer key."
+                    ]
+                },
+                {
+                    "type": "note",
+                    "text": "The practice sheet holds no child’s information."
+                }
+            ]
+        },
+        {
+            "id": "child",
+            "title": "One child’s page",
+            "blocks": [
+                {
+                    "type": "steps",
+                    "items": [
+                        "Press a child’s name in “Children who need a little help”, or in a list of names.",
+                        "The “(name) — learning picture” page opens, with the roll number at the top.",
+                        "It shows “Concepts”, “Mistake patterns”, “Seen in class checks”, “Study days” and “Checks of this section”.",
+                        "Press “Back to the class learning picture” to go back."
+                    ]
+                },
+                {
+                    "type": "shot",
+                    "id": "instructor-child",
+                    "alt": "One child’s learning picture: concepts with their state, mistake patterns, what was seen in class checks, and study days.",
+                    "caption": "One child’s learning picture"
+                },
+                {
+                    "type": "note",
+                    "text": "Teachers never see a child’s stars, badges or study streaks."
+                }
+            ]
+        },
+        {
+            "id": "privacy",
+            "title": "Keep children’s information private",
+            "blocks": [
+                {
+                    "type": "bullets",
+                    "items": [
+                        "You see only the section and subject you are assigned to.",
+                        "Each child is shown on their own, in roll order. There are no rankings, averages or comparisons.",
+                        "Every view you open is recorded.",
+                        "There is no place to write notes about a child.",
+                        "The Institute Admin sees only totals, with small numbers hidden, and cannot open these pages.",
+                        "Printed question papers, answer keys and practice sheets carry no child’s name.",
+                        "Please do not show the names on these pages to anyone else."
+                    ]
+                }
+            ]
+        }
+    ]
+}

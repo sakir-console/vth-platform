@@ -1,0 +1,614 @@
+{
+    "bn": {
+        "account": {
+            "w": 627,
+            "h": 957,
+            "phone": {
+                "w": 390,
+                "h": 844
+            }
+        },
+        "admin-content-staff": {
+            "w": 1280,
+            "h": 684
+        },
+        "admin-features": {
+            "w": 976,
+            "h": 926
+        },
+        "admin-institute-application": {
+            "w": 1280,
+            "h": 1400
+        },
+        "admin-institute-applications": {
+            "w": 1280,
+            "h": 684
+        },
+        "change-password": {
+            "w": 627,
+            "h": 957,
+            "phone": {
+                "w": 390,
+                "h": 848
+            }
+        },
+        "content-check-questions": {
+            "w": 918,
+            "h": 1400
+        },
+        "content-curricula": {
+            "w": 1280,
+            "h": 423
+        },
+        "content-curriculum-editor": {
+            "w": 1280,
+            "h": 1400
+        },
+        "content-lesson-editor": {
+            "w": 1280,
+            "h": 1400
+        },
+        "content-media": {
+            "w": 1280,
+            "h": 1142
+        },
+        "content-preview": {
+            "w": 1280,
+            "h": 1400
+        },
+        "content-review-queue": {
+            "w": 1280,
+            "h": 671
+        },
+        "content-slide-import": {
+            "w": 918,
+            "h": 928
+        },
+        "forgot-password": {
+            "w": 627,
+            "h": 959,
+            "phone": {
+                "w": 390,
+                "h": 913
+            }
+        },
+        "guardian-apply-child": {
+            "w": 1280,
+            "h": 1146,
+            "phone": {
+                "w": 390,
+                "h": 1387
+            }
+        },
+        "guardian-child-week": {
+            "w": 976,
+            "h": 579,
+            "phone": {
+                "w": 390,
+                "h": 791
+            }
+        },
+        "guardian-link-request": {
+            "w": 1280,
+            "h": 962,
+            "phone": {
+                "w": 390,
+                "h": 1202
+            }
+        },
+        "guardian-panel": {
+            "w": 1280,
+            "h": 847,
+            "phone": {
+                "w": 390,
+                "h": 1117
+            }
+        },
+        "guardian-register": {
+            "w": 1280,
+            "h": 778,
+            "phone": {
+                "w": 390,
+                "h": 1076
+            }
+        },
+        "guardian-set-child-password": {
+            "w": 1280,
+            "h": 1109,
+            "phone": {
+                "w": 390,
+                "h": 1400
+            }
+        },
+        "institute-applications": {
+            "w": 1280,
+            "h": 737
+        },
+        "institute-assignments": {
+            "w": 1280,
+            "h": 737
+        },
+        "institute-check-oversight": {
+            "w": 1280,
+            "h": 737
+        },
+        "institute-enrolments": {
+            "w": 1280,
+            "h": 1216
+        },
+        "institute-features": {
+            "w": 1280,
+            "h": 720
+        },
+        "institute-learning-overview": {
+            "w": 1280,
+            "h": 1138
+        },
+        "institute-library": {
+            "w": 1280,
+            "h": 737
+        },
+        "institute-members": {
+            "w": 1280,
+            "h": 1400
+        },
+        "institute-overview": {
+            "w": 1280,
+            "h": 1400
+        },
+        "institute-register": {
+            "w": 1280,
+            "h": 1400
+        },
+        "institute-session": {
+            "w": 1280,
+            "h": 737
+        },
+        "instructor-apply": {
+            "w": 1280,
+            "h": 1400
+        },
+        "instructor-check-builder": {
+            "w": 1280,
+            "h": 1400
+        },
+        "instructor-check-results": {
+            "w": 1280,
+            "h": 1400
+        },
+        "instructor-child": {
+            "w": 1280,
+            "h": 1400
+        },
+        "instructor-class": {
+            "w": 1280,
+            "h": 980
+        },
+        "instructor-classes": {
+            "w": 1280,
+            "h": 767
+        },
+        "instructor-insights": {
+            "w": 1280,
+            "h": 1400
+        },
+        "instructor-paper-marks": {
+            "w": 1280,
+            "h": 1028,
+            "phone": {
+                "w": 390,
+                "h": 1096
+            }
+        },
+        "login-guardian": {
+            "w": 627,
+            "h": 957,
+            "phone": {
+                "w": 390,
+                "h": 844
+            }
+        },
+        "login-student": {
+            "w": 627,
+            "h": 957,
+            "phone": {
+                "w": 390,
+                "h": 844
+            }
+        },
+        "staff-login": {
+            "w": 627,
+            "h": 957,
+            "phone": {
+                "w": 390,
+                "h": 844
+            }
+        },
+        "student-check-question": {
+            "w": 976,
+            "h": 447,
+            "phone": {
+                "w": 390,
+                "h": 512
+            }
+        },
+        "student-class-check": {
+            "w": 1280,
+            "h": 948,
+            "phone": {
+                "w": 390,
+                "h": 1131
+            }
+        },
+        "student-feedback": {
+            "w": 976,
+            "h": 622,
+            "phone": {
+                "w": 390,
+                "h": 687
+            }
+        },
+        "student-learn-home": {
+            "w": 1280,
+            "h": 1077,
+            "phone": {
+                "w": 390,
+                "h": 1359
+            }
+        },
+        "student-match-game": {
+            "w": 976,
+            "h": 765,
+            "phone": {
+                "w": 390,
+                "h": 970
+            }
+        },
+        "student-player": {
+            "w": 1280,
+            "h": 1146,
+            "phone": {
+                "w": 390,
+                "h": 1012
+            }
+        },
+        "student-player-start": {
+            "w": 976,
+            "h": 405,
+            "phone": {
+                "w": 390,
+                "h": 378
+            }
+        },
+        "student-practice-offer": {
+            "w": 976,
+            "h": 266,
+            "phone": {
+                "w": 390,
+                "h": 274
+            }
+        },
+        "student-rewards": {
+            "w": 1280,
+            "h": 1308,
+            "phone": {
+                "w": 390,
+                "h": 1220
+            }
+        },
+        "student-subject": {
+            "w": 1280,
+            "h": 1035,
+            "phone": {
+                "w": 390,
+                "h": 1203
+            }
+        }
+    },
+    "en": {
+        "account": {
+            "w": 627,
+            "h": 1040,
+            "phone": {
+                "w": 390,
+                "h": 844
+            }
+        },
+        "admin-content-staff": {
+            "w": 1280,
+            "h": 684
+        },
+        "admin-features": {
+            "w": 976,
+            "h": 926
+        },
+        "admin-institute-application": {
+            "w": 1280,
+            "h": 1400
+        },
+        "admin-institute-applications": {
+            "w": 1280,
+            "h": 684
+        },
+        "change-password": {
+            "w": 627,
+            "h": 1040,
+            "phone": {
+                "w": 390,
+                "h": 870
+            }
+        },
+        "content-check-questions": {
+            "w": 918,
+            "h": 1400
+        },
+        "content-curricula": {
+            "w": 1280,
+            "h": 423
+        },
+        "content-curriculum-editor": {
+            "w": 1280,
+            "h": 1400
+        },
+        "content-lesson-editor": {
+            "w": 1280,
+            "h": 1400
+        },
+        "content-media": {
+            "w": 1280,
+            "h": 1098
+        },
+        "content-preview": {
+            "w": 1280,
+            "h": 1400
+        },
+        "content-review-queue": {
+            "w": 1280,
+            "h": 671
+        },
+        "content-slide-import": {
+            "w": 918,
+            "h": 949
+        },
+        "forgot-password": {
+            "w": 627,
+            "h": 1040,
+            "phone": {
+                "w": 390,
+                "h": 913
+            }
+        },
+        "guardian-apply-child": {
+            "w": 1280,
+            "h": 1146,
+            "phone": {
+                "w": 390,
+                "h": 1385
+            }
+        },
+        "guardian-child-week": {
+            "w": 976,
+            "h": 579,
+            "phone": {
+                "w": 390,
+                "h": 897
+            }
+        },
+        "guardian-link-request": {
+            "w": 1280,
+            "h": 934,
+            "phone": {
+                "w": 390,
+                "h": 1248
+            }
+        },
+        "guardian-panel": {
+            "w": 1280,
+            "h": 847,
+            "phone": {
+                "w": 390,
+                "h": 1117
+            }
+        },
+        "guardian-register": {
+            "w": 1280,
+            "h": 778,
+            "phone": {
+                "w": 390,
+                "h": 1076
+            }
+        },
+        "guardian-set-child-password": {
+            "w": 1280,
+            "h": 1109,
+            "phone": {
+                "w": 390,
+                "h": 1400
+            }
+        },
+        "institute-applications": {
+            "w": 1280,
+            "h": 737
+        },
+        "institute-assignments": {
+            "w": 1280,
+            "h": 737
+        },
+        "institute-check-oversight": {
+            "w": 1280,
+            "h": 737
+        },
+        "institute-enrolments": {
+            "w": 1280,
+            "h": 1216
+        },
+        "institute-features": {
+            "w": 1280,
+            "h": 720
+        },
+        "institute-learning-overview": {
+            "w": 1280,
+            "h": 1168
+        },
+        "institute-library": {
+            "w": 1280,
+            "h": 737
+        },
+        "institute-members": {
+            "w": 1280,
+            "h": 1400
+        },
+        "institute-overview": {
+            "w": 1280,
+            "h": 1400
+        },
+        "institute-register": {
+            "w": 1280,
+            "h": 1400
+        },
+        "institute-session": {
+            "w": 1280,
+            "h": 737
+        },
+        "instructor-apply": {
+            "w": 1280,
+            "h": 1400
+        },
+        "instructor-check-builder": {
+            "w": 1280,
+            "h": 1400
+        },
+        "instructor-check-results": {
+            "w": 1280,
+            "h": 1400
+        },
+        "instructor-child": {
+            "w": 1280,
+            "h": 1400
+        },
+        "instructor-class": {
+            "w": 1280,
+            "h": 980
+        },
+        "instructor-classes": {
+            "w": 1280,
+            "h": 767
+        },
+        "instructor-insights": {
+            "w": 1280,
+            "h": 1400
+        },
+        "instructor-paper-marks": {
+            "w": 1280,
+            "h": 1056,
+            "phone": {
+                "w": 390,
+                "h": 1124
+            }
+        },
+        "login-guardian": {
+            "w": 627,
+            "h": 1040,
+            "phone": {
+                "w": 390,
+                "h": 844
+            }
+        },
+        "login-student": {
+            "w": 627,
+            "h": 1040,
+            "phone": {
+                "w": 390,
+                "h": 844
+            }
+        },
+        "staff-login": {
+            "w": 627,
+            "h": 1040,
+            "phone": {
+                "w": 390,
+                "h": 844
+            }
+        },
+        "student-check-question": {
+            "w": 976,
+            "h": 447,
+            "phone": {
+                "w": 390,
+                "h": 512
+            }
+        },
+        "student-class-check": {
+            "w": 1280,
+            "h": 948,
+            "phone": {
+                "w": 390,
+                "h": 1131
+            }
+        },
+        "student-feedback": {
+            "w": 976,
+            "h": 622,
+            "phone": {
+                "w": 390,
+                "h": 687
+            }
+        },
+        "student-learn-home": {
+            "w": 1280,
+            "h": 1077,
+            "phone": {
+                "w": 390,
+                "h": 1359
+            }
+        },
+        "student-match-game": {
+            "w": 976,
+            "h": 765,
+            "phone": {
+                "w": 390,
+                "h": 970
+            }
+        },
+        "student-player": {
+            "w": 1280,
+            "h": 1146,
+            "phone": {
+                "w": 390,
+                "h": 1105
+            }
+        },
+        "student-player-start": {
+            "w": 976,
+            "h": 405,
+            "phone": {
+                "w": 390,
+                "h": 498
+            }
+        },
+        "student-practice-offer": {
+            "w": 976,
+            "h": 266,
+            "phone": {
+                "w": 390,
+                "h": 274
+            }
+        },
+        "student-rewards": {
+            "w": 1280,
+            "h": 1308,
+            "phone": {
+                "w": 390,
+                "h": 1248
+            }
+        },
+        "student-subject": {
+            "w": 1280,
+            "h": 1035,
+            "phone": {
+                "w": 390,
+                "h": 1228
+            }
+        }
+    }
+}

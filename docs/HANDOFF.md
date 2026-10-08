@@ -226,6 +226,53 @@ this file does not repeat them. It contains no secrets.
   commit after `1248762` (see `git log`).
 - Git history must not be rewritten, squashed or amended.
 
+## User manual (Help, 2026-10-08)
+
+- Owner request: a web-page user manual with screenshots, in Bangla and
+  English. Standalone task (not Phase 6); the homepage, the parity reference
+  and `vth_platform` are untouched. Built, reviewed and committed on
+  2026-10-08; the guide wording waits for the owner's review. Details: `docs/architecture.md`,
+  "Help (user manual)".
+- `/help` and seven guides at `/help/<role>` (start, guardian, student,
+  instructor, institute-admin, content, global-admin), linked from the sign-in
+  pages ("সহায়তা নিন") and the panel header ("সাহায্য"). 53 screenshot ids ×
+  bn/en in `public/help-shots/`, 23 of them also as phone captures (every
+  start, guardian and student screenshot, and `instructor-paper-marks`), from
+  an invented example world on `vth_platform_test`
+  (`npm run help:screenshots`).
+- Review pass (2026-10-08): guide text corrected against the code (feature
+  status: learning, class insights and class checks are off at every
+  institute until a Global Admin switches them on, starting with one pilot
+  institute; the phone-only headset button; signing in on a phone through ☰;
+  no reset for a forgotten password; alt texts that described cut-off
+  parts), every mobile number and EIIN blanked on screen before capture with a
+  failing check, sign-in screens captured as their form side only, phone
+  captures planned for the start, guardian and student guides, `/help/<Role>`
+  matched case-sensitively, a malformed `#hash` no longer breaks a guide, and
+  Pest rows for the help routes.
+- Final capture (2026-10-08, after the review pass, on a freshly migrated
+  `vth_platform_test`): 57/57 capture tests, 152 files (53 ids × bn/en +
+  23 phone ids × bn/en), about 5.6 MB, largest 94 KB; every mobile number
+  and EIIN blanked. Rebuild after every capture (`npm run build`): the
+  manifest's image sizes are bundled into the Help page.
+- Checks on the final state: Pest 2983/2983 (`vth_platform_test`), Vitest
+  1073/1073, Playwright e2e 88/88 (24 Help tests) and parity 34/34 (homepage
+  unchanged), build, typecheck, Prettier and Pint clean. Looked at on a 375 px
+  phone: the guides load the phone captures and do not scroll sideways.
+- Open for the owner: the guide wording (written from the verified research;
+  wording is the owner's call), the shell texts in `help.json` and the meta
+  title "সাহায্য ও নির্দেশিকা — ভিটিএইচ". Six screenshots show the nearest
+  real view rather than an exact one (`institute-features`,
+  `content-slide-import`, `institute-enrolments`, `instructor-paper-marks`,
+  `admin-features`, `instructor-check-builder`). The 30 ids of the staff
+  guides have no phone capture; on a phone readers use "পুরো ছবি". Copy issues
+  seen in the app itself, not changed (owner's call): the institute
+  overview's `institute.overview.later` line is out of date (the guide says
+  so); the Bangla `learning.home.continue` "আবার শুরু করো" resumes a lesson;
+  English "1 institutes found." and "1 explanations"; "+1 stars!"; the login
+  placeholder example "s20260042" is not a possible username; the staff
+  recovery text names a "VTH support team" that has no channel in the app.
+
 ## Governing decisions (preserve)
 
 - V1 is password-only: no OTP, no SMS, no fake verification (D-032).

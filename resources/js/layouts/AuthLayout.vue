@@ -5,7 +5,6 @@ import { useI18n } from 'vue-i18n';
 import { RouterLink } from 'vue-router';
 
 import AppIcon from '@/components/ui/AppIcon.vue';
-import ComingSoonLink from '@/components/ui/ComingSoonLink.vue';
 import LanguageSwitcher from '@/components/ui/LanguageSwitcher.vue';
 import ResponsiveImage from '@/components/ui/ResponsiveImage.vue';
 import ThemeToggle from '@/components/ui/ThemeToggle.vue';
@@ -73,7 +72,9 @@ const POINTS = [
 
             <i18n-t keypath="auth.help.text" tag="p" class="auth__help" scope="global">
                 <template #support>
-                    <ComingSoonLink><AppIcon name="headset" /> {{ t('auth.help.support') }}</ComingSoonLink>
+                    <RouterLink :to="{ name: 'help' }"
+                        ><AppIcon name="headset" /> {{ t('auth.help.support') }}</RouterLink
+                    >
                 </template>
                 <template #faq>
                     <RouterLink :to="{ path: '/', hash: '#faq' }">{{ t('auth.help.faq') }}</RouterLink>

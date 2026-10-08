@@ -124,6 +124,13 @@ Route::withoutMiddleware($stateless)->group(function () {
     $section('/institute/{institute}/learning-overview', 'institutePanel', 'institute.learning-overview');
     $section('/institute/{institute}/assessments', 'institutePanel', 'institute.assessments');
 
+    // The user guide with screenshots (owner request 2026-10-08): public, one page per role; any other role is a 404.
+    $help = fn (string $uri) => Route::get($uri, [SpaPageController::class, 'section'])->defaults('page', 'help');
+    $help('/help')->name('help');
+    $help('/help/{role}')
+        ->whereIn('role', ['start', 'guardian', 'student', 'instructor', 'institute-admin', 'content', 'global-admin'])
+        ->name('help.role');
+
     // Addresses of the original static design.
     Route::permanentRedirect('/index.html', '/');
     Route::permanentRedirect('/login.html', '/login');

@@ -21,6 +21,7 @@ export type MetaKey =
     | 'guardianRegistration'
     | 'guardianPanel'
     | 'studentPanel'
+    | 'help'
     | 'notFound';
 
 function setMeta(attribute: 'name' | 'property', key: string, content: string): void {

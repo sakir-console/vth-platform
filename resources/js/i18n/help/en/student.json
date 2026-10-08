@@ -1,0 +1,580 @@
+{
+    "title": "Student guide",
+    "intro": "This guide is for students. It shows you, step by step, how to sign in, read lessons, play the question games, collect stars and take class checks.",
+    "sections": [
+        {
+            "id": "sign-in",
+            "title": "Your account and signing in",
+            "blocks": [
+                {
+                    "type": "p",
+                    "text": "VTH is a website. Open it in the browser on a phone or a computer. There is no app to download yet."
+                },
+                {
+                    "type": "p",
+                    "text": "You can't open an account yourself. It is made when your guardian applies for you, or when your school creates it."
+                },
+                {
+                    "type": "bullets",
+                    "items": [
+                        "If your guardian applied: your guardian can see your username and sets your first password.",
+                        "If your school created it: the school gives you a username and a temporary password. The temporary password works for 3 days."
+                    ]
+                },
+                {
+                    "type": "note",
+                    "text": "Your username is not your roll number. It starts with s, followed by 7 letters and numbers, for example sab2c3d4."
+                },
+                {
+                    "type": "steps",
+                    "items": [
+                        "Open the VTH website and press “Log in” at the top. On a phone, first press the menu button (☰) at the top, then “Log in”.",
+                        "Choose “Student”.",
+                        "Type your username in “Username”.",
+                        "Type your password in “Password”. To check what you typed, press “Show”.",
+                        "Press the “Log in” button.",
+                        "The “My account” page opens. Press the link with your school's name and “student panel”."
+                    ]
+                },
+                {
+                    "type": "shot",
+                    "id": "login-student",
+                    "alt": "The “Log in” page with “Student” chosen, the “Username” and “Password” fields and the “Log in” button.",
+                    "caption": "Signing in"
+                }
+            ]
+        },
+        {
+            "id": "first-password",
+            "title": "Changing your first password",
+            "blocks": [
+                {
+                    "type": "p",
+                    "text": "If you signed in with a temporary password, the “Change password” page opens by itself. You can't go anywhere else until you change it."
+                },
+                {
+                    "type": "steps",
+                    "items": [
+                        "In “Current password”, type the temporary password.",
+                        "In “New password”, type a password of your own.",
+                        "In “Type the new password again”, type it once more.",
+                        "Press “Change password”.",
+                        "When you see “Your password has been changed. You have been signed out on all other devices.”, you're done."
+                    ]
+                },
+                {
+                    "type": "bullets",
+                    "items": [
+                        "Use at least 8 characters.",
+                        "Don't use your username, a mobile number or a very common password.",
+                        "A few words joined together are easy to remember."
+                    ]
+                },
+                {
+                    "type": "p",
+                    "text": "If your guardian set your first password, you don't have to change it. You can still change it later: press “Change password” on your “Student panel” or on “My account”."
+                }
+            ]
+        },
+        {
+            "id": "sign-in-problems",
+            "title": "If you can't sign in",
+            "blocks": [
+                {
+                    "type": "table",
+                    "head": ["What you see", "What to do"],
+                    "rows": [
+                        [
+                            "“The sign-in details are incorrect. Please try again.”",
+                            "Check that “Student” is chosen. Then type carefully again."
+                        ],
+                        ["“Too many unsuccessful attempts. …”", "Wait for as many seconds as it says. Then try again."],
+                        [
+                            "“Your temporary password has expired. …”",
+                            "Tell your school. They can give you a new temporary password."
+                        ]
+                    ]
+                },
+                {
+                    "type": "note",
+                    "text": "A forgotten password can’t be reset yet, not even by your school. So take care to remember yours. If you forget it, talk to your school."
+                }
+            ]
+        },
+        {
+            "id": "open-learning",
+            "title": "Getting to your lessons",
+            "blocks": [
+                {
+                    "type": "steps",
+                    "items": [
+                        "On your “Student panel”, find “Lessons and progress” and press “Let's learn”.",
+                        "The “Learn” page opens. Its menu has “Learn”, “My progress”, “Stars and badges” and “My page”. On a computer the menu is on the left; on a phone it is at the top.",
+                        "Under “My subjects” there is a card for each subject. It shows how many lessons you have finished.",
+                        "On the subject you want, press “Open the subject”."
+                    ]
+                },
+                {
+                    "type": "shot",
+                    "id": "student-learn-home",
+                    "alt": "The “Learn” page: the menu, and subject cards under “My subjects” with an “Open the subject” button.",
+                    "caption": "The “Learn” page"
+                },
+                {
+                    "type": "p",
+                    "text": "Sometimes you see one of these messages. This is what each one means:"
+                },
+                {
+                    "type": "table",
+                    "head": ["What you see", "What it means"],
+                    "rows": [
+                        [
+                            "“Your school has paused lessons for now. …”",
+                            "Lessons are not on at your school right now. When they are switched on, the “Let's learn” button appears."
+                        ],
+                        ["“Not in a class yet”", "You haven't been put in this year's class yet. Ask your teacher."],
+                        ["“Lessons for this subject are still being made.”", "This subject has no lessons yet."]
+                    ]
+                }
+            ]
+        },
+        {
+            "id": "find-lesson",
+            "title": "Finding a lesson",
+            "blocks": [
+                {
+                    "type": "p",
+                    "text": "The subject page lists the lessons by the parts of your textbook. Press a lesson's name to open it. Next to each lesson you see how far you got:"
+                },
+                {
+                    "type": "table",
+                    "head": ["Label", "Meaning"],
+                    "rows": [
+                        ["“New”", "You haven't opened it yet."],
+                        ["“Started”", "You started it but haven't finished."],
+                        ["“Read”", "A lesson without questions that you have read."],
+                        ["“Try it again”", "You did it, but haven't fully understood it yet. You can do it again."],
+                        ["“Finished”", "You understood it and finished it."]
+                    ]
+                },
+                {
+                    "type": "p",
+                    "text": "You can also find lessons by textbook page:"
+                },
+                {
+                    "type": "steps",
+                    "items": [
+                        "Type the page number in “Textbook page”. Bangla or English digits both work.",
+                        "Press “Find page”. Only the lessons on that page are listed.",
+                        "To see all the lessons again, press “Show all pages”."
+                    ]
+                },
+                {
+                    "type": "shot",
+                    "id": "student-subject",
+                    "alt": "A subject page: the “Textbook page” search box, and the lessons listed by the parts of the textbook, each with how far you got.",
+                    "caption": "A subject page"
+                },
+                {
+                    "type": "p",
+                    "text": "A lesson you haven't finished waits under “Where you stopped” on the “Learn” page. Press “Carry on” to go back to it."
+                },
+                {
+                    "type": "note",
+                    "text": "If you leave a lesson untouched for 24 hours, it closes. Opening it again from the subject page starts it fresh."
+                }
+            ]
+        },
+        {
+            "id": "watch-slides",
+            "title": "Watching the slides",
+            "blocks": [
+                {
+                    "type": "p",
+                    "text": "When a lesson opens, it asks “How would you like to watch?”. Choose one:"
+                },
+                {
+                    "type": "bullets",
+                    "items": [
+                        "“Play it for me”: the slides move on by themselves. If a slide talks, you hear it.",
+                        "“I'll go at my own pace”: the next slide comes only when you press “Next slide”."
+                    ]
+                },
+                {
+                    "type": "shot",
+                    "id": "student-player-start",
+                    "alt": "A lesson that has just opened, asking “How would you like to watch?”, with two buttons: “Play it for me” and “I'll go at my own pace”.",
+                    "caption": "Choosing how to watch"
+                },
+                {
+                    "type": "p",
+                    "text": "You choose again each time you open a lesson. These buttons are under the slides:"
+                },
+                {
+                    "type": "table",
+                    "head": ["Button", "What it does"],
+                    "rows": [
+                        ["“Previous slide”, “Next slide”", "Goes back or forward."],
+                        [
+                            "“Pause”, “Play”",
+                            "Stops, or starts again. If you chose “I'll go at my own pace”, press “Play” to hear a slide."
+                        ],
+                        ["“Play by itself”", "Turns moving on by itself on or off."],
+                        [
+                            "“Show the words”, “Hide the words”",
+                            "Shows or hides the words being spoken. Only on slides that talk."
+                        ]
+                    ]
+                },
+                {
+                    "type": "p",
+                    "text": "“Slide 1 of 3” tells you where you are. On a computer, the left and right arrow keys also change slides."
+                },
+                {
+                    "type": "shot",
+                    "id": "student-player",
+                    "alt": "A lesson slide, with the buttons for moving through the slides below it.",
+                    "caption": "Watching slides"
+                },
+                {
+                    "type": "note",
+                    "text": "If the voice can't play, you see “The narration cannot play right now. Its words are shown below.” Read the words instead."
+                },
+                {
+                    "type": "p",
+                    "text": "After the last slide you see “That's the last slide! What next?”. To watch it again, press “Replay”."
+                }
+            ]
+        },
+        {
+            "id": "didnt-understand",
+            "title": "When you press “I didn't understand”",
+            "blocks": [
+                {
+                    "type": "p",
+                    "text": "If something isn't clear, press “I didn't understand” at any time. You never lose stars or marks for it."
+                },
+                {
+                    "type": "bullets",
+                    "items": [
+                        "The slides stop and you see “Here it is another way”.",
+                        "The lesson starts again from the first slide, explained another way, such as “In simpler words”, “With a drawing”, “With an everyday example” or “In small steps”. The way you are watching is named above the slides.",
+                        "You can press it as many times as you need."
+                    ]
+                },
+                {
+                    "type": "p",
+                    "text": "Once you have seen every way, a help box appears below the buttons. It tells you to ask a grown-up or your teacher, or it shows a “Let's go back a step” button. That is explained below, in “Going back a step”."
+                }
+            ]
+        },
+        {
+            "id": "questions",
+            "title": "Question games",
+            "blocks": [
+                {
+                    "type": "p",
+                    "text": "When you have watched the slides, press “Got it? Then show me”. The questions come one at a time, usually 3. There is no time limit."
+                },
+                {
+                    "type": "note",
+                    "text": "A lesson without questions has an “I've read it” button instead. It starts working after a short while. Until then it says “Look through the slides first”."
+                },
+                {
+                    "type": "steps",
+                    "items": [
+                        "Read the question. The top shows which question you are on, for example “Question 1 of 3”.",
+                        "Choose or type your answer.",
+                        "Press “Answer”. Once you have answered, you can't change it.",
+                        "Press “Next question” to move on."
+                    ]
+                },
+                {
+                    "type": "shot",
+                    "id": "student-check-question",
+                    "alt": "A lesson question. The top shows the question number, and the “Answer” button is below.",
+                    "caption": "A lesson question"
+                },
+                {
+                    "type": "p",
+                    "text": "There are five kinds of question game:"
+                },
+                {
+                    "type": "table",
+                    "head": ["Game", "What to do"],
+                    "rows": [
+                        ["“Tap the right answer”", "Tap the right one of a few answers."],
+                        ["“Fill in the blank”", "Pick the right word. It drops into the gap."],
+                        [
+                            "“Write the answer as a number”",
+                            "Type the number in “Your answer”. Bangla or English digits both work."
+                        ],
+                        ["“Match the pairs”", "For each item, choose the one that goes with it."],
+                        ["“Put them in order”", "Use “Move up” and “Move down” to put the cards in the right order."]
+                    ]
+                },
+                {
+                    "type": "shot",
+                    "id": "student-match-game",
+                    "alt": "The “Match the pairs” game: each item has a few answers below it, and you choose the one that goes with it.",
+                    "caption": "The pairs game"
+                },
+                {
+                    "type": "note",
+                    "text": "If you use the same answer in two pairs, you see “This one is chosen in another pair too”. Change one of them."
+                }
+            ]
+        },
+        {
+            "id": "after-answer",
+            "title": "After you answer",
+            "blocks": [
+                {
+                    "type": "bullets",
+                    "items": [
+                        "If you're right, you see “That's right!”, and any new stars you earned.",
+                        "Each question gives a star only once. If you already got a star for it, you see “No star for this question this time — new questions bring new stars”.",
+                        "If it isn't right, you see “Not yet — let's see why”. Often a short reason is shown too.",
+                        "After a wrong answer, you can press “Let's make it simpler” for a new explanation. When you've seen it, press “Back to the questions”.",
+                        "To see the slides again during the questions, press “Show the explanation again”."
+                    ]
+                },
+                {
+                    "type": "shot",
+                    "id": "student-feedback",
+                    "alt": "After a wrong answer: “Not yet — let's see why”, a short reason, and the “Let's make it simpler” and “Next question” buttons.",
+                    "caption": "The message after an answer"
+                }
+            ]
+        },
+        {
+            "id": "lesson-end",
+            "title": "Finishing a lesson, and refreshers",
+            "blocks": [
+                {
+                    "type": "p",
+                    "text": "Usually, 2 right answers out of 3 means you have understood the lesson."
+                },
+                {
+                    "type": "p",
+                    "text": "If the first try isn't enough, you see “Let's look at it another way”. The lesson is shown another way. Then press “Got it? Then show me” again for a second set of questions. A lesson has at most two sets."
+                },
+                {
+                    "type": "p",
+                    "text": "At the end you see “Well done! You've understood this lesson” or “Not quite yet — a little more practice will do it”."
+                },
+                {
+                    "type": "bullets",
+                    "items": [
+                        "Below that you see the stars you earned, and why.",
+                        "“Look over the answers” shows “Your answer” and “The right answer” for each question. You can see them only until the end of today.",
+                        "“What next?” suggests what to do now, such as “Start the next lesson” or “Back to the subject”. It may also say on which date a short refresher is waiting."
+                    ]
+                },
+                {
+                    "type": "p",
+                    "text": "The day after a lesson, “Today's refreshers” may appear on the “Learn” page and on the subject page. To do a refresher:"
+                },
+                {
+                    "type": "steps",
+                    "items": [
+                        "Press “Start the refresher”. The button shows how many minutes it takes.",
+                        "Answer a few short questions.",
+                        "If you get one wrong, you can press “Look at the lesson again” to go back to the lesson."
+                    ]
+                }
+            ]
+        },
+        {
+            "id": "progress-stars",
+            "title": "Progress, stars and badges",
+            "blocks": [
+                {
+                    "type": "p",
+                    "text": "The “My progress” page in the menu shows each idea and how far you have got: “Not started yet”, “Learning”, “Needs a little help”, “Almost there — let's check tomorrow” or “Learnt it”. An idea counts as learnt only after you get it right again on a later day."
+                },
+                {
+                    "type": "p",
+                    "text": "This is how you earn stars:"
+                },
+                {
+                    "type": "table",
+                    "head": ["What you did", "Stars"],
+                    "rows": [
+                        ["“A right answer”", "1"],
+                        ["“A lesson finished”", "3"],
+                        ["“A refresher done”", "2"],
+                        ["“An idea learnt”", "5"],
+                        ["“An earlier step fixed”", "3"]
+                    ]
+                },
+                {
+                    "type": "p",
+                    "text": "You get stars for the same question or the same lesson only once. Your stars are yours alone. Nobody is compared or ranked."
+                },
+                {
+                    "type": "p",
+                    "text": "Press “Stars and badges” in the menu to open “My stars and badges”. “My badges” shows the badges you have. “Badges still to come” shows how to earn the rest."
+                },
+                {
+                    "type": "p",
+                    "text": "On the same page, “Days in a row” shows how many days in a row you have learnt. A day counts when you answer at least one question or finish a lesson."
+                },
+                {
+                    "type": "bullets",
+                    "items": [
+                        "Friday is the rest day. Skipping Friday doesn't break your run. If you do learn on a Friday, it counts.",
+                        "If you miss any other day, a new run begins.",
+                        "Each of the last 7 days is marked “Learnt”, “Rest day” or “Not yet”."
+                    ]
+                },
+                {
+                    "type": "shot",
+                    "id": "student-rewards",
+                    "alt": "The “My stars and badges” page: your stars, “Days in a row” and the list of badges.",
+                    "caption": "The stars and badges page"
+                }
+            ]
+        },
+        {
+            "id": "go-back-a-step",
+            "title": "Going back a step",
+            "blocks": [
+                {
+                    "type": "p",
+                    "text": "Sometimes a lesson is hard because an earlier step isn't clear yet. Then a “Let's go back a step” button appears: at the end of a lesson, in the help box, or on the “Learn” and subject pages."
+                },
+                {
+                    "type": "steps",
+                    "items": [
+                        "Press “Let's go back a step”.",
+                        "The “Going back a step” page opens. It shows the way: “First” the earlier step, “Then” the next one.",
+                        "Press “Start”. You first get two short questions about the earlier step. If needed, you also get that step's lesson.",
+                        "After each step, press “Back to the earlier steps” to return to this page. Then press “Start” again.",
+                        "At the end, the lesson that was hard comes back."
+                    ]
+                },
+                {
+                    "type": "bullets",
+                    "items": [
+                        "If the hard lesson goes well at the end, you get 3 stars. The first time, you also get the “Earlier step fixed” badge.",
+                        "To stop, press “Stop for now”. What you've learnt stays, and you can start again later.",
+                        "If you just leave, it waits for you on the “Learn” page. Press “Carry on” to come back."
+                    ]
+                }
+            ]
+        },
+        {
+            "id": "practice",
+            "title": "Practice for a mistake that keeps coming back",
+            "blocks": [
+                {
+                    "type": "p",
+                    "text": "If you keep making the same kind of mistake, VTH may offer you a short practice."
+                },
+                {
+                    "type": "p",
+                    "text": "You can find the offer here:"
+                },
+                {
+                    "type": "bullets",
+                    "items": [
+                        "On the “Learn” page, under “A little practice”.",
+                        "On the subject page, under “What I’ll practise a little”.",
+                        "After a lesson, under “What next?”.",
+                        "After a class check has ended, under “Now a little practice”."
+                    ]
+                },
+                {
+                    "type": "shot",
+                    "id": "student-practice-offer",
+                    "alt": "A practice card: how many minutes it takes, what it is about, and a button to start practising.",
+                    "caption": "A practice offer"
+                },
+                {
+                    "type": "steps",
+                    "items": [
+                        "Press “Start practising”. If you started before, the button says “Carry on practising”.",
+                        "Watch the slides, as in a lesson. “I didn't understand” works here too.",
+                        "Press “Got it? Then show me”. You get up to 5 questions.",
+                        "At the end you see how it went. You can look over the answers until the end of today."
+                    ]
+                },
+                {
+                    "type": "bullets",
+                    "items": [
+                        "You can practise each mistake once a day, and do up to 3 practices a day in all.",
+                        "Nobody makes you practise."
+                    ]
+                }
+            ]
+        },
+        {
+            "id": "class-checks",
+            "title": "Class checks",
+            "blocks": [
+                {
+                    "type": "p",
+                    "text": "Your teacher can give your class a short check. Only checks given in VTH appear here. Checks on paper are done in class."
+                },
+                {
+                    "type": "steps",
+                    "items": [
+                        "On your “Student panel”, press “See the checks” under “Class checks”. The “Learn” page has the same button.",
+                        "The “Class checks” page has three groups: “Open now”, “Coming up” and “Finished checks”. Each check shows how many questions it has and until when it is open."
+                    ]
+                },
+                {
+                    "type": "note",
+                    "text": "You see “Class checks” on your “Student panel” only when class checks are switched on at your school."
+                },
+                {
+                    "type": "p",
+                    "text": "To take a check:"
+                },
+                {
+                    "type": "steps",
+                    "items": [
+                        "Press “Open the check”.",
+                        "Read the rule, then press “Let’s start”.",
+                        "Choose your answer and press “Answer”.",
+                        "You are asked “Give this answer?”. If you're sure, press “Yes, give it”. To think again, press “Let me look again”.",
+                        "Use “Next question” and “Previous question” to move around. “All questions” shows which ones are still “Not answered yet”.",
+                        "When you're finished, press “Hand in”. In the “Hand it in?” box, press “Hand in” again.",
+                        "When you see “Handed in! When the check is over you’ll see how many were right.”, you're done."
+                    ]
+                },
+                {
+                    "type": "shot",
+                    "id": "student-class-check",
+                    "alt": "A class check question. The top shows how many questions have been answered.",
+                    "caption": "A class check question"
+                },
+                {
+                    "type": "bullets",
+                    "items": [
+                        "While the check is open, nothing tells you if an answer is right or wrong. There are no stars or hints.",
+                        "There is no clock. While the check is open, you can stop and come back later to finish.",
+                        "If the check ends before you hand in, the answers you gave still count.",
+                        "After the check ends, open it to see how many you got right, for example “3 of 4 right”. You don't see which ones were right, or the right answers.",
+                        "Class checks don't give stars."
+                    ]
+                }
+            ]
+        },
+        {
+            "id": "language-logout",
+            "title": "Language and logging out",
+            "blocks": [
+                {
+                    "type": "bullets",
+                    "items": [
+                        "Press “EN” at the top to see the buttons and pages in English. Press “বাং” to go back to Bangla. This phone or computer remembers your choice.",
+                        "Lesson slides and questions stay in the language they were written in.",
+                        "When you finish, press “Log out” at the top. Always log out on someone else's phone or computer."
+                    ]
+                }
+            ]
+        }
+    ]
+}

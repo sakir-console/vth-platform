@@ -1,0 +1,227 @@
+/*
+ * The user guide (/help and /help/<role>), inside the public layout.
+ * Built only from the approved design tokens; functional text colours meet
+ * 4.5:1 contrast in both themes, like the panels. Mobile first.
+ */
+
+.help {
+  --help-link: var(--brand);
+  --help-focus: var(--brand);
+  padding-top: calc(var(--header-h) + var(--sp-8));
+  padding-bottom: var(--sp-20);
+  background: var(--bg);
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+[data-theme="dark"] .help {
+  --help-link: #d9b8f5;
+  --help-focus: #d9b8f5;
+  color-scheme: dark;
+}
+.help :focus-visible { outline-color: var(--help-focus); }
+.help [tabindex="-1"]:focus:not(:focus-visible) { outline: none; }
+
+/* ------------------------------------------------------------- Breadcrumb -- */
+.help-crumbs ol {
+  display: flex; flex-wrap: wrap; align-items: center; gap: .2rem .5rem;
+  font-size: var(--fs-sm); color: var(--text-muted);
+}
+.help-crumbs li { display: inline-flex; align-items: center; gap: .5rem; }
+.help-crumbs li + li::before {
+  content: "›"; content: "›" / "";
+  color: var(--text-muted);
+}
+.help-crumbs a { color: var(--help-link); font-weight: 600; }
+.help-crumbs a:hover { text-decoration: underline; }
+
+/* ------------------------------------------------------------------ Head -- */
+.help-head { max-width: 48rem; margin-block: var(--sp-4) var(--sp-8); }
+.help-head .eyebrow { margin-bottom: var(--sp-3); color: var(--help-link); }
+.help-head h1 { font-size: var(--fs-h2); font-weight: 800; }
+.help-head__intro { margin-top: var(--sp-3); color: var(--text-2); font-size: 1.05rem; }
+
+/* ------------------------------------------------------------ Role cards -- */
+.help-roles { display: grid; gap: var(--sp-4); }
+.help-roles--cards { grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr)); }
+.help-roles--compact { grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); gap: var(--sp-3); }
+
+.help-role {
+  position: relative;
+  display: grid; grid-template-columns: auto minmax(0, 1fr); align-content: start;
+  gap: .3rem var(--sp-4);
+  padding: var(--sp-5);
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg);
+  box-shadow: var(--shadow-xs);
+  transition: border-color var(--t-fast), box-shadow var(--t-base), transform var(--t-base);
+}
+.help-role:hover {
+  border-color: color-mix(in srgb, var(--brand) 45%, var(--line));
+  box-shadow: var(--shadow-md);
+  transform: translateY(-2px);
+}
+/* The card shows the focus ring of its link. */
+@supports selector(:has(*)) {
+  .help-role:has(.help-role__link:focus-visible) { outline: 2px solid var(--help-focus); outline-offset: 3px; }
+  .help-role__link:focus-visible { outline: none; }
+}
+.help-role__icon { grid-row: span 3; }
+.help-role__name { font-size: var(--fs-h4); line-height: var(--lh-snug); }
+.help-role__link { color: var(--text); }
+.help-role__link:hover { color: var(--help-link); }
+/* The whole card is the link's hit area. */
+.help-role__link::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+.help-role__text { color: var(--text-muted); font-size: var(--fs-sm); line-height: var(--lh-snug); }
+.help-role__badge { margin-top: var(--sp-2); }
+.help-role__badge .chip { background: var(--brand-soft); color: var(--help-link); }
+
+.help-role--start {
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
+  background: linear-gradient(135deg, var(--accent-soft), var(--surface) 70%);
+}
+.help-role--start .icon-tile { background: var(--accent-soft); color: var(--accent-600); }
+
+.help-roles--compact .help-role { padding: var(--sp-4); gap: .15rem var(--sp-3); }
+.help-roles--compact .icon-tile { width: 38px; height: 38px; border-radius: var(--r-sm); }
+.help-roles--compact .icon-tile svg { width: 18px; height: 18px; }
+.help-roles--compact .help-role__name { font-size: 1rem; }
+
+/* ---------------------------------------------------------- Loading/error -- */
+.help-status {
+  display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3) var(--sp-4);
+  max-width: 48rem; padding: var(--sp-5);
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg);
+  color: var(--text-2);
+}
+.help-status--error {
+  border-color: color-mix(in srgb, var(--danger) 45%, var(--line));
+  background: var(--danger-soft); color: var(--text);
+}
+
+/* ---------------------------------------------------------- Guide layout -- */
+.help-layout { display: grid; gap: var(--sp-8); }
+/* Screenshots, tables and notes use the whole column (896 px at 1280 px and wider); running text keeps 50rem lines. */
+.help-body { min-width: 0; max-width: 60rem; }
+.help-section > :is(.help-p, .help-steps, .help-bullets) { max-width: 50rem; }
+
+.help-toc {
+  padding: var(--sp-4) var(--sp-5);
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg);
+}
+.help-toc__title {
+  font-size: var(--fs-sm); font-weight: 700; color: var(--text-muted);
+  letter-spacing: .02em; margin-bottom: var(--sp-2);
+}
+.help-toc ol { display: grid; gap: .1rem; }
+.help-toc a {
+  display: block; padding: .4rem .6rem; border-radius: var(--r-sm);
+  color: var(--text-2); font-size: var(--fs-sm); font-weight: 600; line-height: var(--lh-snug);
+  transition: background-color var(--t-fast), color var(--t-fast);
+}
+.help-toc a:hover { background: var(--brand-soft); color: var(--help-link); }
+/* Above the guide on smaller screens: tighter rows, so the first section starts sooner. */
+@media (max-width: 1023px) {
+  .help-toc ol { gap: 0; }
+  .help-toc a { padding: .3rem .5rem; }
+}
+
+@media (min-width: 1024px) {
+  .help-layout { grid-template-columns: 16rem minmax(0, 1fr); align-items: start; gap: var(--sp-12); }
+  .help-toc {
+    position: sticky; top: calc(var(--header-h) + var(--sp-4));
+    max-height: calc(100vh - var(--header-h) - var(--sp-8)); overflow-y: auto;
+  }
+}
+
+/* -------------------------------------------------------------- Sections -- */
+.help-section + .help-section { margin-top: var(--sp-12); }
+.help-section > h2 {
+  font-size: var(--fs-h3); line-height: var(--lh-tight);
+  padding-bottom: var(--sp-3); margin-bottom: var(--sp-5);
+  border-bottom: 1px solid var(--line);
+}
+.help-section > * + * { margin-top: var(--sp-4); }
+.help-section > h2 + * { margin-top: 0; }
+
+.help-p { color: var(--text-2); }
+
+.help-steps { display: grid; gap: var(--sp-3); counter-reset: help-step; }
+.help-steps li {
+  counter-increment: help-step;
+  position: relative; padding-inline-start: 2.6rem; min-height: 1.9rem;
+  color: var(--text-2);
+}
+.help-steps li::before {
+  content: counter(help-step);
+  position: absolute; inset-inline-start: 0; top: .05rem;
+  display: grid; place-items: center; width: 1.9rem; height: 1.9rem; border-radius: 50%;
+  background: var(--brand-soft); color: var(--help-link);
+  font-size: var(--fs-sm); font-weight: 700; line-height: 1;
+}
+.help-steps:lang(bn) li::before { content: counter(help-step, bengali); }
+
+.help-bullets { display: grid; gap: var(--sp-2); }
+.help-bullets li { position: relative; padding-inline-start: 1.5rem; color: var(--text-2); }
+.help-bullets li::before {
+  content: ""; position: absolute; inset-inline-start: .4rem; top: .72em;
+  width: .45rem; height: .45rem; border-radius: 50%; background: var(--accent);
+}
+
+.help-note {
+  padding: var(--sp-4) var(--sp-5);
+  background: var(--gold-soft); color: var(--text);
+  border: 1px solid color-mix(in srgb, var(--gold) 45%, transparent);
+  border-inline-start-width: 4px; border-radius: var(--r-md);
+}
+.help-note__label { font-weight: 700; }
+
+/* ---------------------------------------------------------------- Tables -- */
+.help-table {
+  overflow-x: auto;
+  border: 1px solid var(--line); border-radius: var(--r-md);
+  background: var(--surface);
+}
+.help-table table { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); line-height: var(--lh-snug); }
+.help-table th, .help-table td {
+  padding: .65rem .85rem; text-align: start; vertical-align: top;
+  border-bottom: 1px solid var(--line); overflow-wrap: normal;
+}
+.help-table thead th { background: var(--surface-2); color: var(--text); font-weight: 700; }
+.help-table tbody th { color: var(--text); font-weight: 600; }
+.help-table td { color: var(--text-2); }
+.help-table tbody tr:last-child > * { border-bottom: 0; }
+
+/* ----------------------------------------------------------- Screenshots -- */
+.help-section > .help-shot { margin-block: var(--sp-6); }
+/* A capture narrower than the column (a sign-in form, a card) is shown at its own size, never enlarged. */
+.help-shot { max-width: var(--help-shot-width, none); }
+.help-shot__frame {
+  display: block; overflow: hidden;
+  background: var(--surface-2); border: 1px solid var(--line-strong); border-radius: var(--r-md);
+  box-shadow: var(--shadow-sm);
+}
+.help-shot img { width: 100%; height: auto; }
+/* A phone capture is shown at its own width at most, centred, never stretched. */
+@media (max-width: 600px) {
+  .help-shot--phone .help-shot__frame { max-width: 390px; margin-inline: auto; }
+  /* The phone capture is already shown at about its own size; the link would open the desktop one. */
+  .help-shot--phone .help-shot__open { display: none; }
+}
+.help-shot__caption {
+  display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .25rem var(--sp-4);
+  margin-top: var(--sp-2);
+  font-size: var(--fs-sm); color: var(--text-muted); line-height: var(--lh-snug);
+}
+.help-shot__label { font-weight: 700; color: var(--text-2); }
+.help-shot__open { color: var(--help-link); font-weight: 600; white-space: nowrap; }
+.help-shot__open:hover { text-decoration: underline; }
+
+/* ------------------------------------------------------------ More guides -- */
+.help-more { margin-top: var(--sp-16); padding-top: var(--sp-8); border-top: 1px solid var(--line); }
+.help-more > h2 { font-size: var(--fs-h4); margin-bottom: var(--sp-3); }
+.help-more__all { margin-bottom: var(--sp-5); }
+.help-more .link-arrow { color: var(--help-link); }
+
+@media (prefers-reduced-motion: reduce) {
+  .help-role, .help-toc a { transition: none; }
+  .help-role:hover { transform: none; }
+}

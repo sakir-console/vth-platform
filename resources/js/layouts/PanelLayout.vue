@@ -6,11 +6,13 @@
  * content stays in view.
  */
 import '@css/panel/panel.css';
+import '@css/help/panel-link.css';
 
 import { computed, nextTick, ref, useId, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { type RouteLocationRaw, RouterLink, useRoute, useRouter } from 'vue-router';
 
+import AppIcon from '@/components/ui/AppIcon.vue';
 import LanguageSwitcher from '@/components/ui/LanguageSwitcher.vue';
 import ResponsiveImage from '@/components/ui/ResponsiveImage.vue';
 import ThemeToggle from '@/components/ui/ThemeToggle.vue';
@@ -161,6 +163,13 @@ async function logout(): Promise<void> {
                         >{{ item.label }}</RouterLink
                     >
                 </nav>
+
+                <!-- The user guide; on small screens an icon, so the header keeps its height. -->
+                <RouterLink class="btn btn--ghost btn--sm panel-header__help" :to="{ name: 'help' }"
+                    ><AppIcon name="headset" /><span class="panel-header__help-text">{{
+                        t('help.link')
+                    }}</span></RouterLink
+                >
 
                 <div class="panel-header__tools">
                     <LanguageSwitcher surface />

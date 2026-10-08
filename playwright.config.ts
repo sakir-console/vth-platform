@@ -93,6 +93,14 @@ export default defineConfig({
             dependencies: ['auth-setup'],
             use: { baseURL: CANDIDATE_URL },
         },
+        {
+            // The in-app user manual's screenshots (public/help-shots) from an example world built on the test
+            // database. Skipped unless VTH_HELP_SHOTS=1, which `npm run help:screenshots` sets.
+            name: 'manual',
+            testMatch: /manual\/.*\.spec\.ts/,
+            dependencies: ['auth-setup'],
+            use: { baseURL: CANDIDATE_URL },
+        },
     ],
     webServer: [
         {

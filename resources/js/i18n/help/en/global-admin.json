@@ -1,0 +1,425 @@
+{
+    "title": "Global Admin guide",
+    "intro": "For the VTH Global Admin. Approve new schools, manage the content team, and switch school features on or off.",
+    "sections": [
+        {
+            "id": "applications",
+            "title": "Institute applications",
+            "blocks": [
+                {
+                    "type": "p",
+                    "text": "A school joins VTH by sending an application. Only a Global Admin can approve a new school."
+                },
+                {
+                    "type": "steps",
+                    "items": [
+                        "On the website, press “Log in”, then “Staff sign-in”.",
+                        "Enter your “Mobile number or email” and “Password”. Press “Log in”.",
+                        "On “My account”, press “Global Admin panel”.",
+                        "The “Institute applications” page opens. In the menu it is called “Application review”."
+                    ]
+                },
+                {
+                    "type": "p",
+                    "text": "You see “Everything under review”, oldest first. Drafts are not shown. To find one school, type its name or EIIN in “Institute name or EIIN” and press “Apply filters”."
+                },
+                {
+                    "type": "shot",
+                    "id": "admin-institute-applications",
+                    "alt": "The “Institute applications” list with filters at the top and one row per school: applicant, EIIN, location, status and submission time.",
+                    "caption": "Institute applications"
+                }
+            ]
+        },
+        {
+            "id": "review",
+            "title": "Check an application",
+            "blocks": [
+                {
+                    "type": "steps",
+                    "items": [
+                        "Press the school’s name. The “Application review” page opens.",
+                        "Under “Applicant”, check the name, the “Account status” and the phone or email.",
+                        "Read “Institute details” carefully.",
+                        "Under “Supporting documents”, press a file name to download it.",
+                        "Read “Application history” for earlier messages and notes."
+                    ]
+                },
+                {
+                    "type": "shot",
+                    "id": "admin-institute-application",
+                    "alt": "The “Application review” page: the decision buttons, the applicant and the institute details. “Supporting documents” starts below.",
+                    "caption": "Reviewing one application"
+                },
+                {
+                    "type": "bullets",
+                    "items": [
+                        "VTH does not check who owns the phone or email (“Not verified”). If in doubt, confirm it yourself.",
+                        "VTH does not check the EIIN against official records, only its format.",
+                        "Documents are not scanned for malware yet. Open them only on a protected device."
+                    ]
+                },
+                {
+                    "type": "p",
+                    "text": "Look out for these notes at the top of the page:"
+                },
+                {
+                    "type": "table",
+                    "head": ["Note", "What to do"],
+                    "rows": [
+                        [
+                            "“An institute with this EIIN is already registered.”",
+                            "This application cannot be approved."
+                        ],
+                        [
+                            "Other applications with this EIIN are under review",
+                            "Check whether the school applied twice."
+                        ],
+                        ["“The applicant is uploading a file right now.”", "Wait a moment, then reload the page."],
+                        [
+                            "“This is your own application, so you cannot decide on it.”",
+                            "You cannot approve or reject it."
+                        ]
+                    ]
+                }
+            ]
+        },
+        {
+            "id": "decide",
+            "title": "Make a decision",
+            "blocks": [
+                {
+                    "type": "p",
+                    "text": "Under “Decision” you see up to three buttons:"
+                },
+                {
+                    "type": "bullets",
+                    "items": [
+                        "“Approve”: a window opens. If you like, write a “Message to the applicant”. Press “Approve” in the window. You see “The application has been approved and the institute created.” The applicant is now the school’s Institute Admin. Press “View institute” to open the school.",
+                        "“Request information”: write a “Message to the applicant” of at least 10 characters and press “Send message”. The status becomes “More information needed”. When the applicant sends it again, it goes back to “Waiting for approval”.",
+                        "“Reject”: write a “Reason” of at least 10 characters. The applicant will see it. Press “Reject” in the window."
+                    ]
+                },
+                {
+                    "type": "note",
+                    "text": "Each window also has an “Internal note”. Only VTH reviewers see it, never the applicant."
+                },
+                {
+                    "type": "bullets",
+                    "items": [
+                        "“Approve” and “Request information” appear only while the status is “Waiting for approval”. While it is “More information needed”, you can reject or wait for the answer.",
+                        "Approval is refused if the applicant’s account is not active, if details are missing, or if no document is attached.",
+                        "VTH sends no SMS or email. The applicant sees your message when they sign in and open the application.",
+                        "If you see “This information changed in the meantime. Please reload the page and try again.”, do just that.",
+                        "After approval, “Registered institutes” shows “Pending” under “Setup”. It becomes “Complete” once the Institute Admin confirms the school’s details."
+                    ]
+                }
+            ]
+        },
+        {
+            "id": "who-approves",
+            "title": "Who approves what",
+            "blocks": [
+                {
+                    "type": "table",
+                    "head": ["Request", "Who decides"],
+                    "rows": [
+                        ["A new school joining VTH", "Global Admin"],
+                        [
+                            "Instructor applications, student enrolments, guardian links",
+                            "That school’s Institute Admin"
+                        ],
+                        ["Curricula and lessons", "A content reviewer who did not write them"]
+                    ]
+                },
+                {
+                    "type": "p",
+                    "text": "So the only thing a Global Admin approves is a new school."
+                }
+            ]
+        },
+        {
+            "id": "content-team",
+            "title": "The content team",
+            "blocks": [
+                {
+                    "type": "p",
+                    "text": "The content team writes and checks the curricula and lessons. You create their accounts and choose their roles. You cannot write, review or publish lessons yourself."
+                },
+                {
+                    "type": "bullets",
+                    "items": [
+                        "“Content author”: writes drafts of curricula and lessons and sends them for review.",
+                        "“Content reviewer”: reviews and publishes versions written by others."
+                    ]
+                },
+                {
+                    "type": "note",
+                    "text": "One person can hold both roles, but nobody can review or publish their own work. So nothing can be published until you have at least two people: an author and a different reviewer."
+                }
+            ]
+        },
+        {
+            "id": "add-member",
+            "title": "Add a content team member",
+            "blocks": [
+                {
+                    "type": "steps",
+                    "items": [
+                        "In the menu, open “Content staff”.",
+                        "Press “Add a staff member”.",
+                        "Fill in “Full name” and “Email”. The person will sign in with this email.",
+                        "Under “Roles”, tick at least one role.",
+                        "Choose the “Account language”: “বাংলা” or “English”.",
+                        "Type “Your current password” and press “Create account”.",
+                        "The “Temporary password” window opens. The password is shown only once. Note the time under “Expires”: it lasts 72 hours.",
+                        "Press “Copy password”, or write it down.",
+                        "Tick “I have handed over or safely recorded the password.” and press “Close”."
+                    ]
+                },
+                {
+                    "type": "shot",
+                    "id": "admin-content-staff",
+                    "alt": "The “Content staff” page: the list of team members with their roles and account status, and the “Add a staff member” button.",
+                    "caption": "The content team"
+                },
+                {
+                    "type": "note",
+                    "text": "Give the password to the person in private. Never send it through a message group or another person. Ask them to sign in before it expires."
+                },
+                {
+                    "type": "bullets",
+                    "items": [
+                        "This always creates a new account. An email that already has an account is refused.",
+                        "You cannot add an existing instructor, guardian or school account to the content team."
+                    ]
+                }
+            ]
+        },
+        {
+            "id": "new-member",
+            "title": "What the new member does",
+            "blocks": [
+                {
+                    "type": "steps",
+                    "items": [
+                        "Opens “Staff sign-in” and signs in with the email and the temporary password.",
+                        "The “Change password” page opens. Types the temporary password in “Current password”.",
+                        "Types a new password in “New password” and “Type the new password again”.",
+                        "Presses “Change password”. “My account” opens.",
+                        "Presses “Curriculum and lessons panel” to start work."
+                    ]
+                },
+                {
+                    "type": "p",
+                    "text": "Until then, the list shows “Awaiting first sign-in”. Emails in the list are partly hidden."
+                }
+            ]
+        },
+        {
+            "id": "roles",
+            "title": "Change or remove roles",
+            "blocks": [
+                {
+                    "type": "steps",
+                    "items": [
+                        "In “Content staff”, press “Change roles” in the person’s row.",
+                        "Keep ticked the roles they should keep. Untick the others.",
+                        "Type “Your current password”.",
+                        "Press “Save”."
+                    ]
+                },
+                {
+                    "type": "note",
+                    "text": "Removing someone’s last role ends all their sign-ins at once. The account stays, but they can no longer do content work and they leave the list. To find them, choose “No active role” under “Role status” and press “Apply filters”. You can give a role back with “Change roles”."
+                },
+                {
+                    "type": "p",
+                    "text": "If you see “The roles of this account cannot be changed here.”, that account cannot be changed from this page. For example, it is no longer active, or it is now linked to a school."
+                },
+                {
+                    "type": "p",
+                    "text": "To see the team’s work, open “Curricula”, “Lessons” or “Images and audio” in the menu. You can look there, but not change anything."
+                }
+            ]
+        },
+        {
+            "id": "school-features",
+            "title": "School features",
+            "blocks": [
+                {
+                    "type": "p",
+                    "text": "Every school has a “Features” list. It decides which parts of VTH work at that school. Only a Global Admin can switch them. Institute Admins cannot."
+                },
+                {
+                    "type": "steps",
+                    "items": [
+                        "In the menu, open “Registered institutes”.",
+                        "Type the name or EIIN in “Institute name or EIIN” and press “Apply filters”.",
+                        "Press the school’s name.",
+                        "Scroll down to “Features”."
+                    ]
+                },
+                {
+                    "type": "shot",
+                    "id": "admin-features",
+                    "alt": "A school’s “Features” list: each feature with its status, on or off, and a “Turn on” or “Turn off” button.",
+                    "caption": "A school’s features"
+                },
+                {
+                    "type": "p",
+                    "text": "Each row shows the feature, its “Status” (“On” or “Off”) and one button. If it was changed before, it also shows who changed it and when, and the reason if it is off."
+                },
+                {
+                    "type": "table",
+                    "head": ["Feature", "What it does", "At the start"],
+                    "rows": [
+                        [
+                            "“Academic structure”",
+                            "Sessions, classes, sections, subjects, enrolments and teaching assignments",
+                            "On"
+                        ],
+                        [
+                            "“Lesson library”",
+                            "Published lessons for Institute Admins, and for instructors in their own classes. Stops when “Academic structure” is off.",
+                            "On"
+                        ],
+                        [
+                            "“Learning and progress”",
+                            "Students do their class lessons, answer game-like questions and earn stars and badges. Guardians see a simple summary.",
+                            "Off"
+                        ],
+                        [
+                            "“Class learning insights”",
+                            "Instructors see who in their class is stuck, and where. Institute Admins see totals only. Every instructor view is recorded.",
+                            "Off"
+                        ],
+                        ["“Class checks”", "Instructors give short checks on phones or on printed paper.", "Off"],
+                        [
+                            "“Instructor onboarding”, “Student enrolment”, “Guardian links”",
+                            "Instructor applications, student enrolments and guardian links, with their accounts",
+                            "On"
+                        ]
+                    ]
+                }
+            ]
+        },
+        {
+            "id": "switch",
+            "title": "Turn a feature on or off",
+            "blocks": [
+                {
+                    "type": "p",
+                    "text": "To turn a feature on:"
+                },
+                {
+                    "type": "steps",
+                    "items": [
+                        "Press “Turn on” in the feature’s row.",
+                        "A window asks, for example, “Turn on Learning and progress?” Press “Turn on”.",
+                        "You see, for example, “Learning and progress is now on.” The status changes to “On”."
+                    ]
+                },
+                {
+                    "type": "p",
+                    "text": "To turn a feature off:"
+                },
+                {
+                    "type": "steps",
+                    "items": [
+                        "Press “Turn off” in the row.",
+                        "Write the “Reason for turning it off”, at least 10 characters. Only Global Admins see it.",
+                        "Press “Turn off” in the window. You see, for example, “Instructor onboarding is now off.”"
+                    ]
+                },
+                {
+                    "type": "note",
+                    "text": "If you see “Someone changed this feature just now.”, check the latest status and try again."
+                }
+            ]
+        },
+        {
+            "id": "pilot",
+            "title": "The pilot rule",
+            "blocks": [
+                {
+                    "type": "p",
+                    "text": "“Learning and progress”, “Class learning insights” and “Class checks” start off at every school. For now, switch them on at one pilot school only."
+                },
+                {
+                    "type": "steps",
+                    "items": [
+                        "Switch on “Learning and progress” first.",
+                        "Then switch on “Class learning insights” and “Class checks”.",
+                        "Leave them off at every other school."
+                    ]
+                },
+                {
+                    "type": "note",
+                    "text": "Nothing in VTH marks which school is the pilot, and VTH will not stop you at another school. Check the school’s name before you press “Turn on”."
+                },
+                {
+                    "type": "p",
+                    "text": "Before you switch them on, make sure that:"
+                },
+                {
+                    "type": "bullets",
+                    "items": [
+                        "The content team has published the Class 3 lessons and questions.",
+                        "The pilot school has set up its current session, sections, enrolments and teaching assignments.",
+                        "The VTH technical team has confirmed the automatic clean-up is running. One year after a child leaves a school, it deletes the child’s learning history at that school."
+                    ]
+                },
+                {
+                    "type": "note",
+                    "text": "Instructors’ “Class learning picture” counts learning only from the day you switch on “Class learning insights”; their page shows “Data from (date)”. If you switch it off and on again, counting starts again from the new day and instructors no longer see the earlier data. So do not switch it off without a good reason."
+                }
+            ]
+        },
+        {
+            "id": "paused",
+            "title": "What turning a feature off does",
+            "blocks": [
+                {
+                    "type": "p",
+                    "text": "Turning a feature off pauses it. Nothing is deleted. Accounts and sign-in always keep working. When you turn it back on, everything works again, including permissions given to instructors. Only “Class learning insights” starts counting again from the new day."
+                },
+                {
+                    "type": "p",
+                    "text": "While a feature is paused:"
+                },
+                {
+                    "type": "bullets",
+                    "items": [
+                        "The Institute Admin sees a note in the school’s panel that VTH has turned the feature off for now. Instructors see such notes on some of their pages too.",
+                        "Anyone who opens a paused page is taken to “My account”, with a note that the page is paused.",
+                        "Students see “Your school has paused lessons for now. They will appear here when they are back.”",
+                        "Guardians see “The school has paused lessons for now.” or “The school has paused class checks for now.”",
+                        "If “Instructor onboarding” or “Student enrolment” is off, applicants see “This institute is not taking new applications for now.” Applications already waiting stay waiting."
+                    ]
+                },
+                {
+                    "type": "note",
+                    "text": "The notes for students and guardians say the school paused it, but you press the button. Students and guardians at schools where lessons were never switched on see the paused-lessons note too. If a school asks, explain this to them."
+                }
+            ]
+        },
+        {
+            "id": "not-yet",
+            "title": "Not in VTH yet",
+            "blocks": [
+                {
+                    "type": "bullets",
+                    "items": [
+                        "A new temporary password for content staff. If it expires before their first sign-in, VTH cannot issue another one, and the same email cannot be used for a new account.",
+                        "A way to reset a forgotten password, for content staff or for you.",
+                        "A way to delete or suspend a content staff account. You can only remove all their roles.",
+                        "A way to suspend, edit or delete a registered school.",
+                        "Adding a second Global Admin in the app.",
+                        "A way to switch a feature at many schools at once. Change one school at a time."
+                    ]
+                }
+            ]
+        }
+    ]
+}

@@ -1,0 +1,495 @@
+{
+    "title": "Guide for guardians",
+    "intro": "For mothers, fathers and other guardians. How to open an account, link to your child and follow their learning.",
+    "sections": [
+        {
+            "id": "three-ways",
+            "title": "Three ways to link to your child",
+            "blocks": [
+                {
+                    "type": "p",
+                    "text": "VTH is a website. Open it in the browser on your phone or computer. There is no app to download yet. In VTH, your child’s school is called an “institute”."
+                },
+                {
+                    "type": "bullets",
+                    "items": [
+                        "You open your own account and apply to enrol your child.",
+                        "Your child already has a VTH account, and you ask the school to link you.",
+                        "Or the school adds you as a guardian itself."
+                    ]
+                },
+                {
+                    "type": "note",
+                    "text": "You cannot see any of your child’s information until the school verifies you as their guardian."
+                }
+            ]
+        },
+        {
+            "id": "register",
+            "title": "Create your account",
+            "blocks": [
+                {
+                    "type": "steps",
+                    "items": [
+                        "On the home page, tap “Log in” at the top. On a phone, first tap the menu button (three lines) at the top.",
+                        "Near the bottom of the “Log in” page, next to “New guardian?”, tap “Register as a guardian”.",
+                        "Fill in “Your name” and “Your mobile number”. “Your email” is optional.",
+                        "Choose a “Password” of at least 8 characters.",
+                        "Type the same password in “Type the password again”.",
+                        "Tap “Create account”."
+                    ]
+                },
+                {
+                    "type": "shot",
+                    "id": "guardian-register",
+                    "alt": "The “Register as a guardian” page. Fields for name, mobile number, email and password, and the “Create account” button below.",
+                    "caption": "Registering as a guardian"
+                },
+                {
+                    "type": "p",
+                    "text": "From now on, you sign in with this mobile number and password. A short phrase of a few words makes a password easy to remember."
+                },
+                {
+                    "type": "note",
+                    "text": "If this number already has a VTH account, you cannot open a new one. Next to “Already have a VTH account?”, tap “Sign in and continue” instead. After you sign in, the “Guardian panel” opens. Tap “Enrol a child” or “Link an existing student” there."
+                }
+            ]
+        },
+        {
+            "id": "apply-child",
+            "title": "Apply to enrol your child",
+            "blocks": [
+                {
+                    "type": "p",
+                    "text": "The “Enrol a child” page opens right after you create your account."
+                },
+                {
+                    "type": "steps",
+                    "items": [
+                        "Under “Find your institute”, type the school’s name or EIIN and tap “Search”.",
+                        "Choose your child’s school from the list.",
+                        "Under “Child’s name”, write the name the school knows your child by.",
+                        "Under “Your relationship to the child”, choose “Mother”, “Father” or “Other guardian”.",
+                        "If you like, write a “Message to the institute”, for example your child’s class.",
+                        "Tick the declaration box.",
+                        "Tap “Submit application”."
+                    ]
+                },
+                {
+                    "type": "shot",
+                    "id": "guardian-apply-child",
+                    "alt": "The “Enrol a child” page. At the top, the institute search and the chosen school. Below, the child’s name, the relationship, a message and the declaration box.",
+                    "caption": "The enrolment application form"
+                },
+                {
+                    "type": "p",
+                    "text": "Your application page then opens. It says “The institute admin is reviewing your application.”"
+                },
+                {
+                    "type": "bullets",
+                    "items": [
+                        "To apply for another child later, tap “Enrol a child” in the “Guardian panel”.",
+                        "If you left before applying, sign in again. On “My account”, tap “Enrol your child as a guardian”.",
+                        "Only schools active on VTH appear in the search. If yours is missing, check the spelling or the EIIN. If it is still missing, ask the school."
+                    ]
+                }
+            ]
+        },
+        {
+            "id": "link-child",
+            "title": "Link to a child who already has an account",
+            "blocks": [
+                {
+                    "type": "steps",
+                    "items": [
+                        "In the “Guardian panel”, tap “Link an existing student”. If you have just created your account, the “Enrol a child” page is open; tap it in the menu beside the page (on a phone, in the row at the top).",
+                        "Under “Find your institute”, type the name or EIIN and tap “Search”. Choose your child’s school.",
+                        "Under “Child’s username”, type the username your child signs in with, for example sab2c3d4. It is not the roll number.",
+                        "Choose “Your relationship to the child”.",
+                        "Tick the declaration box.",
+                        "Tap “Send request”."
+                    ]
+                },
+                {
+                    "type": "shot",
+                    "id": "guardian-link-request",
+                    "alt": "The “Link an existing student” page. The institute search, “Child’s username”, the relationship and the declaration box, with the “Send request” button below.",
+                    "caption": "Asking to be linked"
+                },
+                {
+                    "type": "note",
+                    "text": "The page then says “Request sent.” It says this even if the username is wrong. So check the username carefully. The school checks every request."
+                }
+            ]
+        },
+        {
+            "id": "school-adds-you",
+            "title": "If the school adds you",
+            "blocks": [
+                {
+                    "type": "p",
+                    "text": "If you have no VTH account, the school opens one and gives you a temporary password. You are linked to your child straight away. Sign in the first time like this:"
+                },
+                {
+                    "type": "steps",
+                    "items": [
+                        "Within 72 hours, open the “Log in” page. Keep “Guardian” chosen.",
+                        "Enter the mobile number the school has for you and the temporary password. Tap “Log in”.",
+                        "The “Change password” page opens. In “Current password”, type the temporary password.",
+                        "Type your own new password in “New password” and “Type the new password again”.",
+                        "Tap the “Change password” button. No other page opens until you do this."
+                    ]
+                },
+                {
+                    "type": "note",
+                    "text": "If the school used only your email, with no mobile number, signing in with “Guardian” will not work. Tap “Staff sign-in” at the bottom of the “Log in” page instead, and sign in there with your email and password."
+                },
+                {
+                    "type": "p",
+                    "text": "If you already have a VTH account, the school sends you an invitation instead:"
+                },
+                {
+                    "type": "steps",
+                    "items": [
+                        "Sign in and open the “Guardian panel”.",
+                        "Under “Invitations from institutes”, tap “Accept”.",
+                        "Your child now appears under “My children”."
+                    ]
+                },
+                {
+                    "type": "p",
+                    "text": "If you do not want the link, tap “Decline”, then “Decline” again to confirm."
+                }
+            ]
+        },
+        {
+            "id": "after-applying",
+            "title": "While the school checks",
+            "blocks": [
+                {
+                    "type": "p",
+                    "text": "The school’s Institute Admin checks every enrolment application and link request. They may contact you to make sure you are really the child’s guardian."
+                },
+                {
+                    "type": "note",
+                    "text": "VTH does not send SMS, email or any other message. Open the “Guardian panel” now and then to see how things stand."
+                },
+                {
+                    "type": "p",
+                    "text": "While you wait, the “Guardian panel” shows:"
+                },
+                {
+                    "type": "bullets",
+                    "items": [
+                        "Under “My children”: “No child is linked to you yet.”",
+                        "Under “Enrolment applications”, the status “Waiting for the institute”.",
+                        "Under “Link requests”, the status “Waiting for the institute to verify”."
+                    ]
+                },
+                {
+                    "type": "p",
+                    "text": "If the status is “More information needed”:"
+                },
+                {
+                    "type": "steps",
+                    "items": [
+                        "Under “Enrolment applications”, tap your child’s name.",
+                        "Read the “Message from the institute”.",
+                        "Write “Your answer”, using at least 10 characters.",
+                        "Correct the “Child’s name” if needed.",
+                        "Tick the declaration box and tap “Submit again”."
+                    ]
+                },
+                {
+                    "type": "bullets",
+                    "items": [
+                        "Changed your mind? On the application page, tap “Withdraw application”, then “Withdraw” to confirm. A withdrawn application cannot be reopened, but you can apply again.",
+                        "To cancel a link request, tap “Withdraw” beside it.",
+                        "If the status is “Rejected”, your account stays active. You can apply again."
+                    ]
+                }
+            ]
+        },
+        {
+            "id": "child-password",
+            "title": "Set your child’s first password",
+            "blocks": [
+                {
+                    "type": "p",
+                    "text": "When the school approves, the status becomes “Approved”. VTH then opens your child’s account and links it to you. Now you set your child’s first password:"
+                },
+                {
+                    "type": "steps",
+                    "items": [
+                        "Under “Enrolment applications”, tap your child’s name. You see the child’s “Username”. Write it down.",
+                        "Under “Set the child’s first password”, type “Your own password”.",
+                        "Fill in “Child’s new password” and “Child’s new password again”. Choose something your child can remember. Do not reuse your own password.",
+                        "Tap “Set the child’s password”."
+                    ]
+                },
+                {
+                    "type": "shot",
+                    "id": "guardian-set-child-password",
+                    "alt": "The “Enrolment application” page with the child’s username and the “Set the child’s first password” part. Fields for “Your own password”, “Child’s new password” and the repeat, with the “Set the child’s password” button below.",
+                    "caption": "Setting the child’s first password"
+                },
+                {
+                    "type": "p",
+                    "text": "Your child can now sign in. On the “Log in” page, they choose “Student”, then enter the username and this password."
+                },
+                {
+                    "type": "note",
+                    "text": "You can do this only once. To change it later, sign in as your child. Until you set it, the page shows “No password set yet” and your child cannot sign in. A forgotten password cannot be reset yet, so keep the username and password safe."
+                }
+            ]
+        },
+        {
+            "id": "open-child",
+            "title": "Open your child’s page",
+            "blocks": [
+                {
+                    "type": "steps",
+                    "items": [
+                        "On the “Log in” page, keep “Guardian” chosen. Enter your “Mobile number” and “Password”, then tap “Log in”.",
+                        "On “My account”, tap “Guardian panel”.",
+                        "Under “My children”, tap your child’s name."
+                    ]
+                },
+                {
+                    "type": "shot",
+                    "id": "guardian-panel",
+                    "alt": "The “Guardian panel” page. The linked child’s name is shown under “My children”.",
+                    "caption": "The guardian panel"
+                },
+                {
+                    "type": "p",
+                    "text": "The “Child’s information” page opens. Below your child’s name and username, three parts are about learning:"
+                },
+                {
+                    "type": "bullets",
+                    "items": [
+                        "“Class and section”: your child’s class, section, roll number and subjects.",
+                        "“This week’s learning”: the week, day by day.",
+                        "“Learning and progress”: the last 7 days, with stars and badges."
+                    ]
+                }
+            ]
+        },
+        {
+            "id": "this-week",
+            "title": "This week’s learning",
+            "blocks": [
+                {
+                    "type": "p",
+                    "text": "Here a week runs from Saturday to Friday. At the top is a “This week” button. The next three buttons show the three earlier weeks by their dates. Tap the week you want to see."
+                },
+                {
+                    "type": "shot",
+                    "id": "guardian-child-week",
+                    "alt": "The “This week’s learning” part of the “Child’s information” page. Week buttons at the top, a mark for each day, and short notes about the week below.",
+                    "caption": "This week’s learning"
+                },
+                {
+                    "type": "table",
+                    "head": ["Mark", "What it means"],
+                    "rows": [
+                        ["“Studied”", "Your child started a lesson or practice, or answered a question, that day."],
+                        ["“Did not study”", "There was no learning that day."],
+                        ["“Day off”", "Friday, the weekly rest day, with no study."],
+                        ["“Still to come”", "The day has not come yet."]
+                    ]
+                },
+                {
+                    "type": "p",
+                    "text": "Below the days, short lines tell you:"
+                },
+                {
+                    "type": "bullets",
+                    "items": [
+                        "How many days your child studied this week. If none, you see “No studying this week. Sit together for 5 minutes today.”",
+                        "How many lessons they finished, short practice sessions they did and class checks they took.",
+                        "For each subject, what is “Doing well” and what “Needs a little help”.",
+                        "If a mistake keeps coming back, you see “A mistake keeps coming back”. There may also be a short tip under “Something to do at home”.",
+                        "If something that was hard is now going better, you see “Was hard before, now going right”."
+                    ]
+                },
+                {
+                    "type": "note",
+                    "text": "Friday is the rest day. On your child’s own screen, a Friday without study never breaks their run of study days. A class check does not mark a day as “Studied”; it has its own line."
+                },
+                {
+                    "type": "p",
+                    "text": "If your child’s teacher can see how the class is learning, the card says: “Your child's teacher can see how the class is learning; every view is recorded.”"
+                }
+            ]
+        },
+        {
+            "id": "progress",
+            "title": "Learning and progress",
+            "blocks": [
+                {
+                    "type": "p",
+                    "text": "This part shows:"
+                },
+                {
+                    "type": "bullets",
+                    "items": [
+                        "On how many of the last 7 days your child learnt.",
+                        "How many lessons they finished and how many stars they earned.",
+                        "Any new badges they earned.",
+                        "For each subject, what is “Doing well” and what “Needs a little help”.",
+                        "How many refreshers are waiting, if any. A refresher is a short review of something learnt earlier."
+                    ]
+                },
+                {
+                    "type": "note",
+                    "text": "Here “this week” means the last 7 days, including today. It does not start on Saturday. Only stars and badges earned at this school count. There are no percentages, and your child is never compared with other children."
+                }
+            ]
+        },
+        {
+            "id": "not-started",
+            "title": "When learning is not on",
+            "blocks": [
+                {
+                    "type": "p",
+                    "text": "Lessons are being switched on step by step, starting with one trial school. So you may see these messages:"
+                },
+                {
+                    "type": "table",
+                    "head": ["The message", "What it means"],
+                    "rows": [
+                        ["“Learning hasn’t started at this school yet. …”", "Lessons have not started at this school."],
+                        [
+                            "“The school has paused lessons for now.”",
+                            "Lessons are not running now. Either they have not started yet, or they are stopped for a while. Earlier stars and study days stay."
+                        ],
+                        ["“The school has paused class checks for now.”", "Class checks are stopped for a while."],
+                        [
+                            "“This child has not been enrolled in a class yet.”",
+                            "The school has not placed your child in a class yet. The learning parts may then say your child does not study at this school. For a newly linked child, this usually just means the class placement is still to come. Ask the school."
+                        ]
+                    ]
+                },
+                {
+                    "type": "note",
+                    "text": "These are switched on or off for the whole school, not for one child. You cannot switch them on yourself. Ask the school when they will start."
+                }
+            ]
+        },
+        {
+            "id": "good-to-know",
+            "title": "Good to know",
+            "blocks": [
+                {
+                    "type": "bullets",
+                    "items": [
+                        "You can have up to 5 open enrolment applications at a time, and up to 5 link requests waiting.",
+                        "A child can have up to 4 verified guardians.",
+                        "You cannot change your own name, mobile number or email in VTH yet. Always sign in with the number you opened the account with."
+                    ]
+                },
+                {
+                    "type": "p",
+                    "text": "To stop seeing a child’s information:"
+                },
+                {
+                    "type": "steps",
+                    "items": [
+                        "Open the “Child’s information” page.",
+                        "Tap “Remove my link”.",
+                        "Tap “Remove link” to confirm."
+                    ]
+                },
+                {
+                    "type": "note",
+                    "text": "To be linked again, the school must verify you again."
+                }
+            ]
+        },
+        {
+            "id": "passwords",
+            "title": "Password problems",
+            "blocks": [
+                {
+                    "type": "p",
+                    "text": "If you forget your own password:"
+                },
+                {
+                    "type": "bullets",
+                    "items": [
+                        "VTH has no password reset yet. The “Forgot your password?” note on the sign-in page says the same.",
+                        "The school cannot set a new guardian password in VTH yet either.",
+                        "So keep your password safe. If you forget it, tell your child’s school."
+                    ]
+                },
+                {
+                    "type": "p",
+                    "text": "If you remember your password and want a new one:"
+                },
+                {
+                    "type": "steps",
+                    "items": [
+                        "Tap “My account” at the top of any page. Then tap “Change password”.",
+                        "Type your “Current password”.",
+                        "Fill in “New password” and “Type the new password again”. Use at least 8 characters.",
+                        "Tap the “Change password” button. You are then signed out on all your other phones and computers."
+                    ]
+                },
+                {
+                    "type": "note",
+                    "text": "A temporary password from the school works for 72 hours. After that, signing in shows “Your temporary password has expired. …” VTH cannot yet give a guardian a new temporary password. So sign in and set your own password within 72 hours."
+                },
+                {
+                    "type": "p",
+                    "text": "If your child forgets their password:"
+                },
+                {
+                    "type": "bullets",
+                    "items": [
+                        "A password you set, or one your child changed, cannot be reset yet. Contact the school.",
+                        "It is different if the school opened your child’s account. If your child has not changed that temporary password yet, the Institute Admin can usually give a new one."
+                    ]
+                },
+                {
+                    "type": "p",
+                    "text": "After several wrong passwords, VTH asks you to wait. The message says how many seconds. Wait, then try again."
+                }
+            ]
+        },
+        {
+            "id": "problems",
+            "title": "Other problems and who to ask",
+            "blocks": [
+                {
+                    "type": "p",
+                    "text": "If something is paused:"
+                },
+                {
+                    "type": "bullets",
+                    "items": [
+                        "On your application: “This institute is not taking new applications for now. …” Your application stays as it is.",
+                        "On an invitation: “Guardian links are paused at this institute, so this invitation cannot be accepted yet.” Check again later. Your link requests also keep waiting."
+                    ]
+                },
+                {
+                    "type": "p",
+                    "text": "If a page does not open properly:"
+                },
+                {
+                    "type": "bullets",
+                    "items": [
+                        "If you see “Try again”, check your internet connection, then tap it.",
+                        "If you see “Sign in again”, tap it and sign in.",
+                        "If you see “Go to my account”, the page is not open to you now, for example after a link is removed. Tap it to go back.",
+                        "If your child’s name shows “The student’s account or membership is not active right now.”, contact the school."
+                    ]
+                },
+                {
+                    "type": "note",
+                    "text": "For applications, link requests, class placement, passwords and paused parts, talk to the Institute Admin at your child’s school first. VTH has no way to send a message inside the website yet."
+                }
+            ]
+        }
+    ]
+}

@@ -118,6 +118,11 @@ it('serves institute registration and the panels as noindex shell pages', functi
     'printed answer key' => ['/instructor/01jabcdefghjkmnpqrstvwxyz0/classes/01jabcdefghjkmnpqrstvwxyz1/assessments/01jabcdefghjkmnpqrstvwxyz6/print/key', 'instructorPanel'],
     'learning overview' => ['/institute/01jabcdefghjkmnpqrstvwxyz0/learning-overview', 'institutePanel'],
     'class checks oversight' => ['/institute/01jabcdefghjkmnpqrstvwxyz0/assessments', 'institutePanel'],
+    'help' => ['/help', 'help'],
+    'help start guide' => ['/help/start', 'help'],
+    'help guardian guide' => ['/help/guardian', 'help'],
+    'help institute admin guide' => ['/help/institute-admin', 'help'],
+    'help global admin guide' => ['/help/global-admin', 'help'],
 ]);
 
 it('answers 404 for panel addresses with malformed record identifiers', function (string $uri) {
@@ -176,7 +181,7 @@ it('returns a real 404 for unknown public routes', function (string $uri) {
         ->assertSee('<div id="app"></div>', false)
         ->assertSee('<meta name="robots" content="noindex">', false)
         ->assertSee(e(trans('web.meta.notFound.title', [], 'bn')), false);
-})->with(['/app/institute/approvals', '/does-not-exist', '/login/extra']);
+})->with(['/app/institute/approvals', '/does-not-exist', '/login/extra', '/help/teacher', '/help/Guardian', '/help/guardian/extra']);
 
 it('no longer serves the retired OTP-era login visual fixtures', function (string $state) {
     $this->get("/__visual/login/{$state}")

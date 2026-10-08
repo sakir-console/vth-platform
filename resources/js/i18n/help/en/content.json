@@ -1,0 +1,782 @@
+{
+    "title": "Content author and reviewer guide",
+    "intro": "For the VTH content team. Write curricula, lessons and check questions, then review and publish them.",
+    "sections": [
+        {
+            "id": "first-sign-in",
+            "title": "Your account and first sign-in",
+            "blocks": [
+                {
+                    "type": "p",
+                    "text": "There are two content roles. A “Content author” writes curricula and lessons. A “Content reviewer” checks and publishes work that someone else wrote. One person can have both roles."
+                },
+                {
+                    "type": "bullets",
+                    "items": [
+                        "A Global Admin creates your account. You cannot register yourself.",
+                        "The account needs an email that has never been used on VTH.",
+                        "The Global Admin gives you a temporary password. It works for 72 hours, and a new one cannot be issued yet. So sign in for the first time within 72 hours. If it runs out, that email cannot be used for a new account either.",
+                        "VTH cannot reset a forgotten password yet. If that happens, contact the VTH support team."
+                    ]
+                },
+                {
+                    "type": "steps",
+                    "items": [
+                        "On the sign-in page, press “Staff sign-in”.",
+                        "Type your email in “Mobile number or email” and the temporary password in “Password”. Press “Log in”.",
+                        "The “Change password” page opens. Type the temporary password again in “Current password”.",
+                        "Type your own password in “New password” and “Type the new password again”. Press “Change password”.",
+                        "“My account” opens. Press “Curriculum and lessons panel”."
+                    ]
+                },
+                {
+                    "type": "p",
+                    "text": "Next time, sign in with your own password and press “Curriculum and lessons panel”. A Content author sees “Curricula”, “Lessons” and “Images and audio” in the menu. A Content reviewer also sees “Review queue”, and the panel opens on it."
+                }
+            ]
+        },
+        {
+            "id": "curricula",
+            "title": "Curricula and new versions",
+            "blocks": [
+                {
+                    "type": "p",
+                    "text": "A curriculum is the map of one subject’s textbook for one class. It holds chapters, topics, textbook problems, concepts, prerequisites and common mistakes. You can write lessons for a class and subject only after its curriculum is published."
+                },
+                {
+                    "type": "shot",
+                    "id": "content-curricula",
+                    "alt": "The “Curricula” list: one row per subject and class, with its published version, its open version and that version’s status, and an “Open” button.",
+                    "caption": "The curricula list"
+                },
+                {
+                    "type": "steps",
+                    "items": [
+                        "Open “Curricula” from the menu. In your row, for example Mathematics — Class 3, press “Start curriculum”. If the curriculum already exists, press “Open”.",
+                        "On the curriculum page, press “New version”.",
+                        "Type the “Textbook edition”, for example 2025 edition, in at most 40 characters.",
+                        "Type the “Textbook title (Bangla)”.",
+                        "If the book has units or lessons instead of chapters, choose that in “Section name”. Otherwise leave it.",
+                        "Press “New version” again. The new draft opens in the editor."
+                    ]
+                },
+                {
+                    "type": "bullets",
+                    "items": [
+                        "No “New version” button? Then a draft or a version in review already exists. Open it from the “Versions” list.",
+                        "If a version was published before, everything in it is copied into the new draft."
+                    ]
+                },
+                {
+                    "type": "note",
+                    "text": "A subject is a school subject such as Mathematics. A topic is a small part inside a chapter of the textbook."
+                }
+            ]
+        },
+        {
+            "id": "chapters-topics",
+            "title": "Chapters, topics and textbook problems",
+            "blocks": [
+                {
+                    "type": "steps",
+                    "items": [
+                        "In “Textbook”, fill in “Total pages”.",
+                        "In “Chapters and topics”, press “Add a chapter”. If the section name is unit, the button says “Add a unit”.",
+                        "Fill in “Number”, “First page”, “Last page” and “Title (Bangla)”.",
+                        "Inside the chapter, press “Add a topic”. Give the topic its title and its first and last page.",
+                        "To link a problem or exercise from the textbook, press “Add a problem” inside the topic. Fill in “Page” and “Problem number”."
+                    ]
+                },
+                {
+                    "type": "p",
+                    "text": "You can type page numbers in Bangla or English digits. Use “Move up” and “Move down” to change the order."
+                },
+                {
+                    "type": "shot",
+                    "id": "content-curriculum-editor",
+                    "alt": "A curriculum draft in the editor: the textbook edition and the author, “Review workflow” with “Submit for review” and “Discard”, the “Textbook” fields, and the first chapter with a topic and a textbook problem.",
+                    "caption": "Editing a curriculum version"
+                }
+            ]
+        },
+        {
+            "id": "concepts",
+            "title": "Concepts and prerequisites",
+            "blocks": [
+                {
+                    "type": "steps",
+                    "items": [
+                        "In “Concepts”, press “Add a concept”.",
+                        "Type a “Key” in lowercase English letters, digits and _, for example multiplication_facts.",
+                        "Choose a “Role”: “Taught in this class” or “Foundation concept”. For a foundation concept, fill in “Class of the foundation concept”.",
+                        "Type the “Name (Bangla)”.",
+                        "Go back up to the topic and press “Link a concept”. Choose the concept and its “Relation”: “introduces” or “practises”.",
+                        "In “Prerequisites”, press “Add a prerequisite”. Choose the “Concept”, then the concept it needs under “Must know first”."
+                    ]
+                },
+                {
+                    "type": "bullets",
+                    "items": [
+                        "A key stays the same in every version of the subject, so choose it with care.",
+                        "Link at least one concept to every topic.",
+                        "Link every concept taught in this class to one topic that “introduces” it.",
+                        "Prerequisites must not go round in a circle. If they do, saving stops and “Prerequisite cycle” names the concepts. Remove one prerequisite and save again."
+                    ]
+                }
+            ]
+        },
+        {
+            "id": "mistakes",
+            "title": "Mistakes",
+            "blocks": [
+                {
+                    "type": "p",
+                    "text": "This is the list of mistakes children often make. Later, wrong answers to lesson questions are linked to them."
+                },
+                {
+                    "type": "steps",
+                    "items": [
+                        "In “Mistakes”, press “Add a mistake”.",
+                        "Type a “Key”, for example ksha_kta_mixup. Then choose the “Concept”.",
+                        "Write the “Name for teachers (Bangla)”, the “Name for the child (Bangla)” and the “Guardian’s tip (Bangla)”. The “Teacher’s tip (Bangla)” is optional."
+                    ]
+                },
+                {
+                    "type": "bullets",
+                    "items": [
+                        "The name for the child names the skill to practise. Never label the child.",
+                        "A concept can have up to 6 mistakes, and a version up to 150."
+                    ]
+                }
+            ]
+        },
+        {
+            "id": "save-curriculum",
+            "title": "Save and submit the curriculum",
+            "blocks": [
+                {
+                    "type": "steps",
+                    "items": [
+                        "Press “Save” at the bottom. You see “The curriculum has been saved.”",
+                        "When everything is ready, press “Submit for review”. The steps are the same as for a lesson: see Author: submit for review, below."
+                    ]
+                },
+                {
+                    "type": "bullets",
+                    "items": [
+                        "If something is missing, a list shows it, for example “A topic has no Bangla title.” The field is marked as well.",
+                        "English is optional. But once you add any English, every required text needs English too.",
+                        "Once a version is published, the curriculum page shows “Lesson coverage”. Topics without a lesson show “No lesson”."
+                    ]
+                }
+            ]
+        },
+        {
+            "id": "new-lesson",
+            "title": "Start a lesson",
+            "blocks": [
+                {
+                    "type": "p",
+                    "text": "You can write a lesson only for a class and subject with a published curriculum."
+                },
+                {
+                    "type": "steps",
+                    "items": [
+                        "Open “Lessons” from the menu and press “New lesson”.",
+                        "Choose the “Class” and the “Subject”.",
+                        "Under “Kind”, “Lesson” is already chosen. Keep it.",
+                        "Under “The lesson belongs to”, choose “A textbook topic” or “A concept”.",
+                        "For a topic, choose the “Topic”. You may also choose a “Textbook problem”.",
+                        "Under “Concepts”, tick what the lesson teaches or practises: at least 1, at most 10.",
+                        "Type the “Title (Bangla)” and press “Create the lesson”."
+                    ]
+                },
+                {
+                    "type": "shot",
+                    "id": "content-lesson-editor",
+                    "alt": "A lesson draft in the editor: “Preview” at the top, “Review workflow”, “Lesson details” with titles, pages and time, and “Place in the curriculum” with the topic and the ticked concepts.",
+                    "caption": "The lesson editor"
+                },
+                {
+                    "type": "bullets",
+                    "items": [
+                        "“Lesson details”: titles, summary, textbook pages and “Time in minutes”, from 1 to 30.",
+                        "“Place in the curriculum”: topic, problem and concepts.",
+                        "“Ways of explaining”: five tabs.",
+                        "“Check questions”: short games at the end of the lesson."
+                    ]
+                },
+                {
+                    "type": "note",
+                    "text": "Nothing saves by itself. Press “Save” at the bottom from time to time. “All changes are saved.” means your work is kept."
+                },
+                {
+                    "type": "p",
+                    "text": "“Kind” also offers “Refresher”: a short review for the next day. It has only the “Main explanation” and takes 1 to 5 minutes."
+                }
+            ]
+        },
+        {
+            "id": "ways-of-explaining",
+            "title": "Five ways of explaining",
+            "blocks": [
+                {
+                    "type": "p",
+                    "text": "A lesson can explain the same idea in five ways. When a Student presses “I didn't understand”, the next way you wrote appears, in this order."
+                },
+                {
+                    "type": "bullets",
+                    "items": [
+                        "“Main explanation”: required. It needs at least one paragraph, steps block or worked example.",
+                        "“In simpler words”: at least one paragraph.",
+                        "“With drawings”: at least one image that is not only decorative.",
+                        "“With real-life examples”: a worked example or a real-life callout.",
+                        "“In small steps”: a steps block with at least two steps."
+                    ]
+                },
+                {
+                    "type": "p",
+                    "text": "Each way is made of blocks or of ready-made slides. In the tab, under “Slides for this way of explaining”, choose “Slides made from the blocks” or “Ready-made slides”."
+                },
+                {
+                    "type": "steps",
+                    "items": [
+                        "To write with blocks, pick a type in “Type of the new block”.",
+                        "Press “Add block”. Then fill it in."
+                    ]
+                },
+                {
+                    "type": "table",
+                    "head": ["Block", "What to fill in"],
+                    "rows": [
+                        ["“Heading”", "Starts a new slide."],
+                        ["“Paragraph”", "One or more parts. “Add a part” adds another. Tick “Bold” to stress a part."],
+                        ["“Steps”", "“Add a step” adds another step."],
+                        ["“Worked example”", "A “Problem”, “Solution steps” and an “Answer”."],
+                        ["“Image”", "Press “Choose an image”, then write the “Alternative text”."],
+                        ["“Audio”", "Press “Choose audio”, then write the “Transcript”."],
+                        ["“Callout”", "Choose the “Kind of callout” and write a short note."]
+                    ]
+                },
+                {
+                    "type": "p",
+                    "text": "Students see blocks as slides. A slide holds at most three blocks, one picture and one recording. A way of explaining holds up to 40 blocks."
+                }
+            ]
+        },
+        {
+            "id": "ready-made-slides",
+            "title": "Ready-made slides",
+            "blocks": [
+                {
+                    "type": "steps",
+                    "items": [
+                        "In the tab, under “Slides for this way of explaining”, choose “Ready-made slides”. If the tab already has blocks, you are asked first: “Remove the blocks” clears them.",
+                        "Use one of the ways under “Add slides from files”, listed below.",
+                        "Or choose “Picture” or “Animation” in “Kind of the new slide” and press “Add slide”. Then press “Choose an image” or “Choose an animation”.",
+                        "Fill in each slide’s fields and press “Save”."
+                    ]
+                },
+                {
+                    "type": "shot",
+                    "id": "content-slide-import",
+                    "alt": "“Ready-made slides” chosen for a way of explaining: “Kind of the new slide” with “Add slide”, and “Add slides from files” with a “Choose a file” button for pictures, a Lottie animation, a PDF and PowerPoint.",
+                    "caption": "Adding ready-made slides"
+                },
+                {
+                    "type": "table",
+                    "head": ["Way", "Files"],
+                    "rows": [
+                        [
+                            "“Slides from pictures”",
+                            "One or more PNG or JPEG files, up to 5 MB each. They are added in file-name order, so number your files."
+                        ],
+                        [
+                            "“Animation (Lottie)”",
+                            "One .json file (up to 1 MB) or .lottie file (up to 5 MB). VTH checks the animation."
+                        ],
+                        ["“Slides from a PDF”", "Up to 20 MB. Each page becomes a picture slide shown for 8 seconds."],
+                        [
+                            "“Slides from PowerPoint”",
+                            "One .pptx file of up to 30 MB. Each slide becomes a picture slide shown for 8 seconds."
+                        ]
+                    ]
+                },
+                {
+                    "type": "p",
+                    "text": "A way of explaining can hold up to 30 slides, and the whole lesson up to 60."
+                }
+            ]
+        },
+        {
+            "id": "pdf-powerpoint",
+            "title": "Slides from a PDF or PowerPoint",
+            "blocks": [
+                {
+                    "type": "steps",
+                    "items": [
+                        "Under “Slides from a PDF” or “Slides from PowerPoint”, press “Choose a file” and pick your file.",
+                        "The pages or slides appear as pictures. One PDF import takes up to 30 pages. For more, use “First page”, “Last page” and “Show these pages”. To stop a PowerPoint halfway, press “Stop making slides”.",
+                        "Describe each picture. “Insert the page's text” or “Insert the slide’s text” puts its words into the description. Check them.",
+                        "Press “Upload”."
+                    ]
+                },
+                {
+                    "type": "bullets",
+                    "items": [
+                        "The file turns into pictures inside your browser. Only the pictures are uploaded, never the PDF or .pptx file.",
+                        "PowerPoint speaker notes go into “Caption (from the speaker notes)”, up to 250 characters. Hidden slides are left out.",
+                        "PowerPoint animations, transitions and recorded narration do not come across. Add an MP3 for narration and a Lottie for movement.",
+                        "Pictures linked from the internet are left out. Keep pictures inside the file.",
+                        "Text in an old Bijoy font brings the warning “Text in an old Bijoy font”. Convert the text to Unicode and choose the file again."
+                    ]
+                },
+                {
+                    "type": "note",
+                    "text": "Some PDFs show pictures or letters incompletely. Look at every page before you upload."
+                }
+            ]
+        },
+        {
+            "id": "slide-fields",
+            "title": "What each slide needs",
+            "blocks": [
+                {
+                    "type": "table",
+                    "head": ["Field", "What to put in"],
+                    "rows": [
+                        [
+                            "“Description (alternative text)”",
+                            "What the picture shows, including any words in it. Required."
+                        ],
+                        ["“Caption”", "Shown under the picture. Optional."],
+                        ["“Narration”", "An MP3 recording for the slide. Optional."],
+                        ["“Transcript”", "The exact words of the narration. Required when there is narration."],
+                        ["“Time on screen (seconds)”", "3 to 60. Required when there is no Bangla narration."]
+                    ]
+                },
+                {
+                    "type": "p",
+                    "text": "With narration, the slide stays at least until the narration ends. An animation slide has two more fields:"
+                },
+                {
+                    "type": "bullets",
+                    "items": [
+                        "To loop it, tick “Play the animation again and again while the slide is shown”. Otherwise it plays once, to the end.",
+                        "Under “Still picture”, choose “The first frame” or “The last frame”. Anyone whose device is set to reduce motion sees this picture."
+                    ]
+                }
+            ]
+        },
+        {
+            "id": "images-audio",
+            "title": "Images, audio and narration",
+            "blocks": [
+                {
+                    "type": "p",
+                    "text": "Pictures, recordings and animations are kept in “Images and audio”. To add narration to a slide:"
+                },
+                {
+                    "type": "steps",
+                    "items": [
+                        "Open “Images and audio” from the menu.",
+                        "Press “Choose a file” and pick an MP3 of up to 4 MB.",
+                        "Give it a short “Label” so you can find it again.",
+                        "Press “Upload”. You see that the file has been uploaded.",
+                        "Back in the lesson, press “Choose audio” under the slide’s “Narration”.",
+                        "Type the label in “Search by label” and press “Search”. Press “Choose” beside the file.",
+                        "Write the “Transcript” and press “Save”."
+                    ]
+                },
+                {
+                    "type": "shot",
+                    "id": "content-media",
+                    "alt": "The “Images and audio” page: the upload form with “File”, “Label” and “Upload”, a filter by label and kind, and the uploaded files as cards with their kind, size and who uploaded them.",
+                    "caption": "Images and audio"
+                },
+                {
+                    "type": "p",
+                    "text": "You can also upload straight from the chooser with “Upload a new file”. Files for image blocks and audio blocks are chosen the same way."
+                },
+                {
+                    "type": "bullets",
+                    "items": [
+                        "Every recording needs its words in writing, for learners who cannot hear. Audio blocks and slides both call this the “Transcript”.",
+                        "The narration should say everything important in the picture. The transcript is its exact words.",
+                        "While watching slides, Students can press “Show the words” or “Hide the words”."
+                    ]
+                }
+            ]
+        },
+        {
+            "id": "refused-files",
+            "title": "Files that are refused",
+            "blocks": [
+                {
+                    "type": "bullets",
+                    "items": [
+                        "Pictures: PNG and JPEG only, up to 5 MB and at most 4096 pixels a side. GIF, WebP and SVG are refused. Pictures are stored as WebP.",
+                        "Audio: MP3 only. WAV and other formats are refused.",
+                        "An old .ppt or a password-protected presentation is refused. Open it in PowerPoint and use Save as to make a .pptx without a password.",
+                        "A password-protected PDF is refused.",
+                        "A Lottie with expressions, pictures or text inside, 3D, effects or web addresses is refused. So is one longer than 60 seconds, or one that flashes too fast.",
+                        "The message gives the reason, for example that the animation uses expressions and must be exported again without them.",
+                        "Video cannot be added yet.",
+                        "Uploaded files cannot be deleted yet. Removing a slide keeps its file in the library."
+                    ]
+                }
+            ]
+        },
+        {
+            "id": "english",
+            "title": "English",
+            "blocks": [
+                {
+                    "type": "bullets",
+                    "items": [
+                        "Bangla is required. English is optional.",
+                        "Press “Add English” on a block, slide or question to get English fields.",
+                        "Once you add any English, every required text in the version needs English. Every recording also needs an English recording.",
+                        "Without English, people who chose English still see the lesson in Bangla."
+                    ]
+                }
+            ]
+        },
+        {
+            "id": "check-questions",
+            "title": "Check questions",
+            "blocks": [
+                {
+                    "type": "p",
+                    "text": "Check questions are short games. They show whether a Student understood the lesson. A lesson has no check questions, or 2 to 8. A refresher has at most 3."
+                },
+                {
+                    "type": "steps",
+                    "items": [
+                        "In the editor’s “Check questions”, press “Add a check question”.",
+                        "Choose the “Kind of game”.",
+                        "Choose the “Concept”. If the lesson has only one concept, it is already chosen.",
+                        "Write the “Question”.",
+                        "Write the “Explanation”: why the answer is right. Students see it only in the review at the end.",
+                        "Add the answers, pairs or items for the kind of game. See the table.",
+                        "Press “Save”."
+                    ]
+                },
+                {
+                    "type": "shot",
+                    "id": "content-check-questions",
+                    "alt": "A “Tap the right answer” question in the editor: “Kind of game” and “Concept”, the question and its explanation, and the answers, with one marked “Correct answer”.",
+                    "caption": "A check question"
+                },
+                {
+                    "type": "table",
+                    "head": ["Kind of game", "The Student", "You give"],
+                    "rows": [
+                        [
+                            "“Tap the right answer”",
+                            "taps one of 2 to 4 answers",
+                            "the answers, one “Correct answer”, a reason for each wrong one"
+                        ],
+                        ["“Write a number”", "types a whole number", "the “Correct number” and a “Hint”"],
+                        [
+                            "“Match the pairs”",
+                            "matches 3 or 4 pairs",
+                            "each “Left text” and “Matching right text”, and a “Hint”"
+                        ],
+                        [
+                            "“Put in order”",
+                            "puts 3 to 5 items in order",
+                            "the items in the correct order, and a “Hint”"
+                        ],
+                        [
+                            "“Fill in the blank”",
+                            "puts a word tile in the gap",
+                            "a sentence with a gap, 2 to 4 tiles, a reason for each wrong tile"
+                        ]
+                    ]
+                },
+                {
+                    "type": "note",
+                    "text": "After saving, a question’s kind cannot change. To change it, remove the question and add a new one."
+                },
+                {
+                    "type": "bullets",
+                    "items": [
+                        "Beside each wrong answer or tile, fill in “Reason shown when this is chosen”. It is required.",
+                        "“Write a number”, “Match the pairs” and “Put in order” need a “Hint”. It appears after a wrong try.",
+                        "Never give away the right answer in a reason or a hint. The Student may meet the question again.",
+                        "Do not copy a worked example from the lesson into a question.",
+                        "In “Fill in the blank”, mark the gap with three underscores in a row, exactly once. Check it under “How the learner sees it:”.",
+                        "In “Match the pairs”, you may add a “Note for the review”. A Student who matches that pair wrongly sees it at the end.",
+                        "After answering, a Student learns whether the answer was right. If not, they see the reason or the hint. The right answer appears only in the review at the end."
+                    ]
+                }
+            ]
+        },
+        {
+            "id": "link-mistakes",
+            "title": "Link wrong answers to mistakes",
+            "blocks": [
+                {
+                    "type": "p",
+                    "text": "This lets VTH notice when a Student keeps making the same mistake. The Student can then practise exactly that mistake, and Instructors and Guardians get advice. The curriculum must have published “Mistakes” first."
+                },
+                {
+                    "type": "steps",
+                    "items": [
+                        "Inside the question, find “Mistakes behind wrong answers”.",
+                        "For “Tap the right answer” or “Fill in the blank”, choose a mistake beside each wrong answer. Leave “None” if no mistake fits.",
+                        "For “Write a number”, press “Add a wrong answer”. Type the wrong number and choose its mistake. You can add up to 3.",
+                        "Press “Save”."
+                    ]
+                },
+                {
+                    "type": "bullets",
+                    "items": [
+                        "A mistake can never sit beside the correct answer. A wrong number cannot equal the correct answer.",
+                        "The mistake must belong to the question’s concept, or to one of its direct prerequisites.",
+                        "“Match the pairs” and “Put in order” cannot be linked."
+                    ]
+                }
+            ]
+        },
+        {
+            "id": "practice-question-sets",
+            "title": "Practice sets and question sets",
+            "blocks": [
+                {
+                    "type": "p",
+                    "text": "A practice set is a short exercise of 1 to 5 minutes for one mistake. When a Student keeps making that mistake, they are offered it. They are never forced."
+                },
+                {
+                    "type": "steps",
+                    "items": [
+                        "In “Lessons”, press “New lesson” and choose “Practice set” under “Kind”. Or press “New practice set” on the mistakes and question bank page.",
+                        "Fill in the class, subject, place, concepts and title. Press “Create the lesson”.",
+                        "In the editor, choose the “Mistake this set practises”. Below it you see what the child sees.",
+                        "Fill in “Time in minutes”, from 1 to 5.",
+                        "Write a short “Main explanation”, with at most 12 blocks or slides.",
+                        "Add 3 to 8 questions, all on the target’s concept.",
+                        "Link wrong answers of at least two questions to the target mistake.",
+                        "Save and submit for review."
+                    ]
+                },
+                {
+                    "type": "note",
+                    "text": "Once published, a practice set’s target cannot change."
+                },
+                {
+                    "type": "p",
+                    "text": "A question set holds only questions, for the Instructors’ question bank. Instructors build class checks from it. Students see these questions only inside an Instructor’s check."
+                },
+                {
+                    "type": "steps",
+                    "items": [
+                        "Under “New lesson”, choose “Question set” as the “Kind”. Or press “New question set” on the mistakes and question bank page.",
+                        "Fill in the class, subject, place, concepts and title. Press “Create the lesson”.",
+                        "Add 1 to 20 questions. Each question still needs its own “Explanation”.",
+                        "Link wrong answers to mistakes if you like."
+                    ]
+                },
+                {
+                    "type": "p",
+                    "text": "To see where work is still needed, open “Curricula”, press “Open” in your row, then “Open mistakes and question bank”. Each mistake shows how many lesson questions, bank questions and practice sets link to it. “No practice set yet” or “Few linked questions” means work is still needed there."
+                },
+                {
+                    "type": "note",
+                    "text": "Practice offers, advice for Instructors and Guardians, and class checks work only at institutes where a Global Admin has switched on “Learning and progress”, “Class learning insights” or “Class checks”. They are off at first and are switched on for each institute separately."
+                }
+            ]
+        },
+        {
+            "id": "submit",
+            "title": "Author: submit for review",
+            "blocks": [
+                {
+                    "type": "p",
+                    "text": "Two people look at every curriculum and lesson. The writer cannot publish their own work: another Content reviewer checks and publishes it. Someone with both roles still cannot review their own work."
+                },
+                {
+                    "type": "steps",
+                    "items": [
+                        "Press “Save” first. While there are unsaved changes, you cannot submit.",
+                        "For a lesson, press “Preview” to see what Students will see.",
+                        "In “Review workflow”, press “Submit for review”.",
+                        "In the message that opens, press “Submit for review” again.",
+                        "If something is missing, a list appears, for example “A slide has no description.” Fix the marked fields and save. Then submit again."
+                    ]
+                },
+                {
+                    "type": "p",
+                    "text": "The version is now “In review”. Nothing in it can change unless a reviewer requests changes."
+                }
+            ]
+        },
+        {
+            "id": "review",
+            "title": "Reviewer: check the work",
+            "blocks": [
+                {
+                    "type": "steps",
+                    "items": [
+                        "Open “Review queue” from the menu. The oldest submission comes first.",
+                        "Press “Review” in the row. Your own work has no button. It says “Written by you: another reviewer must review it”."
+                    ]
+                },
+                {
+                    "type": "shot",
+                    "id": "content-review-queue",
+                    "alt": "The “Review queue”: “Curriculum versions” and “Lessons” waiting for review, each row with the item, its author, when it was submitted and a “Review” button.",
+                    "caption": "The review queue"
+                },
+                {
+                    "type": "steps",
+                    "items": [
+                        "For a curriculum, read the chapters, concepts, prerequisites and mistakes on the page.",
+                        "For a lesson, press “Preview”. Use “Language of the lesson” to see Bangla, and English if there is any.",
+                        "Press “View as slides”. Open every way of explaining. Choose “Play by itself” or “One at a time”, play every slide and listen to the narration.",
+                        "In “Check questions with answers”, check the answers, reasons, hints and linked mistakes.",
+                        "Read “Before you publish, check that”. It is only a reminder. Nothing there is saved."
+                    ]
+                },
+                {
+                    "type": "shot",
+                    "id": "content-preview",
+                    "alt": "The lesson preview: “Language of the lesson”, “View as slides”, the lesson’s main explanation, and “Check questions with answers” with the correct answer and a reason for each wrong one.",
+                    "caption": "Previewing a lesson"
+                }
+            ]
+        },
+        {
+            "id": "publish",
+            "title": "Reviewer: publish or ask for changes",
+            "blocks": [
+                {
+                    "type": "bullets",
+                    "items": [
+                        "If all is well, press “Publish”, then “Publish” again. The button is on the preview page too.",
+                        "If something must change, press “Request changes”. Write 10 to 2000 characters in “What needs to change”. Then press “Request changes” again.",
+                        "The version goes back to its author as a draft. The author sees “A reviewer requested changes” with your message, fixes it and submits again.",
+                        "Before a curriculum is published, the message tells you how many published lessons would lose their place.",
+                        "A published version cannot change. The previous published version becomes “Superseded”."
+                    ]
+                },
+                {
+                    "type": "p",
+                    "text": "After publishing:"
+                },
+                {
+                    "type": "bullets",
+                    "items": [
+                        "A published lesson appears at once in each institute’s “Lesson library”, under its class and subject. Institute Admins read it there. Instructors read it in their own class’s curriculum.",
+                        "Students can study lessons themselves only where a Global Admin has switched on “Learning and progress”. It is off at first; a Global Admin switches it on for each institute separately, starting with one pilot institute.",
+                        "A Student who started on an older version finishes on it. Starting again brings the newest version."
+                    ]
+                }
+            ]
+        },
+        {
+            "id": "new-versions",
+            "title": "New versions",
+            "blocks": [
+                {
+                    "type": "p",
+                    "text": "For a lesson:"
+                },
+                {
+                    "type": "steps",
+                    "items": [
+                        "In “Lessons”, find the lesson’s row. Press the link under “Published version”, for example “Version 1”.",
+                        "In “Review workflow”, press “New version”, then “New version” again.",
+                        "The latest version’s blocks, slides and questions are copied into a new draft, such as version 2.",
+                        "Make your changes and save. Then submit again."
+                    ]
+                },
+                {
+                    "type": "bullets",
+                    "items": [
+                        "Only a Content author can start a new version. Whoever starts it becomes its author.",
+                        "A lesson has only one draft or version in review at a time.",
+                        "If the lesson’s topic is no longer in the current curriculum, “Choose the topic for the new version” appears. Choose a topic and press “Create the new version”."
+                    ]
+                },
+                {
+                    "type": "p",
+                    "text": "For a curriculum:"
+                },
+                {
+                    "type": "bullets",
+                    "items": [
+                        "Press “New version” on the curriculum page. The published version is copied into a new draft.",
+                        "Published lessons keep their place under their topic, as long as the topic stays in the new version.",
+                        "In “Lessons”, such a lesson shows “Written for an older curriculum version”. To update it, start a new lesson version. Saving it once moves it to the current curriculum.",
+                        "If a new curriculum is published while a lesson waits in review, the lesson cannot be published. The reviewer requests changes. The author saves once and submits again."
+                    ]
+                }
+            ]
+        },
+        {
+            "id": "withdraw-discard",
+            "title": "Withdraw, discard and history",
+            "blocks": [
+                {
+                    "type": "p",
+                    "text": "If a published lesson has a serious error, a Content reviewer can take it down at once."
+                },
+                {
+                    "type": "steps",
+                    "items": [
+                        "Open the published or “Superseded” lesson version.",
+                        "Press “Withdraw”.",
+                        "Write the “Reason” in 10 to 2000 characters.",
+                        "Press “Withdraw” again."
+                    ]
+                },
+                {
+                    "type": "bullets",
+                    "items": [
+                        "The lesson leaves every library at once. A Student in the middle of it cannot continue.",
+                        "No second person is needed. A writer who is also a reviewer may withdraw their own lesson.",
+                        "To bring it back, a Content author starts a “New version” and fixes it. It then goes through review again.",
+                        "A curriculum version cannot be withdrawn. Publish a new version to fix it."
+                    ]
+                },
+                {
+                    "type": "p",
+                    "text": "Discarding a version, and its history:"
+                },
+                {
+                    "type": "bullets",
+                    "items": [
+                        "To drop a draft, press “Discard”, then “Discard” again. Your own draft needs no reason.",
+                        "A reviewer who discards a draft or a version in review must give a reason.",
+                        "A discarded version cannot come back, but it stays in “History”.",
+                        "“History” shows who did what, and when.",
+                        "If someone else changed the version after you opened it, you see a warning. Press “Reload”."
+                    ]
+                }
+            ]
+        },
+        {
+            "id": "not-yet",
+            "title": "Not in VTH yet",
+            "blocks": [
+                {
+                    "type": "bullets",
+                    "items": [
+                        "Resetting a forgotten password, or issuing a new temporary password after one expires.",
+                        "Deleting, renaming or replacing uploaded files.",
+                        "Video, GIF, WebP or SVG pictures, and audio other than MP3.",
+                        "Question types beyond the five games: no picture, audio or fraction questions, no free-text answers and no drag-and-drop.",
+                        "Withdrawing a published curriculum version. Publish a new version instead.",
+                        "Autosave. Work is kept only after you press “Save”.",
+                        "Notifications. Nobody gets an email, SMS or message when work is submitted, sent back or published. Reviewers check the “Review queue” themselves.",
+                        "A discussion thread. The only message is the reviewer’s “What needs to change” text, and a reviewer cannot edit the author’s draft.",
+                        "Importing a whole curriculum or lesson from a spreadsheet or document, or copying a lesson to another class or subject.",
+                        "An app from an app store. The panel works in a web browser."
+                    ]
+                }
+            ]
+        }
+    ]
+}

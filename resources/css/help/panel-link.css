@@ -1,0 +1,23 @@
+/*
+ * The "Help" link in the signed-in panel header (PanelLayout). Built only
+ * from the design tokens and the shared .btn styles. It sits just before the
+ * header tools and moves the pair to the end of the bar; on small screens it
+ * is an icon on the first row, so the header keeps its height.
+ */
+
+.panel-header__help { margin-inline-start: auto; }
+.panel-header__help + .panel-header__tools { margin-inline-start: 0; }
+.panel-header__help svg { display: none; }
+
+@media (max-width: 640px) {
+  .panel-header__help {
+    position: relative; width: 40px; height: 40px; padding: 0; border-radius: 50%;
+  }
+  .panel-header__help svg { display: block; width: 19px; height: 19px; }
+  .panel-header__help-text {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+  }
+  /* The tools wrap to their own row here, still at the end. */
+  .panel-header__help + .panel-header__tools { margin-inline-start: auto; }
+}

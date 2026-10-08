@@ -1,0 +1,750 @@
+{
+    "title": "Institute admin guide",
+    "intro": "For the head of a school, or the person who runs VTH for the school. Register your institute, add teachers and students, and set up the school year.",
+    "sections": [
+        {
+            "id": "register",
+            "title": "Register your institute",
+            "blocks": [
+                {
+                    "type": "p",
+                    "text": "The head of the institute, or someone they authorise, applies. The VTH team checks the application. Once it is approved, you become the Institute Admin."
+                },
+                {
+                    "type": "p",
+                    "text": "First, create your account and save a draft:"
+                },
+                {
+                    "type": "steps",
+                    "items": [
+                        "On the “Log in” page, press “Staff sign-in”.",
+                        "Press “Register your institute”.",
+                        "Under “Your account”, enter your name and a mobile number or an email.",
+                        "Choose a password of at least 8 characters. Type it again in “Type the password again”.",
+                        "Fill in what you can under “Institute details”. You can finish the rest later.",
+                        "Press “Create account and save draft”."
+                    ]
+                },
+                {
+                    "type": "shot",
+                    "id": "institute-register",
+                    "alt": "The “Register your institute” page, with the “Your account” and “Institute details” parts of the form.",
+                    "caption": "The registration form"
+                },
+                {
+                    "type": "note",
+                    "text": "Remember this mobile number or email and the password. You sign in with them on the “Staff sign-in” page."
+                },
+                {
+                    "type": "note",
+                    "text": "Already have a VTH account? Do not make a second one. Press “Sign in and apply” and sign in. Fill in the “New application” page and press “Save draft”."
+                },
+                {
+                    "type": "p",
+                    "text": "Then add documents and submit:"
+                },
+                {
+                    "type": "steps",
+                    "items": [
+                        "The “Update application” page opens. Fill in the rest and press “Save”. You must save before you can submit.",
+                        "Under “Supporting documents”, press “Choose a file”, then “Upload”. For example, recognition or registration papers.",
+                        "Tick the declaration box.",
+                        "Press “Submit application”."
+                    ]
+                },
+                {
+                    "type": "p",
+                    "text": "To submit, you need:"
+                },
+                {
+                    "type": "bullets",
+                    "items": [
+                        "the institute’s name and type",
+                        "whether it has an EIIN, and the number if it has one",
+                        "the address, division and district",
+                        "the institute’s phone number",
+                        "the head’s name and designation",
+                        "at least one document: PDF, JPG or PNG, up to 5 MB each, at most 5 files"
+                    ]
+                },
+                {
+                    "type": "note",
+                    "text": "You can apply without an EIIN. After you submit, nothing can be changed unless the reviewer asks for more information."
+                }
+            ]
+        },
+        {
+            "id": "application-status",
+            "title": "Follow your application",
+            "blocks": [
+                {
+                    "type": "p",
+                    "text": "VTH does not send SMS or email updates. Sign in now and then to check."
+                },
+                {
+                    "type": "steps",
+                    "items": [
+                        "Sign in on the “Staff sign-in” page. The “My account” page opens.",
+                        "Press “My applications”.",
+                        "Press your institute’s name. The “Application status” page opens."
+                    ]
+                },
+                {
+                    "type": "table",
+                    "head": ["Status", "What it means"],
+                    "rows": [
+                        ["“Draft”", "Not submitted yet."],
+                        ["“Waiting for approval”", "The VTH team is reviewing it."],
+                        ["“More information needed”", "The reviewer has a question for you."],
+                        ["“Approved”", "You are now the admin of this institute."],
+                        ["“Rejected”", "It was not accepted. You can start a new application."],
+                        ["“Withdrawn”", "You withdrew it yourself."]
+                    ]
+                },
+                {
+                    "type": "p",
+                    "text": "If more information is needed:"
+                },
+                {
+                    "type": "steps",
+                    "items": [
+                        "Read the “Message from the VTH reviewer”.",
+                        "Press “Update details and documents”.",
+                        "Make the changes and press “Save”. Upload any new document.",
+                        "If you like, write what you changed in “Your response to the reviewer”.",
+                        "Tick the declaration box and press “Submit again”."
+                    ]
+                },
+                {
+                    "type": "p",
+                    "text": "To withdraw an application:"
+                },
+                {
+                    "type": "steps",
+                    "items": [
+                        "On the “Application status” page, press “Withdraw application”.",
+                        "Write a “Reason” if you like.",
+                        "Press “Withdraw”."
+                    ]
+                },
+                {
+                    "type": "note",
+                    "text": "A withdrawn application cannot be reopened. You can have at most 3 open applications at a time, drafts included. To start another one, press “Start a new application” on “My applications”."
+                }
+            ]
+        },
+        {
+            "id": "complete-setup",
+            "title": "After approval: complete setup",
+            "blocks": [
+                {
+                    "type": "p",
+                    "text": "Do this first. Until setup is complete, teachers and guardians cannot find your institute, and you cannot add teachers or students."
+                },
+                {
+                    "type": "steps",
+                    "items": [
+                        "On “My account”, press “(your institute’s name) — institute panel”.",
+                        "The “Institute overview” page opens. Check the “Institute details”.",
+                        "If everything is right, press “Details are correct — complete setup”.",
+                        "You will see “Setup is complete.”"
+                    ]
+                },
+                {
+                    "type": "shot",
+                    "id": "institute-overview",
+                    "alt": "The “Institute overview” page of a newly approved institute: the setup steps, the “Details are correct — complete setup” button and the institute details.",
+                    "caption": "Check the details, then complete setup"
+                },
+                {
+                    "type": "note",
+                    "text": "The overview page still says “Adding teachers and students will be available in a later release.” That line is out of date: once setup is complete, you can add them."
+                },
+                {
+                    "type": "p",
+                    "text": "In the institute panel, the list of pages under “Institute” is your menu."
+                },
+                {
+                    "type": "note",
+                    "text": "You cannot change the approved details yourself. To change them, contact the VTH support team. Your application and its history stay under “Registration application” in the menu."
+                }
+            ]
+        },
+        {
+            "id": "instructor-applications",
+            "title": "Approve teachers who apply",
+            "blocks": [
+                {
+                    "type": "p",
+                    "text": "Teachers apply with “Apply as an instructor” on the “Staff sign-in” page. They find your institute by its name or EIIN."
+                },
+                {
+                    "type": "steps",
+                    "items": [
+                        "Open “Instructor applications” in the menu. Open applications are shown first.",
+                        "Press the applicant’s name.",
+                        "VTH does not check their mobile number or email. Confirm with the person directly.",
+                        "Choose “Approve”, “Ask for more information” or “Reject”."
+                    ]
+                },
+                {
+                    "type": "shot",
+                    "id": "institute-applications",
+                    "alt": "The “Instructor applications” page: a list of applicants with their status.",
+                    "caption": "Applications from teachers"
+                },
+                {
+                    "type": "table",
+                    "head": ["Button", "What happens"],
+                    "rows": [
+                        [
+                            "“Approve”",
+                            "Press “Approve” again in the box. The person becomes a teacher at your institute. Their account and password stay the same."
+                        ],
+                        ["“Ask for more information”", "Write a “Message to the applicant” and press “Send message”."],
+                        [
+                            "“Reject”",
+                            "Write the “Reason for rejection” and press “Reject” again. Their account stays active."
+                        ]
+                    ]
+                },
+                {
+                    "type": "note",
+                    "text": "Messages and reasons need at least 10 characters, and the applicant sees them. An “Internal note” is seen only by your institute’s admins."
+                },
+                {
+                    "type": "note",
+                    "text": "Contact details are shown only for this review. Do not use or share them elsewhere."
+                }
+            ]
+        },
+        {
+            "id": "add-instructor",
+            "title": "Add a teacher yourself",
+            "blocks": [
+                {
+                    "type": "p",
+                    "text": "Use this for a teacher who has no VTH account yet."
+                },
+                {
+                    "type": "steps",
+                    "items": [
+                        "Open “Add an instructor” in the menu.",
+                        "Enter the “Instructor’s name” and a “Mobile number” or “Email”. A “Designation” is optional.",
+                        "Type your own password in “Your password”.",
+                        "Press “Create account”.",
+                        "A “Temporary password” appears. It is shown only once. Write it down or press “Copy password”.",
+                        "Tick “I have handed over or safely recorded the password.” and press “Close”."
+                    ]
+                },
+                {
+                    "type": "note",
+                    "text": "Give the password to the teacher in person or privately, never in a message group or on a notice board. The teacher must sign in and set their own password within 3 days (72 hours)."
+                },
+                {
+                    "type": "p",
+                    "text": "If the teacher already has a VTH account, you cannot add them here. Ask them to sign in and apply to your institute as an instructor."
+                }
+            ]
+        },
+        {
+            "id": "student-applications",
+            "title": "Approve children whose guardians apply",
+            "blocks": [
+                {
+                    "type": "p",
+                    "text": "Guardians register with “Register as a guardian” on the “Log in” page. Then they apply for their child."
+                },
+                {
+                    "type": "steps",
+                    "items": [
+                        "Open “Student applications” in the menu.",
+                        "Press the child’s name.",
+                        "If you see “Possible duplicates”, check with the guardian. A shared name alone is not a reason to refuse.",
+                        "Choose “Approve”, “Ask for more information” or “Reject”, just as for teachers. Your message goes to the guardian."
+                    ]
+                },
+                {
+                    "type": "p",
+                    "text": "Approval creates the child’s student account and links the guardian. The page shows the child’s “Username”. The guardian sets the child’s first password, so you have nothing more to do."
+                }
+            ]
+        },
+        {
+            "id": "add-student",
+            "title": "Add a student yourself",
+            "blocks": [
+                {
+                    "type": "steps",
+                    "items": [
+                        "Open “Add a student” in the menu.",
+                        "Enter the “Student’s name”.",
+                        "To add a guardian too, tick “Also add a guardian”. Enter the “Guardian’s name”, the “Relationship to the student” and a “Mobile number” or “Email”.",
+                        "Type “Your password” and press “Create account”.",
+                        "The student’s temporary password appears. If a new guardian account was made, the guardian’s appears next.",
+                        "Each password is shown only once. Write it down, tick the box and press “Close”."
+                    ]
+                },
+                {
+                    "type": "p",
+                    "text": "The message at the top of the page shows the student’s username. The student chooses “Student” on the “Log in” page and signs in with the username and the temporary password. Then they set their own password."
+                },
+                {
+                    "type": "note",
+                    "text": "The student and the guardian must sign in for the first time within 3 days (72 hours). A guardian’s temporary password cannot be issued again, so hand it over quickly."
+                },
+                {
+                    "type": "p",
+                    "text": "If the guardian’s mobile number or email already has a VTH account, they get an invitation instead. They see the student once they accept it."
+                }
+            ]
+        },
+        {
+            "id": "guardian-links",
+            "title": "Guardian link requests",
+            "blocks": [
+                {
+                    "type": "p",
+                    "text": "A guardian can ask to be linked to a student who is already at your institute. They use the student’s username."
+                },
+                {
+                    "type": "steps",
+                    "items": [
+                        "Open “Guardian links” in the menu. “Pending” requests are shown first.",
+                        "Check the guardian’s name, the relationship and the “Requested username”.",
+                        "Confirm the guardian’s identity and relationship directly.",
+                        "To accept, press “Verify”, then “Confirm”.",
+                        "To refuse, press “Reject”. Write a “Message to the guardian” and press “Confirm”."
+                    ]
+                },
+                {
+                    "type": "note",
+                    "text": "If it says “No active student of this institute has this username.”, the request cannot be verified."
+                },
+                {
+                    "type": "p",
+                    "text": "To remove a verified guardian:"
+                },
+                {
+                    "type": "steps",
+                    "items": [
+                        "Under “Status”, choose “Verified” and press “Apply filters”.",
+                        "In the guardian’s row, press “Revoke”.",
+                        "Write a “Message to the guardian” and press “Confirm”."
+                    ]
+                },
+                {
+                    "type": "p",
+                    "text": "They will no longer see the student. To change the primary guardian, press “Make primary”, then “Confirm”. A student can have at most 4 verified guardians."
+                }
+            ]
+        },
+        {
+            "id": "members",
+            "title": "Members and teacher permissions",
+            "blocks": [
+                {
+                    "type": "p",
+                    "text": "“Members and roles” lists every account in your institute. The “Actions” column shows these buttons where they apply:"
+                },
+                {
+                    "type": "table",
+                    "head": ["Button", "Use it to"],
+                    "rows": [
+                        ["“New temporary password”", "Give a new first password. See the password part below."],
+                        ["“Permissions”", "Give a teacher a few institute tasks."],
+                        [
+                            "“Add guardian” or “Add another guardian”",
+                            "Create a guardian account for a student. Someone who already has a VTH account gets an invitation."
+                        ],
+                        [
+                            "“View guardians” (with a number)",
+                            "See a student’s verified guardians. Mobile numbers are partly hidden."
+                        ]
+                    ]
+                },
+                {
+                    "type": "shot",
+                    "id": "institute-members",
+                    "alt": "The “Members and roles” page: a table of accounts with name, roles, status, member since and action buttons.",
+                    "caption": "Everyone in your institute"
+                },
+                {
+                    "type": "p",
+                    "text": "To give a teacher some tasks:"
+                },
+                {
+                    "type": "steps",
+                    "items": [
+                        "In the teacher’s row, press “Permissions”. The “Instructor permissions” page opens.",
+                        "Tick what you want to give: “View the institute profile”, “View instructor applications” or “Ask instructor applicants for more information”.",
+                        "Press “Save changes”, then “Save” in the box."
+                    ]
+                },
+                {
+                    "type": "note",
+                    "text": "The teacher finds these under “Tasks given by your institute”. Only an Institute Admin can approve or reject. No teacher can be given student or guardian data."
+                },
+                {
+                    "type": "note",
+                    "text": "You cannot remove or suspend a member, change someone’s role, or add a second Institute Admin yet. When a teacher stops teaching a class, end their teaching assignment."
+                }
+            ]
+        },
+        {
+            "id": "passwords",
+            "title": "When someone forgets a password",
+            "blocks": [
+                {
+                    "type": "p",
+                    "text": "VTH cannot reset passwords yet. You can help in one case only: your institute created the account, for a teacher or student who has not set their own password yet. This works even after the temporary password has expired."
+                },
+                {
+                    "type": "steps",
+                    "items": [
+                        "Open “Members and roles”.",
+                        "In the person’s row, press “New temporary password”. If there is no such button, this account cannot get one.",
+                        "Type “Your password” and press “Issue new password”.",
+                        "The new temporary password is shown once. Hand it over in person. Then tick the box and press “Close”."
+                    ]
+                },
+                {
+                    "type": "p",
+                    "text": "The old temporary password stops working at once, and the person is signed out everywhere."
+                },
+                {
+                    "type": "p",
+                    "text": "There is no such button for:"
+                },
+                {
+                    "type": "bullets",
+                    "items": [
+                        "someone who has already set their own password",
+                        "a child enrolled through a guardian’s application (the guardian sets that password)",
+                        "any guardian account"
+                    ]
+                },
+                {
+                    "type": "note",
+                    "text": "Forgot your own password? It cannot be reset in the app yet. Contact the VTH support team. To change a password you remember, use “Change password” on “My account”."
+                }
+            ]
+        },
+        {
+            "id": "sessions",
+            "title": "Set up the school year",
+            "blocks": [
+                {
+                    "type": "p",
+                    "text": "VTH calls a school year a session. A session is “Draft”, “Active” or “Closed”. Prepare everything in a draft, then activate it. Only one session can be active at a time."
+                },
+                {
+                    "type": "p",
+                    "text": "For now the only class is “Class 3”, with Bangla, English and Mathematics."
+                },
+                {
+                    "type": "p",
+                    "text": "Create a session:"
+                },
+                {
+                    "type": "steps",
+                    "items": [
+                        "Press “Sessions” in the menu. The “Academic sessions” page opens.",
+                        "Press “New session”.",
+                        "The “Session name”, “Start date” and “End date” are already filled in for next year. Change them if needed.",
+                        "Press “Save”. The session appears in the list as “Draft”."
+                    ]
+                },
+                {
+                    "type": "p",
+                    "text": "Add classes and sections:"
+                },
+                {
+                    "type": "steps",
+                    "items": [
+                        "Press the session’s name.",
+                        "Press “Add class”, choose the “Class” and press “Add class” again. Its subjects are added for you.",
+                        "Press the class name.",
+                        "Press “Add section”, type the “Section name” (for example “A”) and press “Save”. Repeat for each section."
+                    ]
+                },
+                {
+                    "type": "shot",
+                    "id": "institute-session",
+                    "alt": "A session page: the active session with its dates and student numbers, the buttons “Add class”, “Close session”, “Teaching assignments” and “Students without an enrolment”, and Class 3 with its number of sections and subjects.",
+                    "caption": "One session’s page"
+                },
+                {
+                    "type": "note",
+                    "text": "Do not teach a subject? Press “Archive” next to it, then “Archive” again in the box. To bring it back, press “Add subject”, choose it and press “Save”. Archiving never deletes anything. A class, section or subject that a current or planned enrolment or assignment uses cannot be archived."
+                }
+            ]
+        },
+        {
+            "id": "enrol-students",
+            "title": "Put students in sections",
+            "blocks": [
+                {
+                    "type": "p",
+                    "text": "No accounts are made here. First add the student to your institute, as shown above."
+                },
+                {
+                    "type": "steps",
+                    "items": [
+                        "On the session page, press “Students without an enrolment”. “Enrol students” on a section page opens the same list.",
+                        "In the student’s row, press “Enrol”.",
+                        "Choose the “Section”. Add a “Roll number” if you like.",
+                        "Press “Enrol”."
+                    ]
+                },
+                {
+                    "type": "bullets",
+                    "items": [
+                        "A roll number is optional: digits and English capital letters, up to 16.",
+                        "Bangla digits work too and are saved as English digits. Leading zeros stay, for example 007.",
+                        "Two students in the same section cannot have the same roll number."
+                    ]
+                },
+                {
+                    "type": "p",
+                    "text": "In a draft session the enrolment is “Planned”. It becomes “Active” when the session is activated. In an active session it is active straight away."
+                },
+                {
+                    "type": "p",
+                    "text": "To open a section page, press the session’s name, then the class, then the section. Each student has these buttons where they apply:"
+                },
+                {
+                    "type": "table",
+                    "head": ["Button", "Use it to"],
+                    "rows": [
+                        ["“Change roll”", "Give a new roll number. The old one stays in the history."],
+                        ["“Move”", "Send the student to another section."],
+                        [
+                            "“End enrolment”",
+                            "When a student leaves. Choose a “Reason” (“Withdrawn” or “Transferred out”) and write a “Note” of at least 10 characters."
+                        ],
+                        ["“Cancel enrolment”", "Cancel a planned enrolment."]
+                    ]
+                },
+                {
+                    "type": "shot",
+                    "id": "institute-enrolments",
+                    "alt": "A section page: the enrolled students with roll number and status, and buttons such as “Change roll” and “Move”.",
+                    "caption": "Students in one section"
+                },
+                {
+                    "type": "note",
+                    "text": "Press “Save” in each box to finish. Ending an enrolment keeps the student’s account and guardian links. “Past enrolments” shows enrolments that have ended."
+                }
+            ]
+        },
+        {
+            "id": "teaching-assignments",
+            "title": "Give teachers their classes",
+            "blocks": [
+                {
+                    "type": "steps",
+                    "items": [
+                        "On the session page, press “Teaching assignments”.",
+                        "Press “Assign an instructor”.",
+                        "Choose the “Instructor”, “Section” and “Subject”.",
+                        "Press “Assign an instructor” again."
+                    ]
+                },
+                {
+                    "type": "shot",
+                    "id": "institute-assignments",
+                    "alt": "The “Teaching assignments” page: each teacher with a section, a subject and a status.",
+                    "caption": "Who teaches what"
+                },
+                {
+                    "type": "p",
+                    "text": "In a draft session the teacher sees the class only after the session is activated. In an active session it starts at once."
+                },
+                {
+                    "type": "p",
+                    "text": "To stop an assignment, press “End”, then “Save”. The teacher stops seeing the class straight away. For a planned one, press “Cancel”, then “Save”. “Show ended” lists past assignments."
+                }
+            ]
+        },
+        {
+            "id": "activate-close",
+            "title": "Start and end the school year",
+            "blocks": [
+                {
+                    "type": "p",
+                    "text": "When the session is ready:"
+                },
+                {
+                    "type": "steps",
+                    "items": [
+                        "On the session page, press “Activate session”.",
+                        "Press “Activate session” again in the box."
+                    ]
+                },
+                {
+                    "type": "p",
+                    "text": "All planned enrolments and assignments become active together. If another session is active, close it first. You can prepare next year’s session as a draft while this one runs."
+                },
+                {
+                    "type": "note",
+                    "text": "If you see “The session could not be activated”, read the list under it. For example, a student is enrolled elsewhere, or someone is no longer an active instructor. Fix those and try again."
+                },
+                {
+                    "type": "p",
+                    "text": "At the end of the year:"
+                },
+                {
+                    "type": "steps",
+                    "items": ["On the session page, press “Close session”.", "Press “Close session” again in the box."]
+                },
+                {
+                    "type": "note",
+                    "text": "Active enrolments become “Completed”. Planned ones are cancelled and teaching assignments end. A closed session can never be changed or reopened, so close it only when you are sure."
+                }
+            ]
+        },
+        {
+            "id": "lesson-library",
+            "title": "Read the lessons",
+            "blocks": [
+                {
+                    "type": "p",
+                    "text": "The lesson library shows the published lessons for your classes’ subjects. The VTH content team writes them. You can read them but not change them."
+                },
+                {
+                    "type": "steps",
+                    "items": [
+                        "Open “Lesson library” in the menu.",
+                        "Press a subject. You see its chapters, topics, textbook problems and lessons.",
+                        "To find one textbook page, type its number in “Textbook page” and press “Find page”. “Show all pages” shows everything again.",
+                        "Press a lesson to open it.",
+                        "If the lesson has more than one explanation, choose one under “Ways of explaining”."
+                    ]
+                },
+                {
+                    "type": "shot",
+                    "id": "institute-library",
+                    "alt": "The “Lesson library” page: each subject with its class, session, textbook and number of lessons.",
+                    "caption": "Your subjects in the library"
+                },
+                {
+                    "type": "note",
+                    "text": "The library stays empty until a draft or active session has a class. A subject with no published curriculum shows “Not published yet”."
+                }
+            ]
+        },
+        {
+            "id": "learning-summary",
+            "title": "Learning summary",
+            "blocks": [
+                {
+                    "type": "p",
+                    "text": "This page appears in the menu only when VTH switches on “Class learning insights” for your institute. It is off at first."
+                },
+                {
+                    "type": "p",
+                    "text": "For each class of the active session it shows totals by subject:"
+                },
+                {
+                    "type": "bullets",
+                    "items": [
+                        "“Active this week”: how many children learned in the last 7 days",
+                        "“Finished at least one lesson”: how many finished a lesson in the last 7 days",
+                        "“Concepts needing help”: where children are stuck, and how many",
+                        "“Mistakes that keep coming back”: which mistakes keep returning, and for how many children",
+                        "“Class checks”: how many checks are running and how many are closed"
+                    ]
+                },
+                {
+                    "type": "shot",
+                    "id": "institute-learning-overview",
+                    "alt": "The “Learning summary” page: one class with totals for each subject, and no child’s name.",
+                    "caption": "Totals only, never names"
+                },
+                {
+                    "type": "note",
+                    "text": "No child’s name is ever shown. A number that could single out fewer than 5 children reads “Not shown”. A class of fewer than 5 students shows only how many are enrolled. Only a class’s own teacher sees each child."
+                },
+                {
+                    "type": "p",
+                    "text": "Counting starts on the day the feature was switched on, and the page shows that date. Press “Show as a table” to see a table. If “Learning and progress” is off, a note says no new information is arriving."
+                }
+            ]
+        },
+        {
+            "id": "class-checks",
+            "title": "Class checks",
+            "blocks": [
+                {
+                    "type": "p",
+                    "text": "This page appears only when VTH switches on “Class checks” for your institute. Teachers make short checks, on the phone or on printed paper. You do not make checks. You see an overview."
+                },
+                {
+                    "type": "p",
+                    "text": "The list shows this session’s checks: the class and section, the subject, “On the phone” or “On printed paper”, the state and how many took part. The state can be “Opens soon”, “Open”, “Time is over”, “Closed” or “Cancelled”."
+                },
+                {
+                    "type": "shot",
+                    "id": "institute-check-oversight",
+                    "alt": "The “Class checks” page: a table of checks with class and section, subject, delivery, state, dates and how many took part.",
+                    "caption": "An overview of the checks"
+                },
+                {
+                    "type": "note",
+                    "text": "No child’s result or name is shown. “Took part” reads “Not shown” when the section has fewer than 5 students, or when the number could single out fewer than 5 children."
+                }
+            ]
+        },
+        {
+            "id": "switched-on",
+            "title": "What is switched on",
+            "blocks": [
+                {
+                    "type": "p",
+                    "text": "Only VTH decides which features are on at your institute. You cannot switch them on or off yourself."
+                },
+                {
+                    "type": "table",
+                    "head": ["Feature", "At the start", "Pages in your menu"],
+                    "rows": [
+                        ["“Instructor onboarding”", "On", "“Instructor applications”, “Add an instructor”"],
+                        ["“Student enrolment”", "On", "“Student applications”, “Add a student”"],
+                        ["“Guardian links”", "On", "“Guardian links”"],
+                        ["“Academic structure”", "On", "“Sessions”"],
+                        ["“Lesson library”", "On", "“Lesson library”"],
+                        [
+                            "“Learning and progress”",
+                            "Off (VTH switches it on for each institute)",
+                            "No page for you. It gives students their lessons and progress."
+                        ],
+                        [
+                            "“Class learning insights”",
+                            "Off (VTH switches it on for each institute)",
+                            "“Learning summary”"
+                        ],
+                        ["“Class checks”", "Off (VTH switches it on for each institute)", "“Class checks”"]
+                    ]
+                },
+                {
+                    "type": "p",
+                    "text": "“Lesson library”, “Learning summary” and “Class checks” also need “Academic structure” to be on."
+                },
+                {
+                    "type": "p",
+                    "text": "If VTH turns off a feature that was on, a warning appears on the “Institute overview” page and its pages leave your menu. Pending applications stay pending, and teacher permissions are kept. Accounts and sign-in keep working. When it is turned back on, everything works as before."
+                },
+                {
+                    "type": "shot",
+                    "id": "institute-features",
+                    "alt": "The “Institute overview” page with a warning that VTH has turned off a feature at this institute for now.",
+                    "caption": "A paused feature"
+                },
+                {
+                    "type": "note",
+                    "text": "If you open a paused page, you are taken to “My account”. Under “That page could not be opened”, it names the feature that is off."
+                }
+            ]
+        }
+    ]
+}

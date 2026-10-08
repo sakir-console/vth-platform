@@ -1351,6 +1351,63 @@ setup), which write 39 views at 1440 and 375 px (01–08 Studio, 09–15
 practice and the guardian week, 16–39 class checks and insights) to
 `storage/playwright/screenshots/phase-5/` (gitignored).
 
+## Help (user manual)
+
+An in-app user guide with screenshots (owner request 2026-10-08, standalone;
+not a phase). Public pages in the `PublicLayout`, readable signed in or out,
+`noindex`:
+
+- `/help` (route `help`): pick a role. `/help/:role` (route `help-role`) for
+  `start`, `guardian`, `student`, `instructor`, `institute-admin`, `content`
+  and `global-admin`; any other role is the 404 page (client and server:
+  `routes/web.php` `help` and `help.role`, metadata key `help` in
+  `meta.json`, `lang/*/web.php` and `SpaShell::PAGES`).
+- Links in: the sign-in pages' "সহায়তা নিন" (`AuthLayout`) and a "সাহায্য"
+  link in the panel header (`PanelLayout`, an icon under 640 px). The homepage
+  is unchanged.
+- Shell text: the eager namespace `locales/{bn,en}/help.json`. Guide text:
+  one JSON file per role and language in `resources/js/i18n/help/<lang>/`,
+  loaded lazily by `resources/js/help/content.ts` (one chunk each; none in the
+  entry bundle), Bangla fallback. Plain text only, rendered as text (no
+  `v-html`); the schema is `resources/js/help/types.ts` and
+  `validate.ts`, and `__tests__/guides.spec.ts` checks every guide, the bn/en
+  outline (same sections and screenshots in the same places) and every
+  screenshot file.
+- Screenshots: `public/help-shots/<lang>/<id>.webp` (1280 px) and
+  `<id>.phone.webp` (390 px, shown at 600 px and below), listed in
+  `resources/js/help/shots.json`. Never under `public/help`: a real folder
+  there is served by the web server instead of the `/help` route. 53 ids per
+  language, 23 with a phone capture (every start, guardian and student
+  screenshot, and `instructor-paper-marks`), 152 files, about 5.5 MB, each
+  under 120 KB.
+- Capture: `npm run help:screenshots` (needs `npm run build` first, and
+  `npm run build` again afterwards: the manifest's image sizes are bundled
+  into the Help page, so the e2e Help tests fail on a build older than the
+  capture) runs the
+  Playwright project `manual` (`tests/e2e/manual`, skipped unless
+  `VTH_HELP_SHOTS=1`). It builds an example world through the API on
+  `vth_platform_test` only, with invented names and no test codes, hides
+  passwords and writes the files and the manifest. Every mobile number on
+  screen (Latin or Bangla digits, with or without +880) is blanked to its
+  operator (`017••••••••`) and every EIIN to `••••••`, and the capture fails
+  if either still shows in the captured region; forms show the app's
+  placeholder `017xxxxxxxx` or an `example.com` email, and the world's EIINs
+  are invented (9xxxxx). A sign-in screen is captured as its form side
+  only (the brand panel's points are not app features). Every screenshot of
+  the start, guardian and student guides has a phone capture
+  (`tests/e2e/manual/support/plan.ts`; each capture test checks it). Run it
+  right after `php artisan test`, on a freshly migrated test database, so
+  first drafts read "version 1" and the Global Admin's default list shows the
+  example schools. A full run takes about 20 minutes.
+- Tests: Vitest (`resources/js/help`, `pages/help`, `components/help`; also
+  every “quoted” label of a guide is still interface text of that language,
+  `__tests__/quotes.spec.ts`, and every start, guardian and student
+  screenshot has a phone capture) and
+  Playwright `tests/e2e/interactions/help.spec.ts` (every guide in both
+  languages: headings, "On this page" links, every screenshot loads, axe,
+  no overflow at 375 px, phone captures on phones; the links in; the server
+  routes and the 404).
+
 ## Documents (Phase 1D-A)
 
 - PDF, JPG/JPEG, PNG; at most 5 MB each; 5 active files per application
@@ -1462,6 +1519,7 @@ This is configured by the server operator, not by project tooling:
 | Production build | Vite | `npm run build` |
 | Browser: design parity, interactions, routes, accessibility | Playwright + axe | `npm run build && npm run test:e2e` |
 | Browser: full-stack password sign-in (test database) | Playwright | `npm run test:e2e -- --project=auth` |
+| User-manual screenshots (test database; writes `public/help-shots` and `resources/js/help/shots.json`) | Playwright | `npm run help:screenshots` |
 | Browser: institute, instructor, guardian and student onboarding and panels, academic structure, curriculum and content, check questions, slide decks, learning, mistakes, practice, class checks and insights (test database) | Playwright + axe | `npm run test:e2e -- --project=panels` (one phase: add `--grep "Phase 2 academic"`, `"Phase 3 curriculum"`, `"Phase 4 "` or `"Phase 5 mistakes"`) |
 
 Browser tests need the Chromium headless shell once: `npm run test:e2e:install`.
