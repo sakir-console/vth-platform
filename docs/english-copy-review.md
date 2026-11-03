@@ -152,10 +152,9 @@ Placeholders such as `{count}` are filled at runtime with locale digits.
 | `home.hero.kicker.textbooks` | এনসিটিবি পাঠ্যবই | NCTB textbooks |
 | `home.hero.kicker.notUnderstood` | “আমি বুঝিনি” | “I didn't understand” |
 | `home.hero.kicker.repeat` | অন্যভাবে বোঝায় | Explained another way |
-| `home.hero.titleLine1` | ক্লাসে যা বোঝেনি, | Didn't get it in class? |
-| `home.hero.titleLine2` | ঘরে বসেই বুঝে নিক | Let them get it at home |
-| `home.hero.lede` | গ্রামে প্রাইভেট টিউটরের খরচ মাসে {cost} — অনেক পরিবারের সাধ্যের বাইরে। ভিটিএইচ শিশুর নিজের এনসিটিবি বইয়ের পাতা ধরেই বোঝায়, প্রশ্ন করে, ভুল ধরে — আর “আমি বুঝিনি” বললে আরও সহজ করে আবার বোঝায়। | In villages a private tutor costs {cost} a month — more than many families can afford. VTH works from the pages of the child's own NCTB textbook: it explains, asks questions and spots mistakes — and when the child says “I didn't understand”, it explains again, more simply. |
-| `home.hero.ledeCost` | ৫০০–১,৫০০ টাকা | Tk 500–1,500 |
+| `home.hero.titleLine1` | টিউটরের অপেক্ষা নয়, | Don't wait for a tutor, |
+| `home.hero.titleLine2` | শেখা হোক নিজের মতো | Learn your own way |
+| `home.hero.lede` | কোনো পড়া বুঝতে না পারলেই প্রাইভেট টিউটরের প্রয়োজন হবে, এমনটা নয়। VTH শিশুকে তার বই থেকেই পড়া বুঝতে সাহায্য করে। না বুঝলে আবার জিজ্ঞেস করবে, ভুল হলে শুধরে নেবে। ধীরে ধীরে নিজের পড়া নিজেই বুঝে নেওয়ার আত্মবিশ্বাস তৈরি করবে। | Not understanding a lesson doesn't mean a private tutor is needed. VTH helps the child understand their lessons straight from their own book. If they don't understand, it will ask again; if they make a mistake, it will help them put it right. Step by step, it builds the confidence to understand their own lessons by themselves. |
 | `home.hero.seeHow` | কীভাবে কাজ করে দেখুন | See how it works |
 | `home.hero.download` | অ্যাপ ডাউনলোড করুন | Download the app |
 | `home.hero.chips.class3` | ৩য় শ্রেণি | Class 3 |
@@ -212,7 +211,7 @@ Placeholders such as `{count}` are filled at runtime with locale digits.
 | `home.how.steps.ask.text` | “বুঝেছ? তাহলে এটা করে দেখাও” — ছোট দু-তিনটি প্রশ্নে যাচাই করে নেয়। | “Got it? Then show me” — two or three short questions check understanding. |
 | `home.how.steps.again.title` | বুঝিনি বললে আবার | Didn't get it? Once more |
 | `home.how.steps.again.text` | এবার অন্যভাবে — আরও সহজ কথায়, ছবি এঁকে, বাস্তব উদাহরণে, ছোট ছোট ধাপে। | This time a different way — simpler words, drawings, real-life examples, small steps. |
-| `home.how.steps.back.title` | তবুও না হলে পিছিয়ে যায় | Still stuck? It goes back |
+| `home.how.steps.back.title` | তবুও বুঝতে না পারলে, গোড়া থেকে শুরু। | Still stuck? Start from the basics. |
 | `home.how.steps.back.text` | সমস্যা এই পাঠে না-ও হতে পারে। গোড়ার দুর্বল জায়গাটা ঠিক করে তবেই সামনে এগোয়। | The problem may not be in this lesson. It fixes the weak foundation first, then moves ahead. |
 
 ## `home.subjects`
@@ -685,7 +684,7 @@ Placeholders such as `{count}` are filled at runtime with locale digits.
 
 | Key | Bangla (approved) | English (draft) |
 | --- | --- | --- |
-| `meta.home.title` | ভিটিএইচ — ক্লাসে যা বোঝেনি, ঘরে বসেই বুঝে নিক | VTH — Didn't get it in class? Let them get it at home |
+| `meta.home.title` | ভিটিএইচ — টিউটরের অপেক্ষা নয়, শেখা হোক নিজের মতো | VTH — Don't wait for a tutor, learn your own way |
 | `meta.home.description` | তৃতীয় শ্রেণির শিক্ষার্থীদের জন্য ভার্চুয়াল টিউটোরিয়াল হোম (ভিটিএইচ)। এনসিটিবি পাঠ্যবইয়ের পাতা ধরে বোঝায়, প্রশ্ন করে, ভুল ধরে — আর “আমি বুঝিনি” বললে আরও সহজ করে আবার বোঝায়। | Virtual Tutorial Home (VTH) for Class 3 students. It works from the NCTB textbook page by page, explains, asks questions, spots mistakes — and explains again more simply when a child says “I didn't understand”. |
 
 ## `meta.login`

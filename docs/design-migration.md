@@ -10,12 +10,63 @@ modified, and their SHA-256 hashes were verified before and after the phase.
 > byte-identical from `D:\VTH-Frontend`, which stays untouched). The copy
 > differs from the original only by wording the owner approved on a
 > line-by-line review page, and the same text changed in the app:
-> - the hero title, now "ক্লাসে যা বোঝেনি, / ঘরে বসেই বুঝে নিক";
+> - the hero title, now "টিউটরের অপেক্ষা নয়, / শেখা হোক নিজের মতো" (first
+>   "ক্লাসে যা বোঝেনি, / ঘরে বসেই বুঝে নিক"; changed again by the owner on
+>   2026-11-03, together with the hero paragraph, which no longer quotes a
+>   price, and the page title that repeats the hero title);
+> - the title of step 4 in "How it works" (2026-11-03), now "তবুও বুঝতে না
+>   পারলে, গোড়া থেকে শুরু।" (its text is unchanged);
 > - the hero tag, now "অন্যভাবে বোঝায়";
 > - the search hint, now "যেমন খুঁজতে পারেন";
 > - the page title.
 >
-> The design (CSS, layout and images) and the `0.001` threshold are unchanged.
+> The design (CSS, layout and images) and the `0.001` threshold are unchanged,
+> with one owner-approved addition (2026-10-27): a credit strip below the
+> download section, on the homepage only. It names who gave technical support
+> (Department of Information and Communication Engineering, DIU) and who is
+> the patron (Consumers Association of Bangladesh, CAB), each beside its logo.
+> It is built from the design's own tokens in `resources/css/home/partners.css`;
+> the identical markup, CSS (`assets/css/partners.css`) and logo files
+> (`assets/img/partner-*`, the same derivatives the app serves) are in the
+> in-repo reference, so parity still compares like with like. That adds 13
+> files to the copy (the stylesheet and 12 logo files); the original 19 are
+> otherwise as described above.
+>
+> **Transparent logo (owner request, 2026-10-27).** The approved `vth-logo.png`
+> was not transparent: a gray checkerboard (two grays, 13.8 px squares) was
+> baked into its pixels, so the logo showed a gray box everywhere. The
+> checkerboard was removed with a matte that computes each edge pixel's real
+> transparency against the gray of its own square, keeps the artwork colours,
+> and gives transparent pixels the nearest artwork colour so resizing leaves no
+> gray fringe. The same file replaces `resources/images/originals/vth-logo.png`
+> and `tests/e2e/parity/reference/assets/img/vth-logo.png` (the old one stays in
+> git history), and the derivatives were regenerated. The artwork, its
+> proportions and its size on every page are unchanged.
+>
+> **Hero title width (owner request, 2026-11-03).** The new two-line hero
+> title ("টিউটরের অপেক্ষা নয়, / শেখা হোক নিজের মতো") wrapped to four lines at
+> the desktop layout, because `.hero h1` was `max-width: 15ch`, sized for the
+> first wording, and `ch` scales with the font, so a smaller font would not
+> have helped. The box is now `17.5ch` (each line has about 9% to spare; the
+> font size is unchanged), and at 340 px and below the title is `2rem`
+> instead of the 34.4 px minimum, because its second line was 11 px too wide
+> at 320 px. The same two rules are in the reference's `hero.css`. Measured at
+> 320 to 1920 px: two lines everywhere, in Bangla; the English wording was
+> chosen to fit the same box.
+>
+> **Hero picture: school name (owner request, 2026-11-03).** The sign above the
+> school door in `hero-student-app.jpg` named the school "চিকলানতী"; the owner
+> asked for "শৈলকুপা". Only that word was repainted: the old word was erased
+> from the sign's near-black (neutral pixels only, so the girl's ear and hair
+> are untouched) and the new word was set in the same size, weight, left edge
+> and headline height, shaped by the browser (Nirmala UI, 27 px, light stroke
+> and blur to match the picture's softness). The rest of the sign (the words
+> hidden behind the girl and "প্রাথমিক বিদ্যালয়") is unchanged. Outside the
+> edited box the picture differs from the old one by 0.3 of 255 on average
+> (saved at JPEG quality 100). The same file replaces
+> `resources/images/originals/hero-student-app.jpg` and
+> `tests/e2e/parity/reference/assets/img/hero-student-app.jpg` (the old one
+> stays in git history), and the derivatives were regenerated.
 > The Bangla copy is therefore verbatim from the approved HTML, except for
 > these owner-approved lines.
 

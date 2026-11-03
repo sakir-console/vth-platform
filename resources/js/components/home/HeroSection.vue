@@ -101,11 +101,7 @@ onBeforeUnmount(() => {
                     <span class="line2">{{ t('home.hero.titleLine2') }}</span>
                 </h1>
 
-                <i18n-t keypath="home.hero.lede" tag="p" class="hero__lede" scope="global">
-                    <template #cost>
-                        <span class="mark">{{ t('home.hero.ledeCost') }}</span>
-                    </template>
-                </i18n-t>
+                <p class="hero__lede">{{ t('home.hero.lede') }}</p>
 
                 <div class="hero__cta">
                     <a class="btn btn--brand btn--lg" href="#demo"

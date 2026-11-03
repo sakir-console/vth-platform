@@ -8,7 +8,8 @@ this file does not repeat them. It contains no secrets.
 - Project: `D:\VTH-Platform` — Laravel 13 REST API + Vue 3 (TypeScript) SPA.
 - Read-only design reference: `D:\VTH-Frontend` (never modify; 19 files).
   Parity uses its in-repo copy `tests/e2e/parity/reference/`, which carries the
-  owner-approved wording (2026-10-07).
+  owner-approved wording (2026-10-07), credit strip and transparent logo
+  (2026-10-27).
 - Agent rules: [`CLAUDE.md`](../CLAUDE.md) (identical to `AGENTS.md`).
 
 ## Status
@@ -272,6 +273,90 @@ this file does not repeat them. It contains no secrets.
   English "1 institutes found." and "1 explanations"; "+1 stars!"; the login
   placeholder example "s20260042" is not a possible username; the staff
   recovery text names a "VTH support team" that has no channel in the app.
+
+## Homepage credit strip and transparent logo (2026-10-27); hero school name (2026-11-03)
+
+- "How it works", step 4 (owner request, 2026-11-03): only its title changed,
+  to "তবুও বুঝতে না পারলে, গোড়া থেকে শুরু।" (English draft: "Still stuck? Start
+  from the basics."). Its text stays "সমস্যা এই পাঠে না-ও হতে পারে। …": the owner
+  first sent a longer replacement text and then confirmed the old text stays.
+- Hero title width (owner request, 2026-11-03): the new title wrapped to four
+  lines on desktop (`max-width: 15ch`, and `ch` scales with the font, so a
+  smaller font would not have helped). `.hero h1` is now `17.5ch` in the app
+  and the reference, plus `2rem` at 340 px and below; details in
+  `docs/design-migration.md`. English title: "Don't wait for a tutor, / Learn
+  your own way" (my draft, chosen to fit the same box).
+- Hero wording (owner request, 2026-11-03): the title is now
+  "টিউটরের অপেক্ষা নয়, / শেখা হোক নিজের মতো", and the paragraph is the owner's new
+  text (no price any more, so `home.hero.ledeCost` and the highlighted cost are
+  gone), in both locales, the page title (`meta.home.title`, `lang/*/web.php`),
+  the parity reference and the tests that check them. **Open for the owner:**
+  the English wording is my draft (the owner gave only Bangla); the paragraph
+  writes "VTH" in Latin letters as the owner typed it, while the rest of the
+  site says "ভিটিএইচ"; `meta.home.description` (search-result text) still
+  describes the old paragraph's second sentence.
+- Hero picture (2026-11-03): the school name on the sign in
+  `hero-student-app.jpg` was changed from "চিকলানতী" to "শৈলকুপা" at the owner's
+  request (same file in `resources/images/originals/`, the parity reference
+  and the regenerated derivatives; details in `docs/design-migration.md`).
+  **Open for the owner:** two other homepage pictures,
+  `students-school.jpg` and `study-group-textbook.jpg`, show the same school
+  name in small, garbled letters on their building signs. They were not
+  changed; say so if they should be.
+
+- Transparent logo (owner request: "image has gray bg, I want transparent"):
+  the original `vth-logo.png` had a checkerboard baked into its pixels. It was
+  removed (details: `docs/design-migration.md`); the cleaned file replaces the
+  original in `resources/images/originals/` and the parity reference, the
+  derivatives were regenerated (smaller: the 240 px WebP went from 9.9 to
+  6.5 KB). **Open for the owner:** on dark surfaces (the footer, the sign-in
+  brand panel, the dark theme's header and panels) the logo's dark-purple parts
+  (the right half of "ভিটিএইচ" and the tagline) are now hard to read, because the
+  gray box used to sit behind them. Options: a white rounded plate behind the
+  logo on dark surfaces, or a light variant of the logo. Not decided yet. The
+  user manual's screenshots in `public/help-shots` still show the old gray box
+  until they are captured again.
+
+- Owner request: add "কারিগরি সহায়তায়: ডিপার্টমেন্ট অফ ইনফরমেশন এণ্ড কমিউনিকেশন ইন্জিনিয়ারিং, ডিআইইউ"
+  and "পৃষ্ঠপোষকতায়: Consumers Association of Bangladesh (CAB)" to the
+  homepage, with the two logos the owner supplied. The owner chose a slim strip
+  below the download section, above the footer (homepage only; the footer,
+  shared with the Help pages, is unchanged), and approved the same addition to
+  the in-repo parity reference: an exception to CLAUDE.md rules 1 and 11, now
+  written into them. `D:\VTH-Frontend` is untouched.
+- App: `components/home/PartnersSection.vue`, `css/home/partners.css`,
+  `home.partners.*` in `locales/{bn,en}/home.json`, the logos as
+  `resources/images/originals/partner-{diu-ice,cab}.jpg` with derivatives from
+  `scripts/images/build-derivatives.php` (96, 192 and 384 px, WebP and JPEG).
+  Reference: the same section in `index.html`, `assets/css/partners.css` and
+  `assets/img/partner-*`.
+- For the owner to check: the English wording is a draft ("Technical support:"
+  and "Under the patronage of:"; the owner gave only Bangla), and so are the
+  logos' alt texts (`home.partners.*.logoAlt`). The Bangla lines are the
+  owner's text verbatim, including its spelling ("এণ্ড", "ইন্জিনিয়ারিং").
+
+## Panel sidebar (2026-10-08)
+
+- Owner request: the left menu in every dashboard was plain text. The owner
+  chose design A (a light card, the brand's purple-to-pink on the open page)
+  and a bottom tab bar on phones for students and guardians. Standalone task
+  (not Phase 6); the homepage, the parity reference and `vth_platform` are
+  untouched. Details: `docs/architecture.md`, "Panel sidebar".
+- Every panel with section links: the account's card (initial, name, role,
+  institute), an icon on every link, the open page in the brand gradient (its
+  section stays marked on deeper pages), and a card to the role's guide.
+  Teachers had no menu before: the instructor pages and the teacher's class
+  library now have one (instructor panel, my classes, delegated pages). The
+  student's own page now has the learner menu too.
+- Phones: student and guardian links are a tab bar at the bottom (short
+  labels "শেখা / অগ্রগতি / তারা / আমার পাতা" and "হোম / ভর্তি / যুক্ত হোন");
+  staff panels keep one scrollable row, now as chips with icons. Two guide
+  lines that placed the phone menu "at the top" now say "at the bottom".
+- New wording for the owner to check: `panel.side.*` ("মেনু", "কনটেন্ট টিম",
+  "সাহায্য দরকার?", "আপনার নির্দেশিকা দেখুন"), `guardians.nav.short.*`,
+  `learning.nav.short.*`.
+- The user manual's screenshots still show the old menu until they are
+  captured again (`npm run help:screenshots`, then `npm run build`).
 
 ## Governing decisions (preserve)
 

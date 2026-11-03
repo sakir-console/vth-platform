@@ -4,7 +4,7 @@
             "file": "hero-student-app.jpg",
             "width": 1376,
             "height": 768,
-            "bytes": 560087
+            "bytes": 525768
         },
         "fallback": "jpg",
         "variants": [
@@ -12,25 +12,25 @@
                 "width": 640,
                 "height": 357,
                 "webp": "hero-student-app-640.webp",
-                "webpBytes": 27904,
+                "webpBytes": 27622,
                 "fallbackFile": "hero-student-app-640.jpg",
-                "fallbackBytes": 44737
+                "fallbackBytes": 44526
             },
             {
                 "width": 960,
                 "height": 536,
                 "webp": "hero-student-app-960.webp",
-                "webpBytes": 45630,
+                "webpBytes": 45186,
                 "fallbackFile": "hero-student-app-960.jpg",
-                "fallbackBytes": 79115
+                "fallbackBytes": 78820
             },
             {
                 "width": 1376,
                 "height": 768,
                 "webp": "hero-student-app-1376.webp",
-                "webpBytes": 78318,
+                "webpBytes": 77594,
                 "fallbackFile": "hero-student-app-1376.jpg",
-                "fallbackBytes": 142160
+                "fallbackBytes": 141536
             }
         ]
     },

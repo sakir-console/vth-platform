@@ -21,7 +21,7 @@ return [
 
     'meta' => [
         'home' => [
-            'title' => 'VTH — Didn\'t get it in class? Let them get it at home',
+            'title' => 'VTH — Don\'t wait for a tutor, learn your own way',
             'description' => 'Virtual Tutorial Home (VTH) for Class 3 students. It works from the NCTB textbook page by page, explains, asks questions, spots mistakes — and explains again more simply when a child says “I didn\'t understand”.',
         ],
         'login' => [

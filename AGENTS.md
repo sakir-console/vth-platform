@@ -9,8 +9,14 @@ Read `docs/architecture.md` before making changes.
 1. `D:\VTH-Frontend` is the approved, read-only visual reference. Never modify,
    move, rename or delete anything in it. Parity runs against its in-repo copy
    `tests/e2e/parity/reference/`, which differs only by wording the owner has
-   approved (2026-10-07). Change that copy's text only together with the same
-   owner-approved text in the app, and never its design (CSS, layout, images).
+   approved (2026-10-07), the credit strip the owner asked for (2026-10-27: two
+   logos and their lines, below the download section) and the VTH logo with a
+   real transparent background (2026-10-27), the school name on the hero
+   picture's sign and the hero title's width, which keeps the new wording on
+   two lines (both 2026-11-03). Change that copy's
+   text only together with the same owner-approved text in the app, and never
+   its design (CSS, layout, images) except at the owner's own request, made in
+   both places at once.
 2. Work only in the currently approved phase. Stop and wait for approval at the
    end of each phase.
 3. Database safety (`docs/database-safety.md`):
@@ -30,7 +36,9 @@ Read `docs/architecture.md` before making changes.
 10. Never trust an `institute_id` supplied by a client.
 11. Do not redesign the approved homepage or login; migrate them with visual parity.
     Wording changes need the owner's approval and are made in both the app and the
-    in-repo reference (rule 1).
+    in-repo reference (rule 1). The credit strip, the transparent logo
+    (2026-10-27), the hero picture's school name and the hero title's width
+    (2026-11-03) are the only design changes the owner has approved.
 
 ## Conventions
 

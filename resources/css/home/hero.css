@@ -68,7 +68,8 @@
   font-size: var(--fs-display);
   line-height: 1.1;
   letter-spacing: -.025em;
-  max-width: 15ch;
+  /* Wide enough for each title line to stay on one line (owner request 2026-11-03; was 15ch for the first wording). */
+  max-width: 17.5ch;
 }
 .hero h1 .line2 { display: block; background: var(--grad-sunset);
   -webkit-background-clip: text; background-clip: text; color: transparent; }
@@ -266,4 +267,8 @@
 }
 @media (max-width: 420px) {
   .stats { grid-template-columns: 1fr 1fr; padding: var(--sp-5) var(--sp-2); }
+}
+/* The smallest phones (320 px): the title's second line is 11 px wider than the screen allows at the minimum size. */
+@media (max-width: 340px) {
+  .hero h1 { font-size: 2rem; }
 }

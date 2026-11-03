@@ -63,10 +63,9 @@
                 "notUnderstood": "“I didn't understand”",
                 "repeat": "Explained another way"
             },
-            "titleLine1": "Didn't get it in class?",
-            "titleLine2": "Let them get it at home",
-            "lede": "In villages a private tutor costs {cost} a month — more than many families can afford. VTH works from the pages of the child's own NCTB textbook: it explains, asks questions and spots mistakes — and when the child says “I didn't understand”, it explains again, more simply.",
-            "ledeCost": "Tk 500–1,500",
+            "titleLine1": "Don't wait for a tutor,",
+            "titleLine2": "Learn your own way",
+            "lede": "Not understanding a lesson doesn't mean a private tutor is needed. VTH helps the child understand their lessons straight from their own book. If they don't understand, it will ask again; if they make a mistake, it will help them put it right. Step by step, it builds the confidence to understand their own lessons by themselves.",
             "seeHow": "See how it works",
             "download": "Download the app",
             "chips": {
@@ -123,7 +122,7 @@
                     "text": "This time a different way — simpler words, drawings, real-life examples, small steps."
                 },
                 "back": {
-                    "title": "Still stuck? It goes back",
+                    "title": "Still stuck? Start from the basics.",
                     "text": "The problem may not be in this lesson. It fixes the weak foundation first, then moves ahead."
                 }
             }
@@ -512,6 +511,7 @@
                 "offline": { "title": "Saved for offline", "text": "This week's lessons are ready" },
                 "profiles": { "title": "Profiles", "text": "Sajid · Rumi · Mim" }
             }
+        },
         "partners": {
             "technical": {
                 "role": "Technical support:",
@@ -523,7 +523,6 @@
                 "name": "Consumers Association of Bangladesh (CAB)",
                 "logoAlt": "Logo of the Consumers Association of Bangladesh (CAB)"
             }
-        },
         },
         "footer": {
             "about": "VTH gives simple Bangla explanations built on the child's own NCTB textbook. Where a private tutor is out of reach, VTH takes on the job of explaining the lessons a child didn't understand.",

@@ -184,18 +184,18 @@ test.describe('homepage', () => {
 
         const html = page.locator('html');
         await expect(html).toHaveAttribute('lang', 'bn');
-        await expect(page).toHaveTitle('ভিটিএইচ — ক্লাসে যা বোঝেনি, ঘরে বসেই বুঝে নিক');
+        await expect(page).toHaveTitle('ভিটিএইচ — টিউটরের অপেক্ষা নয়, শেখা হোক নিজের মতো');
 
         await page.getByRole('button', { name: 'Switch to English' }).click();
 
         await expect(html).toHaveAttribute('lang', 'en');
-        await expect(page).toHaveTitle("VTH — Didn't get it in class? Let them get it at home");
+        await expect(page).toHaveTitle("VTH — Don't wait for a tutor, learn your own way");
         await expect(page.locator('meta[name="description"]')).toHaveAttribute(
             'content',
             /Virtual Tutorial Home \(VTH\)/,
         );
         await expect(page.locator('meta[property="og:locale"]')).toHaveAttribute('content', 'en_GB');
-        await expect(page.getByRole('heading', { level: 1 })).toContainText("Didn't get it in class?");
+        await expect(page.getByRole('heading', { level: 1 })).toContainText("Don't wait for a tutor,");
         await expect(page.locator('.pack__now').nth(1)).toHaveText('৳49');
 
         await page.reload();
