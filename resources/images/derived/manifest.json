@@ -179,7 +179,7 @@
             "file": "vth-logo.png",
             "width": 1774,
             "height": 887,
-            "bytes": 1709086
+            "bytes": 490032
         },
         "fallback": "png",
         "variants": [
@@ -187,25 +187,25 @@
                 "width": 120,
                 "height": 60,
                 "webp": "vth-logo-120.webp",
-                "webpBytes": 2484,
+                "webpBytes": 2786,
                 "fallbackFile": "vth-logo-120.png",
-                "fallbackBytes": 17317
+                "fallbackBytes": 7386
             },
             {
                 "width": 240,
                 "height": 120,
                 "webp": "vth-logo-240.webp",
-                "webpBytes": 10104,
+                "webpBytes": 6646,
                 "fallbackFile": "vth-logo-240.png",
-                "fallbackBytes": 70271
+                "fallbackBytes": 21754
             },
             {
                 "width": 480,
                 "height": 240,
                 "webp": "vth-logo-480.webp",
-                "webpBytes": 37112,
+                "webpBytes": 16064,
                 "fallbackFile": "vth-logo-480.png",
-                "fallbackBytes": 196772
+                "fallbackBytes": 61570
             }
         ]
     },
