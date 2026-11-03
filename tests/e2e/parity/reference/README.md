@@ -25,6 +25,7 @@ assets/css/header.css      Sticky header, mega dropdowns, search overlay, mobile
 assets/css/hero.css        Hero (full-bleed art + scrim), stat strip, live ticker
 assets/css/sections.css    Steps, categories, feature carousel, demo exam
 assets/css/sections2.css   Packages, mentors, guideline tabs, stories, FAQ, CTA, footer
+assets/css/partners.css    Credit strip (owner request 2026-10-27, added in this copy only)
 assets/js/main.js          All behaviour, one guarded IIFE per feature
 ```
 

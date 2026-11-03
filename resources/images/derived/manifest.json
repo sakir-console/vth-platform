@@ -208,5 +208,75 @@
                 "fallbackBytes": 196772
             }
         ]
+    },
+    "partner-diu-ice": {
+        "original": {
+            "file": "partner-diu-ice.jpg",
+            "width": 1080,
+            "height": 1080,
+            "bytes": 118912
+        },
+        "fallback": "jpg",
+        "variants": [
+            {
+                "width": 96,
+                "height": 96,
+                "webp": "partner-diu-ice-96.webp",
+                "webpBytes": 3366,
+                "fallbackFile": "partner-diu-ice-96.jpg",
+                "fallbackBytes": 4721
+            },
+            {
+                "width": 192,
+                "height": 192,
+                "webp": "partner-diu-ice-192.webp",
+                "webpBytes": 8742,
+                "fallbackFile": "partner-diu-ice-192.jpg",
+                "fallbackBytes": 12055
+            },
+            {
+                "width": 384,
+                "height": 384,
+                "webp": "partner-diu-ice-384.webp",
+                "webpBytes": 20402,
+                "fallbackFile": "partner-diu-ice-384.jpg",
+                "fallbackBytes": 30717
+            }
+        ]
+    },
+    "partner-cab": {
+        "original": {
+            "file": "partner-cab.jpg",
+            "width": 480,
+            "height": 489,
+            "bytes": 58141
+        },
+        "fallback": "jpg",
+        "variants": [
+            {
+                "width": 96,
+                "height": 98,
+                "webp": "partner-cab-96.webp",
+                "webpBytes": 3200,
+                "fallbackFile": "partner-cab-96.jpg",
+                "fallbackBytes": 4381
+            },
+            {
+                "width": 192,
+                "height": 196,
+                "webp": "partner-cab-192.webp",
+                "webpBytes": 7866,
+                "fallbackFile": "partner-cab-192.jpg",
+                "fallbackBytes": 11515
+            },
+            {
+                "width": 384,
+                "height": 391,
+                "webp": "partner-cab-384.webp",
+                "webpBytes": 16902,
+                "fallbackFile": "partner-cab-384.jpg",
+                "fallbackBytes": 28993
+            }
+        ]
     }
 }

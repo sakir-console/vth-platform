@@ -512,6 +512,18 @@
                 "offline": { "title": "Saved for offline", "text": "This week's lessons are ready" },
                 "profiles": { "title": "Profiles", "text": "Sajid · Rumi · Mim" }
             }
+        "partners": {
+            "technical": {
+                "role": "Technical support:",
+                "name": "Department of Information and Communication Engineering, DIU",
+                "logoAlt": "Logo of the Department of Information and Communication Engineering, Daffodil International University"
+            },
+            "patron": {
+                "role": "Under the patronage of:",
+                "name": "Consumers Association of Bangladesh (CAB)",
+                "logoAlt": "Logo of the Consumers Association of Bangladesh (CAB)"
+            }
+        },
         },
         "footer": {
             "about": "VTH gives simple Bangla explanations built on the child's own NCTB textbook. Where a private tutor is out of reach, VTH takes on the job of explaining the lessons a child didn't understand.",

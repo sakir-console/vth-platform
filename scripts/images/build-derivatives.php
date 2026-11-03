@@ -27,6 +27,9 @@ $images = [
     'study-group-textbook' => ['file' => 'study-group-textbook.jpg', 'widths' => [480, 800, 1200]],
     'teacher-classroom' => ['file' => 'teacher-classroom.jpg', 'widths' => [480, 800, 1200]],
     'vth-logo' => ['file' => 'vth-logo.png', 'widths' => [120, 240, 480]],
+    // The homepage's credit strip (owner request 2026-10-27): shown at about 76 px.
+    'partner-diu-ice' => ['file' => 'partner-diu-ice.jpg', 'widths' => [96, 192, 384]],
+    'partner-cab' => ['file' => 'partner-cab.jpg', 'widths' => [96, 192, 384]],
 ];
 
 const WEBP_QUALITY = 80;

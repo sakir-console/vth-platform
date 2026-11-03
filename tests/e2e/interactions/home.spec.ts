@@ -1,3 +1,4 @@
+import AxeBuilder from '@axe-core/playwright';
 import { expect, type Page, test } from '@playwright/test';
 
 import { FIXED_TIME, VIEWPORTS } from '../support/browser';
@@ -86,6 +87,81 @@ test.describe('homepage', () => {
             'faq',
             'download',
         ]);
+    });
+
+    test('credits the technical partner and the patron above the footer, with their logos, in both languages', async ({
+        page,
+    }) => {
+        await page.goto('/');
+        const strip = page.locator('main > section.partners');
+        await strip.scrollIntoViewIfNeeded();
+
+        await expect(strip.locator('.partner__role')).toHaveText(['কারিগরি সহায়তায়:', 'পৃষ্ঠপোষকতায়:']);
+        await expect(strip.locator('.partner__name')).toHaveText([
+            'ডিপার্টমেন্ট অফ ইনফরমেশন এণ্ড কমিউনিকেশন ইন্জিনিয়ারিং, ডিআইইউ',
+            'Consumers Association of Bangladesh (CAB)',
+        ]);
+        await expect(strip.locator('a, button')).toHaveCount(0);
+
+        // Both logos load and sit on a white tile, beside their text, between the download section and the footer.
+        const logos = await strip.locator('.partner__logo img').evaluateAll((images) =>
+            images.map((image) => ({
+                loaded: (image as HTMLImageElement).complete && (image as HTMLImageElement).naturalWidth > 0,
+                width: image.getBoundingClientRect().width,
+                tile: getComputedStyle(image.closest('.partner__logo')!).backgroundColor,
+            })),
+        );
+        expect(logos).toHaveLength(2);
+        expect(logos.every((logo) => logo.loaded && logo.width >= 60 && logo.tile === 'rgb(255, 255, 255)')).toBe(true);
+
+        const order = await page.evaluate(() => {
+            const strip = document.querySelector('main > section.partners')!;
+            const download = document.querySelector('#download')!;
+            const footer = document.querySelector('footer.footer')!;
+
+            return {
+                afterDownload: download.nextElementSibling === strip,
+                beforeFooter: strip.getBoundingClientRect().bottom <= footer.getBoundingClientRect().top + 1,
+                columns: getComputedStyle(strip.querySelector('.partners__list')!).gridTemplateColumns.split(' ')
+                    .length,
+            };
+        });
+        expect(order).toEqual({ afterDownload: true, beforeFooter: true, columns: 2 });
+
+        // On a phone the two credits stack and nothing scrolls sideways.
+        await page.setViewportSize({ width: 375, height: 800 });
+        await strip.scrollIntoViewIfNeeded();
+        const phone = await page.evaluate(() => ({
+            columns: getComputedStyle(document.querySelector('.partners__list')!).gridTemplateColumns.split(' ').length,
+            overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        }));
+        expect(phone).toEqual({ columns: 1, overflow: 0 });
+        await page.setViewportSize({ width: 1440, height: 900 });
+
+        // In both themes the strip has no accessibility violations.
+        for (const theme of ['light', 'dark']) {
+            await page.evaluate((value) => document.documentElement.setAttribute('data-theme', value), theme);
+            const results = await new AxeBuilder({ page })
+                .include('.partners')
+                .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+                .analyze();
+            expect(
+                results.violations.map((violation) => violation.id),
+                `axe, ${theme} theme`,
+            ).toEqual([]);
+        }
+
+        // English: the same two credits with the English wording and logos that still load.
+        await page.evaluate(() => localStorage.setItem('vth-locale', 'en'));
+        await page.reload();
+        const english = page.locator('main > section.partners');
+        await english.scrollIntoViewIfNeeded();
+        await expect(english.locator('.partner__role')).toHaveText(['Technical support:', 'Under the patronage of:']);
+        await expect(english.locator('.partner__name')).toHaveText([
+            'Department of Information and Communication Engineering, DIU',
+            'Consumers Association of Bangladesh (CAB)',
+        ]);
+        await expect(english.locator('.partner__logo img').first()).toHaveAttribute('alt', /Department of Information/);
     });
 
     test('remembers the theme across reloads', async ({ page }) => {

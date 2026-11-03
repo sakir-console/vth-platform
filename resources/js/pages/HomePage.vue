@@ -7,6 +7,7 @@ import FeaturesCarousel from '@/components/home/FeaturesCarousel.vue';
 import HeroSection from '@/components/home/HeroSection.vue';
 import HowItWorksSection from '@/components/home/HowItWorksSection.vue';
 import LessonTicker from '@/components/home/LessonTicker.vue';
+import PartnersSection from '@/components/home/PartnersSection.vue';
 import PackagesSection from '@/components/home/PackagesSection.vue';
 import SubjectGuidelinesSection from '@/components/home/SubjectGuidelinesSection.vue';
 import SubjectsSection from '@/components/home/SubjectsSection.vue';
@@ -29,5 +30,6 @@ import PublicLayout from '@/layouts/PublicLayout.vue';
         <TestimonialsSection />
         <FAQSection />
         <DownloadCTA />
+        <PartnersSection />
     </PublicLayout>
 </template>
