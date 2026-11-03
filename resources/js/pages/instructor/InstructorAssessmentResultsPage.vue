@@ -22,6 +22,7 @@ import { useLoader } from '@/composables/useLoader';
 import { useLocaleFormat } from '@/composables/useLocaleFormat';
 import { useRouteScope } from '@/composables/useRouteScope';
 import { vScrollRegion } from '@/directives/scrollRegion';
+import { useInstructorNav } from '@/composables/usePanelNav';
 import PanelLayout from '@/layouts/PanelLayout.vue';
 import { participationOf } from '@/utils/assessments';
 
@@ -31,6 +32,7 @@ const route = useRoute();
 const api = useAssessmentsApi();
 
 const instituteId = computed(() => String(route.params.instituteId));
+const nav = useInstructorNav(instituteId);
 const assignmentId = computed(() => String(route.params.assignmentId));
 const assessmentId = computed(() => String(route.params.assessmentId));
 
@@ -63,7 +65,7 @@ onMounted(run);
 </script>
 
 <template>
-    <PanelLayout :title="title">
+    <PanelLayout :nav="nav" :title="title">
         <template #back>
             <RouterLink
                 class="panel-back"

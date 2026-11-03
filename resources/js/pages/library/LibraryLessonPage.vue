@@ -12,7 +12,7 @@ import LessonView from '@/components/lesson/LessonView.vue';
 import LoadState from '@/components/panel/LoadState.vue';
 import { useLibraryApi } from '@/composables/useLibraryApi';
 import { useLoader } from '@/composables/useLoader';
-import { useInstituteNav } from '@/composables/usePanelNav';
+import { useInstituteNav, useInstructorNav } from '@/composables/usePanelNav';
 import { useRouteScope } from '@/composables/useRouteScope';
 import PanelLayout from '@/layouts/PanelLayout.vue';
 
@@ -28,7 +28,8 @@ const recordId = computed(() =>
 );
 const contentId = computed(() => String(route.params.contentId));
 const instituteNav = useInstituteNav(instituteId);
-const nav = computed(() => (props.mode === 'institute' ? instituteNav.value : []));
+const instructorNav = useInstructorNav(instituteId);
+const nav = computed(() => (props.mode === 'institute' ? instituteNav.value : instructorNav.value));
 
 const { data, loading, error, run } = useLoader(
     (signal) =>

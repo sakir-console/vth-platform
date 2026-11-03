@@ -162,7 +162,7 @@ describe('useAdminNav', () => {
                 return () =>
                     h(
                         'ul',
-                        nav.value.map((item) => h('li', item.label)),
+                        nav.value.items.map((item) => h('li', item.label)),
                     );
             },
         });

@@ -442,7 +442,7 @@ test.describe('Phase 2 academic structure and assignments (full stack)', () => {
         const own = academicCard(page, 'আমার ক্লাস');
         await expect(own).toContainText(CLASS_3);
         await expect(own.getByRole('definition').filter({ hasText: /^ক$/ })).toBeVisible();
-        await expect(own.getByRole('definition').filter({ hasText: '007' })).toBeVisible();
+        await expect(own.getByRole('definition').filter({ hasText: /^007$/ })).toBeVisible();
         await expect(own).toContainText(SESSION_A);
         await expect(own).toContainText('বিষয়: বাংলা, ইংরেজি, গণিত');
         await expectAccessible(page);
@@ -557,7 +557,7 @@ test.describe('Phase 2 academic structure and assignments (full stack)', () => {
         await apiSignIn(page, students[0].username, STUDENT_PASSWORD, 'username');
         await page.goto(`/student/${instituteId}`);
         const own = academicCard(page, 'আমার ক্লাস');
-        await expect(own.getByRole('definition').filter({ hasText: '007' })).toBeVisible();
+        await expect(own.getByRole('definition').filter({ hasText: /^007$/ })).toBeVisible();
         await expect(own.getByRole('definition').filter({ hasText: SESSION_A })).toBeVisible();
         // Session B is only planned: it is listed as upcoming, never as the current class or as history.
         await expect(own.getByRole('definition').filter({ hasText: SESSION_B })).toHaveCount(0);

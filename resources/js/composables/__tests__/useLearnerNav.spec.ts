@@ -3,7 +3,7 @@ import { defineComponent, h } from 'vue';
 
 import type { Me } from '@/api/auth';
 import { useLearnerNav } from '@/composables/useLearnerNav';
-import type { PanelNavItem } from '@/layouts/PanelLayout.vue';
+import type { PanelNav } from '@/layouts/panelNav';
 import { useAuthStore } from '@/stores/auth';
 import { makeMe } from '@/test-utils/auth';
 import { INSTITUTE_ID } from '@/test-utils/institutes';
@@ -26,15 +26,15 @@ function student(keys: string[]): Me {
     });
 }
 
-function navFor(me: Me, locale: 'bn' | 'en' = 'bn', instituteId = INSTITUTE_ID): PanelNavItem[] {
-    let items: PanelNavItem[] = [];
+function navFor(me: Me, locale: 'bn' | 'en' = 'bn', instituteId = INSTITUTE_ID): PanelNav {
+    let result: PanelNav = { role: 'student', items: [] };
     const Probe = defineComponent({
         setup() {
             useAuthStore().user = me;
             const nav = useLearnerNav(instituteId);
 
             return () => {
-                items = nav.value;
+                result = nav.value;
 
                 return h('div');
             };
@@ -43,7 +43,7 @@ function navFor(me: Me, locale: 'bn' | 'en' = 'bn', instituteId = INSTITUTE_ID):
 
     mountWithApp(Probe, { locale });
 
-    return items;
+    return result;
 }
 
 const params = { instituteId: INSTITUTE_ID };
@@ -52,13 +52,17 @@ describe('useLearnerNav', () => {
     it('lists learn, progress and rewards with institute.learning.use, then the student page, with translated labels', () => {
         const me = student(['institute.learning.use', 'institute.student_workspace.view']);
 
-        expect(navFor(me, 'bn')).toEqual([
-            { to: { name: 'student-learn', params }, label: 'শেখা' },
-            { to: { name: 'student-learn-progress', params }, label: 'আমার অগ্রগতি' },
-            { to: { name: 'student-learn-rewards', params }, label: 'তারা ও ব্যাজ' },
-            { to: { name: 'student-workspace', params }, label: 'আমার পাতা' },
+        const nav = navFor(me, 'bn');
+
+        expect(nav.role).toBe('student');
+        expect(nav.instituteId).toBe(INSTITUTE_ID);
+        expect(nav.items.map(({ to, label, short, icon }) => ({ to, label, short, icon }))).toEqual([
+            { to: { name: 'student-learn', params }, label: 'শেখা', short: 'শেখা', icon: 'book' },
+            { to: { name: 'student-learn-progress', params }, label: 'আমার অগ্রগতি', short: 'অগ্রগতি', icon: 'chart' },
+            { to: { name: 'student-learn-rewards', params }, label: 'তারা ও ব্যাজ', short: 'তারা', icon: 'star' },
+            { to: { name: 'student-workspace', params }, label: 'আমার পাতা', short: 'আমার পাতা', icon: 'user' },
         ]);
-        expect(navFor(me, 'en').map((item) => item.label)).toEqual([
+        expect(navFor(me, 'en').items.map((item) => item.label)).toEqual([
             'Learn',
             'My progress',
             'Stars and badges',
@@ -67,15 +71,22 @@ describe('useLearnerNav', () => {
     });
 
     it('keeps only the student page without the permission, including while learning is paused', () => {
-        expect(navFor(student(['institute.student_workspace.view']))).toEqual([
-            { to: { name: 'student-workspace', params }, label: 'আমার পাতা' },
-        ]);
+        expect(
+            navFor(student(['institute.student_workspace.view'])).items.map(({ to, label }) => ({ to, label })),
+        ).toEqual([{ to: { name: 'student-workspace', params }, label: 'আমার পাতা' }]);
     });
 
     it('never offers the learner pages of another institute', () => {
         const other = '01JABCDEFGHJKMNPQRSTVWXYZ2';
-        const items = navFor(student(['institute.learning.use']), 'bn', other);
+        const { items } = navFor(student(['institute.learning.use']), 'bn', other);
 
-        expect(items.map((item) => (item.to as { name: string }).name)).toEqual(['student-workspace']);
+        expect(items.map((item) => item.to.name)).toEqual(['student-workspace']);
+    });
+
+    it('keeps learn highlighted on the lesson pages and the student page on class checks', () => {
+        const { items } = navFor(student(['institute.learning.use']));
+
+        expect(items[0]?.match).toEqual(expect.arrayContaining(['student-learn-subject', 'student-learn-run']));
+        expect(items[3]?.match).toEqual(['student-assessments', 'student-assessment']);
     });
 });

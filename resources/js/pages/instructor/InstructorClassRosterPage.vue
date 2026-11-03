@@ -15,6 +15,7 @@ import { useAcademicApi } from '@/composables/useAcademicApi';
 import { useLoader } from '@/composables/useLoader';
 import { useRouteScope } from '@/composables/useRouteScope';
 import { vScrollRegion } from '@/directives/scrollRegion';
+import { useInstructorNav } from '@/composables/usePanelNav';
 import PanelLayout from '@/layouts/PanelLayout.vue';
 import { useAuthStore } from '@/stores/auth';
 import { pausedClassTools } from '@/utils/assessments';
@@ -27,6 +28,7 @@ const api = useAcademicApi();
 const auth = useAuthStore();
 
 const instituteId = computed(() => String(route.params.instituteId));
+const nav = useInstructorNav(instituteId);
 const assignmentId = computed(() => String(route.params.assignmentId));
 const page = computed(() => Number(route.query.page ?? 1));
 /** The lesson library for a class needs both the academics and the content library features (§9.3). */
@@ -65,7 +67,7 @@ onMounted(run);
 </script>
 
 <template>
-    <PanelLayout :title="title">
+    <PanelLayout :nav="nav" :title="title">
         <template #back>
             <RouterLink class="panel-back" :to="{ name: 'instructor-classes', params: { instituteId } }">{{
                 t('academics.myClasses.rosterBack')

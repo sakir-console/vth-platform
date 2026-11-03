@@ -19,7 +19,7 @@ import { useDateFormat } from '@/composables/useDateFormat';
 import { useLibraryApi } from '@/composables/useLibraryApi';
 import { useLoader } from '@/composables/useLoader';
 import { useLocaleFormat } from '@/composables/useLocaleFormat';
-import { useInstituteNav } from '@/composables/usePanelNav';
+import { useInstituteNav, useInstructorNav } from '@/composables/usePanelNav';
 import { useRouteScope } from '@/composables/useRouteScope';
 import PanelLayout from '@/layouts/PanelLayout.vue';
 import { localizedName } from '@/utils/institutes';
@@ -38,7 +38,8 @@ const recordId = computed(() =>
     String(props.mode === 'institute' ? route.params.classSubjectId : route.params.assignmentId),
 );
 const instituteNav = useInstituteNav(instituteId);
-const nav = computed(() => (props.mode === 'institute' ? instituteNav.value : []));
+const instructorNav = useInstructorNav(instituteId);
+const nav = computed(() => (props.mode === 'institute' ? instituteNav.value : instructorNav.value));
 
 /** The searched page from the address; anything that is not a page number 1–999 is ignored. */
 const textbookPage = computed<number | null>(() => {

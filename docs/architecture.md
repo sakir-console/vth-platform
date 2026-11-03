@@ -211,6 +211,21 @@ Exceptions become the error envelope (`api-conventions.md`).
   instructor, guardian and student panels). Workspace links come from
   `/api/v1/me` contexts: one link per institute and role, plus the guardian
   panel when the account holds the Guardian role or has guardian items waiting.
+- **Panel sidebar** (owner request 2026-10-08): pages pass a `PanelNav`
+  (`layouts/panelNav.ts`: the panel's role, its institute and the items) from
+  `useAdminNav`, `useInstituteNav`, `useInstructorNav`, `useGuardianNav` or
+  `useLearnerNav`. Each item has a sprite icon (`IconSprite` plus the panel's
+  own `components/panel/PanelIcons.vue`), and may have `match` (deeper pages
+  that keep it highlighted, `aria-current="true"`; its own page is
+  `aria-current="page"`) and `short` (the phone tab label). The sidebar shows
+  the account's card (initial, name, role, institute; an instructor on
+  delegated institute pages is named an instructor), the links, and a card
+  that opens the role's guide (`/help/<role>`). Menus of more than seven
+  links are denser so they fit a laptop screen. Below 900 px the links are
+  one scrollable row of chips; under 640 px the student and guardian links
+  (2–5 items, all with `short`) are a tab bar fixed to the bottom of the
+  screen, and the page keeps room for it. Styles: `resources/css/panel/side.css`.
+  Navigation only; the API authorises every request.
 - **Panel components** (`components/panel`): accessible form fields, status
   badges with text, alerts, tables, pagination, focus-trapped confirmation
   dialog, document list and uploader, history timeline, institute fields form,

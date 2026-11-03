@@ -24,6 +24,7 @@ import { useLoader } from '@/composables/useLoader';
 import { useLocaleFormat } from '@/composables/useLocaleFormat';
 import { useRouteScope } from '@/composables/useRouteScope';
 import { vScrollRegion } from '@/directives/scrollRegion';
+import { useInstructorNav } from '@/composables/usePanelNav';
 import PanelLayout from '@/layouts/PanelLayout.vue';
 import { localDateInstant } from '@/utils/learning';
 
@@ -34,6 +35,7 @@ const route = useRoute();
 const api = useInsightsApi();
 
 const instituteId = computed(() => String(route.params.instituteId));
+const nav = useInstructorNav(instituteId);
 const assignmentId = computed(() => String(route.params.assignmentId));
 const enrollmentId = computed(() => String(route.params.enrollmentId));
 
@@ -78,7 +80,7 @@ onMounted(run);
 </script>
 
 <template>
-    <PanelLayout :title="title">
+    <PanelLayout :nav="nav" :title="title">
         <template #back>
             <RouterLink
                 class="panel-back"

@@ -5,7 +5,13 @@
             "learn": "Learn",
             "progress": "My progress",
             "rewards": "Stars and badges",
-            "myPage": "My page"
+            "myPage": "My page",
+            "short": {
+                "learn": "Learn",
+                "progress": "Progress",
+                "rewards": "Stars",
+                "myPage": "My page"
+            }
         },
         "home": {
             "title": "Learn",

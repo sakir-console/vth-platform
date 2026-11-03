@@ -1132,7 +1132,8 @@ test.describe('Phase 3 curriculum and content (full stack)', () => {
     test('instructor A reads the lesson from their class; instructor B cannot open that class', async ({ page }) => {
         await staffSignIn(page, INSTRUCTOR_A_PHONE, INSTRUCTOR_PASSWORD);
         await page.getByRole('link', { name: `${INSTITUTE} — শিক্ষক প্যানেল` }).click();
-        await page.getByRole('link', { name: 'আমার ক্লাস', exact: true }).click();
+        // The instructor panel's own link; the sidebar has one too.
+        await page.locator('#panel-main').getByRole('link', { name: 'আমার ক্লাস', exact: true }).click();
         await expect(heading(page)).toHaveText('আমার ক্লাস');
         await page.getByRole('link', { name: `${MATHS}, শাখা ক-এর পাঠ্যক্রম` }).click();
         await expect(page).toHaveURL(new RegExp(`/instructor/${instituteId}/classes/${assignmentId}/curriculum$`));

@@ -25,6 +25,7 @@ import { useDateFormat } from '@/composables/useDateFormat';
 import { useInsightsApi } from '@/composables/useInsightsApi';
 import { useLoader } from '@/composables/useLoader';
 import { useLocaleFormat } from '@/composables/useLocaleFormat';
+import { useInstructorNav } from '@/composables/usePanelNav';
 import { useRouteScope } from '@/composables/useRouteScope';
 import PanelLayout from '@/layouts/PanelLayout.vue';
 import { useAuthStore } from '@/stores/auth';
@@ -39,6 +40,7 @@ const api = useInsightsApi();
 const auth = useAuthStore();
 
 const instituteId = computed(() => String(route.params.instituteId));
+const nav = useInstructorNav(instituteId);
 const assignmentId = computed(() => String(route.params.assignmentId));
 const canManageChecks = computed(() => auth.hasInstitutePermission(instituteId.value, 'institute.assessments.manage'));
 
@@ -94,7 +96,7 @@ onMounted(run);
 </script>
 
 <template>
-    <PanelLayout :title="title" :lede="t('insights.class.lede')">
+    <PanelLayout :nav="nav" :title="title" :lede="t('insights.class.lede')">
         <template #back>
             <RouterLink class="panel-back" :to="{ name: 'instructor-classes', params: { instituteId } }">{{
                 t('insights.class.back')

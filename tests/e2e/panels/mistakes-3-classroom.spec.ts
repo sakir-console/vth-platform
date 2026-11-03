@@ -262,7 +262,8 @@ test.describe('Phase 5 mistakes, part 3: class checks on phones and paper, and c
         await staffSignIn(page, room.instructor.phone, STAFF_PASSWORD);
         await rememberSession(page, room.instructor.phone);
         await page.getByRole('link', { name: `${room.instituteName} — শিক্ষক প্যানেল` }).click();
-        await page.getByRole('link', { name: 'আমার ক্লাস', exact: true }).click();
+        // The instructor panel's own link; the sidebar has one too.
+        await page.locator('#panel-main').getByRole('link', { name: 'আমার ক্লাস', exact: true }).click();
         await expect(page).toHaveURL(new RegExp(`/instructor/${room.instituteId}/classes$`));
         const card = page.locator('section.panel-card').filter({ has: page.getByRole('heading', { name: BANGLA }) });
         await expect(card).toHaveCount(1);

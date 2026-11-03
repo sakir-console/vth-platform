@@ -16,6 +16,7 @@ import StatusBadge from '@/components/panel/StatusBadge.vue';
 import StudentAcademicCard from '@/components/panel/StudentAcademicCard.vue';
 import { useDateFormat } from '@/composables/useDateFormat';
 import { useGuardianApi } from '@/composables/useGuardianApi';
+import { useLearnerNav } from '@/composables/useLearnerNav';
 import { useLoader } from '@/composables/useLoader';
 import { useRouteScope } from '@/composables/useRouteScope';
 import PanelLayout from '@/layouts/PanelLayout.vue';
@@ -30,6 +31,7 @@ const api = useGuardianApi();
 const auth = useAuthStore();
 
 const id = computed(() => String(route.params.instituteId));
+const nav = useLearnerNav(id);
 const {
     data: workspace,
     loading,
@@ -56,7 +58,12 @@ onMounted(run);
 </script>
 
 <template>
-    <PanelLayout :title="t('guardians.student.title')" :lede="t('guardians.student.lede')">
+    <PanelLayout
+        :nav="nav"
+        :nav-label="t('learning.nav.label')"
+        :title="t('guardians.student.title')"
+        :lede="t('guardians.student.lede')"
+    >
         <template #back>
             <RouterLink class="panel-back" :to="{ name: 'account' }">{{ t('panel.common.backToAccount') }}</RouterLink>
         </template>

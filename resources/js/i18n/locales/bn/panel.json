@@ -4,6 +4,12 @@
         "homeLink": "ভিটিএইচ — প্রথম পাতা",
         "contextsLabel": "আপনার কাজের জায়গা",
         "sectionNavLabel": "এই অংশের পাতা",
+        "side": {
+            "menu": "মেনু",
+            "contentTeam": "কনটেন্ট টিম",
+            "helpTitle": "সাহায্য দরকার?",
+            "helpLink": "আপনার নির্দেশিকা দেখুন"
+        },
         "workspaces": {
             "applications": "আমার আবেদন",
             "platform": "গ্লোবাল অ্যাডমিন",

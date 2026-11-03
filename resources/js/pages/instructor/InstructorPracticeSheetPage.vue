@@ -16,6 +16,7 @@ import PrintSheet from '@/components/assessment/PrintSheet.vue';
 import LoadState from '@/components/panel/LoadState.vue';
 import { useAssessmentsApi } from '@/composables/useAssessmentsApi';
 import { useLoader } from '@/composables/useLoader';
+import { useInstructorNav } from '@/composables/usePanelNav';
 import { useRouteScope } from '@/composables/useRouteScope';
 import PanelLayout from '@/layouts/PanelLayout.vue';
 
@@ -24,6 +25,7 @@ const route = useRoute();
 const api = useAssessmentsApi();
 
 const instituteId = computed(() => String(route.params.instituteId));
+const nav = useInstructorNav(instituteId);
 const assignmentId = computed(() => String(route.params.assignmentId));
 const misconceptionId = computed(() => String(route.params.misconceptionId));
 
@@ -40,7 +42,7 @@ onMounted(run);
 </script>
 
 <template>
-    <PanelLayout :title="t('insights.practiceSheet.title')" :lede="t('insights.practiceSheet.lede')">
+    <PanelLayout :nav="nav" :title="t('insights.practiceSheet.title')" :lede="t('insights.practiceSheet.lede')">
         <template #back>
             <RouterLink
                 class="panel-back"

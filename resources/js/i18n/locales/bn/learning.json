@@ -5,7 +5,13 @@
             "learn": "শেখা",
             "progress": "আমার অগ্রগতি",
             "rewards": "তারা ও ব্যাজ",
-            "myPage": "আমার পাতা"
+            "myPage": "আমার পাতা",
+            "short": {
+                "learn": "শেখা",
+                "progress": "অগ্রগতি",
+                "rewards": "তারা",
+                "myPage": "আমার পাতা"
+            }
         },
         "home": {
             "title": "শেখা",

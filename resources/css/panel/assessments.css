@@ -78,6 +78,8 @@
 
 /* The question-bank filters: a card like the bank questions under it (the fieldset's own border is reset). */
 .p-filters.bank-filters {
+    /* Four selects and the paper-only box share one line at 1440 px beside the panel sidebar. */
+    grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
     padding: var(--sp-4);
     border: 1px solid var(--line);
     border-radius: var(--r-md);

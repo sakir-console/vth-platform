@@ -198,6 +198,104 @@ test.describe('panels on a 375px screen', () => {
     });
 });
 
+/** The guardian panel's own answer: no children or requests yet, so only the layout is under test. */
+async function emptyGuardianPanel(page: Page) {
+    await page.route('**/api/v1/guardian/overview', (route) =>
+        route.fulfill({
+            json: {
+                data: {
+                    is_guardian: true,
+                    children: [],
+                    invitations: [],
+                    link_requests: [],
+                    applications: [],
+                    limits: { max_open_student_applications: 3, max_open_link_requests: 3, max_verified_guardians: 2 },
+                },
+            },
+        }),
+    );
+}
+
+test.describe('the panel sidebar', () => {
+    test('on a phone, guardian links are a tab bar at the bottom that never covers the page', async ({ page }) => {
+        await page.setViewportSize({ width: 375, height: 812 });
+        await signedIn(page);
+        await emptyGuardianPanel(page);
+        await page.goto('/guardian');
+        await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+
+        const nav = page.getByRole('navigation', { name: 'অভিভাবক প্যানেল' });
+        const links = nav.getByRole('link');
+        await expect(links).toHaveCount(3);
+        // The links keep their full names; the short labels are what a phone shows.
+        await expect(links.nth(1)).toHaveAccessibleName('সন্তানের ভর্তির আবেদন');
+        await expect(nav.locator('.panel-nav__short')).toHaveText(['হোম', 'ভর্তি', 'যুক্ত হোন']);
+        await expect(links.first()).toHaveAttribute('aria-current', 'page');
+        await expect(page.locator('.panel-me')).toBeHidden();
+
+        await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+        const layout = await page.evaluate(() => {
+            const bar = document.querySelector('.panel-nav')!.getBoundingClientRect();
+            const items = [...document.querySelectorAll('.panel-nav li')].map((item) => item.getBoundingClientRect());
+
+            return {
+                position: getComputedStyle(document.querySelector('.panel-nav')!).position,
+                barTop: bar.top,
+                barBottom: bar.bottom,
+                mainBottom: document.querySelector('#panel-main')!.getBoundingClientRect().bottom,
+                rowTops: new Set(items.map((item) => Math.round(item.top))).size,
+                overflow: document.documentElement.scrollWidth > window.innerWidth,
+            };
+        });
+        expect(layout.position).toBe('fixed');
+        expect(layout.barBottom).toBe(812);
+        expect(layout.barTop).toBeGreaterThan(812 - 90);
+        expect(layout.rowTops).toBe(1);
+        // At the end of the page the content stops above the bar.
+        expect(layout.mainBottom).toBeLessThanOrEqual(layout.barTop);
+        expect(layout.overflow).toBe(false);
+        expect(await violations(page)).toEqual([]);
+
+        await links.nth(1).click();
+        await expect(page).toHaveURL(/\/guardian\/enrolments\/new$/);
+        await expect(links.nth(1)).toHaveAttribute('aria-current', 'page');
+        await expect(links.first()).not.toHaveAttribute('aria-current', /.+/);
+    });
+
+    test('on a desktop, the sidebar names the account, its role and institute, and opens the role’s guide', async ({
+        page,
+    }) => {
+        await page.setViewportSize({ width: 1440, height: 900 });
+        await signedIn(page);
+        await page.goto(`/institute/${INSTITUTE_A}/instructors/new`);
+        await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+
+        const card = page.locator('.panel-me');
+        await expect(card).toBeVisible();
+        await expect(card.locator('.panel-me__role')).toHaveText('প্রতিষ্ঠানের অ্যাডমিন');
+        await expect(card.locator('.panel-me__place')).toHaveText(NAME_A);
+
+        const nav = page.getByRole('navigation', { name: 'প্রতিষ্ঠান' });
+        await expect(nav.locator('a[aria-current="page"]')).toHaveCount(1);
+        await expect(nav.locator('a[aria-current="page"]')).toHaveAttribute('href', /\/instructors\/new$/);
+        // Every link has its icon, hidden from screen readers.
+        const icons = await nav
+            .getByRole('link')
+            .evaluateAll((links) => links.map((link) => link.querySelector('svg')?.getAttribute('aria-hidden')));
+        expect(icons.length).toBeGreaterThan(5);
+        expect(icons.every((hidden) => hidden === 'true')).toBe(true);
+        // The whole menu, the guide included, fits the screen without scrolling the sidebar.
+        const side = await page
+            .locator('.panel-side')
+            .evaluate((element) => ({ scroll: element.scrollHeight, client: element.clientHeight }));
+        expect(side.scroll).toBeLessThanOrEqual(side.client);
+        expect(await violations(page)).toEqual([]);
+
+        await page.getByRole('link', { name: /সাহায্য দরকার\?/ }).click();
+        await expect(page).toHaveURL(/\/help\/institute-admin$/);
+    });
+});
+
 test.describe('panel navigation and states', () => {
     test('focus moves to the new page after navigation, and the header shows all workspaces on desktop', async ({
         page,

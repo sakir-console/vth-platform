@@ -14,7 +14,12 @@
         "nav": {
             "overview": "Guardian panel",
             "enrol": "Enrol a child",
-            "link": "Link an existing student"
+            "link": "Link an existing student",
+            "short": {
+                "overview": "Home",
+                "enrol": "Enrol",
+                "link": "Link"
+            }
         },
         "registration": {
             "title": "Register as a guardian",

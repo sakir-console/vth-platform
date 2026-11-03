@@ -4,6 +4,12 @@
         "homeLink": "VTH — home page",
         "contextsLabel": "Your workspaces",
         "sectionNavLabel": "Pages in this section",
+        "side": {
+            "menu": "Menu",
+            "contentTeam": "Content team",
+            "helpTitle": "Need help?",
+            "helpLink": "Read your guide"
+        },
         "workspaces": {
             "applications": "My applications",
             "platform": "Global Admin",

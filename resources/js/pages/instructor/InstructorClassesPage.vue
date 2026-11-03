@@ -13,6 +13,7 @@ import PanelAlert from '@/components/panel/PanelAlert.vue';
 import { useAcademicApi } from '@/composables/useAcademicApi';
 import { useLoader } from '@/composables/useLoader';
 import { useLocaleFormat } from '@/composables/useLocaleFormat';
+import { useInstructorNav } from '@/composables/usePanelNav';
 import { useRouteScope } from '@/composables/useRouteScope';
 import PanelLayout from '@/layouts/PanelLayout.vue';
 import { useAuthStore } from '@/stores/auth';
@@ -26,6 +27,7 @@ const api = useAcademicApi();
 const auth = useAuthStore();
 
 const instituteId = computed(() => String(route.params.instituteId));
+const nav = useInstructorNav(instituteId);
 /** The lesson library for a class needs both the academics and the content library features (§9.3). */
 const canViewCurriculum = computed(() =>
     auth.hasInstitutePermission(instituteId.value, 'institute.assigned_content.view'),
@@ -44,7 +46,7 @@ onMounted(run);
 </script>
 
 <template>
-    <PanelLayout :title="t('academics.myClasses.title')" :lede="t('academics.myClasses.lede')">
+    <PanelLayout :nav="nav" :title="t('academics.myClasses.title')" :lede="t('academics.myClasses.lede')">
         <template #back>
             <RouterLink class="panel-back" :to="{ name: 'instructor-workspace', params: { instituteId } }">{{
                 t('instructors.workspace.title')

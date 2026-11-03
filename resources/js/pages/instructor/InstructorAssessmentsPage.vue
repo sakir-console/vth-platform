@@ -25,6 +25,7 @@ import { useLoader } from '@/composables/useLoader';
 import { useLocaleFormat } from '@/composables/useLocaleFormat';
 import { useRouteScope } from '@/composables/useRouteScope';
 import { vScrollRegion } from '@/directives/scrollRegion';
+import { useInstructorNav } from '@/composables/usePanelNav';
 import PanelLayout from '@/layouts/PanelLayout.vue';
 import { fieldErrorsOf } from '@/utils/apiErrors';
 import { assessmentErrorMessage, participationOf } from '@/utils/assessments';
@@ -39,6 +40,7 @@ const router = useRouter();
 const api = useAssessmentsApi();
 
 const instituteId = computed(() => String(route.params.instituteId));
+const nav = useInstructorNav(instituteId);
 const assignmentId = computed(() => String(route.params.assignmentId));
 const page = computed(() => {
     const value = Number(route.query.page ?? 1);
@@ -147,7 +149,7 @@ onMounted(run);
 </script>
 
 <template>
-    <PanelLayout :title="t('assessments.list.title')" :lede="t('assessments.list.lede')">
+    <PanelLayout :nav="nav" :title="t('assessments.list.title')" :lede="t('assessments.list.lede')">
         <template #back>
             <RouterLink class="panel-back" :to="{ name: 'instructor-classes', params: { instituteId } }">{{
                 t('assessments.list.back')

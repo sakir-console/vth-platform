@@ -173,7 +173,7 @@
         color: #000 !important;
     }
     .panel:has(.print-sheets)
-        :is(.panel-header, .panel-nav, .panel-back, .panel-page-head, .print-toolbar, .panel-alert, .no-print) {
+        :is(.panel-header, .panel-side, .panel-nav, .panel-back, .panel-page-head, .print-toolbar, .panel-alert, .no-print) {
         display: none !important;
     }
     .panel:has(.print-sheets) :is(.panel-main, .panel-body) {

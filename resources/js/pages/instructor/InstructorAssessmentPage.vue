@@ -29,6 +29,7 @@ import { useAssessmentsApi } from '@/composables/useAssessmentsApi';
 import { useDateFormat } from '@/composables/useDateFormat';
 import { useLoader } from '@/composables/useLoader';
 import { useLocaleFormat } from '@/composables/useLocaleFormat';
+import { useInstructorNav } from '@/composables/usePanelNav';
 import { useRouteScope } from '@/composables/useRouteScope';
 import PanelLayout from '@/layouts/PanelLayout.vue';
 import { fieldErrorsOf } from '@/utils/apiErrors';
@@ -54,6 +55,7 @@ const route = useRoute();
 const api = useAssessmentsApi();
 
 const instituteId = computed(() => String(route.params.instituteId));
+const nav = useInstructorNav(instituteId);
 const assignmentId = computed(() => String(route.params.assignmentId));
 const assessmentId = computed(() => String(route.params.assessmentId));
 
@@ -304,7 +306,7 @@ onBeforeUnmount(() => window.removeEventListener('beforeunload', onBeforeUnload)
 </script>
 
 <template>
-    <PanelLayout :title="pageTitle">
+    <PanelLayout :nav="nav" :title="pageTitle">
         <template #back>
             <RouterLink
                 class="panel-back"

@@ -102,7 +102,7 @@
                 {
                     "type": "steps",
                     "items": [
-                        "In the “Guardian panel”, tap “Link an existing student”. If you have just created your account, the “Enrol a child” page is open; tap it in the menu beside the page (on a phone, in the row at the top).",
+                        "In the “Guardian panel”, tap “Link an existing student”. If you have just created your account, the “Enrol a child” page is open; tap it in the menu beside the page (on a phone, tap “Link” at the bottom of the screen).",
                         "Under “Find your institute”, type the name or EIIN and tap “Search”. Choose your child’s school.",
                         "Under “Child’s username”, type the username your child signs in with, for example sab2c3d4. It is not the roll number.",
                         "Choose “Your relationship to the child”.",

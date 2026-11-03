@@ -16,8 +16,9 @@ import StatusBadge from '@/components/panel/StatusBadge.vue';
 import { useDateFormat } from '@/composables/useDateFormat';
 import { useInstructorApi } from '@/composables/useInstructorApi';
 import { useLoader } from '@/composables/useLoader';
+import { useInstructorNav } from '@/composables/usePanelNav';
 import { useRouteScope } from '@/composables/useRouteScope';
-import PanelLayout, { type PanelNavItem } from '@/layouts/PanelLayout.vue';
+import PanelLayout from '@/layouts/PanelLayout.vue';
 import { useAuthStore } from '@/stores/auth';
 import { localizedName } from '@/utils/institutes';
 import { instituteLocation } from '@/utils/instructors';
@@ -38,27 +39,10 @@ const {
     scope: useRouteScope('instituteId'),
 });
 
-/** Pages an Institute Admin delegated to this instructor, from the effective permissions in /me. */
-const tools = computed<PanelNavItem[]>(() => {
-    const params = { instituteId: id.value };
+const nav = useInstructorNav(id);
 
-    return [
-        ...(auth.hasInstitutePermission(id.value, 'institute.assigned_classes.view')
-            ? [{ to: { name: 'instructor-classes', params }, label: t('academics.nav.myClasses') }]
-            : []),
-        ...(auth.hasInstitutePermission(id.value, 'institute.profile.view')
-            ? [{ to: { name: 'institute-overview', params }, label: t('features.delegated.profile') }]
-            : []),
-        ...(auth.hasInstitutePermission(id.value, 'institute.instructor_applications.view')
-            ? [
-                  {
-                      to: { name: 'institute-instructor-applications', params },
-                      label: t('features.delegated.instructorApplications'),
-                  },
-              ]
-            : []),
-    ];
-});
+/** The instructor's other pages (their classes and anything delegated to them), as in the sidebar. */
+const tools = computed(() => nav.value.items.filter((item) => item.to.name !== 'instructor-workspace'));
 
 /** Delegated instructor-application permissions paused because the institute's feature is off. */
 const instructorOnboardingPaused = computed(() =>
@@ -73,7 +57,7 @@ onMounted(run);
 </script>
 
 <template>
-    <PanelLayout :title="t('instructors.workspace.title')" :lede="t('instructors.workspace.lede')">
+    <PanelLayout :nav="nav" :title="t('instructors.workspace.title')" :lede="t('instructors.workspace.lede')">
         <template #back>
             <RouterLink class="panel-back" :to="{ name: 'account' }">{{ t('panel.common.backToAccount') }}</RouterLink>
         </template>

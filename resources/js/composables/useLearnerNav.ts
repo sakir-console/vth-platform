@@ -1,7 +1,7 @@
 import { computed, type MaybeRefOrGetter, toValue } from 'vue';
 import { useI18n } from 'vue-i18n';
 
-import type { PanelNavItem } from '@/layouts/PanelLayout.vue';
+import type { PanelNav, PanelNavItem } from '@/layouts/panelNav';
 import { useAuthStore } from '@/stores/auth';
 
 /**
@@ -13,19 +13,50 @@ export function useLearnerNav(instituteId: MaybeRefOrGetter<string>) {
     const { t } = useI18n();
     const auth = useAuthStore();
 
-    return computed<PanelNavItem[]>(() => {
+    return computed<PanelNav>(() => {
         const id = toValue(instituteId);
         const params = { instituteId: id };
+        const items: PanelNavItem[] = [];
 
-        return [
-            ...(auth.hasInstitutePermission(id, 'institute.learning.use')
-                ? [
-                      { to: { name: 'student-learn', params }, label: t('learning.nav.learn') },
-                      { to: { name: 'student-learn-progress', params }, label: t('learning.nav.progress') },
-                      { to: { name: 'student-learn-rewards', params }, label: t('learning.nav.rewards') },
-                  ]
-                : []),
-            { to: { name: 'student-workspace', params }, label: t('learning.nav.myPage') },
-        ];
+        if (auth.hasInstitutePermission(id, 'institute.learning.use')) {
+            items.push(
+                {
+                    to: { name: 'student-learn', params },
+                    label: t('learning.nav.learn'),
+                    short: t('learning.nav.short.learn'),
+                    icon: 'book',
+                    match: [
+                        'student-learn-subject',
+                        'student-learn-lesson',
+                        'student-learn-practice',
+                        'student-learn-run',
+                        'student-learn-remediation',
+                    ],
+                },
+                {
+                    to: { name: 'student-learn-progress', params },
+                    label: t('learning.nav.progress'),
+                    short: t('learning.nav.short.progress'),
+                    icon: 'chart',
+                },
+                {
+                    to: { name: 'student-learn-rewards', params },
+                    label: t('learning.nav.rewards'),
+                    short: t('learning.nav.short.rewards'),
+                    icon: 'star',
+                },
+            );
+        }
+
+        items.push({
+            to: { name: 'student-workspace', params },
+            label: t('learning.nav.myPage'),
+            short: t('learning.nav.short.myPage'),
+            icon: 'user',
+            // Class checks are opened from the student's own page.
+            match: ['student-assessments', 'student-assessment'],
+        });
+
+        return { role: 'student', instituteId: id, items };
     });
 }

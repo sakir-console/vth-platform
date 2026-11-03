@@ -177,7 +177,7 @@ describe('Institute Admin navigation (§9.2)', () => {
             return () =>
                 h(
                     'nav',
-                    nav.value.map((item) => h(RouterLink, { to: item.to }, () => item.label)),
+                    nav.value.items.map((item) => h(RouterLink, { to: item.to }, () => item.label)),
                 );
         },
     });
