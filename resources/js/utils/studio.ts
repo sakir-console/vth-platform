@@ -112,6 +112,62 @@ export const STUDIO_PROBLEM_CODES = [
     'practice_variants_not_allowed',
     'practice_too_long',
     'practice_minutes_required',
+    // Interactive PowerPoint slides (O-16): a stored scene that no longer passes the current rules.
+    'scene_invalid',
+] as const;
+
+/**
+ * Why a stored PowerPoint scene no longer passes (the `reason` of a `scene_invalid` problem): every code
+ * SceneValidator can report (`SceneValidator::CODES`, guarded by studio.spec.ts), and the two rules of the
+ * slide row itself — `poster` (the row's picture is not the first slide's) and `alt` (its text is not).
+ */
+export const SCENE_INVALID_REASONS = [
+    'shape',
+    'unknown_key',
+    'required',
+    'version',
+    'size_range',
+    'number_type',
+    'number_range',
+    'text_type',
+    'text_length',
+    'text_markup',
+    'alt_empty',
+    'label_empty',
+    'bool_type',
+    'enum',
+    'key_pattern',
+    'key_duplicate',
+    'media_ref',
+    'start_unknown',
+    'jump_unknown',
+    'jump_shape',
+    'layer_unknown',
+    'hotspot_inert',
+    'box_small',
+    'box_outside',
+    'offsets_order',
+    'offsets_edge',
+    'by_shape',
+    'keyframe_shape',
+    'repeat',
+    'cycle_short',
+    // Motion safety (D-248): a picture that would flash, shake or be toggled too fast for a child's eyes.
+    'flash_rate',
+    'shake_rate',
+    'steps_dense',
+    'slides_empty',
+    'keyframes_few',
+    'limit_slides',
+    'limit_layers',
+    'limit_hotspots',
+    'limit_steps',
+    'limit_animations',
+    'limit_keyframes',
+    'limit_media',
+    'limit_bytes',
+    'poster',
+    'alt',
 ] as const;
 
 const ERROR_KEYS: ReadonlyMap<string, string> = new Map(
@@ -119,6 +175,9 @@ const ERROR_KEYS: ReadonlyMap<string, string> = new Map(
 );
 const PROBLEM_KEYS: ReadonlyMap<string, string> = new Map(
     STUDIO_PROBLEM_CODES.map((code) => [code, `studio.problems.${camelCode(code)}`]),
+);
+const SCENE_REASON_KEYS: ReadonlyMap<string, string> = new Map(
+    SCENE_INVALID_REASONS.map((reason) => [reason, `studio.sceneReasons.${camelCode(reason)}`]),
 );
 
 /** The message key for an allow-listed code, or null. */
@@ -128,6 +187,24 @@ export function studioErrorKey(code: string): string | null {
 
 export function studioProblemKey(code: string): string {
     return PROBLEM_KEYS.get(code) ?? 'studio.problems.unknown';
+}
+
+/** A problem as the API sends it: its code, and for `scene_invalid` the reason. */
+export interface ReasonedProblem {
+    code: string;
+    reason?: string;
+}
+
+/** The message key of the reason of a `scene_invalid` problem; a reason this build does not know is `other`. */
+export function studioSceneReasonKey(reason: string | undefined): string {
+    return (reason === undefined ? undefined : SCENE_REASON_KEYS.get(reason)) ?? 'studio.sceneReasons.other';
+}
+
+/** The sentence for a problem: its code's wording, and for `scene_invalid` the reason in plain words inside it. */
+export function studioProblemText(problem: ReasonedProblem, t: Translate): string {
+    const key = studioProblemKey(problem.code);
+
+    return problem.code === 'scene_invalid' ? t(key, { reason: t(studioSceneReasonKey(problem.reason)) }) : t(key);
 }
 
 /** A form-level message for a failed studio request. */

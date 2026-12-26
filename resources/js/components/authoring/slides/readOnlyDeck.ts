@@ -2,11 +2,13 @@
  * The pre-made slides of a version that cannot be edited, as the static deck
  * (`SlideDeckView`) shows them: one language at a time, with the Studio media
  * URLs of the version's media list. A slide without a row in that language
- * is left out, as delivery does (§5.5).
+ * is left out, as delivery does (§5.5). A PowerPoint scene row (O-16) is delivered as its scene with every picture
+ * it names resolved through the version's media list, so a reviewer plays what a child plays.
  */
 import type { EditorSlide, MediaAsset } from '@/api/content';
 import type { Locale } from '@/api/contentTypes';
 import type { DeliveredMedia, DeliveredSlide } from '@/api/library';
+import { type DeliveredScene, sceneMediaRefs } from '@/components/slides/scene/types';
 
 function delivered(asset: MediaAsset | undefined, id: string): DeliveredMedia {
     return {
@@ -30,6 +32,28 @@ export function readOnlyDeck(slides: EditorSlide[], media: MediaAsset[], locale:
         const texts = slide.translations[locale];
 
         if (texts === null) {
+            continue;
+        }
+
+        if (slide.type === 'scene') {
+            // A scene row without its scene (not yet complete) has nothing to show.
+            if (texts.scene) {
+                const media: DeliveredScene['media'] = {};
+
+                for (const id of sceneMediaRefs(texts.scene)) {
+                    media[id] = delivered(byId.get(id), id);
+                }
+
+                deck.push({
+                    index: deck.length + 1,
+                    key: slide.lineage_id,
+                    hold_ms: 0,
+                    kind: 'scene',
+                    alt: texts.alt ?? '',
+                    scene: { ...texts.scene, media },
+                });
+            }
+
             continue;
         }
 

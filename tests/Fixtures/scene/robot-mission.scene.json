@@ -1,0 +1,428 @@
+{
+  "v": 1,
+  "size": {
+    "w": 1280,
+    "h": 720
+  },
+  "start": "s1",
+  "slides": [
+    {
+      "key": "s1",
+      "alt": "ব্যাটারি মিশন Start",
+      "altAuto": true,
+      "base": "01JSCENE000000000000000001",
+      "layers": [
+        {
+          "key": "l9",
+          "media": "01JSCENE000000000000000002",
+          "x": 839,
+          "y": 280,
+          "w": 340,
+          "h": 320,
+          "label": null,
+          "hidden": false
+        },
+        {
+          "key": "l11",
+          "media": "01JSCENE000000000000000003",
+          "x": 498,
+          "y": 405,
+          "w": 231,
+          "h": 157,
+          "label": "Start",
+          "hidden": false
+        },
+        {
+          "key": "l13",
+          "media": "01JSCENE000000000000000004",
+          "x": 372,
+          "y": 95,
+          "w": 484,
+          "h": 182,
+          "label": null,
+          "hidden": false
+        }
+      ],
+      "hotspots": [
+        {
+          "key": "h11",
+          "x": 508,
+          "y": 415,
+          "w": 211,
+          "h": 137,
+          "label": "Start",
+          "jump": {
+            "to": "s2"
+          },
+          "steps": [],
+          "layer": "l11"
+        }
+      ],
+      "animations": [
+        {
+          "layer": "l9",
+          "effect": {
+            "kind": "fade",
+            "keyframes": [
+              [
+                0,
+                1
+              ],
+              [
+                0.2,
+                0.5
+              ],
+              [
+                0.8,
+                0.5
+              ],
+              [
+                1,
+                1
+              ]
+            ],
+            "dur": 1000,
+            "repeat": 4,
+            "delay": 0
+          }
+        },
+        {
+          "layer": "l9",
+          "effect": {
+            "kind": "scale",
+            "by": [
+              1.05,
+              1.05
+            ],
+            "dur": 500,
+            "autoRev": true,
+            "repeat": 4,
+            "delay": 0
+          }
+        },
+        {
+          "layer": "l11",
+          "effect": {
+            "kind": "fade",
+            "keyframes": [
+              [
+                0,
+                1
+              ],
+              [
+                0.2,
+                0.5
+              ],
+              [
+                0.8,
+                0.5
+              ],
+              [
+                1,
+                1
+              ]
+            ],
+            "dur": 1000,
+            "repeat": "indefinite",
+            "delay": 0
+          }
+        },
+        {
+          "layer": "l11",
+          "effect": {
+            "kind": "scale",
+            "by": [
+              1.05,
+              1.05
+            ],
+            "dur": 500,
+            "autoRev": true,
+            "repeat": "indefinite",
+            "delay": 0
+          }
+        },
+        {
+          "layer": "l13",
+          "effect": {
+            "kind": "rotate",
+            "keyframes": [
+              [
+                0,
+                0
+              ],
+              [
+                0.1,
+                2
+              ],
+              [
+                0.2,
+                2
+              ],
+              [
+                0.4,
+                -2
+              ],
+              [
+                0.6,
+                2
+              ],
+              [
+                0.8,
+                -2
+              ],
+              [
+                1,
+                0
+              ]
+            ],
+            "dur": 1000,
+            "repeat": 3,
+            "delay": 0
+          }
+        }
+      ],
+      "onEnter": []
+    },
+    {
+      "key": "s2",
+      "alt": "২৫৩ + ৫২৫ = কত? ৭৭৮ ৭৬৮ ৮৭৮",
+      "altAuto": true,
+      "base": "01JSCENE000000000000000005",
+      "layers": [
+        {
+          "key": "l15",
+          "media": "01JSCENE000000000000000006",
+          "x": 402,
+          "y": 600,
+          "w": 429,
+          "h": 56,
+          "label": "আবার চেস্টা করো",
+          "hidden": true
+        },
+        {
+          "key": "l23",
+          "media": "01JSCENE000000000000000006",
+          "x": 402,
+          "y": 650,
+          "w": 429,
+          "h": 56,
+          "label": "আবার চেস্টা করো",
+          "hidden": true
+        }
+      ],
+      "hotspots": [
+        {
+          "key": "h18",
+          "x": 272,
+          "y": 322,
+          "w": 96,
+          "h": 64,
+          "label": "৭৭৮",
+          "jump": {
+            "to": "s3"
+          },
+          "steps": [],
+          "layer": null
+        },
+        {
+          "key": "h20",
+          "x": 528,
+          "y": 312,
+          "w": 96,
+          "h": 64,
+          "label": "৭৬৮",
+          "jump": null,
+          "steps": [
+            {
+              "at": 0,
+              "op": "show",
+              "layer": "l15"
+            },
+            {
+              "at": 1500,
+              "op": "hide",
+              "layer": "l15"
+            }
+          ],
+          "layer": null
+        },
+        {
+          "key": "h22",
+          "x": 789,
+          "y": 312,
+          "w": 96,
+          "h": 64,
+          "label": "৮৭৮",
+          "jump": null,
+          "steps": [
+            {
+              "at": 0,
+              "op": "show",
+              "layer": "l23"
+            },
+            {
+              "at": 1500,
+              "op": "hide",
+              "layer": "l23"
+            }
+          ],
+          "layer": null
+        }
+      ],
+      "animations": [],
+      "onEnter": []
+    },
+    {
+      "key": "s3",
+      "alt": "সাবাশ! সঠিক উত্তর। Next বোনাস",
+      "altAuto": true,
+      "base": "01JSCENE000000000000000007",
+      "layers": [],
+      "hotspots": [
+        {
+          "key": "h11",
+          "x": 300,
+          "y": 420,
+          "w": 230,
+          "h": 110,
+          "label": "Next",
+          "jump": {
+            "to": "s5"
+          },
+          "steps": [],
+          "layer": null
+        },
+        {
+          "key": "h12",
+          "x": 750,
+          "y": 420,
+          "w": 230,
+          "h": 110,
+          "label": "বোনাস",
+          "jump": {
+            "to": "s4"
+          },
+          "steps": [],
+          "layer": null
+        }
+      ],
+      "animations": [],
+      "onEnter": []
+    },
+    {
+      "key": "s4",
+      "alt": "বোনাস! আরও একটি রোবট একটি হাসিখুশি সবুজ রোবট হাত নাড়ছে ফিরে যাও শেষ",
+      "altAuto": true,
+      "base": "01JSCENE000000000000000008",
+      "layers": [],
+      "hotspots": [
+        {
+          "key": "h11",
+          "x": 300,
+          "y": 560,
+          "w": 260,
+          "h": 100,
+          "label": "ফিরে যাও",
+          "jump": {
+            "rel": "back"
+          },
+          "steps": [],
+          "layer": null
+        },
+        {
+          "key": "h12",
+          "x": 720,
+          "y": 560,
+          "w": 260,
+          "h": 100,
+          "label": "শেষ",
+          "jump": {
+            "end": true
+          },
+          "steps": [],
+          "layer": null
+        }
+      ],
+      "animations": [],
+      "onEnter": []
+    },
+    {
+      "key": "s5",
+      "alt": "কোথায় যাবে? প্রথম থেকে শেষে যাও আরও জানো",
+      "altAuto": true,
+      "base": "01JSCENE000000000000000009",
+      "layers": [],
+      "hotspots": [
+        {
+          "key": "h11",
+          "x": 200,
+          "y": 330,
+          "w": 360,
+          "h": 110,
+          "label": "প্রথম থেকে",
+          "jump": {
+            "rel": "first"
+          },
+          "steps": [],
+          "layer": null
+        },
+        {
+          "key": "h12",
+          "x": 720,
+          "y": 330,
+          "w": 360,
+          "h": 110,
+          "label": "শেষে যাও",
+          "jump": {
+            "rel": "last"
+          },
+          "steps": [],
+          "layer": null
+        }
+      ],
+      "animations": [],
+      "onEnter": []
+    },
+    {
+      "key": "s6",
+      "alt": "অভিনন্দন! মিশন শেষ আবার দেখা হবে",
+      "altAuto": true,
+      "base": "01JSCENE00000000000000000A",
+      "layers": [
+        {
+          "key": "l3",
+          "media": "01JSCENE00000000000000000B",
+          "x": 370,
+          "y": 290,
+          "w": 540,
+          "h": 130,
+          "label": "তুমি ৩টি রোবট বানিয়েছ",
+          "hidden": true
+        }
+      ],
+      "hotspots": [
+        {
+          "key": "hnext",
+          "x": 0,
+          "y": 0,
+          "w": 1280,
+          "h": 720,
+          "label": "পরের স্লাইড",
+          "jump": {
+            "end": true
+          },
+          "steps": [],
+          "layer": null
+        }
+      ],
+      "animations": [],
+      "onEnter": [
+        {
+          "at": 500,
+          "op": "show",
+          "layer": "l3"
+        }
+      ]
+    }
+  ]
+}

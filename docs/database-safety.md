@@ -26,11 +26,75 @@ is `mysql`, and a test verifies it.
 | Phase 3 (`2026_09_27_*`) | 24 | **run** — checkpoint 1, batch 7 (2026-10-06, after owner approval and a backup, verified read-only) | run |
 | Phase 4 (`2026_09_29_*`) | 27 | **run** — checkpoint 2, batch 8 (2026-10-06, after owner approval and a fresh backup, verified read-only) | run |
 | Phase 5 (`2026_10_01_*`) | 18 | **run** — checkpoint 3, batch 9 (2026-10-06, after owner approval and a fresh backup, verified read-only) | run |
+| Interactive slides (`2026_11_03_100001_add_scene_to_content_slides`, O-16) | 1 | **already applied, found 2026-11-10** (batch 10; the two tables were rebuilt on 2026-11-03 at 23:20:52; the owner approved it on 2026-11-10, after the fact; nobody has been identified as having run it, see below) | run |
 
-Total 109 files in `database/migrations`. The checkpoints below run strictly
+Total 110 files in `database/migrations`; the first 109 are the ones the text
+below describes. The checkpoints below run strictly
 in that order, each with a fresh owner backup. The O-12 erasure command must
 not run against `vth_platform` before checkpoint 3 and the owner's approval
 of its dry run ("Learner-data retention" below).
+
+**Interactive slides migration (O-16, applied on `vth_platform`; see "Found applied" at the end of this paragraph).** One
+fix-forward file, `2026_11_03_100001_add_scene_to_content_slides.php`, two
+`ALTER` statements and nothing else. `content_slides`: adds the CHECKs
+`content_slides_type_v2_check` (`type` in image, lottie, scene) and
+`content_slides_scene_check` (a scene has no hold time, loop or still frame)
+and drops `content_slides_type_check`. `content_slide_translations`: adds the
+nullable JSON column `scene` (after `audio_media_kind`) and the CHECKs
+`..._visual_v2_check`, `..._scene_check` (`scene` is present exactly on scene
+rows), `..._scene_plain_check` (no caption, transcript or narration on a
+scene row) and `..._scene_alt_check` (alt present, at most 250 characters),
+and drops `..._visual_check`. **Not destructive:** no row is changed or
+removed, no existing value breaks a new CHECK (every existing row is an image
+or Lottie slide, `scene` is NULL), the old CHECKs are only widened. It takes
+a short metadata lock on the two tables: run it while nobody is authoring. The
+migration sets `lock_wait_timeout` to 10 seconds for its own connection, so a
+forgotten open transaction on these tables makes it give up (nothing has been
+changed then, and it is safe to run again) instead of waiting for MySQL's
+default of a year while every lesson read queues behind it. Before running it,
+check read-only that nothing is open on the two tables
+(`select * from information_schema.innodb_trx`), and show the exact SQL it
+would run, without running it, with
+`php artisan migrate --pretend --path=database/migrations/2026_11_03_100001_add_scene_to_content_slides.php`.
+It was exercised only on `vth_platform_test`, including a run over existing
+image and Lottie slide rows (182 ms, rows intact). Command, after the owner's
+approval and a fresh hash-verified backup:
+`php artisan migrate --path=database/migrations/2026_11_03_100001_add_scene_to_content_slides.php --force`.
+`down()` restores the old CHECKs and drops the column and fails while a scene
+row exists; like every migration it is never run against `vth_platform`.
+**Until the migration has run on `vth_platform`, this code cannot read or save
+ANY lesson there, not only scene decks.** `SlideSnapshot::load` selects
+`content_slide_translations.scene` in the one query that loads every lesson's
+slides (Studio, preview, library and the learner run), and `SlideWriter`
+writes the `scene` column for every slide row of every document save,
+whatever the slide's type; on the missing column MySQL refuses both
+statements. So this code must not be deployed, started or served against
+`vth_platform` before the migration has run (the HEAD code on `vth_platform`
+today does not know the column and is unaffected). Run the migration first,
+verify read-only, and only then serve the new code.
+
+**Found applied (2026-11-10).** When the owner approved this migration on
+2026-11-10 and the read-only pre-checks were run (SELECTs only; nothing was
+written), `vth_platform` already had it: `migrations` lists it in batch 10
+(110 rows, `migrate:status`: Ran), `content_slide_translations.scene` exists,
+and the CREATE_TIME of `content_slides` and `content_slide_translations` is
+2026-11-03 23:20:52 (local time), the same second for both, which is when
+MySQL rebuilt them. Verified read-only through `information_schema`: the
+columns, indexes and the 7 and 10 CHECKs of the two tables are **identical to
+`vth_platform_test`**, which was migrated from the current file. Both tables
+hold 0 rows, so no data was at risk, and the other 24 non-empty tables were
+not touched by it. **Who or what ran it is not known**: no command of this
+conversation or of any of its agents (whose transcripts were searched for
+`migrate`) did it, and it happened about a minute after the session reached
+its usage limit. The earlier statements in these documents that it was pending
+were therefore wrong, and the protocol (owner approval and a fresh hash-verified
+backup before the run) was not followed for it; the owner approved it after
+the fact. The application account cannot read
+`information_schema.innodb_trx` (no PROCESS privilege), so that pre-check
+could not be done. The hazard in the paragraph above is gone: this code can be
+served against `vth_platform`. A read-only baseline of every table's row
+count and of `migrations`, `content_slides` and `content_slide_translations`
+(SHA-256) was taken afterwards and is kept with the session's scratch files.
 
 **All 109 migrations have run on both databases, and after checkpoint 3 the
 two schemas are identical** (compared read-only through

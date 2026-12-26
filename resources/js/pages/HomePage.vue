@@ -24,12 +24,12 @@ import PublicLayout from '@/layouts/PublicLayout.vue';
         <SubjectsSection />
         <FeaturesCarousel />
         <DemoExamSection />
-        <PackagesSection />
+        <!--<PackagesSection />-->
         <VTHImpactSection />
         <SubjectGuidelinesSection />
-        <TestimonialsSection />
-        <FAQSection />
-        <DownloadCTA />
+        <!--<TestimonialsSection />-->
+        <!--<FAQSection />-->
+        <!--<DownloadCTA />-->
         <PartnersSection />
     </PublicLayout>
 </template>

@@ -212,7 +212,7 @@
                 },
                 {
                     "type": "p",
-                    "text": "“Kind” also offers “Refresher”: a short review for the next day. It has only the “Main explanation” and takes 1 to 5 minutes."
+                    "text": "“Kind” also offers “Refresher”: a short review for the next day. It has only the “Main explanation” and takes 1 to 5 minutes. The explanation holds at most 12 blocks or slides, and a PowerPoint deck counts every slide."
                 }
             ]
         },
@@ -236,7 +236,7 @@
                 },
                 {
                     "type": "p",
-                    "text": "Each way is made of blocks or of ready-made slides. In the tab, under “Slides for this way of explaining”, choose “Slides made from the blocks” or “Ready-made slides”."
+                    "text": "Each way is made of blocks or of ready-made slides. In the tab, under “Slides for this way of explaining”, choose “Slides made from the blocks” or “PowerPoint or ready-made slides”."
                 },
                 {
                     "type": "steps",
@@ -271,17 +271,22 @@
                 {
                     "type": "steps",
                     "items": [
-                        "In the tab, under “Slides for this way of explaining”, choose “Ready-made slides”. If the tab already has blocks, you are asked first: “Remove the blocks” clears them.",
-                        "Use one of the ways under “Add slides from files”, listed below.",
-                        "Or choose “Picture” or “Animation” in “Kind of the new slide” and press “Add slide”. Then press “Choose an image” or “Choose an animation”.",
+                        "In the tab, under “Slides for this way of explaining”, choose “PowerPoint or ready-made slides”. If the tab already has blocks, you are asked first: “Remove the blocks” clears them.",
+                        "For a PowerPoint file, press “Choose a PowerPoint file”. The whole file becomes interactive slides (see “Slides from PowerPoint or a PDF” below).",
+                        "For pictures, a PDF or an animation, open “Other formats” first. Then use one of the ways under “Add slides from files”, listed below.",
+                        "Or, inside “Other formats”, choose “Picture” or “Animation” in “Kind of the new slide” and press “Add slide”. Then press “Choose an image” or “Choose an animation”.",
                         "Fill in each slide’s fields and press “Save”."
                     ]
                 },
                 {
                     "type": "shot",
                     "id": "content-slide-import",
-                    "alt": "“Ready-made slides” chosen for a way of explaining: “Kind of the new slide” with “Add slide”, and “Add slides from files” with a “Choose a file” button for pictures, a Lottie animation, a PDF and PowerPoint.",
+                    "alt": "“PowerPoint or ready-made slides” chosen for a way of explaining: the “Choose a PowerPoint file” button, and “Other formats” opened, with “Kind of the new slide”, “Add slide” and “Add slides from files” for pictures, a Lottie animation and a PDF.",
                     "caption": "Adding ready-made slides"
+                },
+                {
+                    "type": "p",
+                    "text": "“Choose a PowerPoint file” is a separate button, above “Other formats”. It takes one .pptx file of up to 30 MB. The whole file becomes one interactive deck, with buttons, tap-an-answer and movement. You do not write a picture, description or caption for any slide."
                 },
                 {
                     "type": "table",
@@ -295,40 +300,62 @@
                             "“Animation (Lottie)”",
                             "One .json file (up to 1 MB) or .lottie file (up to 5 MB). VTH checks the animation."
                         ],
-                        ["“Slides from a PDF”", "Up to 20 MB. Each page becomes a picture slide shown for 8 seconds."],
-                        [
-                            "“Slides from PowerPoint”",
-                            "One .pptx file of up to 30 MB. Each slide becomes a picture slide shown for 8 seconds."
-                        ]
+                        ["“Slides from a PDF”", "Up to 20 MB. Each page becomes a picture slide shown for 8 seconds."]
                     ]
                 },
                 {
                     "type": "p",
-                    "text": "A way of explaining can hold up to 30 slides, and the whole lesson up to 60."
+                    "text": "A way of explaining can hold up to 30 slides, and the whole lesson up to 60. A PowerPoint deck stands alone in its way of explaining and counts as one slide against these two limits. A refresher or a practice set holds at most 12 blocks or slides, and there a PowerPoint deck counts every slide."
                 }
             ]
         },
         {
             "id": "pdf-powerpoint",
-            "title": "Slides from a PDF or PowerPoint",
+            "title": "Slides from PowerPoint or a PDF",
             "blocks": [
+                {
+                    "type": "p",
+                    "text": "PowerPoint: one file, one button. There is nothing to do slide by slide."
+                },
                 {
                     "type": "steps",
                     "items": [
-                        "Under “Slides from a PDF” or “Slides from PowerPoint”, press “Choose a file” and pick your file.",
-                        "The pages or slides appear as pictures. One PDF import takes up to 30 pages. For more, use “First page”, “Last page” and “Show these pages”. To stop a PowerPoint halfway, press “Stop making slides”.",
-                        "Describe each picture. “Insert the page's text” or “Insert the slide’s text” puts its words into the description. Check them.",
+                        "Press “Choose a PowerPoint file” and pick your .pptx file.",
+                        "The slides are made in your browser. You can stop halfway. When it is done, the list below shows the slides, their tap areas and how many parts move.",
+                        "Read “What a screen reader says”. If it is wrong or too long, change it in PowerPoint and choose the file again.",
+                        "Read “About your file” to see what was left out, then press “Save”."
+                    ]
+                },
+                {
+                    "type": "bullets",
+                    "items": [
+                        "Only the slide pictures and the button data are uploaded. The .pptx file never goes to the server and never runs on a child’s phone.",
+                        "What works: links from slide to slide (on a shape or on text), showing or hiding something on a click, and parts that keep moving (growing and shrinking, rocking).",
+                        "What does not come across yet: recorded narration, slide transitions, video, Morph and links to the internet. “About your file” tells you which ones your file had.",
+                        "Choosing another file replaces the slides, kept only when you save. For English, choose the English file separately.",
+                        "While a file is being prepared, “Save” and the review buttons wait. Press “Cancel” to stop it. Leaving the page stops it too, and the page asks first.",
+                        "A refresher or a practice set holds at most 12 slides, and every slide of a deck counts. A longer file is refused as soon as it is made, before any picture is uploaded.",
+                        "If it says the tools for opening PowerPoint files could not be loaded, your file is fine: check your connection and press “Try again”.",
+                        "A student taps answers like a game and moves on with “Continue”. These answers are not stored and give no stars. Learning is measured by the check questions."
+                    ]
+                },
+                {
+                    "type": "p",
+                    "text": "PDF: open “Other formats” first."
+                },
+                {
+                    "type": "steps",
+                    "items": [
+                        "Under “Slides from a PDF”, press “Choose a file” and pick your file.",
+                        "The pages appear as pictures. One import takes up to 30 pages. For more, use “First page”, “Last page” and “Show these pages”.",
+                        "Describe each picture. “Insert the page's text” puts its words into the description. Check them.",
                         "Press “Upload”."
                     ]
                 },
                 {
                     "type": "bullets",
                     "items": [
-                        "The file turns into pictures inside your browser. Only the pictures are uploaded, never the PDF or .pptx file.",
-                        "PowerPoint speaker notes go into “Caption (from the speaker notes)”, up to 250 characters. Hidden slides are left out.",
-                        "PowerPoint animations, transitions and recorded narration do not come across. Add an MP3 for narration and a Lottie for movement.",
-                        "Pictures linked from the internet are left out. Keep pictures inside the file.",
-                        "Text in an old Bijoy font brings the warning “Text in an old Bijoy font”. Convert the text to Unicode and choose the file again."
+                        "The PDF turns into pictures inside your browser. Only the pictures are uploaded, never the PDF file."
                     ]
                 },
                 {
@@ -555,7 +582,7 @@
                         "Fill in the class, subject, place, concepts and title. Press “Create the lesson”.",
                         "In the editor, choose the “Mistake this set practises”. Below it you see what the child sees.",
                         "Fill in “Time in minutes”, from 1 to 5.",
-                        "Write a short “Main explanation”, with at most 12 blocks or slides.",
+                        "Write a short “Main explanation”, with at most 12 blocks or slides. A PowerPoint deck counts every slide.",
                         "Add 3 to 8 questions, all on the target’s concept.",
                         "Link wrong answers of at least two questions to the target mistake.",
                         "Save and submit for review."

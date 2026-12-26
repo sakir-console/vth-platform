@@ -8,6 +8,7 @@ use App\Modules\Content\Enums\BlockType;
 use App\Modules\Content\Enums\CalloutTone;
 use App\Modules\Content\Enums\ContentAnchor;
 use App\Modules\Content\Enums\ContentKind;
+use App\Modules\Content\Enums\SlideType;
 use App\Modules\Content\Enums\Variant;
 use App\Modules\Content\Models\ContentVersion;
 use App\Modules\Content\Slides\SlideProblems;
@@ -144,7 +145,7 @@ final class ContentProblems
 
                 if ($variant !== Variant::Primary && $blocks !== [] && ! self::variantMet($variant, $blocks)) {
                     $add('variant_requirement_unmet', ['variant' => $variant->value]);
-                } elseif ($variant === Variant::SmallSteps && $blocks === [] && $deck !== [] && count($deck) < (int) config('vth.content.slides.small_steps_min', 2)) {
+                } elseif ($variant === Variant::SmallSteps && $blocks === [] && $deck !== [] && self::deckSize($deck) < (int) config('vth.content.slides.small_steps_min', 2)) {
                     $add('variant_requirement_unmet', ['variant' => $variant->value]);
                 }
             }
@@ -172,7 +173,7 @@ final class ContentProblems
                 }
             }
 
-            if (count($primary) > (int) config('vth.content.refresher_max_blocks', 12) || count($primarySlides) > (int) config('vth.content.slides.refresher_max', 12)) {
+            if (count($primary) > (int) config('vth.content.refresher_max_blocks', 12) || self::deckSize($primarySlides) > (int) config('vth.content.slides.refresher_max', 12)) {
                 $add('refresher_too_long');
             }
 
@@ -239,7 +240,7 @@ final class ContentProblems
             }
         }
 
-        if (count($primary) > (int) $limits['set_max_blocks'] || count($primarySlides) > (int) $limits['set_max_slides']) {
+        if (count($primary) > (int) $limits['set_max_blocks'] || self::deckSize($primarySlides) > (int) $limits['set_max_slides']) {
             $add('practice_too_long');
         }
 
@@ -372,6 +373,27 @@ final class ContentProblems
 
         SlideProblems::text($state, $locales, $add);
         CheckQuestionProblems::text($state, $locales, $add);
+    }
+
+    /**
+     * The number of steps of a pre-made deck: its slides, where a scene slide
+     * (O-16) counts the slides of its Bangla scene (the deck it plays), so a
+     * scene of two or more slides is a valid small-steps deck and a scene
+     * counts against the refresher and practice-set length limits like the
+     * same deck as pictures. (The 30 and 60 slide limits of a document count
+     * a scene as one.)
+     *
+     * @param  list<array<string, mixed>>  $deck  SlideSnapshot entries of one variant
+     */
+    private static function deckSize(array $deck): int
+    {
+        $size = 0;
+
+        foreach ($deck as $slide) {
+            $size += $slide['type'] === SlideType::Scene->value ? count((array) ($slide['translations']['bn']['scene']['slides'] ?? [null])) : 1;
+        }
+
+        return $size;
     }
 
     /**

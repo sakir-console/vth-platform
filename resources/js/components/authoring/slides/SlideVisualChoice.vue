@@ -8,7 +8,7 @@
 import { computed, inject, ref, useId } from 'vue';
 import { useI18n } from 'vue-i18n';
 
-import type { MediaAsset, SlideType } from '@/api/content';
+import type { MediaAsset } from '@/api/content';
 import type { Locale } from '@/api/contentTypes';
 import LottieView from '@/components/slides/LottieView.vue';
 
@@ -17,7 +17,8 @@ import MediaPicker from '../MediaPicker.vue';
 
 const props = withDefaults(
     defineProps<{
-        kind: SlideType;
+        /** A picture slide's picture or an animation slide's animation (a scene has its own pictures). */
+        kind: 'image' | 'lottie';
         label: string;
         path: string;
         alt?: string;

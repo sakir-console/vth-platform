@@ -2,11 +2,14 @@
 
 namespace App\Modules\Content\Http\Resources;
 
+use App\Modules\Content\Enums\SlideType;
 use App\Modules\Content\Enums\Variant;
 
 /**
  * The EditorSlide shape of the Studio (spec §5.5, §9.2): a pre-made slide
- * with both languages and their media ids. Staff only.
+ * with both languages and their media ids. Staff only. A scene slide's
+ * language rows (O-16) also carry `scene`, the stored scene; the other types'
+ * rows have no such key.
  */
 final class SlidePresenter
 {
@@ -22,6 +25,7 @@ final class SlidePresenter
             'caption' => $row['caption'],
             'transcript' => $row['transcript'],
             'audio_media_id' => $row['audio_media_id'],
+            ...($slide['type'] === SlideType::Scene->value ? ['scene' => $row['scene'] ?? null] : []),
         ];
 
         return [

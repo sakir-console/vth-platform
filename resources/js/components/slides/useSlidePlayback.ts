@@ -25,6 +25,12 @@
  * - Look-ahead (autoplay only, never under Save-Data): the next slide's
  *   picture and Lottie data whenever autoplay playback begins or resumes on a
  *   slide, and its narration once the current one has 5 s or less left.
+ * - A deck of an interactive scene (O-16) is not played by this machine: it
+ *   starts at once in manual mode (no start card, no mode choice, nothing
+ *   reported to the parent), never advances by a timer or narration, and
+ *   ignores the autoplay switch. The scene runs itself (`SceneSlide`); the
+ *   child's Continue is `next()`. `pause()` asks the scene to stop its
+ *   animations (`scenePause` counts the requests) and leaves no notice.
  */
 import { computed, getCurrentScope, onScopeDispose, ref } from 'vue';
 
@@ -104,6 +110,10 @@ export function narrationOf(slide: DeliveredSlide | undefined): boolean {
         return false;
     }
 
+    if (slide.kind === 'scene') {
+        return false;
+    }
+
     return slide.kind === 'blocks' ? slide.narration_lineage_id !== null : slide.narration !== null;
 }
 
@@ -131,6 +141,8 @@ export function useSlidePlayback(options: SlidePlaybackOptions) {
     /** The slide looked ahead (index), and whether its narration may now preload. */
     const lookAhead = ref<number | null>(null);
     const preloadNextNarration = ref(false);
+    /** How many times the page asked a scene deck to stop its animations (see `pause()`). */
+    const scenePause = ref(0);
 
     let holdDone = false;
     let holdHandle: unknown = null;
@@ -148,6 +160,8 @@ export function useSlidePlayback(options: SlidePlaybackOptions) {
     const total = computed(() => slides.value.length);
     const hasNarration = computed(() => narrationOf(slide.value));
     const isLottie = computed(() => slide.value?.kind === 'lottie');
+    /** The deck is an interactive scene (O-16): it holds only that slide and plays itself. */
+    const isScene = computed(() => slides.value.some((candidate) => candidate.kind === 'scene'));
 
     const state = computed<PlayerState>(() => {
         if (mode.value === null) {
@@ -432,19 +446,25 @@ export function useSlidePlayback(options: SlidePlaybackOptions) {
 
     /** Starts a deck from its first slide in `chosen` mode (the start card, or a later deck of the run). */
     function start(chosen: PlayMode, report = true): void {
-        const changed = mode.value !== chosen;
-        mode.value = chosen;
+        // A scene deck plays itself: always manual, and the choice is neither asked for nor reported.
+        const scene = isScene.value;
+        const effective: PlayMode = scene ? 'manual' : chosen;
+        const changed = mode.value !== effective;
+        mode.value = effective;
         userPaused.value = false;
-        autoRunning.value = chosen === 'autoplay';
+        autoRunning.value = effective === 'autoplay';
         notice.value = null;
         enter(0);
 
-        if (report && changed) {
-            options.onModeChange?.(chosen);
+        if (report && changed && !scene) {
+            options.onModeChange?.(effective);
         }
     }
 
-    /** A new deck (another variant): slide 1 in the chosen mode; the start card while none is chosen (rule 1). */
+    /**
+     * A new deck (another variant): slide 1 in the chosen mode; the start card while none is chosen (rule 1),
+     * except for a scene deck, which starts at once and leaves the run's choice alone.
+     */
     function reset(chosen: PlayMode | null): void {
         stopTimers();
         resetLoadWait();
@@ -452,6 +472,12 @@ export function useSlidePlayback(options: SlidePlaybackOptions) {
         stopLookAhead();
         ended.value = false;
         notice.value = null;
+
+        if (chosen === null && isScene.value) {
+            start('manual', false);
+
+            return;
+        }
 
         if (chosen === null) {
             mode.value = null;
@@ -470,6 +496,13 @@ export function useSlidePlayback(options: SlidePlaybackOptions) {
 
     function pause(reason: PlaybackNotice = 'paused'): void {
         if (mode.value === null || ended.value) {
+            return;
+        }
+
+        if (isScene.value) {
+            // The scene stops its own animations; there is no play button or notice to bring them back.
+            scenePause.value += 1;
+
             return;
         }
 
@@ -575,7 +608,7 @@ export function useSlidePlayback(options: SlidePlaybackOptions) {
             return;
         }
 
-        if (mode.value === chosen) {
+        if (mode.value === chosen || isScene.value) {
             return;
         }
 
@@ -674,7 +707,12 @@ export function useSlidePlayback(options: SlidePlaybackOptions) {
     }
 
     const unsubscribe = [
-        environment.onHidden(() => pause()),
+        // A scene freezes itself while the page is hidden and goes on when it is back.
+        environment.onHidden(() => {
+            if (!isScene.value) {
+                pause();
+            }
+        }),
         environment.onReducedMotionChange((reduce) => {
             // Narration and the timer go on; a playing Lottie goes still and waits (rule 10).
             if (reduce && animationWanted.value) {
@@ -709,6 +747,8 @@ export function useSlidePlayback(options: SlidePlaybackOptions) {
         notice,
         lookAhead,
         preloadNextNarration,
+        scenePause,
+        isScene,
         slide,
         total,
         state,

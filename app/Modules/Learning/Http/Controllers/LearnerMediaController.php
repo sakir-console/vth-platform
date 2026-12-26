@@ -38,7 +38,8 @@ final class LearnerMediaController extends Controller
 
         $mediaId = strtolower((string) $request->route('mediaAsset'));
 
-        if (! in_array($mediaId, ContentSnapshot::mediaIds(ContentSnapshot::load($version)), true)) {
+        // The version's media closure may be remembered (a final version never changes); the checks above and below never are.
+        if (! isset(ContentSnapshot::mediaIdSet($version)[$mediaId])) {
             throw new NotFoundHttpException;
         }
 

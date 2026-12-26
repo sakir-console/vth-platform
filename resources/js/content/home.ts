@@ -89,10 +89,10 @@ export const DRAWER_GROUPS: { id: NavGroup['id']; links: DrawerLink[] }[] = [
 
 export const HERO_KICKER = ['textbooks', 'notUnderstood', 'repeat'] as const;
 
-export const HERO_CHIPS = ['class3', 'bangla', 'math', 'english', 'science'] as const;
+export const HERO_CHIPS = ['class3', 'bangla', 'math', 'english'] as const;
 
 export const STATS = [
-    { key: 'subjects', icon: 'book', target: 6 },
+    { key: 'subjects', icon: 'book', target: 3 },
     { key: 'ways', icon: 'clock', target: 4 },
     { key: 'practice', icon: 'download', target: 5 },
     { key: 'routine', icon: 'users', target: 20 },
@@ -103,10 +103,8 @@ export const TICKER_ITEMS = [
     { key: 'addSubtract', chip: false },
     { key: 'multiply', chip: true },
     { key: 'sentences', chip: false },
-    { key: 'plantsAnimals', chip: true },
     { key: 'divide', chip: false },
-    { key: 'society', chip: true },
-    { key: 'religion', chip: true },
+
 ] as const;
 
 export const HOW_STEPS = [
@@ -120,9 +118,6 @@ export const SUBJECT_CARDS = [
     { key: 'bangla', variant: 'orange', icon: 'book' },
     { key: 'math', variant: 'red', icon: 'chart' },
     { key: 'english', variant: 'purple', icon: 'pen' },
-    { key: 'science', variant: 'green', icon: 'spark' },
-    { key: 'world', variant: 'gold', icon: 'compass' },
-    { key: 'religion', variant: 'indigo', icon: 'heart' },
 ] as const;
 
 export const FEATURE_CARDS = [
@@ -279,24 +274,7 @@ export const GUIDELINE_SUBJECTS: { key: string; points: { key: string; icon: str
             { key: 'answers', icon: 'list', tone: 'gold' },
         ],
     },
-    {
-        key: 'science',
-        points: [
-            { key: 'living', icon: 'spark', tone: 'brand' },
-            { key: 'environment', icon: 'compass', tone: 'accent' },
-            { key: 'health', icon: 'heart', tone: 'success' },
-            { key: 'safety', icon: 'shield', tone: 'gold' },
-        ],
-    },
-    {
-        key: 'world',
-        points: [
-            { key: 'family', icon: 'users', tone: 'brand' },
-            { key: 'country', icon: 'compass', tone: 'accent' },
-            { key: 'places', icon: 'building', tone: 'success' },
-            { key: 'liberation', icon: 'book', tone: 'gold' },
-        ],
-    },
+
 ];
 
 export const STORIES = ['rehana', 'sajid', 'jahangir', 'malek'] as const;

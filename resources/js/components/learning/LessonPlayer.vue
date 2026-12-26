@@ -52,7 +52,12 @@ const state = shallowRef<LearningRun>(props.run);
 const mode = ref<PlayMode | null>(null);
 const notice = ref('');
 const heading = ref<HTMLElement | null>(null);
-const player = ref<{ pause?: () => void } | null>(null);
+const player = ref<{ pause?: () => void; endHeld?: boolean } | null>(null);
+/**
+ * The end card has only just followed an interactive game (O-16): the buttons kept below the player ignore a finger
+ * for a moment too, like the card (`slide-end-hold`), so a double tap on the last slide cannot press them.
+ */
+const endHeld = computed(() => player.value?.endHeld === true);
 const round = ref<{ focus: () => void } | null>(null);
 const resultRoot = ref<HTMLElement | null>(null);
 
@@ -468,6 +473,7 @@ function focusResult(): void {
 
                 <ExplainAgainBar
                     v-if="stage === 'explaining'"
+                    :class="{ 'slide-end-hold': endHeld }"
                     :has-questions="state.has_questions"
                     :pending="pending"
                     :read-ready="readReady"
@@ -475,7 +481,7 @@ function focusResult(): void {
                     @show-me="check"
                     @finish-reading="check"
                 />
-                <div v-else class="p-actions">
+                <div v-else class="p-actions" :class="{ 'slide-end-hold': endHeld }">
                     <button
                         type="button"
                         class="btn btn--brand learn-action"

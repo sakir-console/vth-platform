@@ -5,6 +5,7 @@ namespace App\Modules\Content\Support;
 use App\Modules\Content\Enums\Variant;
 use App\Modules\Content\Models\ContentVersion;
 use App\Modules\Content\Models\MediaAsset;
+use App\Modules\Content\Slides\SceneMedia;
 use App\Support\Hashing\CanonicalJson;
 
 /**
@@ -26,6 +27,12 @@ use App\Support\Hashing\CanonicalJson;
  * only when it is linked, a question `wrong_numbers` (by value) only when
  * it has one, and the document `practice_target` (after `slides`) only
  * when set, so every Phase 3 and Phase 4 hash is unchanged.
+ *
+ * Interactive scenes (O-16, docs/interactive-slides.md): a slide language row
+ * that holds a scene gains `scene` (the stored, normalised scene, hashed as
+ * canonical JSON) and `scene_media` (every picture of the scene as
+ * `{media_id, sha256}`, sorted by media id), only when it holds one, so a
+ * deck without scenes hashes exactly as before (D-153).
  */
 final class ContentDocumentHash
 {
@@ -230,6 +237,7 @@ final class ContentDocumentHash
             'caption' => $translation['caption'] ?? null,
             'transcript' => $translation['transcript'] ?? null,
             'audio' => $ref($translation['audio_media_id'] ?? null),
+            ...self::scene($translation['scene'] ?? null, $ref),
         ];
 
         foreach (Variant::values() as $variant) {
@@ -250,6 +258,26 @@ final class ContentDocumentHash
         }
 
         return $document;
+    }
+
+    /**
+     * The `scene` and `scene_media` entries of a slide language row, empty
+     * when the row holds no scene.
+     *
+     * @param  array<string, mixed>|null  $scene
+     * @param  callable(string|null): (array{media_id: string, sha256: string|null}|null)  $ref
+     * @return array<string, mixed>
+     */
+    private static function scene(?array $scene, callable $ref): array
+    {
+        if ($scene === null) {
+            return [];
+        }
+
+        $ids = SceneMedia::ids($scene);
+        sort($ids, SORT_STRING);
+
+        return ['scene' => $scene, 'scene_media' => array_map($ref, $ids)];
     }
 
     /**

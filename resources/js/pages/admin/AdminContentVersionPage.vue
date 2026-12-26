@@ -6,11 +6,13 @@
  * version) follows `allowed_actions`, and transitions act on the saved
  * document only. A save or transition that finds the version changed
  * elsewhere says so and offers a reload; unsaved changes are guarded when
- * the page is left.
+ * the page is left. A PowerPoint file that is being converted is guarded the
+ * same way: Save and the workflow actions wait for it, leaving asks, and an
+ * import that still has to stop is reported (the import gate).
  */
 import '@css/panel/authoring.css';
 
-import { computed, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue';
+import { computed, onBeforeUnmount, onMounted, provide, ref, shallowRef, watch, watchEffect } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { onBeforeRouteLeave, onBeforeRouteUpdate, RouterLink, useRoute, useRouter } from 'vue-router';
 
@@ -24,14 +26,18 @@ import {
     fingerprint,
     type LessonDraft,
     numberErrors,
+    sceneErrors,
 } from '@/components/authoring/draft';
 import CheckQuestionsView from '@/components/authoring/CheckQuestionsView.vue';
+import { createImportGate, IMPORT_GATE } from '@/components/authoring/importGate';
 import LessonDocumentEditor from '@/components/authoring/LessonDocumentEditor.vue';
 import { readOnlyDeck } from '@/components/authoring/slides/readOnlyDeck';
+import SceneDeckStrip from '@/components/authoring/slides/SceneDeckStrip.vue';
 import FormField from '@/components/panel/FormField.vue';
 import LoadState from '@/components/panel/LoadState.vue';
 import PanelAlert from '@/components/panel/PanelAlert.vue';
 import SlideDeckView from '@/components/slides/SlideDeckView.vue';
+import { SCENE_LIMITS } from '@/components/slides/scene/types';
 import ProblemList from '@/components/studio/ProblemList.vue';
 import ReviewMessage from '@/components/studio/ReviewMessage.vue';
 import StudioStatusBadge from '@/components/studio/StudioStatusBadge.vue';
@@ -65,6 +71,8 @@ const draft = ref<LessonDraft | null>(null);
 const baseline = ref('');
 const errors = ref<Record<string, string>>({});
 const saving = ref(false);
+/** A workflow action is under way: like a save, its answer replaces the draft. */
+const transitioning = ref(false);
 const notice = ref('');
 const failure = ref('');
 const conflict = ref(false);
@@ -78,7 +86,27 @@ const newTopic = ref('');
 const newTopicError = ref('');
 const creating = ref(false);
 
+/**
+ * The PowerPoint files being prepared under this page (see importGate.ts). The editor's importers count themselves in
+ * `working`; no new file starts while `locked`; one that has to stop before its end is counted in `dropped`.
+ */
+const gate = createImportGate();
+provide(IMPORT_GATE, gate);
+const importing = computed(() => gate.working > 0);
+/** An import was stopped because its place on the page went away; said until the next save or reload. */
+const importDropped = ref(false);
+watchEffect(() => {
+    gate.locked = saving.value || transitioning.value;
+});
+watch(
+    () => gate.dropped,
+    () => {
+        importDropped.value = true;
+    },
+);
+
 function clearState(): void {
+    importDropped.value = false;
     errors.value = {};
     notice.value = '';
     failure.value = '';
@@ -216,15 +244,25 @@ async function reload(): Promise<void> {
 }
 
 async function save(): Promise<void> {
-    if (draft.value === null || data.value === null) {
+    // A PowerPoint file under way would be thrown away by the answer of this save.
+    if (draft.value === null || data.value === null || importing.value) {
         return;
     }
 
     clearState();
-    const invalid = numberErrors(draft.value, t('authoring.editor.number'), {
-        answer: t('authoring.checks.numberAnswerInvalid'),
-        hold: t('authoring.slides.holdInvalid'),
-    });
+    const invalid = {
+        ...numberErrors(draft.value, t('authoring.editor.number'), {
+            answer: t('authoring.checks.numberAnswerInvalid'),
+            hold: t('authoring.slides.holdInvalid'),
+        }),
+        // A PowerPoint deck stands alone, holds 1 to 40 slides and has its English or none (O-16, D-187).
+        ...sceneErrors(draft.value, {
+            alone: t('authoring.scene.validation.alone'),
+            empty: t('authoring.scene.validation.empty'),
+            tooMany: t('authoring.scene.validation.tooMany', { count: formatInteger(SCENE_LIMITS.slides) }),
+            english: t('authoring.scene.validation.english'),
+        }),
+    };
 
     if (Object.keys(invalid).length > 0) {
         errors.value = invalid;
@@ -335,9 +373,12 @@ async function createWithTopic(): Promise<void> {
 async function transition(action: StudioTransition, input: TransitionInput): Promise<void> {
     const version = data.value;
 
-    if (version === null) {
+    // Like a save, an action replaces the draft; only Discard may go while a PowerPoint file is being prepared.
+    if (version === null || (importing.value && action !== 'discard')) {
         return;
     }
+
+    transitioning.value = true;
 
     try {
         if (action === 'new_version') {
@@ -380,6 +421,8 @@ async function transition(action: StudioTransition, input: TransitionInput): Pro
         }
 
         throw reason;
+    } finally {
+        transitioning.value = false;
     }
 }
 
@@ -467,7 +510,10 @@ const blockCounts = computed(() =>
         (variant) =>
             (data.value?.variants[variant]?.length ?? 0) > 0 || (data.value?.slides?.[variant]?.length ?? 0) > 0,
     ).map((variant) => {
-        const slides = data.value?.slides?.[variant]?.length ?? 0;
+        const slides = (data.value?.slides?.[variant] ?? []).reduce(
+            (sum, row) => sum + (row.type === 'scene' ? (row.translations.bn?.scene?.slides.length ?? 1) : 1),
+            0,
+        );
         const blocks = data.value?.variants[variant]?.length ?? 0;
 
         return {
@@ -519,14 +565,16 @@ const topicChoices = computed(() =>
 );
 
 function onBeforeUnload(event: BeforeUnloadEvent): void {
-    if (dirty.value) {
+    if (dirty.value || importing.value) {
         event.preventDefault();
         event.returnValue = '';
     }
 }
 
 // Opening another version keeps this page mounted (only the route parameter changes), so both guards ask.
-const confirmLeave = (): boolean => (dirty.value ? window.confirm(t('studio.leaveUnsaved')) : true);
+const confirmLeave = (): boolean =>
+    (!dirty.value || window.confirm(t('studio.leaveUnsaved'))) &&
+    (!importing.value || window.confirm(t('studio.leaveImporting')));
 onBeforeRouteLeave(confirmLeave);
 onBeforeRouteUpdate((to, from) =>
     to.params.contentVersionId === from.params.contentVersionId ? true : confirmLeave(),
@@ -568,6 +616,12 @@ onBeforeUnmount(() => window.removeEventListener('beforeunload', onBeforeUnload)
             </div>
         </PanelAlert>
         <PanelAlert v-if="failure" :message="failure" />
+        <PanelAlert
+            v-if="importDropped"
+            tone="warning"
+            :message="t('authoring.scene.dropped')"
+            data-testid="import-dropped"
+        />
 
         <LoadState :loading="loading" :error="error" @retry="run">
             <template v-if="data">
@@ -635,6 +689,7 @@ onBeforeUnmount(() => window.removeEventListener('beforeunload', onBeforeUnload)
                     :status="data.status"
                     :is-own="data.is_own"
                     :dirty="dirty"
+                    :blocked-reason="importing ? t('studio.waitForImport') : ''"
                     :run="transition"
                 />
 
@@ -771,6 +826,14 @@ onBeforeUnmount(() => window.removeEventListener('beforeunload', onBeforeUnload)
                                 {{ t(`authoring.blocks.languages.${deck.lang}`) }}
                             </h3>
                             <SlideDeckView :slides="deck.slides" :lang="deck.lang" source="slides" />
+                            <template v-for="slide in deck.slides" :key="slide.key">
+                                <SceneDeckStrip
+                                    v-if="slide.kind === 'scene'"
+                                    :scene="slide.scene"
+                                    :lang="deck.lang"
+                                    :url-of="(id: string) => slide.scene.media[id]?.url ?? null"
+                                />
+                            </template>
                         </div>
                     </section>
                 </template>

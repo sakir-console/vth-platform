@@ -49,6 +49,8 @@ const rowErrors = computed(() =>
     ),
 );
 const typeName = computed(() => t(`authoring.slides.types.${props.slide.type}`));
+/** What the row's pictures are: a PowerPoint deck has its own row editor, so this one shows pictures or animations. */
+const visualKind = computed<'image' | 'lottie'>(() => (props.slide.type === 'lottie' ? 'lottie' : 'image'));
 
 /** A new animation slide shows for the animation's length (within 3–60 s) unless the author changes it. */
 function onChosen(asset: MediaAsset, lang: Locale): void {
@@ -148,14 +150,14 @@ function toggleEnglish(): void {
                 <label v-if="lang === 'en'" class="p-check">
                     <input v-model="slide.same_visual" type="checkbox" :name="`${path}.same_visual`" />
                     <span>{{
-                        slide.type === 'image' ? t('authoring.slides.sameImage') : t('authoring.slides.sameLottie')
+                        visualKind === 'image' ? t('authoring.slides.sameImage') : t('authoring.slides.sameLottie')
                     }}</span>
                 </label>
                 <SlideVisualChoice
                     v-if="lang === 'bn' || !slide.same_visual"
                     v-model="slide[lang]!.visual_media_id"
-                    :kind="slide.type"
-                    :label="slide.type === 'image' ? t('authoring.slides.image') : t('authoring.slides.lottie')"
+                    :kind="visualKind"
+                    :label="visualKind === 'image' ? t('authoring.slides.image') : t('authoring.slides.lottie')"
                     :path="`${path}.translations.${lang}.visual_media_id`"
                     :alt="slide[lang]!.alt"
                     :lang="lang"

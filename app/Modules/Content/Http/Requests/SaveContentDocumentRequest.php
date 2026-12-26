@@ -5,6 +5,7 @@ namespace App\Modules\Content\Http\Requests;
 use App\Modules\Content\Blocks\BlockSchema;
 use App\Modules\Content\Enums\ContentKind;
 use App\Modules\Content\Enums\Variant;
+use App\Modules\Content\Slides\SceneValidator;
 use App\Modules\Content\Support\ContentDocument;
 use App\Modules\Curriculum\Support\DocumentShape;
 use App\Modules\IdentityAccess\Access\PermissionKey;
@@ -72,6 +73,10 @@ final class SaveContentDocumentRequest extends FormRequest
             (int) $studio['document_max_depth'],
             (int) $studio['document_max_entries'],
             fn (string $path): string => self::attributeOf($path),
+            // O-16: a scene (slides.<variant>.<n>.translations.<lang>.scene) is checked whole by SceneValidator; the
+            // generic limits do not fit it, so it has its own: entries and nesting levels, counted before Laravel
+            // flattens the input for its rules.
+            ['slides.*.*.translations.*.scene' => [SceneValidator::NODES_MAX, SceneValidator::DEPTH_MAX]],
         );
 
         $input = $this->all();

@@ -995,8 +995,10 @@ the animation, and pdf.js renders each PDF page (≤ 20 MB, ≤ 30 pages per
 import, 15 s per page, no scripting, XFA or annotation layers, encrypted files
 refused) to a 1280 px JPEG uploaded through the Phase 3 image pipeline; the
 server never parses a PDF or a ZIP (D-189).
-PowerPoint files (O-10) are converted in the author's browser too
-(`PptxDeckImporter`, `pptxDeck.ts`, `pptxPackage.ts`): ≤ 30 MB, opened
+PowerPoint files (O-10; since O-16 the Studio's only PowerPoint path is the
+one-button scene importer below, and the picture-per-slide importer
+`PptxDeckImporter` is gone) are converted in the author's browser too
+(`pptxDeck.ts`, `pptxPackage.ts`, shared with the scene converter): ≤ 30 MB, opened
 with the renderer's `RECOMMENDED_ZIP_LIMITS` and lazy media, at most the
 deck's room (≤ 30 slides per variant) per import, 20 s per slide; hidden
 slides are left out and a legacy binary `.ppt` (or a password-protected
@@ -1019,7 +1021,10 @@ transcript needs a narration recording, so notes never go there), and
 flags text or notes in a legacy Bijoy font (SutonnyMJ, any *MJ font,
 Bijoy) with a warning before anything is uploaded. The importer states
 that PowerPoint animations, transitions and recorded narration are not
-carried over (narration = an MP3 per slide, movement = Lottie). Because the
+carried over (narration = an MP3 per slide, movement = Lottie). (That is the
+O-10 picture importer; the O-16 scene importer below carries the supported
+animations and says the rest in words, never reads speaker notes into a
+description, and flags Bijoy text with the `legacy_font` note.) Because the
 renderer copies colour values into CSS gradients as written and draws each
 slide attached to the page's body (to measure text) before the sanitiser
 runs, every colour in every XML part is normalised first (six hex digits,
@@ -1034,6 +1039,49 @@ configured asset origin or the running Vite dev server) and
 `Referrer-Policy: same-origin`, so a URL smuggled past the importers is
 still never requested; scripts and styles are not restricted by it. Media
 and document downloads keep `default-src 'none'; sandbox`.
+**Interactive PowerPoint decks (O-16, D-236…D-250; `docs/interactive-slides.md`).**
+Since 2026-11-03 the Studio offers one button for a `.pptx`, and the file
+becomes a *scene* instead of one picture per slide. The author's browser
+(`components/authoring/slides/scene/`, reaching `pptxDeck.ts` and the renderer
+only through `import()`) draws, per slide, one base picture of everything
+always visible and one transparent picture per shape PowerPoint animates or
+hides, reads the slide XML for links (shape and text-run slide jumps,
+`hlinkshowjump` variants), click-triggered show/hide steps with their delays
+and looping emphasis effects (scale, fade, rotate), and builds a plain JSON
+scene (`components/slides/scene/types.ts` is the contract; ≤ 40 slides, 12
+layers / 24 hotspots / 24 animations per slide, ≤ 150 distinct pictures, ≤
+200 KiB). Identical pictures are made once (SHA-256) and each goes up once
+through the Phase 3 image pipeline. What the converter cannot carry over is
+listed for the author in plain words (never guessed); the server never opens
+the `.pptx` and nothing from the file runs on a child's device. The server
+stores the scene in the nullable JSON column
+`content_slide_translations.scene` of a slide of the new type `scene` (a
+variant holding a scene holds only that row and counts as one slide), after
+`SceneValidator` has checked it against a closed allow-list (unknown keys,
+URLs, HTML and out-of-range numbers are refused; every picture must be an
+image the author may use). The scene joins the content hash only when present
+and its pictures join the version's media closure (learner media
+authorisation, submit and publish locks, library scope, withdrawal). Delivery,
+preview and both library endpoints carry `{kind: 'scene', alt, scene}` with a
+media map. The student player (`components/slides/scene/`: `SceneSlide`,
+`SceneBoard`, `useSceneRuntime`, `sceneEffects`, `sceneGuard`) is a plain
+interpreter: hotspots are real buttons, steps and animations follow the data
+(Web Animations, no `innerHTML`, no URLs from the scene), reduced motion and
+pause stop animations, nothing is sent to the server and nothing is earned
+(mastery still comes from the server-graded check questions). Motion safety
+(D-244, D-248): no picture of a slide flashes or shakes more than 3 times a
+second however its effects, delays, repeats and steps are combined; the
+server (`SceneMotion`, called by `SceneValidator`) refuses a scene that does
+(`flash_rate`, `shake_rate`, `steps_dense`), the player's guard does not play
+what fails the same check and the converter never emits it, all three
+following `tests/Fixtures/scene/motion-cases.json`. A tap beside a small
+button goes to the nearest real button in its 44 px reach and the converter's
+whole-slide "next" button only gets a tap with no button in reach; for 350 ms
+after a jump, or after an uncached picture arrives, a pointer tap on a button that jumps is
+ignored (D-243, D-247); a calm placeholder shows while the picture is on its
+way, a picture lost or silent for 10 s shows a sentence with Try again, and
+pointer taps are ignored until it is there (D-249); the end card ignores a
+pointer for 600 ms after a scene hands over to it (D-250).
 `SlidePlayer` is shared by the
 learner run and the Studio preview; the library shows pre-made decks as a
 static deck. Before the first deck the child picks "নিজে নিজে চলুক"
@@ -1166,8 +1214,9 @@ is seen by the student's next request (an accepted, tested window).
 
 **Runtime notes.** `application/json` responses (including Lottie data) should
 be compressed by the web server; `uploads_per_hour` for content media rose
-from 60 to 300 because a PDF deck uploads one picture per page (a PowerPoint
-import likewise uploads one picture per slide).
+from 60 to 300 because a PDF deck uploads one picture per page, and to 600
+with O-16 (D-242) because an interactive PowerPoint deck uploads a base picture
+and the layer pictures of every slide (up to 150 distinct pictures).
 
 ## Assessment and analytics (Phase 5)
 

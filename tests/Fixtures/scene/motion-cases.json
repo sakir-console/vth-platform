@@ -1,0 +1,1356 @@
+[
+  {
+    "name": "owner: Pulse, 1000 ms, endless",
+    "note": "fade 1, 0.5, 0.5, 1: two swings of 0.5 per second",
+    "layer": {"hidden":false,"w":1280,"h":720},
+    "animations": [
+      {"layer":"l1","effect":{"kind":"fade","keyframes":[[0,1],[0.2,0.5],[0.8,0.5],[1,1]],"dur":1000,"repeat":"indefinite","delay":0}}
+    ],
+    "onEnter": [],
+    "hotspotSteps": [],
+    "expect": "ok",
+    "path": ""
+  },
+  {
+    "name": "owner: Pulse, 1000 ms, 4 times",
+    "note": "",
+    "layer": {"hidden":false,"w":1280,"h":720},
+    "animations": [
+      {"layer":"l1","effect":{"kind":"fade","keyframes":[[0,1],[0.2,0.5],[0.8,0.5],[1,1]],"dur":1000,"repeat":4,"delay":0}}
+    ],
+    "onEnter": [],
+    "hotspotSteps": [],
+    "expect": "ok",
+    "path": ""
+  },
+  {
+    "name": "owner: Pulse with its 5% grow and back on one layer",
+    "note": "the scale swing (0.05) is under 0.25 and is not counted",
+    "layer": {"hidden":false,"w":1280,"h":720},
+    "animations": [
+      {"layer":"l1","effect":{"kind":"fade","keyframes":[[0,1],[0.2,0.5],[0.8,0.5],[1,1]],"dur":1000,"repeat":"indefinite","delay":0}},
+      {"layer":"l1","effect":{"kind":"scale","by":[1.05,1.05],"dur":500,"autoRev":true,"repeat":"indefinite","delay":0}}
+    ],
+    "onEnter": [],
+    "hotspotSteps": [],
+    "expect": "ok",
+    "path": ""
+  },
+  {
+    "name": "owner: Teeter, 1000 ms, 3 times",
+    "note": "swings of 4 degrees are under 10 and are not counted",
+    "layer": {"hidden":false,"w":1280,"h":720},
+    "animations": [
+      {"layer":"l1","effect":{"kind":"rotate","keyframes":[[0,0],[0.1,2],[0.2,2],[0.4,-2],[0.6,2],[0.8,-2],[1,0]],"dur":1000,"repeat":3,"delay":0}}
+    ],
+    "onEnter": [],
+    "hotspotSteps": [],
+    "expect": "ok",
+    "path": ""
+  },
+  {
+    "name": "owner: Teeter, 500 ms, endless",
+    "note": "",
+    "layer": {"hidden":false,"w":1280,"h":720},
+    "animations": [
+      {"layer":"l1","effect":{"kind":"rotate","keyframes":[[0,0],[0.1,2],[0.2,2],[0.4,-2],[0.6,2],[0.8,-2],[1,0]],"dur":500,"repeat":"indefinite","delay":0}}
+    ],
+    "onEnter": [],
+    "hotspotSteps": [],
+    "expect": "ok",
+    "path": ""
+  },
+  {
+    "name": "owner: the banner on a tap (show, hide 1500 ms later)",
+    "note": "",
+    "layer": {"hidden":false,"w":1280,"h":720},
+    "animations": [],
+    "onEnter": [],
+    "hotspotSteps": [
+      [{"at":0,"op":"show","layer":"l1"},{"at":1500,"op":"hide","layer":"l1"}]
+    ],
+    "expect": "ok",
+    "path": ""
+  },
+  {
+    "name": "owner: two banners at once on two layers",
+    "note": "same instants on different layers are separate timelines",
+    "layer": {"hidden":false,"w":1280,"h":720},
+    "animations": [],
+    "onEnter": [],
+    "hotspotSteps": [
+      [{"at":0,"op":"show","layer":"l1"},{"at":0,"op":"show","layer":"l2"},{"at":1500,"op":"hide","layer":"l1"},{"at":1500,"op":"hide","layer":"l2"}]
+    ],
+    "expect": "ok",
+    "path": ""
+  },
+  {
+    "name": "owner: a layer that starts hidden is shown 500 ms after the slide appears",
+    "note": "",
+    "layer": {"hidden":true,"w":484,"h":182},
+    "animations": [],
+    "onEnter": [
+      {"at":500,"op":"show","layer":"l1"}
+    ],
+    "hotspotSteps": [],
+    "expect": "ok",
+    "path": ""
+  },
+  {
+    "name": "owner: Pulse at the fastest cycle the floor allows (400 ms): 6 swings in the busiest second",
+    "note": "the edge: 6 is allowed",
+    "layer": {"hidden":false,"w":1280,"h":720},
+    "animations": [
+      {"layer":"l1","effect":{"kind":"fade","keyframes":[[0,1],[0.2,0.5],[0.8,0.5],[1,1]],"dur":400,"repeat":"indefinite","delay":0}}
+    ],
+    "onEnter": [],
+    "hotspotSteps": [],
+    "expect": "ok",
+    "path": ""
+  },
+  {
+    "name": "Pulse repeated 1000 times is looked at for 16 cycles only",
+    "note": "repeat 1000 and indefinite are the same to the check",
+    "layer": {"hidden":false,"w":1280,"h":720},
+    "animations": [
+      {"layer":"l1","effect":{"kind":"fade","keyframes":[[0,1],[0.2,0.5],[0.8,0.5],[1,1]],"dur":400,"repeat":1000,"delay":0}}
+    ],
+    "onEnter": [],
+    "hotspotSteps": [],
+    "expect": "ok",
+    "path": ""
+  },
+  {
+    "name": "strobe: 8 keyframes of 1 and 0 in 400 ms, endless",
+    "note": "about 9 flashes a second",
+    "layer": {"hidden":false,"w":1280,"h":720},
+    "animations": [
+      {"layer":"l1","effect":{"kind":"fade","keyframes":[[0,0],[0.14,1],[0.28,0],[0.42,1],[0.57,0],[0.71,1],[0.85,0],[1,1]],"dur":400,"repeat":"indefinite","delay":0}}
+    ],
+    "onEnter": [],
+    "hotspotSteps": [],
+    "expect": "flash_rate",
+    "path": "animations.0.effect"
+  },
+  {
+    "name": "strobe: the same, repeated 1000 times",
+    "note": "",
+    "layer": {"hidden":false,"w":1280,"h":720},
+    "animations": [
+      {"layer":"l1","effect":{"kind":"fade","keyframes":[[0,0],[0.14,1],[0.28,0],[0.42,1],[0.57,0],[0.71,1],[0.85,0],[1,1]],"dur":400,"repeat":1000,"delay":0}}
+    ],
+    "onEnter": [],
+    "hotspotSteps": [],
+    "expect": "flash_rate",
+    "path": "animations.0.effect"
+  },
+  {
+    "name": "strobe: keyframe offsets 0.001 apart, 1000 times",
+    "note": "segments of 0.4 ms",
+    "layer": {"hidden":false,"w":1280,"h":720},
+    "animations": [
+      {"layer":"l1","effect":{"kind":"fade","keyframes":[[0,0],[0.001,1],[0.002,0],[0.003,1],[0.004,0],[0.005,1],[0.006,0],[1,1]],"dur":400,"repeat":1000,"delay":0}}
+    ],
+    "onEnter": [],
+    "hotspotSteps": [],
+    "expect": "flash_rate",
+    "path": "animations.0.effect"
+  },
+  {
+    "name": "strobe: one single cycle of 1 ms with 8 keyframes",
+    "note": "one cycle may be as short as 1 ms; the swings are still counted",
+    "layer": {"hidden":false,"w":1280,"h":720},
+    "animations": [
+      {"layer":"l1","effect":{"kind":"fade","keyframes":[[0,0],[0.14,1],[0.28,0],[0.42,1],[0.57,0],[0.71,1],[0.85,0],[1,1]],"dur":1,"repeat":1,"delay":0}}
+    ],
+    "onEnter": [],
+    "hotspotSteps": [],
+    "expect": "flash_rate",
+    "path": "animations.0.effect"
+  },
+  {
+    "name": "strobe: 4 chained single-cycle dips 100 ms apart",
+    "note": "each dip is 2 swings; the 4th dip makes 8 within 350 ms",
+    "layer": {"hidden":false,"w":1280,"h":720},
+    "animations": [
+      {"layer":"l1","effect":{"kind":"fade","keyframes":[[0,1],[0.5,0],[1,1]],"dur":100,"repeat":1,"delay":0}},
+      {"layer":"l1","effect":{"kind":"fade","keyframes":[[0,1],[0.5,0],[1,1]],"dur":100,"repeat":1,"delay":100}},
+      {"layer":"l1","effect":{"kind":"fade","keyframes":[[0,1],[0.5,0],[1,1]],"dur":100,"repeat":1,"delay":200}},
+      {"layer":"l1","effect":{"kind":"fade","keyframes":[[0,1],[0.5,0],[1,1]],"dur":100,"repeat":1,"delay":300}}
+    ],
+    "onEnter": [],
+    "hotspotSteps": [],
+    "expect": "flash_rate",
+    "path": "animations.3.effect"
+  },
+  {
+    "name": "strobe: 24 chained single-cycle dips 100 ms apart",
+    "note": "the first effect that makes the layer too busy is named",
+    "layer": {"hidden":false,"w":1280,"h":720},
+    "animations": [
+      {"layer":"l1","effect":{"kind":"fade","keyframes":[[0,1],[0.5,0],[1,1]],"dur":100,"repeat":1,"delay":0}},
+      {"layer":"l1","effect":{"kind":"fade","keyframes":[[0,1],[0.5,0],[1,1]],"dur":100,"repeat":1,"delay":100}},
+      {"layer":"l1","effect":{"kind":"fade","keyframes":[[0,1],[0.5,0],[1,1]],"dur":100,"repeat":1,"delay":200}},
+      {"layer":"l1","effect":{"kind":"fade","keyframes":[[0,1],[0.5,0],[1,1]],"dur":100,"repeat":1,"delay":300}},
+      {"layer":"l1","effect":{"kind":"fade","keyframes":[[0,1],[0.5,0],[1,1]],"dur":100,"repeat":1,"delay":400}},
+      {"layer":"l1","effect":{"kind":"fade","keyframes":[[0,1],[0.5,0],[1,1]],"dur":100,"repeat":1,"delay":500}},
+      {"layer":"l1","effect":{"kind":"fade","keyframes":[[0,1],[0.5,0],[1,1]],"dur":100,"repeat":1,"delay":600}},
+      {"layer":"l1","effect":{"kind":"fade","keyframes":[[0,1],[0.5,0],[1,1]],"dur":100,"repeat":1,"delay":700}},
+      {"layer":"l1","effect":{"kind":"fade","keyframes":[[0,1],[0.5,0],[1,1]],"dur":100,"repeat":1,"delay":800}},
+      {"layer":"l1","effect":{"kind":"fade","keyframes":[[0,1],[0.5,0],[1,1]],"dur":100,"repeat":1,"delay":900}},
+      {"layer":"l1","effect":{"kind":"fade","keyframes":[[0,1],[0.5,0],[1,1]],"dur":100,"repeat":1,"delay":1000}},
+      {"layer":"l1","effect":{"kind":"fade","keyframes":[[0,1],[0.5,0],[1,1]],"dur":100,"repeat":1,"delay":1100}},
+      {"layer":"l1","effect":{"kind":"fade","keyframes":[[0,1],[0.5,0],[1,1]],"dur":100,"repeat":1,"delay":1200}},
+      {"layer":"l1","effect":{"kind":"fade","keyframes":[[0,1],[0.5,0],[1,1]],"dur":100,"repeat":1,"delay":1300}},
+      {"layer":"l1","effect":{"kind":"fade","keyframes":[[0,1],[0.5,0],[1,1]],"dur":100,"repeat":1,"delay":1400}},
+      {"layer":"l1","effect":{"kind":"fade","keyframes":[[0,1],[0.5,0],[1,1]],"dur":100,"repeat":1,"delay":1500}},
+      {"layer":"l1","effect":{"kind":"fade","keyframes":[[0,1],[0.5,0],[1,1]],"dur":100,"repeat":1,"delay":1600}},
+      {"layer":"l1","effect":{"kind":"fade","keyframes":[[0,1],[0.5,0],[1,1]],"dur":100,"repeat":1,"delay":1700}},
+      {"layer":"l1","effect":{"kind":"fade","keyframes":[[0,1],[0.5,0],[1,1]],"dur":100,"repeat":1,"delay":1800}},
+      {"layer":"l1","effect":{"kind":"fade","keyframes":[[0,1],[0.5,0],[1,1]],"dur":100,"repeat":1,"delay":1900}},
+      {"layer":"l1","effect":{"kind":"fade","keyframes":[[0,1],[0.5,0],[1,1]],"dur":100,"repeat":1,"delay":2000}},
+      {"layer":"l1","effect":{"kind":"fade","keyframes":[[0,1],[0.5,0],[1,1]],"dur":100,"repeat":1,"delay":2100}},
+      {"layer":"l1","effect":{"kind":"fade","keyframes":[[0,1],[0.5,0],[1,1]],"dur":100,"repeat":1,"delay":2200}},
+      {"layer":"l1","effect":{"kind":"fade","keyframes":[[0,1],[0.5,0],[1,1]],"dur":100,"repeat":1,"delay":2300}}
+    ],
+    "onEnter": [],
+    "hotspotSteps": [],
+    "expect": "flash_rate",
+    "path": "animations.3.effect"
+  },
+  {
+    "name": "edge: 3 chained dips 100 ms apart are 6 swings",
+    "note": "exactly 6: allowed",
+    "layer": {"hidden":false,"w":1280,"h":720},
+    "animations": [
+      {"layer":"l1","effect":{"kind":"fade","keyframes":[[0,1],[0.5,0],[1,1]],"dur":100,"repeat":1,"delay":0}},
+      {"layer":"l1","effect":{"kind":"fade","keyframes":[[0,1],[0.5,0],[1,1]],"dur":100,"repeat":1,"delay":100}},
+      {"layer":"l1","effect":{"kind":"fade","keyframes":[[0,1],[0.5,0],[1,1]],"dur":100,"repeat":1,"delay":200}}
+    ],
+    "onEnter": [],
+    "hotspotSteps": [],
+    "expect": "ok",
+    "path": ""
+  },
+  {
+    "name": "strobe: 4 chained fade-outs 200 ms apart (each snaps back to full)",
+    "note": "a fade that ends below 1 snaps back: that is a swing as well",
+    "layer": {"hidden":false,"w":1280,"h":720},
+    "animations": [
+      {"layer":"l1","effect":{"kind":"fade","keyframes":[[0,1],[1,0]],"dur":100,"repeat":1,"delay":0}},
+      {"layer":"l1","effect":{"kind":"fade","keyframes":[[0,1],[1,0]],"dur":100,"repeat":1,"delay":200}},
+      {"layer":"l1","effect":{"kind":"fade","keyframes":[[0,1],[1,0]],"dur":100,"repeat":1,"delay":400}},
+      {"layer":"l1","effect":{"kind":"fade","keyframes":[[0,1],[1,0]],"dur":100,"repeat":1,"delay":600}}
+    ],
+    "onEnter": [],
+    "hotspotSteps": [],
+    "expect": "flash_rate",
+    "path": "animations.3.effect"
+  },
+  {
+    "name": "edge: 3 chained fade-outs 200 ms apart are 6 swings",
+    "note": "",
+    "layer": {"hidden":false,"w":1280,"h":720},
+    "animations": [
+      {"layer":"l1","effect":{"kind":"fade","keyframes":[[0,1],[1,0]],"dur":100,"repeat":1,"delay":0}},
+      {"layer":"l1","effect":{"kind":"fade","keyframes":[[0,1],[1,0]],"dur":100,"repeat":1,"delay":200}},
+      {"layer":"l1","effect":{"kind":"fade","keyframes":[[0,1],[1,0]],"dur":100,"repeat":1,"delay":400}}
+    ],
+    "onEnter": [],
+    "hotspotSteps": [],
+    "expect": "ok",
+    "path": ""
+  },
+  {
+    "name": "a sawtooth fade 1 to 0 every 400 ms, endless",
+    "note": "ramp and snap-back are 2 swings per 400 ms: 6 in the busiest second",
+    "layer": {"hidden":false,"w":1280,"h":720},
+    "animations": [
+      {"layer":"l1","effect":{"kind":"fade","keyframes":[[0,1],[1,0]],"dur":400,"repeat":"indefinite","delay":0}}
+    ],
+    "onEnter": [],
+    "hotspotSteps": [],
+    "expect": "ok",
+    "path": ""
+  },
+  {
+    "name": "a sawtooth fade 0 to 1 every 400 ms, endless",
+    "note": "the jump to 0 at the start counts too",
+    "layer": {"hidden":false,"w":1280,"h":720},
+    "animations": [
+      {"layer":"l1","effect":{"kind":"fade","keyframes":[[0,0],[1,1]],"dur":400,"repeat":"indefinite","delay":0}}
+    ],
+    "onEnter": [],
+    "hotspotSteps": [],
+    "expect": "ok",
+    "path": ""
+  },
+  {
+    "name": "a slow fade-in is one swing",
+    "note": "a monotone run of small steps is one swing",
+    "layer": {"hidden":false,"w":1280,"h":720},
+    "animations": [
+      {"layer":"l1","effect":{"kind":"fade","keyframes":[[0,0],[0.1,0.1],[0.3,0.3],[0.5,0.5],[0.7,0.7],[0.8,0.8],[0.9,0.9],[1,1]],"dur":1000,"repeat":1,"delay":0}}
+    ],
+    "onEnter": [],
+    "hotspotSteps": [],
+    "expect": "ok",
+    "path": ""
+  },
+  {
+    "name": "a fade that holds the layer at half opacity is one swing: the jump at its start",
+    "note": "the layer falls from 1 to 0.5 at the delay and stays; nothing else",
+    "layer": {"hidden":false,"w":1280,"h":720},
+    "animations": [
+      {"layer":"l1","effect":{"kind":"fade","keyframes":[[0,0.5],[1,0.5]],"dur":400,"repeat":"indefinite","delay":0}}
+    ],
+    "onEnter": [],
+    "hotspotSteps": [],
+    "expect": "ok",
+    "path": ""
+  },
+  {
+    "name": "strobe: that jump at the start is the 7th swing beside 3 chained dips",
+    "note": "the start of a fade counts as a swing (the own opacity of a layer is 1)",
+    "layer": {"hidden":false,"w":1280,"h":720},
+    "animations": [
+      {"layer":"l1","effect":{"kind":"fade","keyframes":[[0,1],[0.5,0],[1,1]],"dur":100,"repeat":1,"delay":0}},
+      {"layer":"l1","effect":{"kind":"fade","keyframes":[[0,1],[0.5,0],[1,1]],"dur":100,"repeat":1,"delay":100}},
+      {"layer":"l1","effect":{"kind":"fade","keyframes":[[0,1],[0.5,0],[1,1]],"dur":100,"repeat":1,"delay":200}},
+      {"layer":"l1","effect":{"kind":"fade","keyframes":[[0,0.5],[1,0.5]],"dur":400,"repeat":"indefinite","delay":0}}
+    ],
+    "onEnter": [],
+    "hotspotSteps": [],
+    "expect": "flash_rate",
+    "path": "animations.3.effect"
+  },
+  {
+    "name": "edge: swings of 0.19 (1 and 0.81) at 400 ms are not counted",
+    "note": "under the threshold 0.2",
+    "layer": {"hidden":false,"w":1280,"h":720},
+    "animations": [
+      {"layer":"l1","effect":{"kind":"fade","keyframes":[[0,0.81],[0.14,1],[0.28,0.81],[0.42,1],[0.57,0.81],[0.71,1],[0.85,0.81],[1,1]],"dur":400,"repeat":"indefinite","delay":0}}
+    ],
+    "onEnter": [],
+    "hotspotSteps": [],
+    "expect": "ok",
+    "path": ""
+  },
+  {
+    "name": "edge: swings of exactly 0.2 (1 and 0.8) at 400 ms are counted",
+    "note": "at the threshold",
+    "layer": {"hidden":false,"w":1280,"h":720},
+    "animations": [
+      {"layer":"l1","effect":{"kind":"fade","keyframes":[[0,0.8],[0.14,1],[0.28,0.8],[0.42,1],[0.57,0.8],[0.71,1],[0.85,0.8],[1,1]],"dur":400,"repeat":"indefinite","delay":0}}
+    ],
+    "onEnter": [],
+    "hotspotSteps": [],
+    "expect": "flash_rate",
+    "path": "animations.0.effect"
+  },
+  {
+    "name": "strobe on a layer that starts hidden",
+    "note": "hidden changes nothing",
+    "layer": {"hidden":true,"w":300,"h":200},
+    "animations": [
+      {"layer":"l1","effect":{"kind":"fade","keyframes":[[0,0],[0.14,1],[0.28,0],[0.42,1],[0.57,0],[0.71,1],[0.85,0],[1,1]],"dur":400,"repeat":"indefinite","delay":0}}
+    ],
+    "onEnter": [],
+    "hotspotSteps": [],
+    "expect": "flash_rate",
+    "path": "animations.0.effect"
+  },
+  {
+    "name": "strobe that starts 59 seconds after the slide appears",
+    "note": "the delay moves the strobe in time, it does not hide it",
+    "layer": {"hidden":false,"w":1280,"h":720},
+    "animations": [
+      {"layer":"l1","effect":{"kind":"fade","keyframes":[[0,0],[0.14,1],[0.28,0],[0.42,1],[0.57,0],[0.71,1],[0.85,0],[1,1]],"dur":400,"repeat":"indefinite","delay":59000}}
+    ],
+    "onEnter": [],
+    "hotspotSteps": [],
+    "expect": "flash_rate",
+    "path": "animations.0.effect"
+  },
+  {
+    "name": "other layers do not add up: 3 dips each on two layers",
+    "note": "",
+    "layer": {"hidden":false,"w":1280,"h":720},
+    "animations": [
+      {"layer":"l1","effect":{"kind":"fade","keyframes":[[0,1],[0.5,0],[1,1]],"dur":100,"repeat":1,"delay":0}},
+      {"layer":"l1","effect":{"kind":"fade","keyframes":[[0,1],[0.5,0],[1,1]],"dur":100,"repeat":1,"delay":100}},
+      {"layer":"l1","effect":{"kind":"fade","keyframes":[[0,1],[0.5,0],[1,1]],"dur":100,"repeat":1,"delay":200}},
+      {"layer":"l2","effect":{"kind":"fade","keyframes":[[0,1],[0.5,0],[1,1]],"dur":100,"repeat":1,"delay":0}},
+      {"layer":"l2","effect":{"kind":"fade","keyframes":[[0,1],[0.5,0],[1,1]],"dur":100,"repeat":1,"delay":100}},
+      {"layer":"l2","effect":{"kind":"fade","keyframes":[[0,1],[0.5,0],[1,1]],"dur":100,"repeat":1,"delay":200}}
+    ],
+    "onEnter": [],
+    "hotspotSteps": [],
+    "expect": "ok",
+    "path": ""
+  },
+  {
+    "name": "a strobe on the other layer is named by its own animation",
+    "note": "",
+    "layer": {"hidden":false,"w":1280,"h":720},
+    "animations": [
+      {"layer":"l1","effect":{"kind":"fade","keyframes":[[0,1],[0.2,0.5],[0.8,0.5],[1,1]],"dur":1000,"repeat":"indefinite","delay":0}},
+      {"layer":"l2","effect":{"kind":"fade","keyframes":[[0,0],[0.14,1],[0.28,0],[0.42,1],[0.57,0],[0.71,1],[0.85,0],[1,1]],"dur":400,"repeat":"indefinite","delay":0}}
+    ],
+    "onEnter": [],
+    "hotspotSteps": [],
+    "expect": "flash_rate",
+    "path": "animations.1.effect"
+  },
+  {
+    "name": "strobe: 32 show and hide steps 50 ms apart on slide entry",
+    "note": "",
+    "layer": {"hidden":false,"w":1280,"h":720},
+    "animations": [],
+    "onEnter": [
+      {"at":0,"op":"show","layer":"l1"},
+      {"at":50,"op":"hide","layer":"l1"},
+      {"at":100,"op":"show","layer":"l1"},
+      {"at":150,"op":"hide","layer":"l1"},
+      {"at":200,"op":"show","layer":"l1"},
+      {"at":250,"op":"hide","layer":"l1"},
+      {"at":300,"op":"show","layer":"l1"},
+      {"at":350,"op":"hide","layer":"l1"},
+      {"at":400,"op":"show","layer":"l1"},
+      {"at":450,"op":"hide","layer":"l1"},
+      {"at":500,"op":"show","layer":"l1"},
+      {"at":550,"op":"hide","layer":"l1"},
+      {"at":600,"op":"show","layer":"l1"},
+      {"at":650,"op":"hide","layer":"l1"},
+      {"at":700,"op":"show","layer":"l1"},
+      {"at":750,"op":"hide","layer":"l1"},
+      {"at":800,"op":"show","layer":"l1"},
+      {"at":850,"op":"hide","layer":"l1"},
+      {"at":900,"op":"show","layer":"l1"},
+      {"at":950,"op":"hide","layer":"l1"},
+      {"at":1000,"op":"show","layer":"l1"},
+      {"at":1050,"op":"hide","layer":"l1"},
+      {"at":1100,"op":"show","layer":"l1"},
+      {"at":1150,"op":"hide","layer":"l1"},
+      {"at":1200,"op":"show","layer":"l1"},
+      {"at":1250,"op":"hide","layer":"l1"},
+      {"at":1300,"op":"show","layer":"l1"},
+      {"at":1350,"op":"hide","layer":"l1"},
+      {"at":1400,"op":"show","layer":"l1"},
+      {"at":1450,"op":"hide","layer":"l1"},
+      {"at":1500,"op":"show","layer":"l1"},
+      {"at":1550,"op":"hide","layer":"l1"}
+    ],
+    "hotspotSteps": [],
+    "expect": "steps_dense",
+    "path": "onEnter"
+  },
+  {
+    "name": "strobe: 32 show and hide steps 50 ms apart on a tap",
+    "note": "",
+    "layer": {"hidden":false,"w":1280,"h":720},
+    "animations": [],
+    "onEnter": [],
+    "hotspotSteps": [
+      [{"at":0,"op":"show","layer":"l1"},{"at":50,"op":"hide","layer":"l1"},{"at":100,"op":"show","layer":"l1"},{"at":150,"op":"hide","layer":"l1"},{"at":200,"op":"show","layer":"l1"},{"at":250,"op":"hide","layer":"l1"},{"at":300,"op":"show","layer":"l1"},{"at":350,"op":"hide","layer":"l1"},{"at":400,"op":"show","layer":"l1"},{"at":450,"op":"hide","layer":"l1"},{"at":500,"op":"show","layer":"l1"},{"at":550,"op":"hide","layer":"l1"},{"at":600,"op":"show","layer":"l1"},{"at":650,"op":"hide","layer":"l1"},{"at":700,"op":"show","layer":"l1"},{"at":750,"op":"hide","layer":"l1"}]
+    ],
+    "expect": "steps_dense",
+    "path": "hotspots.0.steps"
+  },
+  {
+    "name": "edge: 32 show and hide steps 200 ms apart",
+    "note": "5 toggles a second",
+    "layer": {"hidden":false,"w":1280,"h":720},
+    "animations": [],
+    "onEnter": [
+      {"at":0,"op":"show","layer":"l1"},
+      {"at":200,"op":"hide","layer":"l1"},
+      {"at":400,"op":"show","layer":"l1"},
+      {"at":600,"op":"hide","layer":"l1"},
+      {"at":800,"op":"show","layer":"l1"},
+      {"at":1000,"op":"hide","layer":"l1"},
+      {"at":1200,"op":"show","layer":"l1"},
+      {"at":1400,"op":"hide","layer":"l1"},
+      {"at":1600,"op":"show","layer":"l1"},
+      {"at":1800,"op":"hide","layer":"l1"},
+      {"at":2000,"op":"show","layer":"l1"},
+      {"at":2200,"op":"hide","layer":"l1"},
+      {"at":2400,"op":"show","layer":"l1"},
+      {"at":2600,"op":"hide","layer":"l1"},
+      {"at":2800,"op":"show","layer":"l1"},
+      {"at":3000,"op":"hide","layer":"l1"},
+      {"at":3200,"op":"show","layer":"l1"},
+      {"at":3400,"op":"hide","layer":"l1"},
+      {"at":3600,"op":"show","layer":"l1"},
+      {"at":3800,"op":"hide","layer":"l1"},
+      {"at":4000,"op":"show","layer":"l1"},
+      {"at":4200,"op":"hide","layer":"l1"},
+      {"at":4400,"op":"show","layer":"l1"},
+      {"at":4600,"op":"hide","layer":"l1"},
+      {"at":4800,"op":"show","layer":"l1"},
+      {"at":5000,"op":"hide","layer":"l1"},
+      {"at":5200,"op":"show","layer":"l1"},
+      {"at":5400,"op":"hide","layer":"l1"},
+      {"at":5600,"op":"show","layer":"l1"},
+      {"at":5800,"op":"hide","layer":"l1"},
+      {"at":6000,"op":"show","layer":"l1"},
+      {"at":6200,"op":"hide","layer":"l1"}
+    ],
+    "hotspotSteps": [],
+    "expect": "ok",
+    "path": ""
+  },
+  {
+    "name": "show and hide at the same instant are one toggle",
+    "note": "the last step at an instant wins",
+    "layer": {"hidden":false,"w":1280,"h":720},
+    "animations": [],
+    "onEnter": [
+      {"at":0,"op":"show","layer":"l1"},
+      {"at":0,"op":"hide","layer":"l1"}
+    ],
+    "hotspotSteps": [],
+    "expect": "ok",
+    "path": ""
+  },
+  {
+    "name": "twenty show and hide pairs at one instant are still one toggle",
+    "note": "",
+    "layer": {"hidden":false,"w":1280,"h":720},
+    "animations": [],
+    "onEnter": [
+      {"at":0,"op":"show","layer":"l1"},
+      {"at":0,"op":"hide","layer":"l1"},
+      {"at":0,"op":"show","layer":"l1"},
+      {"at":0,"op":"hide","layer":"l1"},
+      {"at":0,"op":"show","layer":"l1"},
+      {"at":0,"op":"hide","layer":"l1"},
+      {"at":0,"op":"show","layer":"l1"},
+      {"at":0,"op":"hide","layer":"l1"},
+      {"at":0,"op":"show","layer":"l1"},
+      {"at":0,"op":"hide","layer":"l1"},
+      {"at":0,"op":"show","layer":"l1"},
+      {"at":0,"op":"hide","layer":"l1"},
+      {"at":0,"op":"show","layer":"l1"},
+      {"at":0,"op":"hide","layer":"l1"},
+      {"at":0,"op":"show","layer":"l1"},
+      {"at":0,"op":"hide","layer":"l1"},
+      {"at":0,"op":"show","layer":"l1"},
+      {"at":0,"op":"hide","layer":"l1"},
+      {"at":0,"op":"show","layer":"l1"},
+      {"at":0,"op":"hide","layer":"l1"},
+      {"at":0,"op":"show","layer":"l1"},
+      {"at":0,"op":"hide","layer":"l1"},
+      {"at":0,"op":"show","layer":"l1"},
+      {"at":0,"op":"hide","layer":"l1"},
+      {"at":0,"op":"show","layer":"l1"},
+      {"at":0,"op":"hide","layer":"l1"},
+      {"at":0,"op":"show","layer":"l1"},
+      {"at":0,"op":"hide","layer":"l1"},
+      {"at":0,"op":"show","layer":"l1"},
+      {"at":0,"op":"hide","layer":"l1"},
+      {"at":0,"op":"show","layer":"l1"},
+      {"at":0,"op":"hide","layer":"l1"}
+    ],
+    "hotspotSteps": [],
+    "expect": "ok",
+    "path": ""
+  },
+  {
+    "name": "twenty shows are one toggle",
+    "note": "a step that repeats the layer's state is no toggle",
+    "layer": {"hidden":false,"w":1280,"h":720},
+    "animations": [],
+    "onEnter": [
+      {"at":0,"op":"show","layer":"l1"},
+      {"at":10,"op":"show","layer":"l1"},
+      {"at":20,"op":"show","layer":"l1"},
+      {"at":30,"op":"show","layer":"l1"},
+      {"at":40,"op":"show","layer":"l1"},
+      {"at":50,"op":"show","layer":"l1"},
+      {"at":60,"op":"show","layer":"l1"},
+      {"at":70,"op":"show","layer":"l1"},
+      {"at":80,"op":"show","layer":"l1"},
+      {"at":90,"op":"show","layer":"l1"},
+      {"at":100,"op":"show","layer":"l1"},
+      {"at":110,"op":"show","layer":"l1"},
+      {"at":120,"op":"show","layer":"l1"},
+      {"at":130,"op":"show","layer":"l1"},
+      {"at":140,"op":"show","layer":"l1"},
+      {"at":150,"op":"show","layer":"l1"},
+      {"at":160,"op":"show","layer":"l1"},
+      {"at":170,"op":"show","layer":"l1"},
+      {"at":180,"op":"show","layer":"l1"},
+      {"at":190,"op":"show","layer":"l1"}
+    ],
+    "hotspotSteps": [],
+    "expect": "ok",
+    "path": ""
+  },
+  {
+    "name": "edge: 6 toggles within 500 ms",
+    "note": "",
+    "layer": {"hidden":false,"w":1280,"h":720},
+    "animations": [],
+    "onEnter": [
+      {"at":0,"op":"show","layer":"l1"},
+      {"at":100,"op":"hide","layer":"l1"},
+      {"at":200,"op":"show","layer":"l1"},
+      {"at":300,"op":"hide","layer":"l1"},
+      {"at":400,"op":"show","layer":"l1"},
+      {"at":500,"op":"hide","layer":"l1"}
+    ],
+    "hotspotSteps": [],
+    "expect": "ok",
+    "path": ""
+  },
+  {
+    "name": "edge: 7 toggles within 600 ms",
+    "note": "",
+    "layer": {"hidden":false,"w":1280,"h":720},
+    "animations": [],
+    "onEnter": [
+      {"at":0,"op":"show","layer":"l1"},
+      {"at":100,"op":"hide","layer":"l1"},
+      {"at":200,"op":"show","layer":"l1"},
+      {"at":300,"op":"hide","layer":"l1"},
+      {"at":400,"op":"show","layer":"l1"},
+      {"at":500,"op":"hide","layer":"l1"},
+      {"at":600,"op":"show","layer":"l1"}
+    ],
+    "hotspotSteps": [],
+    "expect": "steps_dense",
+    "path": "onEnter"
+  },
+  {
+    "name": "edge: 7 toggles 167 ms apart (span 1002 ms)",
+    "note": "the 7th falls outside the second of the 1st",
+    "layer": {"hidden":false,"w":1280,"h":720},
+    "animations": [],
+    "onEnter": [
+      {"at":0,"op":"show","layer":"l1"},
+      {"at":167,"op":"hide","layer":"l1"},
+      {"at":334,"op":"show","layer":"l1"},
+      {"at":501,"op":"hide","layer":"l1"},
+      {"at":668,"op":"show","layer":"l1"},
+      {"at":835,"op":"hide","layer":"l1"},
+      {"at":1002,"op":"show","layer":"l1"}
+    ],
+    "hotspotSteps": [],
+    "expect": "ok",
+    "path": ""
+  },
+  {
+    "name": "edge: 7 toggles 166 ms apart (span 996 ms)",
+    "note": "",
+    "layer": {"hidden":false,"w":1280,"h":720},
+    "animations": [],
+    "onEnter": [
+      {"at":0,"op":"show","layer":"l1"},
+      {"at":166,"op":"hide","layer":"l1"},
+      {"at":332,"op":"show","layer":"l1"},
+      {"at":498,"op":"hide","layer":"l1"},
+      {"at":664,"op":"show","layer":"l1"},
+      {"at":830,"op":"hide","layer":"l1"},
+      {"at":996,"op":"show","layer":"l1"}
+    ],
+    "hotspotSteps": [],
+    "expect": "steps_dense",
+    "path": "onEnter"
+  },
+  {
+    "name": "edge: 7 toggles spanning exactly 1000 ms",
+    "note": "",
+    "layer": {"hidden":false,"w":1280,"h":720},
+    "animations": [],
+    "onEnter": [
+      {"at":0,"op":"show","layer":"l1"},
+      {"at":100,"op":"hide","layer":"l1"},
+      {"at":200,"op":"show","layer":"l1"},
+      {"at":300,"op":"hide","layer":"l1"},
+      {"at":400,"op":"show","layer":"l1"},
+      {"at":500,"op":"hide","layer":"l1"},
+      {"at":1000,"op":"show","layer":"l1"}
+    ],
+    "hotspotSteps": [],
+    "expect": "ok",
+    "path": ""
+  },
+  {
+    "name": "edge: 7 toggles spanning 999 ms",
+    "note": "",
+    "layer": {"hidden":false,"w":1280,"h":720},
+    "animations": [],
+    "onEnter": [
+      {"at":0,"op":"show","layer":"l1"},
+      {"at":100,"op":"hide","layer":"l1"},
+      {"at":200,"op":"show","layer":"l1"},
+      {"at":300,"op":"hide","layer":"l1"},
+      {"at":400,"op":"show","layer":"l1"},
+      {"at":500,"op":"hide","layer":"l1"},
+      {"at":999,"op":"show","layer":"l1"}
+    ],
+    "hotspotSteps": [],
+    "expect": "steps_dense",
+    "path": "onEnter"
+  },
+  {
+    "name": "steps are read in time order, not in the order of the list (banner)",
+    "note": "",
+    "layer": {"hidden":false,"w":1280,"h":720},
+    "animations": [],
+    "onEnter": [],
+    "hotspotSteps": [
+      [{"at":1500,"op":"hide","layer":"l1"},{"at":0,"op":"show","layer":"l1"}]
+    ],
+    "expect": "ok",
+    "path": ""
+  },
+  {
+    "name": "steps are read in time order: a list in scrambled order that strobes",
+    "note": "in list order it has 2 toggles, in time order 7",
+    "layer": {"hidden":false,"w":1280,"h":720},
+    "animations": [],
+    "onEnter": [
+      {"at":100,"op":"hide","layer":"l1"},
+      {"at":300,"op":"hide","layer":"l1"},
+      {"at":500,"op":"hide","layer":"l1"},
+      {"at":0,"op":"show","layer":"l1"},
+      {"at":200,"op":"show","layer":"l1"},
+      {"at":400,"op":"show","layer":"l1"},
+      {"at":600,"op":"show","layer":"l1"}
+    ],
+    "hotspotSteps": [],
+    "expect": "steps_dense",
+    "path": "onEnter"
+  },
+  {
+    "name": "steps of different layers do not add up",
+    "note": "4 toggles on each of two layers within 300 ms",
+    "layer": {"hidden":false,"w":1280,"h":720},
+    "animations": [],
+    "onEnter": [
+      {"at":0,"op":"show","layer":"l1"},
+      {"at":100,"op":"hide","layer":"l1"},
+      {"at":200,"op":"show","layer":"l1"},
+      {"at":300,"op":"hide","layer":"l1"},
+      {"at":0,"op":"show","layer":"l2"},
+      {"at":100,"op":"hide","layer":"l2"},
+      {"at":200,"op":"show","layer":"l2"},
+      {"at":300,"op":"hide","layer":"l2"}
+    ],
+    "hotspotSteps": [],
+    "expect": "ok",
+    "path": ""
+  },
+  {
+    "name": "two tap areas with 6 toggles each in the same second are fine",
+    "note": "a list is judged alone",
+    "layer": {"hidden":false,"w":1280,"h":720},
+    "animations": [],
+    "onEnter": [],
+    "hotspotSteps": [
+      [{"at":0,"op":"show","layer":"l1"},{"at":100,"op":"hide","layer":"l1"},{"at":200,"op":"show","layer":"l1"},{"at":300,"op":"hide","layer":"l1"},{"at":400,"op":"show","layer":"l1"},{"at":500,"op":"hide","layer":"l1"}],
+      [{"at":0,"op":"show","layer":"l1"},{"at":100,"op":"hide","layer":"l1"},{"at":200,"op":"show","layer":"l1"},{"at":300,"op":"hide","layer":"l1"},{"at":400,"op":"show","layer":"l1"},{"at":500,"op":"hide","layer":"l1"}]
+    ],
+    "expect": "ok",
+    "path": ""
+  },
+  {
+    "name": "the second tap area strobes",
+    "note": "",
+    "layer": {"hidden":false,"w":1280,"h":720},
+    "animations": [],
+    "onEnter": [],
+    "hotspotSteps": [
+      [{"at":0,"op":"show","layer":"l1"},{"at":1500,"op":"hide","layer":"l1"}],
+      [{"at":0,"op":"show","layer":"l1"},{"at":100,"op":"hide","layer":"l1"},{"at":200,"op":"show","layer":"l1"},{"at":300,"op":"hide","layer":"l1"},{"at":400,"op":"show","layer":"l1"},{"at":500,"op":"hide","layer":"l1"},{"at":600,"op":"show","layer":"l1"}]
+    ],
+    "expect": "steps_dense",
+    "path": "hotspots.1.steps"
+  },
+  {
+    "name": "a strobe 5 seconds after the tap is a strobe",
+    "note": "",
+    "layer": {"hidden":false,"w":1280,"h":720},
+    "animations": [],
+    "onEnter": [],
+    "hotspotSteps": [
+      [{"at":5000,"op":"show","layer":"l1"},{"at":5100,"op":"hide","layer":"l1"},{"at":5200,"op":"show","layer":"l1"},{"at":5300,"op":"hide","layer":"l1"},{"at":5400,"op":"show","layer":"l1"},{"at":5500,"op":"hide","layer":"l1"},{"at":5600,"op":"show","layer":"l1"}]
+    ],
+    "expect": "steps_dense",
+    "path": "hotspots.0.steps"
+  },
+  {
+    "name": "the first step of a list always counts, even when it changes nothing",
+    "note": "the layer starts hidden and the first step hides it: still a toggle (7 steps, 7 toggles)",
+    "layer": {"hidden":true,"w":300,"h":200},
+    "animations": [],
+    "onEnter": [
+      {"at":0,"op":"hide","layer":"l1"},
+      {"at":100,"op":"show","layer":"l1"},
+      {"at":200,"op":"hide","layer":"l1"},
+      {"at":300,"op":"show","layer":"l1"},
+      {"at":400,"op":"hide","layer":"l1"},
+      {"at":500,"op":"show","layer":"l1"},
+      {"at":600,"op":"hide","layer":"l1"}
+    ],
+    "hotspotSteps": [],
+    "expect": "steps_dense",
+    "path": "onEnter"
+  },
+  {
+    "name": "a layer that starts hidden: one show is fine",
+    "note": "",
+    "layer": {"hidden":true,"w":300,"h":200},
+    "animations": [],
+    "onEnter": [],
+    "hotspotSteps": [
+      [{"at":0,"op":"show","layer":"l1"}]
+    ],
+    "expect": "ok",
+    "path": ""
+  },
+  {
+    "name": "Pulse plus 6 on-enter toggles within 500 ms",
+    "note": "alone each is fine (2 and 6); together 7 swings fall within 500 ms",
+    "layer": {"hidden":false,"w":1280,"h":720},
+    "animations": [
+      {"layer":"l1","effect":{"kind":"fade","keyframes":[[0,1],[0.2,0.5],[0.8,0.5],[1,1]],"dur":1000,"repeat":"indefinite","delay":0}}
+    ],
+    "onEnter": [
+      {"at":0,"op":"show","layer":"l1"},
+      {"at":100,"op":"hide","layer":"l1"},
+      {"at":200,"op":"show","layer":"l1"},
+      {"at":300,"op":"hide","layer":"l1"},
+      {"at":400,"op":"show","layer":"l1"},
+      {"at":500,"op":"hide","layer":"l1"}
+    ],
+    "hotspotSteps": [],
+    "expect": "flash_rate",
+    "path": "onEnter"
+  },
+  {
+    "name": "6 on-enter toggles within 500 ms alone",
+    "note": "",
+    "layer": {"hidden":false,"w":1280,"h":720},
+    "animations": [],
+    "onEnter": [
+      {"at":0,"op":"show","layer":"l1"},
+      {"at":100,"op":"hide","layer":"l1"},
+      {"at":200,"op":"show","layer":"l1"},
+      {"at":300,"op":"hide","layer":"l1"},
+      {"at":400,"op":"show","layer":"l1"},
+      {"at":500,"op":"hide","layer":"l1"}
+    ],
+    "hotspotSteps": [],
+    "expect": "ok",
+    "path": ""
+  },
+  {
+    "name": "edge: Pulse plus 5 on-enter toggles: 7 swings spanning exactly 1000 ms",
+    "note": "swings at 0, 100, 200, 200, 300, 400 and 1000",
+    "layer": {"hidden":false,"w":1280,"h":720},
+    "animations": [
+      {"layer":"l1","effect":{"kind":"fade","keyframes":[[0,1],[0.2,0.5],[0.8,0.5],[1,1]],"dur":1000,"repeat":"indefinite","delay":0}}
+    ],
+    "onEnter": [
+      {"at":0,"op":"show","layer":"l1"},
+      {"at":100,"op":"hide","layer":"l1"},
+      {"at":200,"op":"show","layer":"l1"},
+      {"at":300,"op":"hide","layer":"l1"},
+      {"at":400,"op":"show","layer":"l1"}
+    ],
+    "hotspotSteps": [],
+    "expect": "ok",
+    "path": ""
+  },
+  {
+    "name": "on-enter toggles of another layer do not join the Pulse",
+    "note": "",
+    "layer": {"hidden":false,"w":1280,"h":720},
+    "animations": [
+      {"layer":"l1","effect":{"kind":"fade","keyframes":[[0,1],[0.2,0.5],[0.8,0.5],[1,1]],"dur":1000,"repeat":"indefinite","delay":0}}
+    ],
+    "onEnter": [
+      {"at":0,"op":"show","layer":"l2"},
+      {"at":100,"op":"hide","layer":"l2"},
+      {"at":200,"op":"show","layer":"l2"},
+      {"at":300,"op":"hide","layer":"l2"},
+      {"at":400,"op":"show","layer":"l2"},
+      {"at":500,"op":"hide","layer":"l2"}
+    ],
+    "hotspotSteps": [],
+    "expect": "ok",
+    "path": ""
+  },
+  {
+    "name": "a tap list is not joined to the fades: 6 toggles beside a Pulse",
+    "note": "",
+    "layer": {"hidden":false,"w":1280,"h":720},
+    "animations": [
+      {"layer":"l1","effect":{"kind":"fade","keyframes":[[0,1],[0.2,0.5],[0.8,0.5],[1,1]],"dur":1000,"repeat":"indefinite","delay":0}}
+    ],
+    "onEnter": [],
+    "hotspotSteps": [
+      [{"at":0,"op":"show","layer":"l1"},{"at":100,"op":"hide","layer":"l1"},{"at":200,"op":"show","layer":"l1"},{"at":300,"op":"hide","layer":"l1"},{"at":400,"op":"show","layer":"l1"},{"at":500,"op":"hide","layer":"l1"}]
+    ],
+    "expect": "ok",
+    "path": ""
+  },
+  {
+    "name": "shake: a -360 and +360 zigzag in 400 ms, endless",
+    "note": "",
+    "layer": {"hidden":false,"w":1280,"h":720},
+    "animations": [
+      {"layer":"l1","effect":{"kind":"rotate","keyframes":[[0,-360],[0.14,360],[0.28,-360],[0.42,360],[0.57,-360],[0.71,360],[0.85,-360],[1,360]],"dur":400,"repeat":"indefinite","delay":0}}
+    ],
+    "onEnter": [],
+    "hotspotSteps": [],
+    "expect": "shake_rate",
+    "path": "animations.0.effect"
+  },
+  {
+    "name": "shake: a zigzag of +-5 degrees (swings of 10) in 400 ms, endless",
+    "note": "at the threshold",
+    "layer": {"hidden":false,"w":1280,"h":720},
+    "animations": [
+      {"layer":"l1","effect":{"kind":"rotate","keyframes":[[0,-5],[0.14,5],[0.28,-5],[0.42,5],[0.57,-5],[0.71,5],[0.85,-5],[1,5]],"dur":400,"repeat":"indefinite","delay":0}}
+    ],
+    "onEnter": [],
+    "hotspotSteps": [],
+    "expect": "shake_rate",
+    "path": "animations.0.effect"
+  },
+  {
+    "name": "edge: a zigzag of +-4.9 degrees (swings of 9.8) is not counted",
+    "note": "",
+    "layer": {"hidden":false,"w":1280,"h":720},
+    "animations": [
+      {"layer":"l1","effect":{"kind":"rotate","keyframes":[[0,-4.9],[0.14,4.9],[0.28,-4.9],[0.42,4.9],[0.57,-4.9],[0.71,4.9],[0.85,-4.9],[1,4.9]],"dur":400,"repeat":"indefinite","delay":0}}
+    ],
+    "onEnter": [],
+    "hotspotSteps": [],
+    "expect": "ok",
+    "path": ""
+  },
+  {
+    "name": "shake: 4 chained single turns of 30 degrees and back, 100 ms apart",
+    "note": "",
+    "layer": {"hidden":false,"w":1280,"h":720},
+    "animations": [
+      {"layer":"l1","effect":{"kind":"rotate","keyframes":[[0,0],[0.5,30],[1,0]],"dur":100,"repeat":1,"delay":0}},
+      {"layer":"l1","effect":{"kind":"rotate","keyframes":[[0,0],[0.5,30],[1,0]],"dur":100,"repeat":1,"delay":100}},
+      {"layer":"l1","effect":{"kind":"rotate","keyframes":[[0,0],[0.5,30],[1,0]],"dur":100,"repeat":1,"delay":200}},
+      {"layer":"l1","effect":{"kind":"rotate","keyframes":[[0,0],[0.5,30],[1,0]],"dur":100,"repeat":1,"delay":300}}
+    ],
+    "onEnter": [],
+    "hotspotSteps": [],
+    "expect": "shake_rate",
+    "path": "animations.3.effect"
+  },
+  {
+    "name": "shake: 24 chained single turns, 100 ms apart",
+    "note": "",
+    "layer": {"hidden":false,"w":1280,"h":720},
+    "animations": [
+      {"layer":"l1","effect":{"kind":"rotate","keyframes":[[0,0],[0.5,30],[1,0]],"dur":100,"repeat":1,"delay":0}},
+      {"layer":"l1","effect":{"kind":"rotate","keyframes":[[0,0],[0.5,30],[1,0]],"dur":100,"repeat":1,"delay":100}},
+      {"layer":"l1","effect":{"kind":"rotate","keyframes":[[0,0],[0.5,30],[1,0]],"dur":100,"repeat":1,"delay":200}},
+      {"layer":"l1","effect":{"kind":"rotate","keyframes":[[0,0],[0.5,30],[1,0]],"dur":100,"repeat":1,"delay":300}},
+      {"layer":"l1","effect":{"kind":"rotate","keyframes":[[0,0],[0.5,30],[1,0]],"dur":100,"repeat":1,"delay":400}},
+      {"layer":"l1","effect":{"kind":"rotate","keyframes":[[0,0],[0.5,30],[1,0]],"dur":100,"repeat":1,"delay":500}},
+      {"layer":"l1","effect":{"kind":"rotate","keyframes":[[0,0],[0.5,30],[1,0]],"dur":100,"repeat":1,"delay":600}},
+      {"layer":"l1","effect":{"kind":"rotate","keyframes":[[0,0],[0.5,30],[1,0]],"dur":100,"repeat":1,"delay":700}},
+      {"layer":"l1","effect":{"kind":"rotate","keyframes":[[0,0],[0.5,30],[1,0]],"dur":100,"repeat":1,"delay":800}},
+      {"layer":"l1","effect":{"kind":"rotate","keyframes":[[0,0],[0.5,30],[1,0]],"dur":100,"repeat":1,"delay":900}},
+      {"layer":"l1","effect":{"kind":"rotate","keyframes":[[0,0],[0.5,30],[1,0]],"dur":100,"repeat":1,"delay":1000}},
+      {"layer":"l1","effect":{"kind":"rotate","keyframes":[[0,0],[0.5,30],[1,0]],"dur":100,"repeat":1,"delay":1100}},
+      {"layer":"l1","effect":{"kind":"rotate","keyframes":[[0,0],[0.5,30],[1,0]],"dur":100,"repeat":1,"delay":1200}},
+      {"layer":"l1","effect":{"kind":"rotate","keyframes":[[0,0],[0.5,30],[1,0]],"dur":100,"repeat":1,"delay":1300}},
+      {"layer":"l1","effect":{"kind":"rotate","keyframes":[[0,0],[0.5,30],[1,0]],"dur":100,"repeat":1,"delay":1400}},
+      {"layer":"l1","effect":{"kind":"rotate","keyframes":[[0,0],[0.5,30],[1,0]],"dur":100,"repeat":1,"delay":1500}},
+      {"layer":"l1","effect":{"kind":"rotate","keyframes":[[0,0],[0.5,30],[1,0]],"dur":100,"repeat":1,"delay":1600}},
+      {"layer":"l1","effect":{"kind":"rotate","keyframes":[[0,0],[0.5,30],[1,0]],"dur":100,"repeat":1,"delay":1700}},
+      {"layer":"l1","effect":{"kind":"rotate","keyframes":[[0,0],[0.5,30],[1,0]],"dur":100,"repeat":1,"delay":1800}},
+      {"layer":"l1","effect":{"kind":"rotate","keyframes":[[0,0],[0.5,30],[1,0]],"dur":100,"repeat":1,"delay":1900}},
+      {"layer":"l1","effect":{"kind":"rotate","keyframes":[[0,0],[0.5,30],[1,0]],"dur":100,"repeat":1,"delay":2000}},
+      {"layer":"l1","effect":{"kind":"rotate","keyframes":[[0,0],[0.5,30],[1,0]],"dur":100,"repeat":1,"delay":2100}},
+      {"layer":"l1","effect":{"kind":"rotate","keyframes":[[0,0],[0.5,30],[1,0]],"dur":100,"repeat":1,"delay":2200}},
+      {"layer":"l1","effect":{"kind":"rotate","keyframes":[[0,0],[0.5,30],[1,0]],"dur":100,"repeat":1,"delay":2300}}
+    ],
+    "onEnter": [],
+    "hotspotSteps": [],
+    "expect": "shake_rate",
+    "path": "animations.3.effect"
+  },
+  {
+    "name": "edge: 6 chained single turns of 30 degrees, 100 ms apart",
+    "note": "a turn that stays turned is one swing",
+    "layer": {"hidden":false,"w":1280,"h":720},
+    "animations": [
+      {"layer":"l1","effect":{"kind":"rotate","keyframes":[[0,0],[1,30]],"dur":100,"repeat":1,"delay":0}},
+      {"layer":"l1","effect":{"kind":"rotate","keyframes":[[0,0],[1,30]],"dur":100,"repeat":1,"delay":100}},
+      {"layer":"l1","effect":{"kind":"rotate","keyframes":[[0,0],[1,30]],"dur":100,"repeat":1,"delay":200}},
+      {"layer":"l1","effect":{"kind":"rotate","keyframes":[[0,0],[1,30]],"dur":100,"repeat":1,"delay":300}},
+      {"layer":"l1","effect":{"kind":"rotate","keyframes":[[0,0],[1,30]],"dur":100,"repeat":1,"delay":400}},
+      {"layer":"l1","effect":{"kind":"rotate","keyframes":[[0,0],[1,30]],"dur":100,"repeat":1,"delay":500}}
+    ],
+    "onEnter": [],
+    "hotspotSteps": [],
+    "expect": "ok",
+    "path": ""
+  },
+  {
+    "name": "edge: 7 chained single turns, 100 ms apart",
+    "note": "",
+    "layer": {"hidden":false,"w":1280,"h":720},
+    "animations": [
+      {"layer":"l1","effect":{"kind":"rotate","keyframes":[[0,0],[1,30]],"dur":100,"repeat":1,"delay":0}},
+      {"layer":"l1","effect":{"kind":"rotate","keyframes":[[0,0],[1,30]],"dur":100,"repeat":1,"delay":100}},
+      {"layer":"l1","effect":{"kind":"rotate","keyframes":[[0,0],[1,30]],"dur":100,"repeat":1,"delay":200}},
+      {"layer":"l1","effect":{"kind":"rotate","keyframes":[[0,0],[1,30]],"dur":100,"repeat":1,"delay":300}},
+      {"layer":"l1","effect":{"kind":"rotate","keyframes":[[0,0],[1,30]],"dur":100,"repeat":1,"delay":400}},
+      {"layer":"l1","effect":{"kind":"rotate","keyframes":[[0,0],[1,30]],"dur":100,"repeat":1,"delay":500}},
+      {"layer":"l1","effect":{"kind":"rotate","keyframes":[[0,0],[1,30]],"dur":100,"repeat":1,"delay":600}}
+    ],
+    "onEnter": [],
+    "hotspotSteps": [],
+    "expect": "shake_rate",
+    "path": "animations.6.effect"
+  },
+  {
+    "name": "edge: 7 chained single turns, 167 ms apart (span 1002 ms)",
+    "note": "",
+    "layer": {"hidden":false,"w":1280,"h":720},
+    "animations": [
+      {"layer":"l1","effect":{"kind":"rotate","keyframes":[[0,0],[1,30]],"dur":100,"repeat":1,"delay":0}},
+      {"layer":"l1","effect":{"kind":"rotate","keyframes":[[0,0],[1,30]],"dur":100,"repeat":1,"delay":167}},
+      {"layer":"l1","effect":{"kind":"rotate","keyframes":[[0,0],[1,30]],"dur":100,"repeat":1,"delay":334}},
+      {"layer":"l1","effect":{"kind":"rotate","keyframes":[[0,0],[1,30]],"dur":100,"repeat":1,"delay":501}},
+      {"layer":"l1","effect":{"kind":"rotate","keyframes":[[0,0],[1,30]],"dur":100,"repeat":1,"delay":668}},
+      {"layer":"l1","effect":{"kind":"rotate","keyframes":[[0,0],[1,30]],"dur":100,"repeat":1,"delay":835}},
+      {"layer":"l1","effect":{"kind":"rotate","keyframes":[[0,0],[1,30]],"dur":100,"repeat":1,"delay":1002}}
+    ],
+    "onEnter": [],
+    "hotspotSteps": [],
+    "expect": "ok",
+    "path": ""
+  },
+  {
+    "name": "edge: 7 chained single turns, 166 ms apart (span 996 ms)",
+    "note": "",
+    "layer": {"hidden":false,"w":1280,"h":720},
+    "animations": [
+      {"layer":"l1","effect":{"kind":"rotate","keyframes":[[0,0],[1,30]],"dur":100,"repeat":1,"delay":0}},
+      {"layer":"l1","effect":{"kind":"rotate","keyframes":[[0,0],[1,30]],"dur":100,"repeat":1,"delay":166}},
+      {"layer":"l1","effect":{"kind":"rotate","keyframes":[[0,0],[1,30]],"dur":100,"repeat":1,"delay":332}},
+      {"layer":"l1","effect":{"kind":"rotate","keyframes":[[0,0],[1,30]],"dur":100,"repeat":1,"delay":498}},
+      {"layer":"l1","effect":{"kind":"rotate","keyframes":[[0,0],[1,30]],"dur":100,"repeat":1,"delay":664}},
+      {"layer":"l1","effect":{"kind":"rotate","keyframes":[[0,0],[1,30]],"dur":100,"repeat":1,"delay":830}},
+      {"layer":"l1","effect":{"kind":"rotate","keyframes":[[0,0],[1,30]],"dur":100,"repeat":1,"delay":996}}
+    ],
+    "onEnter": [],
+    "hotspotSteps": [],
+    "expect": "shake_rate",
+    "path": "animations.6.effect"
+  },
+  {
+    "name": "edge: 7 swings spanning exactly 1000 ms although 0.07 x 9000 is 630.0000000000001",
+    "note": "the times are doubles; a span of 1000 that comes out as 999.9999999999999 is still 1000 (tolerance 1e-6 ms)",
+    "layer": {"hidden":false,"w":1280,"h":720},
+    "animations": [
+      {"layer":"l1","effect":{"kind":"rotate","keyframes":[[0,0],[0.07,30],[1,30]],"dur":9000,"repeat":1,"delay":0}},
+      {"layer":"l1","effect":{"kind":"rotate","keyframes":[[0,0],[1,30]],"dur":100,"repeat":1,"delay":600}},
+      {"layer":"l1","effect":{"kind":"rotate","keyframes":[[0,0],[1,30]],"dur":100,"repeat":1,"delay":700}},
+      {"layer":"l1","effect":{"kind":"rotate","keyframes":[[0,0],[1,30]],"dur":100,"repeat":1,"delay":800}},
+      {"layer":"l1","effect":{"kind":"rotate","keyframes":[[0,0],[1,30]],"dur":100,"repeat":1,"delay":900}},
+      {"layer":"l1","effect":{"kind":"rotate","keyframes":[[0,0],[1,30]],"dur":100,"repeat":1,"delay":1000}},
+      {"layer":"l1","effect":{"kind":"rotate","keyframes":[[0,0],[1,30]],"dur":100,"repeat":1,"delay":1530}}
+    ],
+    "onEnter": [],
+    "hotspotSteps": [],
+    "expect": "ok",
+    "path": ""
+  },
+  {
+    "name": "a turn all the way round every 400 ms, endless (the wrap counts)",
+    "note": "a swing of 360 and the jump back: 6 in the busiest second",
+    "layer": {"hidden":false,"w":1280,"h":720},
+    "animations": [
+      {"layer":"l1","effect":{"kind":"rotate","keyframes":[[0,0],[1,360]],"dur":400,"repeat":"indefinite","delay":0}}
+    ],
+    "onEnter": [],
+    "hotspotSteps": [],
+    "expect": "ok",
+    "path": ""
+  },
+  {
+    "name": "a slow turn in 7 straight steps is one swing",
+    "note": "a monotone run of keyframes is one swing however many keyframes it has",
+    "layer": {"hidden":false,"w":1280,"h":720},
+    "animations": [
+      {"layer":"l1","effect":{"kind":"rotate","keyframes":[[0,0],[0.1,15],[0.2,30],[0.3,45],[0.4,60],[0.5,75],[0.6,90],[1,105]],"dur":1000,"repeat":1,"delay":0}}
+    ],
+    "onEnter": [],
+    "hotspotSteps": [],
+    "expect": "ok",
+    "path": ""
+  },
+  {
+    "name": "a small slow wobble of 20 degrees every second is fine",
+    "note": "",
+    "layer": {"hidden":false,"w":1280,"h":720},
+    "animations": [
+      {"layer":"l1","effect":{"kind":"rotate","keyframes":[[0,0],[0.25,20],[0.75,-20],[1,0]],"dur":1000,"repeat":"indefinite","delay":0}}
+    ],
+    "onEnter": [],
+    "hotspotSteps": [],
+    "expect": "ok",
+    "path": ""
+  },
+  {
+    "name": "grow to double and back every 800 ms, endless",
+    "note": "swings every 400 ms: 2.5 a second",
+    "layer": {"hidden":false,"w":1280,"h":720},
+    "animations": [
+      {"layer":"l1","effect":{"kind":"scale","by":[2,2],"dur":400,"autoRev":true,"repeat":"indefinite","delay":0}}
+    ],
+    "onEnter": [],
+    "hotspotSteps": [],
+    "expect": "ok",
+    "path": ""
+  },
+  {
+    "name": "a 5% pulse at the fastest",
+    "note": "under 0.25",
+    "layer": {"hidden":false,"w":1280,"h":720},
+    "animations": [
+      {"layer":"l1","effect":{"kind":"scale","by":[1.05,1.05],"dur":400,"autoRev":true,"repeat":"indefinite","delay":0}}
+    ],
+    "onEnter": [],
+    "hotspotSteps": [],
+    "expect": "ok",
+    "path": ""
+  },
+  {
+    "name": "shake: 3 endless double-size pulses of 400 ms, 133 ms apart",
+    "note": "together 7.5 swings a second; the 3rd is the one that tips it",
+    "layer": {"hidden":false,"w":1280,"h":720},
+    "animations": [
+      {"layer":"l1","effect":{"kind":"scale","by":[2,2],"dur":400,"autoRev":true,"repeat":"indefinite","delay":0}},
+      {"layer":"l1","effect":{"kind":"scale","by":[2,2],"dur":400,"autoRev":true,"repeat":"indefinite","delay":133}},
+      {"layer":"l1","effect":{"kind":"scale","by":[2,2],"dur":400,"autoRev":true,"repeat":"indefinite","delay":266}}
+    ],
+    "onEnter": [],
+    "hotspotSteps": [],
+    "expect": "shake_rate",
+    "path": "animations.2.effect"
+  },
+  {
+    "name": "edge: 2 endless double-size pulses of 400 ms, 133 ms apart",
+    "note": "",
+    "layer": {"hidden":false,"w":1280,"h":720},
+    "animations": [
+      {"layer":"l1","effect":{"kind":"scale","by":[2,2],"dur":400,"autoRev":true,"repeat":"indefinite","delay":0}},
+      {"layer":"l1","effect":{"kind":"scale","by":[2,2],"dur":400,"autoRev":true,"repeat":"indefinite","delay":133}}
+    ],
+    "onEnter": [],
+    "hotspotSteps": [],
+    "expect": "ok",
+    "path": ""
+  },
+  {
+    "name": "shake: 4 chained single double-size pulses of 20 ms, 100 ms apart (1.25 is the threshold)",
+    "note": "swing of exactly 0.25 counts",
+    "layer": {"hidden":false,"w":1280,"h":720},
+    "animations": [
+      {"layer":"l1","effect":{"kind":"scale","by":[1.25,1.25],"dur":20,"autoRev":true,"repeat":1,"delay":0}},
+      {"layer":"l1","effect":{"kind":"scale","by":[1.25,1.25],"dur":20,"autoRev":true,"repeat":1,"delay":100}},
+      {"layer":"l1","effect":{"kind":"scale","by":[1.25,1.25],"dur":20,"autoRev":true,"repeat":1,"delay":200}},
+      {"layer":"l1","effect":{"kind":"scale","by":[1.25,1.25],"dur":20,"autoRev":true,"repeat":1,"delay":300}}
+    ],
+    "onEnter": [],
+    "hotspotSteps": [],
+    "expect": "shake_rate",
+    "path": "animations.3.effect"
+  },
+  {
+    "name": "shake: 4 chained single pulses that grow only in height (the larger factor counts)",
+    "note": "",
+    "layer": {"hidden":false,"w":1280,"h":720},
+    "animations": [
+      {"layer":"l1","effect":{"kind":"scale","by":[1,1.5],"dur":20,"autoRev":true,"repeat":1,"delay":0}},
+      {"layer":"l1","effect":{"kind":"scale","by":[1,1.5],"dur":20,"autoRev":true,"repeat":1,"delay":100}},
+      {"layer":"l1","effect":{"kind":"scale","by":[1,1.5],"dur":20,"autoRev":true,"repeat":1,"delay":200}},
+      {"layer":"l1","effect":{"kind":"scale","by":[1,1.5],"dur":20,"autoRev":true,"repeat":1,"delay":300}}
+    ],
+    "onEnter": [],
+    "hotspotSteps": [],
+    "expect": "shake_rate",
+    "path": "animations.3.effect"
+  },
+  {
+    "name": "shake: 4 chained single pulses that grow only in width",
+    "note": "",
+    "layer": {"hidden":false,"w":1280,"h":720},
+    "animations": [
+      {"layer":"l1","effect":{"kind":"scale","by":[1.5,1],"dur":20,"autoRev":true,"repeat":1,"delay":0}},
+      {"layer":"l1","effect":{"kind":"scale","by":[1.5,1],"dur":20,"autoRev":true,"repeat":1,"delay":100}},
+      {"layer":"l1","effect":{"kind":"scale","by":[1.5,1],"dur":20,"autoRev":true,"repeat":1,"delay":200}},
+      {"layer":"l1","effect":{"kind":"scale","by":[1.5,1],"dur":20,"autoRev":true,"repeat":1,"delay":300}}
+    ],
+    "onEnter": [],
+    "hotspotSteps": [],
+    "expect": "shake_rate",
+    "path": "animations.3.effect"
+  },
+  {
+    "name": "edge: 24 chained single pulses of 1.2 are under the threshold",
+    "note": "",
+    "layer": {"hidden":false,"w":1280,"h":720},
+    "animations": [
+      {"layer":"l1","effect":{"kind":"scale","by":[1.2,1.2],"dur":20,"autoRev":true,"repeat":1,"delay":0}},
+      {"layer":"l1","effect":{"kind":"scale","by":[1.2,1.2],"dur":20,"autoRev":true,"repeat":1,"delay":100}},
+      {"layer":"l1","effect":{"kind":"scale","by":[1.2,1.2],"dur":20,"autoRev":true,"repeat":1,"delay":200}},
+      {"layer":"l1","effect":{"kind":"scale","by":[1.2,1.2],"dur":20,"autoRev":true,"repeat":1,"delay":300}},
+      {"layer":"l1","effect":{"kind":"scale","by":[1.2,1.2],"dur":20,"autoRev":true,"repeat":1,"delay":400}},
+      {"layer":"l1","effect":{"kind":"scale","by":[1.2,1.2],"dur":20,"autoRev":true,"repeat":1,"delay":500}},
+      {"layer":"l1","effect":{"kind":"scale","by":[1.2,1.2],"dur":20,"autoRev":true,"repeat":1,"delay":600}},
+      {"layer":"l1","effect":{"kind":"scale","by":[1.2,1.2],"dur":20,"autoRev":true,"repeat":1,"delay":700}},
+      {"layer":"l1","effect":{"kind":"scale","by":[1.2,1.2],"dur":20,"autoRev":true,"repeat":1,"delay":800}},
+      {"layer":"l1","effect":{"kind":"scale","by":[1.2,1.2],"dur":20,"autoRev":true,"repeat":1,"delay":900}},
+      {"layer":"l1","effect":{"kind":"scale","by":[1.2,1.2],"dur":20,"autoRev":true,"repeat":1,"delay":1000}},
+      {"layer":"l1","effect":{"kind":"scale","by":[1.2,1.2],"dur":20,"autoRev":true,"repeat":1,"delay":1100}},
+      {"layer":"l1","effect":{"kind":"scale","by":[1.2,1.2],"dur":20,"autoRev":true,"repeat":1,"delay":1200}},
+      {"layer":"l1","effect":{"kind":"scale","by":[1.2,1.2],"dur":20,"autoRev":true,"repeat":1,"delay":1300}},
+      {"layer":"l1","effect":{"kind":"scale","by":[1.2,1.2],"dur":20,"autoRev":true,"repeat":1,"delay":1400}},
+      {"layer":"l1","effect":{"kind":"scale","by":[1.2,1.2],"dur":20,"autoRev":true,"repeat":1,"delay":1500}},
+      {"layer":"l1","effect":{"kind":"scale","by":[1.2,1.2],"dur":20,"autoRev":true,"repeat":1,"delay":1600}},
+      {"layer":"l1","effect":{"kind":"scale","by":[1.2,1.2],"dur":20,"autoRev":true,"repeat":1,"delay":1700}},
+      {"layer":"l1","effect":{"kind":"scale","by":[1.2,1.2],"dur":20,"autoRev":true,"repeat":1,"delay":1800}},
+      {"layer":"l1","effect":{"kind":"scale","by":[1.2,1.2],"dur":20,"autoRev":true,"repeat":1,"delay":1900}},
+      {"layer":"l1","effect":{"kind":"scale","by":[1.2,1.2],"dur":20,"autoRev":true,"repeat":1,"delay":2000}},
+      {"layer":"l1","effect":{"kind":"scale","by":[1.2,1.2],"dur":20,"autoRev":true,"repeat":1,"delay":2100}},
+      {"layer":"l1","effect":{"kind":"scale","by":[1.2,1.2],"dur":20,"autoRev":true,"repeat":1,"delay":2200}},
+      {"layer":"l1","effect":{"kind":"scale","by":[1.2,1.2],"dur":20,"autoRev":true,"repeat":1,"delay":2300}}
+    ],
+    "onEnter": [],
+    "hotspotSteps": [],
+    "expect": "ok",
+    "path": ""
+  },
+  {
+    "name": "shake: 24 chained single shrinks to 0.5, 100 ms apart",
+    "note": "shrinking counts as much as growing",
+    "layer": {"hidden":false,"w":1280,"h":720},
+    "animations": [
+      {"layer":"l1","effect":{"kind":"scale","by":[0.5,0.5],"dur":20,"autoRev":true,"repeat":1,"delay":0}},
+      {"layer":"l1","effect":{"kind":"scale","by":[0.5,0.5],"dur":20,"autoRev":true,"repeat":1,"delay":100}},
+      {"layer":"l1","effect":{"kind":"scale","by":[0.5,0.5],"dur":20,"autoRev":true,"repeat":1,"delay":200}},
+      {"layer":"l1","effect":{"kind":"scale","by":[0.5,0.5],"dur":20,"autoRev":true,"repeat":1,"delay":300}},
+      {"layer":"l1","effect":{"kind":"scale","by":[0.5,0.5],"dur":20,"autoRev":true,"repeat":1,"delay":400}},
+      {"layer":"l1","effect":{"kind":"scale","by":[0.5,0.5],"dur":20,"autoRev":true,"repeat":1,"delay":500}},
+      {"layer":"l1","effect":{"kind":"scale","by":[0.5,0.5],"dur":20,"autoRev":true,"repeat":1,"delay":600}},
+      {"layer":"l1","effect":{"kind":"scale","by":[0.5,0.5],"dur":20,"autoRev":true,"repeat":1,"delay":700}},
+      {"layer":"l1","effect":{"kind":"scale","by":[0.5,0.5],"dur":20,"autoRev":true,"repeat":1,"delay":800}},
+      {"layer":"l1","effect":{"kind":"scale","by":[0.5,0.5],"dur":20,"autoRev":true,"repeat":1,"delay":900}},
+      {"layer":"l1","effect":{"kind":"scale","by":[0.5,0.5],"dur":20,"autoRev":true,"repeat":1,"delay":1000}},
+      {"layer":"l1","effect":{"kind":"scale","by":[0.5,0.5],"dur":20,"autoRev":true,"repeat":1,"delay":1100}},
+      {"layer":"l1","effect":{"kind":"scale","by":[0.5,0.5],"dur":20,"autoRev":true,"repeat":1,"delay":1200}},
+      {"layer":"l1","effect":{"kind":"scale","by":[0.5,0.5],"dur":20,"autoRev":true,"repeat":1,"delay":1300}},
+      {"layer":"l1","effect":{"kind":"scale","by":[0.5,0.5],"dur":20,"autoRev":true,"repeat":1,"delay":1400}},
+      {"layer":"l1","effect":{"kind":"scale","by":[0.5,0.5],"dur":20,"autoRev":true,"repeat":1,"delay":1500}},
+      {"layer":"l1","effect":{"kind":"scale","by":[0.5,0.5],"dur":20,"autoRev":true,"repeat":1,"delay":1600}},
+      {"layer":"l1","effect":{"kind":"scale","by":[0.5,0.5],"dur":20,"autoRev":true,"repeat":1,"delay":1700}},
+      {"layer":"l1","effect":{"kind":"scale","by":[0.5,0.5],"dur":20,"autoRev":true,"repeat":1,"delay":1800}},
+      {"layer":"l1","effect":{"kind":"scale","by":[0.5,0.5],"dur":20,"autoRev":true,"repeat":1,"delay":1900}},
+      {"layer":"l1","effect":{"kind":"scale","by":[0.5,0.5],"dur":20,"autoRev":true,"repeat":1,"delay":2000}},
+      {"layer":"l1","effect":{"kind":"scale","by":[0.5,0.5],"dur":20,"autoRev":true,"repeat":1,"delay":2100}},
+      {"layer":"l1","effect":{"kind":"scale","by":[0.5,0.5],"dur":20,"autoRev":true,"repeat":1,"delay":2200}},
+      {"layer":"l1","effect":{"kind":"scale","by":[0.5,0.5],"dur":20,"autoRev":true,"repeat":1,"delay":2300}}
+    ],
+    "onEnter": [],
+    "hotspotSteps": [],
+    "expect": "shake_rate",
+    "path": "animations.3.effect"
+  },
+  {
+    "name": "a grow that stays grown (no and-back) once",
+    "note": "",
+    "layer": {"hidden":false,"w":1280,"h":720},
+    "animations": [
+      {"layer":"l1","effect":{"kind":"scale","by":[1.5,1.5],"dur":1000,"autoRev":false,"repeat":1,"delay":0}}
+    ],
+    "onEnter": [],
+    "hotspotSteps": [],
+    "expect": "ok",
+    "path": ""
+  },
+  {
+    "name": "a grow without and-back, 3 times, 400 ms",
+    "note": "each repeat starts again small",
+    "layer": {"hidden":false,"w":1280,"h":720},
+    "animations": [
+      {"layer":"l1","effect":{"kind":"scale","by":[1.5,1.5],"dur":400,"autoRev":false,"repeat":3,"delay":0}}
+    ],
+    "onEnter": [],
+    "hotspotSteps": [],
+    "expect": "ok",
+    "path": ""
+  },
+  {
+    "name": "shake: 4 turns and 2 pulses of one layer together",
+    "note": "alone 4 and 4 swings; together 8 within a second",
+    "layer": {"hidden":false,"w":1280,"h":720},
+    "animations": [
+      {"layer":"l1","effect":{"kind":"rotate","keyframes":[[0,0],[1,30]],"dur":100,"repeat":1,"delay":0}},
+      {"layer":"l1","effect":{"kind":"rotate","keyframes":[[0,0],[1,30]],"dur":100,"repeat":1,"delay":100}},
+      {"layer":"l1","effect":{"kind":"rotate","keyframes":[[0,0],[1,30]],"dur":100,"repeat":1,"delay":200}},
+      {"layer":"l1","effect":{"kind":"rotate","keyframes":[[0,0],[1,30]],"dur":100,"repeat":1,"delay":300}},
+      {"layer":"l1","effect":{"kind":"scale","by":[2,2],"dur":100,"autoRev":true,"repeat":1,"delay":400}},
+      {"layer":"l1","effect":{"kind":"scale","by":[2,2],"dur":100,"autoRev":true,"repeat":1,"delay":700}}
+    ],
+    "onEnter": [],
+    "hotspotSteps": [],
+    "expect": "shake_rate",
+    "path": "animations.5.effect"
+  },
+  {
+    "name": "turns and pulses on two different layers do not add up",
+    "note": "",
+    "layer": {"hidden":false,"w":1280,"h":720},
+    "animations": [
+      {"layer":"l1","effect":{"kind":"rotate","keyframes":[[0,0],[1,30]],"dur":100,"repeat":1,"delay":0}},
+      {"layer":"l1","effect":{"kind":"rotate","keyframes":[[0,0],[1,30]],"dur":100,"repeat":1,"delay":100}},
+      {"layer":"l1","effect":{"kind":"rotate","keyframes":[[0,0],[1,30]],"dur":100,"repeat":1,"delay":200}},
+      {"layer":"l1","effect":{"kind":"rotate","keyframes":[[0,0],[1,30]],"dur":100,"repeat":1,"delay":300}},
+      {"layer":"l2","effect":{"kind":"scale","by":[2,2],"dur":100,"autoRev":true,"repeat":1,"delay":400}},
+      {"layer":"l2","effect":{"kind":"scale","by":[2,2],"dur":100,"autoRev":true,"repeat":1,"delay":700}}
+    ],
+    "onEnter": [],
+    "hotspotSteps": [],
+    "expect": "ok",
+    "path": ""
+  },
+  {
+    "name": "a flash and a shake on one layer are counted apart",
+    "note": "6 flashes and 6 shakes in one second are each allowed",
+    "layer": {"hidden":false,"w":1280,"h":720},
+    "animations": [
+      {"layer":"l1","effect":{"kind":"fade","keyframes":[[0,1],[0.5,0],[1,1]],"dur":100,"repeat":1,"delay":0}},
+      {"layer":"l1","effect":{"kind":"fade","keyframes":[[0,1],[0.5,0],[1,1]],"dur":100,"repeat":1,"delay":100}},
+      {"layer":"l1","effect":{"kind":"fade","keyframes":[[0,1],[0.5,0],[1,1]],"dur":100,"repeat":1,"delay":200}},
+      {"layer":"l1","effect":{"kind":"rotate","keyframes":[[0,0],[1,30]],"dur":100,"repeat":1,"delay":0}},
+      {"layer":"l1","effect":{"kind":"rotate","keyframes":[[0,0],[1,30]],"dur":100,"repeat":1,"delay":100}},
+      {"layer":"l1","effect":{"kind":"rotate","keyframes":[[0,0],[1,30]],"dur":100,"repeat":1,"delay":200}},
+      {"layer":"l1","effect":{"kind":"rotate","keyframes":[[0,0],[1,30]],"dur":100,"repeat":1,"delay":300}},
+      {"layer":"l1","effect":{"kind":"rotate","keyframes":[[0,0],[1,30]],"dur":100,"repeat":1,"delay":400}},
+      {"layer":"l1","effect":{"kind":"rotate","keyframes":[[0,0],[1,30]],"dur":100,"repeat":1,"delay":500}}
+    ],
+    "onEnter": [],
+    "hotspotSteps": [],
+    "expect": "ok",
+    "path": ""
+  }
+]

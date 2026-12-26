@@ -1,0 +1,214 @@
+[
+  {
+    "input": "দেখো: https://nctb.gov.bd/book তারপর বলো",
+    "output": "দেখো: তারপর বলো"
+  },
+  {
+    "input": "Watch the video: https://youtu.be/abc123",
+    "output": "Watch the video:"
+  },
+  {
+    "input": "Download ftp://files.example.org/a.zip now",
+    "output": "Download now"
+  },
+  {
+    "input": "See www.example.org for more",
+    "output": "See for more"
+  },
+  {
+    "input": "Write to mailto:teacher@example.org please",
+    "output": "Write to please"
+  },
+  {
+    "input": "javascript:alert(1)",
+    "output": ""
+  },
+  {
+    "input": "javascript: is a language",
+    "output": "is a language"
+  },
+  {
+    "input": "vbscript : x",
+    "output": "x"
+  },
+  {
+    "input": "livescript:x",
+    "output": ""
+  },
+  {
+    "input": "Open data:text/html;base64,PHNjcmlwdD4= now",
+    "output": "Open now"
+  },
+  {
+    "input": "Call tel:+8801700000000",
+    "output": "Call"
+  },
+  {
+    "input": "file:///C:/secret.txt and about:blank",
+    "output": "and"
+  },
+  {
+    "input": "java\u200dscript:alert(1) hidden by a joiner",
+    "output": "hidden by a joiner"
+  },
+  {
+    "input": "ht\u200btps://hidden.example/x by a zero-width space",
+    "output": "by a zero-width space"
+  },
+  {
+    "input": "Only an address: https://example.org/",
+    "output": "Only an address:"
+  },
+  {
+    "input": "Data: 3, 5, 7 (not an address)",
+    "output": "Data: 3, 5, 7 (not an address)"
+  },
+  {
+    "input": "সময় ১০:৩০ এ পৌঁছাও (not an address)",
+    "output": "সময় ১০:৩০ এ পৌঁছাও (not an address)"
+  },
+  {
+    "input": "৩ < ৫ এবং ৯ > ৭",
+    "output": "৩ ＜ ৫ এবং ৯ ＞ ৭"
+  },
+  {
+    "input": "a<b and c>d",
+    "output": "a＜b and c＞d"
+  },
+  {
+    "input": "<b>bold</b> and <i>italic</i>",
+    "output": "＜b＞bold＜/b＞ and ＜i＞italic＜/i＞"
+  },
+  {
+    "input": "<!-- hidden --> text",
+    "output": "＜!-- hidden --＞ text"
+  },
+  {
+    "input": "<script>alert(1)</script>",
+    "output": "＜script＞alert(1)＜/script＞"
+  },
+  {
+    "input": "<img/src=x onerror=alert(1)>",
+    "output": "＜img/src=x onerror=alert(1)＞"
+  },
+  {
+    "input": "<svg/onload=alert(1)>",
+    "output": "＜svg/onload=alert(1)＞"
+  },
+  {
+    "input": "x &lt; y",
+    "output": "x &lt; y"
+  },
+  {
+    "input": "",
+    "output": ""
+  },
+  {
+    "input": "   ",
+    "output": ""
+  },
+  {
+    "input": "\u200b\u200c\u200d\u2060\ufeff",
+    "output": ""
+  },
+  {
+    "input": "্া",
+    "output": ""
+  },
+  {
+    "input": "ㅤﾠ⠀",
+    "output": ""
+  },
+  {
+    "input": "\u0000\u0007\u001f",
+    "output": ""
+  },
+  {
+    "input": "مرحبا بالعالم",
+    "output": "مرحبا بالعالم"
+  },
+  {
+    "input": "\u202eevil\u202c text",
+    "output": "evil text"
+  },
+  {
+    "input": "\u2066isolated\u2069 text",
+    "output": "isolated text"
+  },
+  {
+    "input": "Hello \u200fworld\u200e",
+    "output": "Hello world"
+  },
+  {
+    "input": "שלום עולם",
+    "output": "שלום עולם"
+  },
+  {
+    "input": "১২৩ + ৪৫৬ = ৫৭৯",
+    "output": "১২৩ + ৪৫৬ = ৫৭৯"
+  },
+  {
+    "input": "প্রশ্ন ১: ২৫৩ + ৫২৫ = কত?",
+    "output": "প্রশ্ন ১: ২৫৩ + ৫২৫ = কত?"
+  },
+  {
+    "input": "র\u200d্যাব এবং ক্ষ জ্ঞ ত্র",
+    "output": "র\u200d্যাব এবং ক্ষ জ্ঞ ত্র"
+  },
+  {
+    "input": "স্লাইড ৩",
+    "output": "স্লাইড ৩"
+  },
+  {
+    "input": "ক\tখ\nগ\r\nঘ ঙ",
+    "output": "ক খ গ ঘ ঙ"
+  },
+  {
+    "input": "  leading and trailing  ",
+    "output": "leading and trailing"
+  },
+  {
+    "input": "😀 and 👨\u200d👩\u200d👧",
+    "output": "😀 and 👨\u200d👩\u200d👧"
+  },
+  {
+    "input": "lone \ud800 surrogate",
+    "output": "lone surrogate"
+  },
+  {
+    "input": "শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ ",
+    "output": "শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ…"
+  },
+  {
+    "input": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "output": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…"
+  },
+  {
+    "input": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀",
+    "output": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀…"
+  },
+  {
+    "input": "ক্ষক্ষক্ষক্ষক্ষক্ষক্ষক্ষক্ষক্ষক্ষক্ষক্ষক্ষক্ষক্ষক্ষক্ষক্ষক্ষক্ষক্ষক্ষক্ষক্ষক্ষক্ষক্ষক্ষক্ষক্ষক্ষক্ষক্ষক্ষক্ষক্ষক্ষক্ষক্ষক্ষক্ষক্ষক্ষক্ষক্ষক্ষক্ষক্ষক্ষক্ষক্ষক্ষক্ষক্ষক্ষক্ষক্ষক্ষক্ষক্ষক্ষক্ষক্ষক্ষক্ষক্ষক্ষক্ষক্ষক্ষক্ষক্ষক্ষক্ষক্ষক্ষক্ষক্ষক্ষক্ষক্ষক্ষক্ষক্ষক্ষক্ষক্ষক্ষক্ষক্ষক্ষক্ষক্ষক্ষক্ষক্ষক্ষক্ষক্ষক্ষক্ষক্ষক্ষক্ষক্ষক্ষক্ষক্ষক্ষক্ষক্ষক্ষক্ষক্ষক্ষক্ষক্ষক্ষক্ষ",
+    "output": "ক্ষক্ষক্ষক্ষক্ষক্ষক্ষক্ষক্ষক্ষক্ষক্ষক্ষক্ষক্ষক্ষক্ষক্ষক্ষক্ষক্ষক্ষক্ষক্ষক্ষক্ষক্ষক্ষক্ষক্ষক্ষক্ষক্ষক্ষক্ষক্ষক্ষক্ষক্ষক্ষক্ষক্ষক্ষক্ষক্ষক্ষক্ষক্ষক্ষক্ষক্ষক্ষক্ষক্ষক্ষক্ষক্ষক্ষক্ষক্ষক্ষক্ষক্ষক্ষক্ষক্ষ…"
+  },
+  {
+    "input": "word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word Data: 123456789 more words",
+    "output": "word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word…"
+  },
+  {
+    "input": "word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word Tel: 0123456789 more words",
+    "output": "word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word…"
+  },
+  {
+    "input": "word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word File: Data: 123456789 more words",
+    "output": "word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word…"
+  },
+  {
+    "input": "শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ ms-excel: 123456789012345678901234567890 more words",
+    "output": "শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ শব্দ…"
+  },
+  {
+    "input": "word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word Data:123456789 more words",
+    "output": "word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word more words"
+  }
+]

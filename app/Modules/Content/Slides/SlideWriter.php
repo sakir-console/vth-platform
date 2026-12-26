@@ -15,6 +15,10 @@ use Illuminate\Support\Str;
  * variant and keep their lineage), new slides get a server-issued id and
  * lineage. Each language row carries the slide's type and the kinds of its
  * media (checked by the save before any write).
+ *
+ * A scene slide's row (O-16) keeps its poster picture in `visual_media_id`
+ * (kind image, whatever the slide's type) and the validated scene as JSON in
+ * `scene`; every other row stores NULL there.
  */
 final class SlideWriter
 {
@@ -78,12 +82,13 @@ final class SlideWriter
                     'slide_type' => $type,
                     'locale' => $locale,
                     'visual_media_id' => $texts['visual_media_id'],
-                    'visual_media_kind' => $type,
+                    'visual_media_kind' => $slide['type']->visualKind()->value,
                     'alt' => $texts['alt'],
                     'caption' => $texts['caption'],
                     'transcript' => $texts['transcript'],
                     'audio_media_id' => $texts['audio_media_id'],
                     'audio_media_kind' => $texts['audio_media_id'] === null ? null : 'audio',
+                    'scene' => ($texts['scene'] ?? null) === null ? null : json_encode($texts['scene'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR),
                     'created_at' => $now,
                     'updated_at' => $now,
                 ];
@@ -104,7 +109,7 @@ final class SlideWriter
             DB::table('content_slide_translations')->upsert(
                 $chunk,
                 ['content_slide_id', 'locale'],
-                ['visual_media_id', 'visual_media_kind', 'alt', 'caption', 'transcript', 'audio_media_id', 'audio_media_kind', 'updated_at'],
+                ['visual_media_id', 'visual_media_kind', 'alt', 'caption', 'transcript', 'audio_media_id', 'audio_media_kind', 'scene', 'updated_at'],
             );
         }
     }
@@ -142,7 +147,7 @@ final class SlideWriter
                 'content_slide_id' => $ids[$row->content_slide_id], 'slide_type' => $row->slide_type, 'locale' => $row->locale,
                 'visual_media_id' => $row->visual_media_id, 'visual_media_kind' => $row->visual_media_kind, 'alt' => $row->alt,
                 'caption' => $row->caption, 'transcript' => $row->transcript, 'audio_media_id' => $row->audio_media_id,
-                'audio_media_kind' => $row->audio_media_kind, 'created_at' => $now, 'updated_at' => $now,
+                'audio_media_kind' => $row->audio_media_kind, 'scene' => $row->scene, 'created_at' => $now, 'updated_at' => $now,
             ])
             ->all();
 

@@ -148,8 +148,9 @@ return [
         'media' => ['disk' => 'content_media', 'image_max_bytes' => 5 * 1024 * 1024, 'image_max_side' => 4096,
             'image_min_side' => 16, 'image_max_pixels' => 16777216, 'image_output_max_side' => 1600, 'image_output_max_bytes' => 3 * 1024 * 1024,
             'jpeg_quality' => 82, 'audio_max_bytes' => 4 * 1024 * 1024, 'audio_min_frames' => 10,
-            // Phase 4 (D-189): was 60; a PDF deck uploads one picture per page.
-            'uploads_per_hour' => (int) env('VTH_CONTENT_MEDIA_UPLOADS_PER_HOUR', 300), 'streams_per_minute' => 600,
+            // Phase 4 (D-189): was 60, then 300; a PDF deck uploads one picture per page. O-16: 600, so a PowerPoint
+            // scene deck (up to 150 distinct pictures, in Bangla and in English) can be imported twice an hour.
+            'uploads_per_hour' => (int) env('VTH_CONTENT_MEDIA_UPLOADS_PER_HOUR', 600), 'streams_per_minute' => 600,
             'max_total_bytes' => 20 * 1024 * 1024 * 1024,
             'stale_upload_minutes' => 60, 'orphan_file_hours' => 24,
             // Phase 4 (D-188): Lottie animations (.json), checked by LottieValidator.

@@ -95,11 +95,14 @@ this file does not repeat them. It contains no secrets.
 - Phase 4 addition, owner decision **O-10** (`e534302`; the student-player
   proof below is in `9df78f6`):
   direct PowerPoint (`.pptx`) upload in the Studio, converted in the
-  author's browser into picture slides (`PptxDeckImporter.vue`,
-  `pptxDeck.ts`, `pptxPackage.ts`, shared `zipReader.ts`), with the two
+  author's browser into picture slides (`PptxDeckImporter.vue`, removed by
+  O-16 when the scene importer replaced it; `pptxDeck.ts`, `pptxPackage.ts`
+  and the shared `zipReader.ts` live on), with the two
   owner-approved packages `@aiden0z/pptx-renderer` 1.3.0 and
   `html-to-image` 1.11.13 (Studio-only lazy chunks, exact pins). Speaker
-  notes pre-fill each slide's Bangla caption; Bijoy (*MJ) text and notes
+  notes pre-fill each slide's Bangla caption (picture importer only; the O-16
+  scene importer reads no speaker notes and words Bijoy text as the
+  `legacy_font` note); Bijoy (*MJ) text and notes
   are warned about before upload; unembedded Unicode Bangla typefaces map
   to Hind Siliguri; `.ppt` is refused; external links and pictures are
   stripped before rendering. The fixture is
@@ -334,6 +337,74 @@ this file does not repeat them. It contains no secrets.
   and "Under the patronage of:"; the owner gave only Bangla), and so are the
   logos' alt texts (`home.partners.*.logoAlt`). The Bangla lines are the
   owner's text verbatim, including its spelling ("এণ্ড", "ইন্জিনিয়ারিং").
+
+## Interactive PowerPoint slides (owner decision O-16, 2026-11-03)
+
+The owner asked for a one-button `.pptx` upload (no per-slide pictures,
+captions or descriptions) and a student player that behaves like PowerPoint's
+presentation mode for game-like decks. Decisions: O-16 and D-236…D-250
+(`decisions.md`); design and format: `docs/interactive-slides.md`; how it fits:
+`architecture.md` → "Interactive PowerPoint decks". **Built in the working
+tree, not committed** (commit only when the owner asks); the owner approved
+building it ("Yes, build it into the product") but has not seen the result.
+
+- **Where:** converter `resources/js/components/authoring/slides/scene/`
+  (author's browser, lazy), Studio `SceneDeckImporter.vue`,
+  `SceneDeckStrip.vue`, `SceneRowEditor.vue`; player
+  `resources/js/components/slides/scene/`; contract
+  `components/slides/scene/types.ts`; server
+  `app/Modules/Content/Slides/{SceneValidator,SceneMedia,SceneResult}.php`
+  and the slide save/load/hash/delivery edits; tests next to each, plus
+  `tests/Fixtures/pptx/robot-mission-scene.pptx` (made by
+  `scripts/make-pptx-scene-fixture.mjs`).
+- **Migration (applied on `vth_platform`, found 2026-11-10):**
+  `2026_11_03_100001_add_scene_to_content_slides.php` is in batch 10 on
+  `vth_platform` and its tables match `vth_platform_test` exactly; the owner
+  approved it on 2026-11-10 after the fact, and it is not known who or what ran
+  it on 2026-11-03 at 23:20:52. See `database-safety.md` ("Found applied").
+  Nothing was run on `vth_platform` to apply it again.
+- **Results (2026-11-10, after fix round 4):** Pest 3433 of 3433 (52,610
+  assertions), Pint clean, Vitest 2554 of 2554 (182 files), `vue-tsc` and
+  Prettier clean, `npm run build` ok. Real Chromium, the whole
+  `npm run test:e2e`: 268 passed, 0 failed, 0 flaky, 56 skipped (the manual
+  screenshot project, which runs only with `VTH_HELP_SHOTS=1`), 54 minutes;
+  `scene-decks.spec.ts` alone is 30 passed (29 tests and the sign-in set-up;
+  it is serial, measures the 10 s stall at 10002 ms, and waits for the page's
+  smooth scroll to stop before it reads a tap point). Three independent
+  reviews and four fix rounds were done; the last real-browser run found that
+  "Try again" on a hung picture did nothing (a browser joins a new image of
+  the same address to the request that hangs, usually the look-ahead image of
+  the slide before), so it now asks under `?try=N` (`baseSource` in
+  `SceneBoard.vue`; `LearnerSceneTest` pins that the media route treats it
+  like the plain address). The owner's own 12-slide deck was converted, saved,
+  published and played through in the real browser with no dead end (round 4
+  compared with round 3: same scene, notes, 31 pictures and effects); Pulse and
+  Teeter are identical to the earlier record. Touch devices, native full
+  screen, screen-reader speech (TalkBack, VoiceOver) and a real slow link were
+  not tested.
+- **Known limits (v1):** the converter was verified against simulated
+  renderer pieces in tests and against the owner's real deck in the browser.
+  Not carried over, and reported to the author: recorded narration,
+  transitions, video, Morph, web links, effects that wait for a click on the
+  slide. Hidden-slide marks show only right after a conversion. Cancelling
+  during the picture upload leaves the already uploaded pictures in the media
+  library (unreferenced).
+- **Known gaps found by the reviews and left on purpose** (details in
+  `interactive-slides.md`, "Not covered" and "Open for the owner" in
+  `decisions.md`): the motion rule (D-248) guards against accident, not
+  against a hand-written hostile scene (overlapping fades, stacked small
+  rotations, the sum of layers, taps beside an endless effect, tap spam); the
+  converter's slower-cycle search steps by a tenth and can leave out an effect
+  that would fit; a picture that arrives after a stall is not announced to a
+  screen reader; the first slide also holds a tap for 350 ms after its picture
+  arrives; text of a group or shape shown by an automatic Appear is left out
+  of the alt text; "Try again" asks for the same picture, so an expired or
+  denied one still needs a page reload; a deck of the owner converts in about
+  30 s on the single-threaded development server.
+- **Old path:** the picture-per-slide PowerPoint importer (O-10) is no longer
+  offered by the Studio.
+- **Playback is ungraded:** nothing is sent or earned; mastery still comes
+  from the server-graded check questions (D-147/D-154).
 
 ## Panel sidebar (2026-10-08)
 

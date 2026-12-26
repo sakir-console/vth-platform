@@ -4,7 +4,10 @@
  * card), next, the autoplay switch and the captions switch, then the slide
  * counter. A control that cannot act is `aria-disabled="true"`, never
  * `disabled`, so it keeps focus and does nothing. The labels are
- * tone-neutral nouns shared by learners and the Studio (D-172).
+ * tone-neutral nouns shared by learners and the Studio (D-172). The deck of an
+ * interactive scene (O-16) plays itself and brings its own Continue inside the
+ * game (so it is there in full screen too), so here it offers only Replay on
+ * the end card.
  */
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
@@ -20,6 +23,10 @@ const props = defineProps<{
     total: number;
     /** `null` when the slide has no transcript, so there is nothing to show or hide. */
     captionsShown: boolean | null;
+    /** The deck is an interactive scene: no slide and play controls (its Continue is in the game). */
+    scene?: boolean;
+    /** The end card has only just followed the game: Replay ignores a finger for a moment (`slide-end-hold`). */
+    held?: boolean;
 }>();
 const emit = defineEmits<{
     previous: [];
@@ -63,7 +70,25 @@ function act(available: boolean, action: 'previous' | 'next'): void {
 </script>
 
 <template>
-    <div class="slide-controls">
+    <div
+        v-if="scene && ended"
+        class="slide-controls"
+        :class="{ 'slide-end-hold': held }"
+        data-testid="slide-controls-scene"
+    >
+        <div class="slide-controls__row">
+            <button
+                type="button"
+                class="slide-button slide-button--main"
+                data-testid="slide-play-pause"
+                @click="emit('togglePlay')"
+            >
+                <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M8 5v14l11-7z" /></svg>
+                <span>{{ t('slides.controls.replay') }}</span>
+            </button>
+        </div>
+    </div>
+    <div v-else-if="!scene" class="slide-controls">
         <div class="slide-controls__row">
             <button
                 type="button"

@@ -2,22 +2,37 @@
 /**
  * How one way of explaining becomes slides (D-185, D-186): made from its
  * blocks by the fixed rule (a heading starts a slide; at most three blocks,
- * one picture and one narration per slide), or a deck of ready-made picture
- * and animation slides. A way of explaining is one or the other, never both,
- * so switching when the other list has content asks, in a dialog, to remove
- * it first. Slides are moved and removed with buttons; every change is
- * announced.
+ * one picture and one narration per slide), or a deck of ready-made slides.
+ * A way of explaining is one or the other, never both, so switching when the
+ * other list has content asks, in a dialog, to remove it first.
+ *
+ * Ready-made slides start with one button, "PowerPoint ফাইল বেছে নিন" (owner
+ * decision O-16): the file becomes an interactive scene deck, one row that
+ * stands alone in its way of explaining. Pictures, PDF pages, animations and
+ * narration recordings stay available, one slide at a time, behind
+ * "অন্যান্য ফরম্যাট". Slides are moved and removed with buttons; every change
+ * is announced.
  */
 import { computed, nextTick, ref, useId } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { RouterLink, type RouteLocationRaw } from 'vue-router';
 
 import type { SlideType } from '@/api/content';
-import type { Variant } from '@/api/contentTypes';
+import type { Locale, Variant } from '@/api/contentTypes';
 import ConfirmDialog from '@/components/panel/ConfirmDialog.vue';
 import { useLocaleFormat } from '@/composables/useLocaleFormat';
 
-import { type DeckSource, type DraftBlock, emptySlide, move, type SlideDraft } from '../draft';
+import {
+    type DeckSource,
+    deckSlideCount,
+    type DraftBlock,
+    emptySlide,
+    move,
+    sceneSlide,
+    type SlideDraft,
+} from '../draft';
+import SceneDeckImporter, { type ConvertedScene } from './SceneDeckImporter.vue';
+import SceneRowEditor from './SceneRowEditor.vue';
 import SlideImportMenu from './SlideImportMenu.vue';
 import SlideRowEditor from './SlideRowEditor.vue';
 
@@ -28,11 +43,20 @@ const props = withDefaults(
         blocks: DraftBlock[];
         /** How many more slides this way of explaining may take (per-variant and per-version limits). */
         cap: number;
+        /**
+         * The most slides a PowerPoint deck may have here: 12 in a refresher or a practice set, where every slide of
+         * a deck counts, else null (the general limit of a deck).
+         */
+        maxSceneSlides?: number | null;
         errors?: Record<string, string>;
         previewTo?: RouteLocationRaw | null;
     }>(),
-    { errors: () => ({}), previewTo: null },
+    { maxSceneSlides: null, errors: () => ({}), previewTo: null },
 );
+const emit = defineEmits<{
+    /** The PowerPoint deck at `path` (`slides.primary.0.translations.bn.scene`) was replaced by a new file. */
+    sceneChanged: [path: string];
+}>();
 
 const source = defineModel<DeckSource>('source', { required: true });
 
@@ -40,6 +64,7 @@ const { t } = useI18n();
 const { formatInteger } = useLocaleFormat();
 const groupName = useId();
 const addId = useId();
+const sceneTitleId = useId();
 const announcement = ref('');
 const pending = ref<DeckSource | null>(null);
 const removing = ref<number | null>(null);
@@ -47,6 +72,12 @@ const newType = ref<SlideType>('image');
 
 const pathOf = (index: number) => `slides.${props.variant}.${index}`;
 const listError = computed(() => props.errors[`slides.${props.variant}`] ?? '');
+/** A PowerPoint deck stands alone in its way of explaining: with one, no other slide can be added. */
+const hasScene = computed(() => props.slides.some((slide) => slide.type === 'scene'));
+/** Other formats are folded away, unless the deck already holds slides made that way. */
+const otherOpen = ref(props.slides.length > 0);
+const otherSummary = ref<HTMLElement | null>(null);
+const removingScene = computed(() => removing.value !== null && props.slides[removing.value]?.type === 'scene');
 
 function announce(message: string): void {
     announcement.value = '';
@@ -140,17 +171,60 @@ function confirmRemove(): void {
         return;
     }
 
+    const scene = props.slides[index]?.type === 'scene';
+
     props.slides.splice(index, 1);
     removing.value = null;
-    announce(t('authoring.slides.removed', { position: formatInteger(index + 1) }));
-    void nextTick(() => document.getElementById(addId)?.focus());
+    announce(
+        scene ? t('authoring.scene.removed') : t('authoring.slides.removed', { position: formatInteger(index + 1) }),
+    );
+    void nextTick(() => {
+        // The empty deck offers the PowerPoint button; a deck of other slides offers its "add slide" button.
+        const next = scene
+            ? document.querySelector<HTMLElement>(`[data-path="${pathOf(0)}.translations.bn.scene"]`)
+            : otherOpen.value
+              ? document.getElementById(addId)
+              : otherSummary.value;
+        next?.focus();
+    });
+}
+
+/** The first file of an empty deck: the converted scene becomes the deck's one row, and focus goes to it. */
+function onSceneChosen(result: ConvertedScene): void {
+    props.slides.push(sceneSlide(result.scene, result.notes));
+    emit('sceneChanged', `${pathOf(props.slides.length - 1)}.translations.bn.scene`);
+    announce(t('authoring.scene.added', { count: formatInteger(result.scene.slides.length) }));
+    void nextTick(() =>
+        document
+            .querySelector<HTMLElement>(`[data-path="${pathOf(props.slides.length - 1)}.translations.bn.scene"]`)
+            ?.focus(),
+    );
+}
+
+function onSceneReplaced(index: number, lang: Locale, count: number): void {
+    emit('sceneChanged', `${pathOf(index)}.translations.${lang}.scene`);
+    announce(
+        t('authoring.scene.replaced', {
+            language: t(`authoring.blocks.languages.${lang}`),
+            count: formatInteger(count),
+        }),
+    );
 }
 
 function onEnglish(index: number, added: boolean): void {
+    const scene = props.slides[index]?.type === 'scene';
+
     announce(
-        t(added ? 'authoring.slides.englishAdded' : 'authoring.slides.englishRemoved', {
-            position: formatInteger(index + 1),
-        }),
+        t(
+            scene
+                ? added
+                    ? 'authoring.scene.englishAdded'
+                    : 'authoring.scene.englishRemoved'
+                : added
+                  ? 'authoring.slides.englishAdded'
+                  : 'authoring.slides.englishRemoved',
+            { position: formatInteger(index + 1) },
+        ),
     );
 }
 </script>
@@ -194,40 +268,88 @@ function onEnglish(index: number, added: boolean): void {
             <p v-if="listError" class="p-field__error">{{ listError }}</p>
             <p v-if="slides.length === 0" class="p-empty">{{ t('authoring.slides.empty') }}</p>
 
-            <SlideRowEditor
-                v-for="(slide, index) in slides"
-                :key="slide.uid"
-                :slide="slide"
-                :variant="variant"
-                :index="index"
-                :total="slides.length"
-                :errors="errors"
-                @move="shift(index, $event)"
-                @remove="removing = index"
-                @english="onEnglish(index, $event)"
-            />
+            <section
+                v-if="slides.length === 0"
+                class="authoring-deck__scene"
+                :aria-labelledby="sceneTitleId"
+                data-testid="scene-start"
+            >
+                <h3 :id="sceneTitleId" class="authoring-slide-import__title">{{ t('authoring.scene.title') }}</h3>
+                <SceneDeckImporter
+                    lang="bn"
+                    :scene="null"
+                    :path="`slides.${variant}.0.translations.bn.scene`"
+                    :errors="errors"
+                    :max-slides="maxSceneSlides"
+                    @converted="onSceneChosen"
+                />
+            </section>
 
-            <div class="authoring-add">
-                <div class="p-field">
-                    <label class="p-field__label" :for="`${addId}-type`">{{ t('authoring.slides.addType') }}</label>
-                    <select :id="`${addId}-type`" v-model="newType" class="p-field__control" name="slide_type">
-                        <option value="image">{{ t('authoring.slides.types.image') }}</option>
-                        <option value="lottie">{{ t('authoring.slides.types.lottie') }}</option>
-                    </select>
-                </div>
-                <button
-                    :id="addId"
-                    type="button"
-                    class="btn btn--ghost btn--sm"
-                    :disabled="cap <= 0"
-                    data-action="add-slide"
-                    @click="add"
+            <template v-for="(slide, index) in slides" :key="slide.uid">
+                <SceneRowEditor
+                    v-if="slide.type === 'scene'"
+                    :slide="slide"
+                    :variant="variant"
+                    :index="index"
+                    :errors="errors"
+                    :max-slides="maxSceneSlides"
+                    @remove="removing = index"
+                    @english="onEnglish(index, $event)"
+                    @converted="(lang, count) => onSceneReplaced(index, lang, count)"
+                />
+                <SlideRowEditor
+                    v-else
+                    :slide="slide"
+                    :variant="variant"
+                    :index="index"
+                    :total="slides.length"
+                    :errors="errors"
+                    @move="shift(index, $event)"
+                    @remove="removing = index"
+                    @english="onEnglish(index, $event)"
+                />
+            </template>
+
+            <p v-if="hasScene" class="p-note" data-testid="scene-alone">{{ t('authoring.scene.alone') }}</p>
+            <template v-else>
+                <p v-if="slides.length > 0" class="p-note" data-testid="scene-needs-empty">
+                    {{ t('authoring.scene.needsEmptyDeck') }}
+                </p>
+                <details
+                    class="authoring-other"
+                    :open="otherOpen"
+                    data-testid="other-formats"
+                    @toggle="otherOpen = ($event.target as HTMLDetailsElement).open"
                 >
-                    {{ t('authoring.slides.add') }}
-                </button>
-            </div>
+                    <summary ref="otherSummary" class="authoring-other__summary">
+                        {{ t('authoring.slides.otherFormats') }}
+                    </summary>
+                    <p class="p-field__hint">{{ t('authoring.slides.otherFormatsHint') }}</p>
+                    <div class="authoring-add">
+                        <div class="p-field">
+                            <label class="p-field__label" :for="`${addId}-type`">{{
+                                t('authoring.slides.addType')
+                            }}</label>
+                            <select :id="`${addId}-type`" v-model="newType" class="p-field__control" name="slide_type">
+                                <option value="image">{{ t('authoring.slides.types.image') }}</option>
+                                <option value="lottie">{{ t('authoring.slides.types.lottie') }}</option>
+                            </select>
+                        </div>
+                        <button
+                            :id="addId"
+                            type="button"
+                            class="btn btn--ghost btn--sm"
+                            :disabled="cap <= 0"
+                            data-action="add-slide"
+                            @click="add"
+                        >
+                            {{ t('authoring.slides.add') }}
+                        </button>
+                    </div>
 
-            <SlideImportMenu :slides="slides" :cap="cap" />
+                    <SlideImportMenu :slides="slides" :cap="cap" />
+                </details>
+            </template>
         </div>
 
         <ConfirmDialog
@@ -236,7 +358,7 @@ function onEnglish(index: number, added: boolean): void {
             :text="
                 pending === 'slides'
                     ? t('authoring.slides.toSlidesText', { count: formatInteger(blocks.length) })
-                    : t('authoring.slides.toBlocksText', { count: formatInteger(slides.length) })
+                    : t('authoring.slides.toBlocksText', { count: formatInteger(deckSlideCount(slides)) })
             "
             :confirm-label="
                 pending === 'slides' ? t('authoring.slides.removeBlocks') : t('authoring.slides.removeSlides')
@@ -247,9 +369,15 @@ function onEnglish(index: number, added: boolean): void {
         />
         <ConfirmDialog
             :open="removing !== null"
-            :title="t('authoring.slides.removeTitle')"
-            :text="removing !== null ? t('authoring.slides.removeText', { position: formatInteger(removing + 1) }) : ''"
-            :confirm-label="t('authoring.slides.remove')"
+            :title="removingScene ? t('authoring.scene.removeTitle') : t('authoring.slides.removeTitle')"
+            :text="
+                removing === null
+                    ? ''
+                    : removingScene
+                      ? t('authoring.scene.removeText')
+                      : t('authoring.slides.removeText', { position: formatInteger(removing + 1) })
+            "
+            :confirm-label="removingScene ? t('authoring.scene.remove') : t('authoring.slides.remove')"
             danger
             @close="removing = null"
             @confirm="confirmRemove"

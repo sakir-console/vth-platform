@@ -33,6 +33,33 @@ describe('ProblemList', () => {
         expect(wrapper.text()).not.toContain('studio.problems');
     });
 
+    it('words a PowerPoint problem with its reason, and says where it is', () => {
+        const wrapper = mountList(
+            [
+                {
+                    code: 'scene_invalid',
+                    reason: 'label_empty',
+                    variant: 'primary',
+                    locale: 'bn',
+                    slide_id: 'x',
+                } as Problem,
+                { code: 'scene_invalid', reason: 'poster', variant: 'primary', locale: 'en', slide_id: 'x' } as Problem,
+            ],
+            2,
+            (problem) => `${problem.variant} · ${problem.locale}`,
+        );
+        const items = wrapper.findAll('li');
+
+        expect(items[0]!.text()).toContain('The PowerPoint slides are no longer valid.');
+        expect(items[0]!.text()).toContain('The name of a button has no visible character.');
+        expect(items[0]!.text()).toContain('primary · bn');
+        expect(items[1]!.text()).toContain(
+            'The first picture of the lesson does not match the picture of the first slide.',
+        );
+        expect(wrapper.text()).not.toContain('A problem needs to be fixed.');
+        expect(wrapper.text()).not.toContain('studio.');
+    });
+
     it('counts the problems beyond the first fifty', () => {
         const wrapper = mountList([{ code: 'no_chapters' }], 51);
 

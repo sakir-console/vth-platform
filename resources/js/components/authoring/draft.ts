@@ -18,6 +18,8 @@
  * number is left out), so a save never meets `misconception_unknown` for it.
  * A question set sends no explanation and no minutes.
  */
+import { markRaw } from 'vue';
+
 import type {
     BlockInput,
     CheckItemInput,
@@ -36,6 +38,7 @@ import type {
 import type { BlockType, CalloutTone, ContentKind, Locale, LocalizedText, Variant } from '@/api/contentTypes';
 import { VARIANTS } from '@/api/contentTypes';
 import { type DraftText, parseNumber, uid } from '@/components/curriculum/draft';
+import { type ConversionNote, SCENE_LIMITS, type Scene, type SceneSlide } from '@/components/slides/scene/types';
 import { toLatinDigits } from '@/utils/digits';
 
 export { move, uid } from '@/components/curriculum/draft';
@@ -747,6 +750,16 @@ export interface SlideBody {
     caption: string;
     transcript: string;
     audio_media_id: string;
+    /**
+     * A scene row's interactive slides (O-16, docs/interactive-slides.md), null until a PowerPoint file has been
+     * chosen. A scene is never edited in place, only replaced, so it is kept raw (not made reactive): it can be 200 KiB.
+     */
+    scene: Scene | null;
+    /**
+     * What the converter said about the file the scene came from (never sent, never saved): shown to the author
+     * right after the file was chosen, gone after a reload. Kept raw like the scene.
+     */
+    sceneNotes: ConversionNote[];
 }
 export interface SlideDraft {
     uid: string;
@@ -768,6 +781,8 @@ export const emptySlideBody = (visual = ''): SlideBody => ({
     caption: '',
     transcript: '',
     audio_media_id: '',
+    scene: null,
+    sceneNotes: [],
 });
 
 export function emptySlide(type: SlideType, visual = '', hold = ''): SlideDraft {
@@ -793,6 +808,11 @@ export function holdFor(durationMs: number | null | undefined): string {
     return String(Math.max(HOLD_LIMITS.min, Math.min(HOLD_LIMITS.max, Math.ceil(durationMs / 1000))));
 }
 
+/** A copy of a scene that Vue never makes reactive: it is replaced as a whole, never edited. */
+function rawScene(scene: Scene): Scene {
+    return markRaw(JSON.parse(JSON.stringify(scene)) as Scene);
+}
+
 function slideBodyFrom(texts: SlideTexts | null): SlideBody | null {
     return texts === null
         ? null
@@ -802,6 +822,8 @@ function slideBodyFrom(texts: SlideTexts | null): SlideBody | null {
               caption: str(texts.caption),
               transcript: str(texts.transcript),
               audio_media_id: str(texts.audio_media_id),
+              scene: texts.scene ? rawScene(texts.scene) : null,
+              sceneNotes: [],
           };
 }
 
@@ -842,8 +864,135 @@ function sourcesOf(slides: Record<Variant, SlideDraft[]>): Record<Variant, DeckS
     return sources;
 }
 
-/** The slide as the API expects it: animation settings only on an animation slide. */
+// ——— Scene decks: a PowerPoint turned into interactive slides (O-16, docs/interactive-slides.md) ———
+
+/** A scene row's alt text is the start slide's, at most 250 characters (the slide row's own limit). */
+const SCENE_POSTER_ALT_MAX = 250;
+
+/** The slide a scene opens on: the one `start` names, else the first. */
+function sceneStartSlide(scene: Scene | null): SceneSlide | null {
+    if (scene === null) {
+        return null;
+    }
+
+    return scene.slides.find((slide) => slide.key === scene.start) ?? scene.slides[0] ?? null;
+}
+
+/** The scene row's picture (the poster): the start slide's base picture, '' without a scene. */
+export function sceneBaseOf(scene: Scene | null): string {
+    return sceneStartSlide(scene)?.base ?? '';
+}
+
+/** The scene row's alt text: the start slide's alt cut at 250 characters (never inside a surrogate pair). */
+export function sceneAltOf(scene: Scene | null): string {
+    return [...(sceneStartSlide(scene)?.alt ?? '')].slice(0, SCENE_POSTER_ALT_MAX).join('').trim();
+}
+
+/**
+ * Puts a converted scene, with what the converter said about the file, into one language of a scene row. The scene
+ * is replaced as a whole (a copy that Vue does not watch); the row's picture and description follow the start slide.
+ */
+export function setScene(body: SlideBody, scene: Scene, notes: readonly ConversionNote[] = []): void {
+    body.scene = rawScene(scene);
+    body.sceneNotes = markRaw([...notes]);
+    body.visual_media_id = sceneBaseOf(body.scene);
+    body.alt = sceneAltOf(body.scene);
+}
+
+/** A new scene row (a whole PowerPoint deck), with its Bangla scene when there is one. */
+export function sceneSlide(scene?: Scene, notes: readonly ConversionNote[] = []): SlideDraft {
+    const slide = emptySlide('scene');
+
+    if (scene !== undefined) {
+        setScene(slide.bn, scene, notes);
+    }
+
+    return slide;
+}
+
+/** A scene row as the API expects it: no timing, loop, still frame, caption or narration; the scene itself. */
+function sceneSlideInput(slide: SlideDraft): SlideInput {
+    const texts = (body: SlideBody): SlideTexts => ({
+        visual_media_id: sceneBaseOf(body.scene),
+        alt: orNull(sceneAltOf(body.scene)),
+        caption: null,
+        transcript: null,
+        audio_media_id: null,
+        scene: body.scene,
+    });
+
+    return {
+        id: slide.id,
+        type: 'scene',
+        hold_seconds: null,
+        loop: false,
+        still_frame: null,
+        translations: { bn: texts(slide.bn), en: slide.en === null ? null : texts(slide.en) },
+    };
+}
+
+export interface SceneMessages {
+    /** A scene row must be the only slide of its way of explaining. */
+    alone: string;
+    /** The Bangla scene has no slides yet: no file was chosen. */
+    empty: string;
+    /** More slides than a scene may hold. */
+    tooMany: string;
+    /** English was added but has no scene (English is all or nothing, D-187). */
+    english: string;
+}
+
+/**
+ * The scene rules the server enforces that can be checked without the server, by API path, refused before sending
+ * (docs/interactive-slides.md): a scene row stands alone in its way of explaining, holds at least one slide and at
+ * most 40, and English is all or nothing. The scene's own contents are the converter's output and the server's check.
+ */
+export function sceneErrors(draft: LessonDraft, messages: SceneMessages): Record<string, string> {
+    const errors: Record<string, string> = {};
+
+    for (const variant of VARIANTS) {
+        const rows = draft.slides[variant];
+
+        if (!rows.some((row) => row.type === 'scene')) {
+            continue;
+        }
+
+        if (rows.length > 1) {
+            errors[`slides.${variant}`] = messages.alone;
+        }
+
+        rows.forEach((row, index) => {
+            if (row.type !== 'scene') {
+                return;
+            }
+
+            const check = (scene: Scene | null, lang: Locale, missing: string): void => {
+                const path = `slides.${variant}.${index}.translations.${lang}.scene`;
+
+                if (scene === null || scene.slides.length === 0) {
+                    errors[path] = missing;
+                } else if (scene.slides.length > SCENE_LIMITS.slides) {
+                    errors[path] = messages.tooMany;
+                }
+            };
+
+            check(row.bn.scene, 'bn', messages.empty);
+
+            if (row.en !== null) {
+                check(row.en.scene, 'en', messages.english);
+            }
+        });
+    }
+
+    return errors;
+}
+
+/** The slide as the API expects it: animation settings only on an animation slide, the scene on a scene row. */
 export function slideInput(slide: SlideDraft): SlideInput {
+    if (slide.type === 'scene') {
+        return sceneSlideInput(slide);
+    }
+
     const hold = toLatinDigits(slide.hold_seconds.trim());
     const lottie = slide.type === 'lottie';
     const texts = (body: SlideBody, visual: string): SlideTexts => ({
@@ -879,6 +1028,11 @@ export function slidesInput(draft: LessonDraft): Record<Variant, SlideInput[]> {
     }
 
     return slides;
+}
+
+/** How many slides a way of explaining shows the child: a PowerPoint row is all the slides of its Bangla scene. */
+export function deckSlideCount(rows: readonly SlideDraft[]): number {
+    return rows.reduce((sum, row) => sum + (row.type === 'scene' ? (row.bn.scene?.slides.length ?? 0) : 1), 0);
 }
 
 export function slideTotal(slides: Record<Variant, SlideDraft[]>): number {

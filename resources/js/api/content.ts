@@ -3,6 +3,8 @@
  * documents pinned to a published curriculum version; the workflow is driven
  * by `allowed_actions`, and every write is authorised again by the API.
  */
+import type { Scene } from '@/components/slides/scene/types';
+
 import type { ApiClient, DataResponse, QueryValue } from './client';
 import type {
     BlockType,
@@ -265,13 +267,20 @@ export interface CheckQuestionInput {
     items: CheckItemInput[]; // in the correct order (order) or left order (match)
     wrong_numbers?: { value: number | string; learning_misconception_id: string }[]; // number questions only, ≤ 3
 }
-export type SlideType = 'image' | 'lottie';
+/** A `scene` row is a whole interactive PowerPoint deck (owner decision O-16); it stands alone in its variant. */
+export type SlideType = 'image' | 'lottie' | 'scene';
 export interface SlideTexts {
     visual_media_id: string;
     alt: string | null;
     caption: string | null;
     transcript: string | null;
     audio_media_id: string | null;
+    /**
+     * A scene row's interactive slides in this language (O-16). The Studio sends it on scene rows only, and the API
+     * returns the key on scene rows only (null until a file was chosen); picture and animation rows have no such
+     * key, which is why it is optional.
+     */
+    scene?: Scene | null;
 }
 export interface EditorSlide {
     id: string;
@@ -383,12 +392,13 @@ export function createContentApi(client: ApiClient) {
             data(client.get<DataResponse<LessonPreview>>(`${versionPath(id)}/preview`, { query: { locale }, signal })),
         media: (filters: MediaQuery = {}, signal?: AbortSignal) =>
             client.get<Paginated<MediaAsset>>('admin/media', { query: query(filters), signal }),
-        uploadMedia(file: File, label: string) {
+        /** Stores a picture, recording or animation; the signal ends the request when the author stops the work. */
+        uploadMedia(file: File, label: string, signal?: AbortSignal) {
             const form = new FormData();
             form.append('file', file);
             form.append('label', label);
 
-            return data(send(() => client.post<DataResponse<MediaAsset>>('admin/media', { body: form })));
+            return data(send(() => client.post<DataResponse<MediaAsset>>('admin/media', { body: form, signal })));
         },
     };
 }

@@ -5,13 +5,25 @@ import { createAppI18n, SUPPORTED_LOCALES } from '@/i18n';
 import {
     camelCode,
     messageLengthValid,
+    SCENE_INVALID_REASONS,
     STUDIO_ERROR_CODES,
     STUDIO_PROBLEM_CODES,
     studioErrorKey,
     studioErrorMessage,
     studioProblemKey,
+    studioProblemText,
+    studioSceneReasonKey,
     textOf,
 } from '@/utils/studio';
+
+// The server's own list of reasons is read from its source: a code it gains must be worded here too. The app's
+// TypeScript has no Node types by design, so the file is read with Node's own loader, from the project root.
+const nodeFs = 'node:fs';
+const { readFileSync } = (await import(/* @vite-ignore */ nodeFs)) as {
+    readFileSync: (path: string, encoding: 'utf8') => string;
+};
+const root = (globalThis as unknown as { process: { cwd: () => string } }).process.cwd();
+const validator = readFileSync(`${root}/app/Modules/Content/Slides/SceneValidator.php`, 'utf8');
 
 describe('studio wording', () => {
     it('camel-cases codes into message key segments without dots', () => {
@@ -60,6 +72,68 @@ describe('studio wording', () => {
     it('falls back to a generic problem for an unknown problem code', () => {
         expect(studioProblemKey('a_problem_from_the_future')).toBe('studio.problems.unknown');
         expect(studioProblemKey('no_chapters')).toBe('studio.problems.noChapters');
+    });
+
+    describe('the PowerPoint problem that blocks a submit or a publish (scene_invalid)', () => {
+        it('is allow-listed, so it is worded and not the generic sentence', () => {
+            expect(STUDIO_PROBLEM_CODES).toContain('scene_invalid');
+            expect(studioProblemKey('scene_invalid')).toBe('studio.problems.sceneInvalid');
+        });
+
+        it('words every reason the server can give, in both languages, and nothing else', () => {
+            // SceneValidator::CODES, then the two rules of the slide row itself (the poster and the alt text).
+            const block = /public const CODES = \[([\s\S]*?)\];/.exec(validator)?.[1] ?? '';
+            const codes = [...block.matchAll(/'([a-z_]+)'/g)].map((match) => match[1]!);
+
+            expect(codes.length).toBeGreaterThan(30);
+            expect([...SCENE_INVALID_REASONS].sort()).toEqual([...codes, 'poster', 'alt'].sort());
+
+            for (const locale of SUPPORTED_LOCALES) {
+                const { te, t } = createAppI18n(locale).global;
+                const keys = [
+                    ...SCENE_INVALID_REASONS.map((reason) => studioSceneReasonKey(reason)),
+                    'studio.sceneReasons.other',
+                ];
+
+                expect(new Set(keys).size).toBe(keys.length);
+                expect(keys.filter((key) => !te(key, locale) || t(key) === key)).toEqual([]);
+            }
+        });
+
+        it('falls back to a sentence of its own for a reason it does not know', () => {
+            expect(studioSceneReasonKey('a_reason_from_the_future')).toBe('studio.sceneReasons.other');
+            expect(studioSceneReasonKey(undefined)).toBe('studio.sceneReasons.other');
+            expect(studioSceneReasonKey('alt')).toBe('studio.sceneReasons.alt');
+            expect(studioSceneReasonKey('text_markup')).toBe('studio.sceneReasons.textMarkup');
+        });
+
+        it('says in a sentence what is wrong and what to do, for a rule of the scene, the poster and the alt text', () => {
+            const { t } = createAppI18n('en').global;
+
+            expect(studioProblemText({ code: 'scene_invalid', reason: 'limit_hotspots' }, t)).toBe(
+                'The PowerPoint slides are no longer valid. A slide has more buttons than the limit. Choose the file again and save.',
+            );
+            expect(studioProblemText({ code: 'scene_invalid', reason: 'poster' }, t)).toContain(
+                'The first picture of the lesson does not match the picture of the first slide.',
+            );
+            expect(studioProblemText({ code: 'scene_invalid', reason: 'alt' }, t)).toContain(
+                'The text read aloud for the first slide does not match the first slide.',
+            );
+            expect(studioProblemText({ code: 'scene_invalid' }, t)).toContain('A part no longer follows the rules.');
+            expect(studioProblemText({ code: 'scene_invalid', reason: 'alt' }, t)).not.toMatch(/\{reason\}|studio\./);
+        });
+
+        it('says it in Bangla too, and leaves the other problems as they were', () => {
+            const { t } = createAppI18n('bn').global;
+            const text = studioProblemText({ code: 'scene_invalid', reason: 'media_ref' }, t);
+
+            expect(text).toBe(
+                'PowerPoint-এর স্লাইডগুলো এখন আর ঠিক নেই। একটি ছবি আপলোড করা ছবিগুলোর মধ্যে নেই। ফাইলটি আবার বেছে নিয়ে সংরক্ষণ করুন।',
+            );
+            expect(studioProblemText({ code: 'no_chapters' }, t)).toBe('কোনো অধ্যায় নেই।');
+            // A reason on another problem is not shown.
+            expect(studioProblemText({ code: 'no_chapters', reason: 'alt' }, t)).toBe('কোনো অধ্যায় নেই।');
+        });
     });
 
     it('reads localized staff text with a fallback to the other language', () => {

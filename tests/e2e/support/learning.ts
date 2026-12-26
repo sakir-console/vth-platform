@@ -1027,6 +1027,22 @@ export function pptxFiles(): string[] {
         .map(([, entry]) => `/build/${entry.file}`);
 }
 
+/**
+ * Everything the one-button PowerPoint upload (O-16) loads only when a file is chosen, as served under /build/:
+ * the chunks of pptxFiles() plus the scene converter and the picture uploader (resources/js/components/authoring/
+ * slides/scene/convert.ts and upload.ts, both dynamic entries). None may be requested by a page that has not been
+ * given a .pptx, nor by any student page.
+ */
+export function sceneImporterFiles(): string[] {
+    const converter = Object.entries(manifest())
+        .filter(([key]) => key.startsWith('resources/js/components/authoring/slides/scene/'))
+        .map(([, entry]) => `/build/${entry.file}`);
+
+    expect(converter.length, 'the build has the scene converter and uploader chunks').toBeGreaterThanOrEqual(2);
+
+    return [...new Set([...pptxFiles(), ...converter])];
+}
+
 /** The emitted lottie-web chunk, as served under /build/. */
 export function lottieFile(): string {
     const entry = Object.entries(manifest()).find(([key]) => key.startsWith('node_modules/lottie-web/'));
@@ -1044,6 +1060,8 @@ const STUDIO_ONLY_KEYS = [
     'node_modules/jszip/',
     'node_modules/mtx-decompressor/',
     'resources/js/components/authoring/slides/pptxDeck.ts',
+    // The scene converter and its picture uploader (O-16), which load the renderer.
+    'resources/js/components/authoring/slides/scene/',
 ];
 
 /** Messages only these packages' code contains: the renderer, jszip, mtx-decompressor, html-to-image, echarts. */

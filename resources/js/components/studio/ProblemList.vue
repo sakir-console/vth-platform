@@ -11,7 +11,7 @@ import { useI18n } from 'vue-i18n';
 
 import type { Problem } from '@/api/contentTypes';
 import { useLocaleFormat } from '@/composables/useLocaleFormat';
-import { studioProblemKey } from '@/utils/studio';
+import { studioProblemText } from '@/utils/studio';
 
 const props = withDefaults(
     defineProps<{ problems: Problem[]; problemCount: number; describe?: (problem: Problem) => string }>(),
@@ -37,7 +37,7 @@ const more = computed(() => Math.max(0, props.problemCount - props.problems.leng
         </h2>
         <ul class="studio-problems__list">
             <li v-for="(problem, index) in problems" :key="index">
-                {{ t(studioProblemKey(problem.code)) }}
+                {{ studioProblemText(problem, t) }}
                 <span v-if="describe(problem)" class="studio-problems__where">{{ describe(problem) }}</span>
             </li>
         </ul>

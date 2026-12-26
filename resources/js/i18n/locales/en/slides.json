@@ -6,6 +6,7 @@
             "next": "Next slide",
             "previous": "Previous slide",
             "replay": "Replay",
+            "continue": "Continue",
             "listen": "Narration",
             "captionsShow": "Show the words",
             "captionsHide": "Hide the words",
@@ -28,6 +29,24 @@
             "generated": "Slides made from the lesson",
             "premade": "Ready-made slides",
             "stillPicture": "Still picture"
+        },
+        "scene": {
+            "controls": "Controls for the interactive slide",
+            "animationsPause": "Pause animations",
+            "fullscreenEnter": "Full screen",
+            "fullscreenExit": "Exit full screen",
+            "hotspotFallback": "Button",
+            "malformed": "This interactive slide cannot be played right now. Only its picture is shown.",
+            "leave": {
+                "question": "Finish the game?",
+                "yes": "Yes",
+                "no": "No"
+            },
+            "loading": "Loading the slide…",
+            "failed": "The slide did not arrive.",
+            "retry": "Try again",
+            "rotateHint": "Turn your phone sideways to see the slide bigger, or press ‘Full screen’.",
+            "endedHere": "The game ends here and the lesson goes on to its next step. The slides start again from the first one."
         }
     }
 }

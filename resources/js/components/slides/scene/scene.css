@@ -1,0 +1,295 @@
+/*
+ * The interactive slide (scene) stage (O-16). Built from the approved design tokens, like slides.css, whose
+ * .slide-button, .slide-counter and .slide-description it reuses. The stage keeps the slide's proportions and is
+ * never taller than 70vh, nor taller than the band that is left between the sticky header and, on a phone, the
+ * fixed tab bar (`--scene-chrome` is what the page keeps for itself around the stage). Pictures and tap areas are
+ * placed in percentages of the stage, so they follow its size.
+ */
+.scene {
+    /* The sticky header, the tools under the stage and the gaps. */
+    --scene-chrome: 9.5rem;
+    /* The least a stage is ever tall, so a very short window scrolls instead of shrinking the slide to nothing. */
+    --scene-min-h: 8rem;
+    display: grid;
+    gap: var(--sp-3);
+    justify-items: center;
+    min-width: 0;
+    margin: 0;
+}
+@media (max-width: 640px) {
+    .scene {
+        /* ... and the fixed tab bar of the phone layout. */
+        --scene-chrome: 14rem;
+    }
+}
+
+.scene__stage {
+    position: relative;
+    width: min(100%, calc(70vh * var(--scene-w) / var(--scene-h)));
+    aspect-ratio: var(--scene-w) / var(--scene-h);
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: var(--r-md);
+    background: var(--bg-muted);
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: manipulation;
+    /* The tap areas and the lost-picture note stack inside the stage only, never above the page's own bars. */
+    isolation: isolate;
+}
+@supports (height: 100dvh) {
+    .scene__stage {
+        width: min(
+            100%,
+            calc(max(min(70vh, 100dvh - var(--scene-chrome)), var(--scene-min-h)) * var(--scene-w) / var(--scene-h))
+        );
+    }
+}
+.scene__stage:focus-visible {
+    outline: 2px solid var(--link-text);
+    outline-offset: 3px;
+}
+/* A slide that advances on a click anywhere (the background button, below): the mouse says so. */
+.scene__stage--through {
+    cursor: pointer;
+}
+.scene__stage > img {
+    position: absolute;
+    display: block;
+    max-width: none;
+    pointer-events: none;
+    -webkit-user-drag: none;
+}
+.scene__base {
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+
+/*
+ * A tap area is a real button with no look of its own: the slide's picture already draws it. Its drawn box is all the
+ * button covers. A tap beside a small one (a finger is about 44 px wide) is handed to the nearest button by the
+ * stage (hitTest.ts), so reaching a small button never takes a tap from the drawn box of its neighbour.
+ *
+ * The background button (the whole-slide "next slide" of a slide with no jump, `hnext`) takes no tap of its own:
+ * `pointer-events: none` lets a tap beside a small answer reach the stage, which hands it to that answer first and to
+ * the background button only when no answer is within reach. It stays a button in the document, first in reading
+ * order, so the keyboard and a screen reader use it as before; it gets no tint (it would whiten the whole picture).
+ */
+.scene__hotspot {
+    position: absolute;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+.scene__hotspot--background {
+    pointer-events: none;
+}
+/* The hover tint only where a pointer can hover: after a tap on a phone a sticky :hover would keep it. */
+@media (hover: hover) {
+    .scene__hotspot:not(.scene__hotspot--background):hover {
+        background: rgb(255 255 255 / 0.14);
+    }
+}
+.scene__hotspot:not(.scene__hotspot--background):active {
+    background: rgb(255 255 255 / 0.24);
+}
+/* A black band inside a white one: visible on any picture, and never cut off at the stage's edge. */
+.scene__hotspot:focus-visible {
+    outline: 3px solid #fff;
+    outline-offset: -6px;
+    box-shadow: inset 0 0 0 3px #000;
+}
+@media (forced-colors: active) {
+    .scene__hotspot:focus-visible {
+        outline-color: Highlight;
+    }
+}
+
+/*
+ * While the slide's base picture is on its way (it has been a moment): a quiet note on the stage's own background, so
+ * the stage is never an empty beige box. It fills the stage, which keeps its proportions, so nothing moves when the
+ * picture arrives; the buttons stay above it and a tap goes through it to them (the board ignores a finger or a mouse
+ * on the slide until the picture is here, SceneBoard.vue `activate`; the keyboard is not held). Reduced motion: it
+ * holds still.
+ */
+.scene__loading {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--sp-2);
+    padding: var(--sp-3);
+    background: var(--bg-muted);
+    color: var(--text);
+    text-align: center;
+    pointer-events: none;
+}
+.scene__loading-bar {
+    display: block;
+    width: 6rem;
+    max-width: 40%;
+    height: 0.375rem;
+    border-radius: 999px;
+    background: currentColor;
+    opacity: 0.45;
+    animation: scene-loading-pulse 1.4s ease-in-out infinite alternate;
+}
+.scene__loading-text {
+    margin: 0;
+    font-size: var(--fs-sm);
+    font-weight: 700;
+}
+@keyframes scene-loading-pulse {
+    from {
+        opacity: 0.2;
+    }
+    to {
+        opacity: 0.6;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .scene__loading-bar {
+        animation: none;
+    }
+}
+
+/*
+ * A base picture that did not come: a short calm sentence and "Try again", in the place of the picture. Like the
+ * placeholder it fills the stage (so nothing moves), but it takes the taps itself and sits above the tap areas (24 at
+ * most, stacked 1 to 24), so a finger on the button always reaches it and a stray tap on the slide reaches nothing.
+ */
+.scene__failed {
+    position: absolute;
+    inset: 0;
+    z-index: 100;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--sp-2);
+    padding: var(--sp-3);
+    background: var(--bg-muted);
+    color: var(--text);
+    text-align: center;
+    cursor: default;
+}
+.scene__failed-text {
+    margin: 0;
+    font-size: var(--fs-sm);
+    font-weight: 700;
+}
+
+/*
+ * The end card (and the page's buttons below the player) for a moment after a game handed over to it: a finger or a
+ * mouse goes through to the background, so the second tap of a double tap on the last slide presses nothing. The
+ * keyboard and assistive technology activate buttons without a hit test and are not held (SlidePlayer.vue `endHeld`).
+ * Inherited by the buttons inside.
+ */
+.slide-end-hold {
+    pointer-events: none;
+}
+
+.scene__tools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--sp-2);
+    width: 100%;
+}
+/* "Finish the game?" with its two answers, in the place of Continue. */
+.scene__leave {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--sp-2);
+}
+.scene__leave-question {
+    margin: 0;
+    font-size: var(--fs-sm);
+    font-weight: 700;
+    color: var(--text);
+}
+/* A phone held upright shows a small slide: one short sentence says how to make it bigger. */
+.scene__hint {
+    flex-basis: 100%;
+    margin: 0;
+    font-size: var(--fs-sm);
+    font-weight: 700;
+    color: var(--text-2);
+}
+.scene__notice {
+    width: 100%;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--line);
+    border-radius: var(--r-md);
+    background: var(--surface-2);
+    color: var(--text);
+    font-size: var(--fs-sm);
+    font-weight: 700;
+}
+.scene .slide-description {
+    width: 100%;
+}
+
+/*
+ * Full screen: the stage fills the screen and the tools stay on it (Pause, Full screen, Continue), so a phone can
+ * leave the game and the game can end. The background is black, so the focus rings are white there.
+ */
+.scene--full {
+    --scene-tools: 5.5rem;
+    align-content: center;
+    min-height: 100%;
+    padding: 0.5rem;
+    background: #000;
+}
+@media (max-width: 600px) {
+    .scene--full {
+        /* The tools wrap to a second row. */
+        --scene-tools: 8.5rem;
+    }
+}
+.scene--expanded {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    overflow: auto;
+}
+.scene--full .scene__stage {
+    width: min(100%, calc((100vh - var(--scene-tools)) * var(--scene-w) / var(--scene-h)));
+    border: 0;
+    border-radius: 0;
+}
+@supports (height: 100dvh) {
+    .scene--full .scene__stage {
+        width: min(100%, calc((100dvh - var(--scene-tools)) * var(--scene-w) / var(--scene-h)));
+    }
+}
+.scene--full .slide-description {
+    display: none;
+}
+.scene--full .slide-counter,
+.scene--full .scene__hint,
+.scene--full .scene__leave-question {
+    color: #fff;
+}
+.scene--full .scene__notice {
+    border-color: #fff;
+}
+.scene--full .slide-button:focus-visible,
+.scene--full .scene__stage:focus-visible {
+    outline: 3px solid #fff;
+    outline-offset: 2px;
+}
+@media (forced-colors: active) {
+    .scene--full .slide-button:focus-visible,
+    .scene--full .scene__stage:focus-visible {
+        outline-color: Highlight;
+    }
+}

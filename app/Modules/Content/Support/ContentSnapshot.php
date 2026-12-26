@@ -3,11 +3,14 @@
 namespace App\Modules\Content\Support;
 
 use App\Modules\Content\Checks\CheckQuestionSnapshot;
+use App\Modules\Content\Enums\ContentVersionStatus;
 use App\Modules\Content\Enums\Variant;
 use App\Modules\Content\Models\ContentVersion;
 use App\Modules\Content\Models\MediaAsset;
+use App\Modules\Content\Slides\SceneMedia;
 use App\Modules\Content\Slides\SlideSnapshot;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -27,6 +30,12 @@ use Illuminate\Support\Facades\DB;
  */
 final class ContentSnapshot
 {
+    /** Cache key prefix of a final version's media closure. */
+    public const MEDIA_SET_KEY = 'content-media-ids:';
+
+    /** How long a final version's media closure is remembered. */
+    private const MEDIA_SET_SECONDS = 3600;
+
     /**
      * @return array{
      *     title: array{bn: string|null, en: string|null},
@@ -107,7 +116,10 @@ final class ContentSnapshot
 
     /**
      * Every media id the blocks and slides reference (block images and
-     * translation audio; slide visuals and narration).
+     * translation audio; slide visuals and narration; every picture of a
+     * scene slide's scene, O-16). This is the media closure of a version:
+     * learner media authorisation, publish re-checks, hashing, preview and
+     * the library all read it.
      *
      * @param  array<string, mixed>  $snapshot
      * @return list<string>
@@ -142,11 +154,41 @@ final class ContentSnapshot
                     if ($translation['audio_media_id'] !== null) {
                         $ids[] = $translation['audio_media_id'];
                     }
+
+                    if (isset($translation['scene'])) {
+                        array_push($ids, ...SceneMedia::ids($translation['scene']));
+                    }
                 }
             }
         }
 
         return array_values(array_unique($ids));
+    }
+
+    /**
+     * The media closure of a version as a set, for the membership test of a
+     * media route (a run's, a teacher's or the library's): the ids of
+     * mediaIds(load()). A published or superseded version never changes
+     * (its document is frozen at submit and checked by hash at publish), so
+     * its closure is remembered by version id and content hash instead of
+     * loading the whole lesson, scenes included, for every picture of a
+     * deck. Only the closure is remembered: whether the version is
+     * withdrawn, who may see it and whether the file is stored are checked on
+     * every request by the caller. A version that is not final, or has no
+     * hash yet, is read every time.
+     *
+     * @return array<string, true> media id => true
+     */
+    public static function mediaIdSet(ContentVersion $version): array
+    {
+        $read = fn (): array => array_fill_keys(self::mediaIds(self::load($version)), true);
+        $final = $version->status === ContentVersionStatus::Published || $version->status === ContentVersionStatus::Superseded;
+
+        if (! $final || $version->document_sha256 === null) {
+            return $read();
+        }
+
+        return Cache::remember(self::MEDIA_SET_KEY.$version->id.':'.$version->document_sha256, self::MEDIA_SET_SECONDS, $read);
     }
 
     /**

@@ -4,8 +4,10 @@
  * API lists in `allowed_actions` are offered, each confirmed in a dialog.
  * Transitions act on the saved document: while the editor has unsaved
  * changes, everything except Discard is disabled and the page says why
- * (Submit never saves implicitly). The page's `run` performs the request; a
- * failure it rethrows is shown in the dialog.
+ * (Submit never saves implicitly). The same holds while the editor is busy with
+ * something that a transition would throw away (a PowerPoint file being
+ * converted): `blockedReason` says why, in words. The page's `run` performs
+ * the request; a failure it rethrows is shown in the dialog.
  */
 import '@css/panel/studio.css';
 
@@ -57,10 +59,12 @@ const props = withDefaults(
         status: string;
         isOwn: boolean;
         dirty?: boolean;
+        /** Why every action except Discard waits for the editor (empty when nothing does). */
+        blockedReason?: string;
         placementImpact?: { lessons_losing_placement: number } | null;
         run: (action: StudioTransition, input: TransitionInput) => Promise<void>;
     }>(),
-    { dirty: false, placementImpact: null },
+    { dirty: false, blockedReason: '', placementImpact: null },
 );
 
 const { t } = useI18n();
@@ -86,8 +90,13 @@ const needsText = computed(
 );
 const allowsText = computed(() => needsText.value || open.value === 'discard');
 
+/** What the actions wait for, in words: the editor's work under way, else unsaved changes. */
+const waitNote = computed(() =>
+    props.blockedReason !== '' ? props.blockedReason : props.dirty ? t('studio.saveFirst') : '',
+);
+
 function disabled(action: StudioTransition): boolean {
-    return props.dirty && action !== 'discard';
+    return waitNote.value !== '' && action !== 'discard';
 }
 
 function start(action: StudioTransition): void {
@@ -158,8 +167,8 @@ const fieldLabel = computed(() =>
         <PanelAlert v-if="isOwn && status === 'in_review'" tone="info" :message="t('studio.ownVersion')" />
 
         <template v-if="available.length">
-            <p v-if="dirty" :id="saveFirstId" class="studio-workflow__note" role="status">
-                {{ t('studio.saveFirst') }}
+            <p v-if="waitNote" :id="saveFirstId" class="studio-workflow__note" role="status">
+                {{ waitNote }}
             </p>
             <div class="p-actions">
                 <button

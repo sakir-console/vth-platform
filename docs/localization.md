@@ -234,7 +234,11 @@ language means adding it in both places plus its translation files.
   are warned about before anything is uploaded, because Bijoy-encoded text is
   not Unicode Bangla and would read as Latin letters; unembedded Unicode
   Bangla typefaces are drawn with Hind Siliguri. The importer's messages
-  live in `authoring.json` in both languages.
+  live in `authoring.json` in both languages. Since O-16 the Studio's only
+  PowerPoint path is the scene importer: it reads no speaker notes into a
+  caption or description, and it words Bijoy text as the `legacy_font` note
+  (`authoring.scene.notes.legacy_font`, both languages); that slide is
+  described as "স্লাইড N" / "Slide N" instead of with unreadable text.
 
 ## Phase 5 (implemented)
 

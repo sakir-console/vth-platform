@@ -492,3 +492,104 @@ it('changes with any link, wrong number or target', function (callable $change, 
         return $s;
     }, 'practice'],
 ]);
+
+// ——— Interactive scenes (O-16): a document is pinned by value, not only compared with the code that made it ———
+
+/**
+ * A small scene written out in full, not the shared fixture, so that no edit of a helper moves the pins below.
+ * Its first picture in use (the base) sorts after its layer picture.
+ *
+ * @return array<string, mixed>
+ */
+function pinnedScene(): array
+{
+    return [
+        'v' => 1, 'size' => ['w' => 1280, 'h' => 720], 'start' => 's1',
+        'slides' => [[
+            'key' => 's1', 'alt' => 'প্রথম স্লাইড', 'altAuto' => true, 'base' => '01j0000000000000000000000b',
+            'layers' => [['key' => 'l1', 'media' => '01j0000000000000000000000a', 'x' => 4, 'y' => 6, 'w' => 40, 'h' => 30, 'label' => null, 'hidden' => true]],
+            'hotspots' => [['key' => 'h1', 'x' => 0, 'y' => 0, 'w' => 100, 'h' => 64, 'label' => 'পরের', 'jump' => ['end' => true], 'steps' => [['at' => 0, 'op' => 'show', 'layer' => 'l1']], 'layer' => null]],
+            'animations' => [['layer' => 'l1', 'effect' => ['kind' => 'rotate', 'keyframes' => [[0, 0], [0.5, 5], [1, 0]], 'dur' => 500, 'repeat' => 'indefinite', 'delay' => 0]]],
+            'onEnter' => [],
+        ]],
+    ];
+}
+
+/**
+ * A snapshot with one slide row in the primary variant.
+ *
+ * @param  array<string, mixed>  $slide
+ * @param  array<string, string>  $media
+ * @return array<string, mixed>
+ */
+function slideSnapshot(array $slide, array $media): array
+{
+    $empty = ['simpler_words' => [], 'drawing' => [], 'real_life' => [], 'small_steps' => []];
+
+    return [
+        'content_id' => '01jcontent00000000000000000', 'version_number' => 1, 'kind' => 'lesson', 'anchor' => 'topic',
+        'curriculum_version_id' => '01jcurriculumversion000000', 'curriculum_topic_id' => '01jtopic000000000000000000', 'curriculum_exercise_id' => null,
+        'page_start' => null, 'page_end' => null, 'estimated_minutes' => null,
+        'title' => ['bn' => 'ক', 'en' => null], 'summary' => ['bn' => null, 'en' => null], 'concepts' => [],
+        'variants' => ['primary' => [], ...$empty],
+        'slides' => ['primary' => [$slide], ...$empty],
+        'media' => $media,
+    ];
+}
+
+/**
+ * @return array<string, mixed>
+ */
+function sceneSlideRow(): array
+{
+    return [
+        'id' => 'row', 'lineage_id' => '01jlineage0000000000000000', 'position' => 1, 'type' => 'scene', 'hold_seconds' => null, 'loop' => false, 'still_frame' => null,
+        'translations' => ['bn' => [
+            'visual_media_id' => '01j0000000000000000000000b', 'alt' => 'প্রথম স্লাইড', 'caption' => null, 'transcript' => null, 'audio_media_id' => null, 'scene' => pinnedScene(),
+        ], 'en' => null],
+    ];
+}
+
+it('pins the hash of a scene document and the exact canonical form of its row', function () {
+    $a = str_repeat('a', 64);
+    $b = str_repeat('b', 64);
+    $input = slideSnapshot(sceneSlideRow(), ['01j0000000000000000000000a' => $a, '01j0000000000000000000000b' => $b]);
+    $row = ContentDocumentHash::document($input)['slides']['primary'][0]['translations']['bn'];
+
+    // The canonical form of the row, written out by hand: keys sorted, the scene whole, then its pictures sorted by id.
+    $expected = '{"alt":"প্রথম স্লাইড","audio":null,"caption":null,'
+        .'"scene":{"size":{"h":720,"w":1280},"slides":[{"alt":"প্রথম স্লাইড","altAuto":true,'
+        .'"animations":[{"effect":{"delay":0,"dur":500,"keyframes":[[0,0],[0.5,5],[1,0]],"kind":"rotate","repeat":"indefinite"},"layer":"l1"}],'
+        .'"base":"01j0000000000000000000000b",'
+        .'"hotspots":[{"h":64,"jump":{"end":true},"key":"h1","label":"পরের","layer":null,"steps":[{"at":0,"layer":"l1","op":"show"}],"w":100,"x":0,"y":0}],'
+        .'"key":"s1","layers":[{"h":30,"hidden":true,"key":"l1","label":null,"media":"01j0000000000000000000000a","w":40,"x":4,"y":6}],"onEnter":[]}],"start":"s1","v":1},'
+        .'"scene_media":[{"media_id":"01j0000000000000000000000a","sha256":"'.$a.'"},{"media_id":"01j0000000000000000000000b","sha256":"'.$b.'"}],'
+        .'"transcript":null,"visual":{"media_id":"01j0000000000000000000000b","sha256":"'.$b.'"}}';
+
+    expect(array_keys($row))->toBe(['visual', 'alt', 'caption', 'transcript', 'audio', 'scene', 'scene_media'])
+        // The base is used first and sorts last: only the sort puts the layer picture before it.
+        ->and(array_column($row['scene_media'], 'media_id'))->toBe(['01j0000000000000000000000a', '01j0000000000000000000000b'])
+        ->and(CanonicalJson::encode($row))->toBe($expected)
+        ->and(ContentDocumentHash::hash($input))->toBe('93b6a7298f02abbc85db94565412ea9fac5e504372eb9d52c4a0198c6e19d5a7');
+
+    // The bytes of a layer picture are part of the hash.
+    $input['media']['01j0000000000000000000000a'] = str_repeat('c', 64);
+
+    expect(ContentDocumentHash::hash($input))->toBe('30936096f99795b44a50bb0539cca3adcfeccc9fff7476cba5c36a7488ab86c9');
+});
+
+it('hashes a slide row without a scene exactly as before: no scene entries at all', function () {
+    $row = sceneSlideRow();
+    $row['type'] = 'image';
+    $row['hold_seconds'] = 6;
+    unset($row['translations']['bn']['scene']);
+    $input = slideSnapshot($row, ['01j0000000000000000000000b' => str_repeat('b', 64)]);
+    $translation = ContentDocumentHash::document($input)['slides']['primary'][0]['translations']['bn'];
+
+    expect(array_keys($translation))->toBe(['visual', 'alt', 'caption', 'transcript', 'audio'])
+        ->and(ContentDocumentHash::hash($input))->toBe('aa7bfaf939625b1280d95c51b90f2ee1a21bd630bdb95239a9744dfd12b116a0');
+
+    $row['translations']['bn']['scene'] = null;
+
+    expect(ContentDocumentHash::hash(slideSnapshot($row, $input['media'])))->toBe(ContentDocumentHash::hash($input));
+});

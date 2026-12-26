@@ -113,14 +113,14 @@ export function classTokensOf(source: string): string[] {
     return tokens.filter((token) => token !== '');
 }
 
-/** Whether an import of `file` reaches the Studio's authoring components. */
-export function reachesAuthoring(file: string, specifier: string): boolean {
+/** The path (under resources/js, no extension) an import in `file` names, or null for a package. */
+export function resolveSpecifier(file: string, specifier: string): string | null {
     if (specifier.startsWith('@/')) {
-        return specifier.slice(2).startsWith('components/authoring');
+        return specifier.slice(2);
     }
 
     if (!specifier.startsWith('.')) {
-        return false;
+        return null;
     }
 
     const parts = file.split('/').slice(0, -1);
@@ -133,7 +133,22 @@ export function reachesAuthoring(file: string, specifier: string): boolean {
         }
     }
 
-    return parts.join('/').startsWith('components/authoring');
+    return parts.join('/');
+}
+
+/** Whether an import of `file` reaches the Studio's authoring components. */
+export function reachesAuthoring(file: string, specifier: string): boolean {
+    return resolveSpecifier(file, specifier)?.startsWith('components/authoring') ?? false;
+}
+
+/** The scene converter (O-16): about 3 000 lines that load only when an author chooses a PowerPoint file. */
+const SCENE_CONVERTER = 'components/authoring/slides/scene/';
+
+/** Whether an import of `file` names a module of the scene converter from outside it. */
+export function reachesSceneConverter(file: string, specifier: string): boolean {
+    const target = resolveSpecifier(file, specifier);
+
+    return !file.startsWith(SCENE_CONVERTER) && target !== null && `${target}/`.startsWith(SCENE_CONVERTER);
 }
 
 const LAUNCH_ATTRIBUTES = /\b(?:data-animation-path|data-bm-path|bm-path)\b/;
@@ -217,11 +232,26 @@ describe('package isolation (§10.9)', () => {
         );
 
         expect(offenders).toEqual([]);
+        // The positive control: the scanner does see the scene converter's loader (scene/deck.ts), a dynamic door.
         expect(
-            SOURCES.some(([, source]) =>
-                importsOf(source).some((entry) => entry.specifier === './pptxDeck' && entry.dynamic),
-            ),
-        ).toBe(true);
+            SOURCES.filter(([, source]) =>
+                importsOf(source).some((entry) => entry.specifier === '../pptxDeck' && entry.dynamic),
+            ).map(([path]) => path),
+        ).toContain('components/authoring/slides/scene/deck.ts');
+    });
+
+    it('reaches the scene converter from outside its folder only through import() or import type', () => {
+        const reaching = SOURCES.flatMap(([path, source]) =>
+            importsOf(source)
+                .filter(({ specifier }) => reachesSceneConverter(path, specifier))
+                .map((entry) => ({ path, ...entry })),
+        );
+        const offenders = reaching.filter((entry) => !entry.dynamic && !entry.typeOnly);
+
+        expect(offenders.map(({ path, specifier }) => `${path}: ${specifier}`)).toEqual([]);
+        // The positive control: the scanner does see the Studio's doors to the converter and the uploader.
+        expect(reaching.filter((entry) => entry.dynamic).length).toBeGreaterThan(0);
+        expect(SOURCES.some(([path]) => path.startsWith(SCENE_CONVERTER))).toBe(true);
     });
 
     it('calls loadAnimation only in LottieView, with the svg renderer and never a path or assets path', () => {
@@ -290,6 +320,23 @@ describe('package isolation (§10.9)', () => {
             expect(classTokensOf("el.classList.add('lottie')")).toContain('lottie');
             expect(classTokensOf('<div class="slide-lottie"></div>')).not.toContain('lottie');
             expect(LAUNCH_ATTRIBUTES.test('<div data-bm-path="/a.json">')).toBe(true);
+        });
+
+        it("resolve the scene converter's doors, relative and by alias, and not its neighbours or itself", () => {
+            const studio = 'components/authoring/slides/SceneDeckImporter.vue';
+
+            expect(resolveSpecifier(studio, './scene/convert')).toBe('components/authoring/slides/scene/convert');
+            expect(resolveSpecifier('components/authoring/slides/scene/deck.ts', '../pptxDeck')).toBe(
+                'components/authoring/slides/pptxDeck',
+            );
+            expect(resolveSpecifier(studio, 'vue')).toBeNull();
+            expect(reachesSceneConverter(studio, './scene/convert')).toBe(true);
+            expect(reachesSceneConverter(studio, '@/components/authoring/slides/scene/upload')).toBe(true);
+            expect(reachesSceneConverter('components/slides/SlidePlayer.vue', '@/components/slides/scene/types')).toBe(
+                false,
+            );
+            expect(reachesSceneConverter(studio, './sceneSummary')).toBe(false);
+            expect(reachesSceneConverter('components/authoring/slides/scene/convert.ts', './build')).toBe(false);
         });
 
         it('resolve relative imports into the Studio', () => {

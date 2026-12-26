@@ -23,7 +23,7 @@ const { t } = useI18n();
                 lede="home.subjects.lede"
             />
 
-            <div class="cats">
+            <div class="cats" style="display: flex; justify-content: center; flex-wrap: wrap; gap: 20px;">
                 <!-- Subject pages do not exist yet. -->
                 <ComingSoonLink
                     v-for="(card, index) in SUBJECT_CARDS"
@@ -31,6 +31,7 @@ const { t } = useI18n();
                     v-reveal="index * 60"
                     class="cat reveal"
                     :class="`cat--${card.variant}`"
+                    :style="{ width: '240px', minWidth: '240px' }"
                 >
                     <span class="cat__icon"><AppIcon :name="card.icon" /></span>
                     <span class="cat__name">{{ t(`home.subjects.cards.${card.key}.name`) }}</span>

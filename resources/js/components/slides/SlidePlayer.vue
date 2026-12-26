@@ -6,10 +6,20 @@
  * pattern and never calls the API: the chosen mode goes to the parent
  * (`update:mode`) and the end of the deck is reported (`ended`). The parent
  * pauses it before a request through the exposed `pause()` (rule 8).
+ *
+ * A deck of an interactive scene (O-16) has no start card and no mode choice:
+ * it plays itself, never advances by a timer or narration, and its controls
+ * are inside the game, so that they are there in full screen too: Continue (the
+ * next step of the lesson, like Next at the last slide; it asks once before the
+ * last slide), "Pause animations" and full screen; the page adds "I didn't
+ * understand". Replay is on the end card. The end card that follows a game
+ * ignores a finger for a moment (`SCENE_END_HOLD_MS`, `endHeld`), so the second
+ * tap of a double tap on the last slide cannot press a button of the card.
  */
 import '@css/panel/slides.css';
+import './scene/scene.css';
 
-import { computed, nextTick, ref, watch } from 'vue';
+import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 
 import type { Locale } from '@/api/contentTypes';
@@ -18,6 +28,7 @@ import { useLocaleFormat } from '@/composables/useLocaleFormat';
 
 import { loadLottie } from './lottie';
 import { prefetchLottie } from './lottieData';
+import { SCENE_END_HOLD_MS } from './scene/useSceneRuntime';
 import SlideCaption from './SlideCaption.vue';
 import SlideControls from './SlideControls.vue';
 import SlideStage from './SlideStage.vue';
@@ -53,7 +64,7 @@ const slides = computed<DeliveredSlide[]>(() => props.variant.deck?.slides ?? []
 
 /** The narration of a slide: an audio block of a generated slide, or a pre-made slide's narration. */
 function narrationFor(slide: DeliveredSlide | undefined): { media: DeliveredMedia; transcript: string } | null {
-    if (slide === undefined) {
+    if (slide === undefined || slide.kind === 'scene') {
         return null;
     }
 
@@ -162,7 +173,9 @@ function choose(mode: PlayMode): void {
 }
 
 /** A child's Next onto the end card focuses its heading; Replay focuses slide 1 (rules 3 and 4). */
-function keepFocus(action: () => 'end' | 'slide' | 'replay' | 'resume' | null): void {
+function keepFocus(
+    action: () => 'end' | 'slide' | 'replay' | 'resume' | null,
+): 'end' | 'slide' | 'replay' | 'resume' | null {
     const result = action();
 
     if (result === 'end') {
@@ -170,7 +183,55 @@ function keepFocus(action: () => 'end' | 'slide' | 'replay' | 'resume' | null): 
     } else if (result === 'replay') {
         focusLater('group');
     }
+
+    return result;
 }
+
+/*
+ * The end card right after a game (O-16). The last slide's closing tap (a button that ends the scene, or the
+ * whole-slide "next" of the converter) hands over at once, and the second tap of a double tap, 100 to 250 ms later,
+ * would land on whatever the new layout puts under the finger: "I didn't understand" (a server write that switches the
+ * explanation) or "Show me" (opens the questions). The settle time of the game cannot hold it: the game is gone. So the
+ * card, its Replay and, through `endHeld`, the page's own bar below the player ignore a finger or a mouse for
+ * `SCENE_END_HOLD_MS` (`pointer-events: none`: the tap falls on the card's background, harmless). Keyboard and
+ * assistive technology are never held, because their activation is not a hit test. Only an end that follows a scene
+ * slide is held; every other deck is as it was.
+ */
+const endHeld = ref(false);
+let endHoldTimer: ReturnType<typeof setTimeout> | null = null;
+
+function releaseEnd(): void {
+    if (endHoldTimer !== null) {
+        clearTimeout(endHoldTimer);
+        endHoldTimer = null;
+    }
+
+    endHeld.value = false;
+}
+
+function holdEnd(): void {
+    releaseEnd();
+    endHeld.value = true;
+    endHoldTimer = setTimeout(releaseEnd, SCENE_END_HOLD_MS);
+}
+
+/** The scene hands over (a button that ends it, or Continue): on the last slide that is the end card, held. */
+function leaveScene(): void {
+    if (keepFocus(playback.next) === 'end') {
+        holdEnd();
+    }
+}
+
+// Replay (or a new deck) takes the card away: nothing is held any more.
+watch(
+    () => playback.ended.value,
+    (ended) => {
+        if (!ended) {
+            releaseEnd();
+        }
+    },
+);
+onBeforeUnmount(releaseEnd);
 
 /*
  * When a slide or the end card replaces the element that had focus (a picture's toggle, the end card's
@@ -194,7 +255,15 @@ watch(
 );
 
 function onKeydown(event: KeyboardEvent): void {
-    if (playback.state.value === 'choosing' || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) {
+    // The arrow keys belong to the scene's buttons: they must not carry a child out of the game.
+    if (
+        playback.state.value === 'choosing' ||
+        playback.isScene.value ||
+        event.altKey ||
+        event.ctrlKey ||
+        event.metaKey ||
+        event.shiftKey
+    ) {
         return;
     }
 
@@ -227,17 +296,25 @@ function onAudioError(): void {
     }
 }
 
+// A scene counts its own slides; the deck around it is one step.
 const slideLabel = computed(() =>
-    t('slides.controls.slideOf', {
-        current: formatInteger(playback.index.value + 1),
-        total: formatInteger(playback.total.value),
-    }),
+    playback.isScene.value
+        ? t('slides.deck.label')
+        : t('slides.controls.slideOf', {
+              current: formatInteger(playback.index.value + 1),
+              total: formatInteger(playback.total.value),
+          }),
 );
 const noticeText = computed(() => (playback.notice.value ? t(`slides.status.${playback.notice.value}`) : ''));
 
 defineExpose({
     /** Stops playback before a request ("I didn't understand", "show me"; rule 8). */
     pause: () => playback.pause(),
+    /**
+     * Whether the end card has only just followed a game and still ignores a finger (`SCENE_END_HOLD_MS`). The page
+     * gives the same hold to the buttons it keeps below the player (`slide-end-hold`).
+     */
+    endHeld,
 });
 </script>
 
@@ -277,7 +354,13 @@ defineExpose({
         </div>
 
         <template v-else>
-            <div v-if="playback.ended.value" class="slide-end" data-testid="slide-end">
+            <div
+                v-if="playback.ended.value"
+                class="slide-end"
+                :class="{ 'slide-end-hold': endHeld }"
+                :data-held="endHeld ? 'true' : undefined"
+                data-testid="slide-end"
+            >
                 <h3 ref="endHeading" class="slide-end__title" tabindex="-1">
                     {{ labels.endTitle ?? t('slides.status.ended') }}
                 </h3>
@@ -291,8 +374,10 @@ defineExpose({
                     :blocks="variant.blocks"
                     :lang="lang"
                     :animation-play="playback.animationWanted.value"
+                    :scene-pause="playback.scenePause.value"
                     @update:animation-play="playback.setAnimation"
                     @animation-state="playback.onAnimationState"
+                    @continue="leaveScene"
                 />
             </div>
 
@@ -307,6 +392,8 @@ defineExpose({
                 :mode="playback.mode.value ?? 'manual'"
                 :index="playback.index.value"
                 :total="playback.total.value"
+                :scene="playback.isScene.value"
+                :held="endHeld"
                 :captions-shown="
                     !playback.ended.value && current && current.transcript ? !playback.captionsHidden.value : null
                 "

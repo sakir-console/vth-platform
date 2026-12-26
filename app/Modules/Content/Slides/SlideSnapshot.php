@@ -9,14 +9,16 @@ use Illuminate\Support\Facades\DB;
  * The stored pre-made slides of a version as plain arrays (spec §5.3), in
  * one query whatever their number: all five variant keys, each a list by
  * position of the slide with its per-language rows (visual, texts and
- * narration).
+ * narration). A scene slide's rows (O-16) also carry `scene`, the stored
+ * scene as a plain array; the key exists on scene rows only, so every other
+ * row reads exactly as before.
  */
 final class SlideSnapshot
 {
     /**
      * @return array<string, list<array{
      *     id: string, lineage_id: string, position: int, type: string, hold_seconds: int|null, loop: bool, still_frame: string|null,
-     *     translations: array{bn: array{visual_media_id: string, alt: string|null, caption: string|null, transcript: string|null, audio_media_id: string|null}|null, en: array{visual_media_id: string, alt: string|null, caption: string|null, transcript: string|null, audio_media_id: string|null}|null}
+     *     translations: array{bn: array{visual_media_id: string, alt: string|null, caption: string|null, transcript: string|null, audio_media_id: string|null, scene?: array<string, mixed>}|null, en: array{visual_media_id: string, alt: string|null, caption: string|null, transcript: string|null, audio_media_id: string|null, scene?: array<string, mixed>}|null}
      * }>>
      */
     public static function load(string $versionId): array
@@ -31,7 +33,7 @@ final class SlideSnapshot
             ->orderBy('s.id')
             ->get([
                 's.id', 's.lineage_id', 's.variant', 's.position', 's.type', 's.hold_seconds', 's.loop_animation', 's.still_frame',
-                't.locale', 't.visual_media_id', 't.alt', 't.caption', 't.transcript', 't.audio_media_id',
+                't.locale', 't.visual_media_id', 't.alt', 't.caption', 't.transcript', 't.audio_media_id', 't.scene',
             ]) as $row) {
             $byId[$row->id] ??= [
                 'variant' => (string) $row->variant,
@@ -48,12 +50,15 @@ final class SlideSnapshot
             ];
 
             if (in_array($row->locale, ['bn', 'en'], true)) {
+                $scene = $row->scene === null ? null : json_decode((string) $row->scene, true);
+
                 $byId[$row->id]['slide']['translations'][$row->locale] = [
                     'visual_media_id' => (string) $row->visual_media_id,
                     'alt' => $row->alt,
                     'caption' => $row->caption,
                     'transcript' => $row->transcript,
                     'audio_media_id' => $row->audio_media_id === null ? null : (string) $row->audio_media_id,
+                    ...(is_array($scene) ? ['scene' => $scene] : []),
                 ];
             }
         }

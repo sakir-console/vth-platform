@@ -587,8 +587,9 @@ with empty lists on L1, L3 and L16 and 404 elsewhere.
   accepts a `.json` Lottie (≤ 1 MiB, validated by `LottieValidator`; a
   refusal is 422 `validation.failed` on `file` with one of the 22
   `media.lottie.<reason>` messages). `.lottie` archives and PDFs are never
-  uploaded: the Studio converts them in the browser. The upload limit is 300
-  an hour (was 60).
+  uploaded: the Studio converts them in the browser. The upload limit is 600
+  an hour (60 in Phase 3, 300 for PDF decks, 600 since O-16 so that a
+  PowerPoint scene deck of up to 150 pictures can be imported).
 - GET `/admin/media/{mediaAsset}/file` and the two library media routes stream
   Lottie as `application/json`.
 - GET `/institutes/{institute}/content-library/class-subjects/{classSubject}/lessons/{content}`
@@ -629,7 +630,106 @@ through an allow-list (`LEARNING_ERROR_KEYS` in `resources/js/utils/learning.ts`
 with a generic fallback; the codes only a stale screen can meet reload the
 record and explain gently instead of refusing.
 
-## Endpoints (Phase 5)
+### Interactive slides (O-16): the `scene` slide
+
+A PowerPoint file is converted in the author's browser into an inert **scene**
+(format and limits: `docs/interactive-slides.md`; TypeScript contract:
+`resources/js/components/slides/scene/types.ts`). No new endpoint and no new
+error code: the scene travels in the existing document PUT and the existing
+deliveries.
+
+**Document input.** A slide of `slides.<variant>[n]` may have `type: 'scene'`
+with `hold_seconds: null`, `loop: false`, `still_frame: null` (anything else is
+422 `content.validation.scene_no_timing` at the field). Each language row
+(`translations.bn` required; `en` all-or-nothing like every slide, D-187) is
+
+```
+{ "visual_media_id": <the start slide's base picture>,
+  "alt": <the start slide's alt, cleaned, cut at 250 characters (code points), trimmed>,
+  "caption": null, "transcript": null, "audio_media_id": null,
+  "scene": { "v": 1, "size": {"w", "h"}, "start": <slide key>,
+             "slides": [ { "key", "alt", "altAuto", "base": <media id>,
+                           "layers": [ {"key", "media", "x", "y", "w", "h", "label", "hidden"} ],
+                           "hotspots": [ {"key", "x", "y", "w", "h", "label", "jump", "steps", "layer"} ],
+                           "animations": [ {"layer", "effect": scale | fade | rotate} ],
+                           "onEnter": [ {"at", "op", "layer"} ] } ] } }
+```
+
+`scene` is refused on any other slide type (`scene_not_here`) and required on a
+scene row (`scene_missing`). A scene row has no caption, transcript or
+narration (`scene_row_plain`); its picture must be the start slide's base
+(`scene_poster_mismatch`) and its alt text the start slide's (`scene_alt_mismatch`:
+the server cuts the *cleaned* text). A variant that holds a scene row holds
+only that row (`scene_alone`), and never blocks as well (`variant_mixed`). A
+scene counts as one slide in the 30-per-variant and 60-per-version limits, and
+as the slides it plays in the small-steps minimum and in the refresher and
+practice-set length limits (`refresher_too_long`, `practice_too_long`).
+
+**Normalisation.** What the server stores, hashes and delivers is the scene
+after validation: texts cleaned (control and bidi characters removed, NFC),
+media ids lower-cased, keys in the contract's order, whole floats as integers
+and any other number kept to 15 significant digits (the JSON column reads more
+back one step off). The 200 KiB limit is measured on that stored form, so a
+saved scene always validates again.
+
+**Scene problems (422 `validation.failed`).** One entry per problem at
+`slides.<variant>.<n>.translations.<lang>.scene` plus the path inside the scene
+(`.slides.2.hotspots.0.jump.to`), each with the message
+`content.validation.scene_<code>` in the request's language, at most 20 per
+scene. The codes: `shape`, `unknown_key`, `required`, `version`, `size_range`,
+`number_type`, `number_range`, `text_type`, `text_length`, `text_markup` (a web
+address or `<` `>` in a text), `alt_empty` / `label_empty` (no visible
+character), `bool_type`, `enum`, `key_pattern`, `key_duplicate`, `media_ref`,
+`start_unknown`, `jump_unknown`, `jump_shape`, `layer_unknown` (also a
+hotspot's `layer`), `hotspot_inert`, `box_small`, `box_outside`,
+`offsets_order`, `offsets_edge` (a fade or rotate must start at 0 and end at 1),
+`by_shape`, `keyframe_shape`, `keyframes_few` (fewer than 2), `repeat` (not a
+whole number 1…1000 or `"indefinite"`), `cycle_short` (an effect that runs more
+than once with a cycle under 400 ms), `flash_rate` (the fades of one picture, and
+its `onEnter` show/hide steps, flash more than 3 times a second; path
+`.slides.<s>.animations.<i>.effect` or `.slides.<s>.onEnter`), `shake_rate` (the
+rotations and size changes of one picture shake or pulse more than 3 times a
+second; path `….animations.<i>.effect`), `steps_dense` (one step list, `onEnter`
+or `hotspots.<h>.steps`, shows and hides one picture more than 6 times in a
+second; path the list), `slides_empty`, `limit_slides`,
+`limit_layers`, `limit_hotspots`, `limit_steps` (per hotspot 16, `onEnter` 32),
+`limit_animations`, `limit_keyframes` (more than 8), `limit_media` (more than
+150 distinct pictures), `limit_bytes`. The three motion codes (D-244, D-248) are
+decided per picture of a slide, not per effect or per scene: in any window of
+1000 ms at most 6 fade swings, 6 rotate or size swings and, in one step list, 6
+toggles; each is reported once per timeline or list, and the message gets the
+limit in plain words (`:max` is 3 times a second, or 6 times in a second for the
+steps). The algorithm and the shared test vectors are in
+`docs/interactive-slides.md` "Flicker and shake". A scene node of more than 50 000 entries
+or 12 nesting levels is refused before any rule runs, at the scene's path, with
+`curriculum.validation.too_many_entries` / `too_deep`.
+
+**Pictures.** Every picture of a scene (each base and layer) must be a stored
+image the author may use; otherwise the existing 422 `media.unavailable` names
+`media_id` and `field` (the scene path of the picture) and `reason`. They are
+part of the version's media closure: the pinned media of the lesson, the
+content hash (the scene as canonical JSON and each picture's id and bytes),
+the publish re-check, the library, the Studio preview and the learner media
+route all include them. A learner's media request is decided per request (the
+run's owner, the version not withdrawn, the file stored); only the list of
+media ids of a published or superseded version is remembered (cache key
+`content-media-ids:<version id>:<document sha256>`).
+
+**Submit and publish.** A stored scene that no longer follows the current rules
+(a draft saved under older rules, a poster or alt text that no longer matches)
+is the draft problem `scene_invalid` with `variant`, `slide_id`, `locale` and
+`reason` (a scene code, or `poster` / `alt` for the row), shown in
+`problems` of the detail and in the 422 `content_version.incomplete` of
+`…/submit`.
+
+**Delivery.** In a `LessonDelivery` deck (Studio preview, both library lessons,
+the learner run) a scene is one slide
+`{ kind: 'scene', index, key, hold_ms: 0, alt, scene }`, where `scene` is the
+stored scene plus `media`, a map of every picture id to its `DeliveredMedia`
+(URLs of that surface's media route). A scene that names a picture that cannot
+be shown is left out of the deck. A question-less lesson whose primary deck is
+a scene waits as many times the 3-second slide floor as the scene has slides,
+at most 60 s (`read_wait_ms`), like the same deck as pictures.
 
 Twenty-six new endpoints in two new modules and two existing ones: the
 Assessment routes (`app/Modules/Assessment/routes/api_v1.php`: T3–T16,

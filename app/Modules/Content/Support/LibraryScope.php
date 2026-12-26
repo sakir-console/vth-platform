@@ -130,7 +130,7 @@ final class LibraryScope
         $mediaId = strtolower($mediaId);
         $version = $this->lesson($classSubject, $contentId)['version'];
 
-        if (! in_array($mediaId, ContentSnapshot::mediaIds(ContentSnapshot::load($version)), true)) {
+        if (! isset(ContentSnapshot::mediaIdSet($version)[$mediaId])) {
             throw new NotFoundHttpException;
         }
 

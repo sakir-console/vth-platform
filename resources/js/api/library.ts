@@ -4,6 +4,8 @@
  * Every response comes from server-side authorisation and scoping; the
  * institute, class subject and assignment are always in the path.
  */
+import type { DeliveredScene } from '@/components/slides/scene/types';
+
 import type { AcademicLevel, Subject } from './academics';
 import type { ApiClient, DataResponse } from './client';
 import type {
@@ -69,7 +71,9 @@ export type DeliveredSlide =
           narration: DeliveredMedia | null;
           loop: boolean;
           still_frame: 'first' | 'last';
-      });
+      })
+    /** An interactive scene deck (O-16): the start slide's alt text, and the scene with its pictures resolved. */
+    | (SlideBase & { kind: 'scene'; alt: string; scene: DeliveredScene });
 export interface DeliveredDeck {
     source: 'blocks' | 'slides';
     slides: DeliveredSlide[];

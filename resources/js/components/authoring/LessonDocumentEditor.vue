@@ -12,12 +12,12 @@
  */
 import '@css/panel/authoring.css';
 
-import { computed, nextTick, provide, ref, shallowRef, useId, watch } from 'vue';
+import { computed, inject, nextTick, provide, ref, shallowRef, useId, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import type { RouteLocationRaw } from 'vue-router';
 
 import type { AvailableMisconception, MediaAsset } from '@/api/content';
-import type { ContentAnchor, ContentKind, LocalizedText, Variant } from '@/api/contentTypes';
+import type { ContentAnchor, ContentKind, Locale, LocalizedText, Variant } from '@/api/contentTypes';
 import { VARIANTS } from '@/api/contentTypes';
 import type { CurriculumVersionDetail } from '@/api/curriculum';
 import PanelAlert from '@/components/panel/PanelAlert.vue';
@@ -29,9 +29,11 @@ import AnchorPicker from './AnchorPicker.vue';
 import CheckQuestionsEditor, { type ConceptChoice } from './CheckQuestionsEditor.vue';
 import { type LessonDraft, maxChecksFor, primaryOnly } from './draft';
 import TextField from './fields/TextField.vue';
+import { IMPORT_GATE } from './importGate';
 import { createMediaIndex, MEDIA_INDEX } from './media';
 import { describePath } from './paths';
 import PracticeTargetField from './PracticeTargetField.vue';
+import { keyNumber } from './slides/sceneSummary';
 import VariantEditorTabs from './VariantEditorTabs.vue';
 
 const props = withDefaults(
@@ -66,8 +68,19 @@ const emit = defineEmits<{ save: [] }>();
 const { t, locale } = useI18n();
 const { formatInteger } = useLocaleFormat();
 const summaryId = useId();
+const waitId = useId();
 const form = ref<HTMLFormElement | null>(null);
 const selected = ref<Variant>('primary');
+
+/** A PowerPoint file that is being converted or uploaded: Saving would replace the draft under it. */
+const gate = inject(IMPORT_GATE, null);
+const importing = computed(() => (gate?.working ?? 0) > 0);
+
+function submit(): void {
+    if (!importing.value) {
+        emit('save');
+    }
+}
 
 const index = createMediaIndex(props.media);
 provide(MEDIA_INDEX, index);
@@ -93,6 +106,19 @@ watch(
 );
 const fieldErrors = computed(() => placeErrors(anchored.value, props.draft, PATHS));
 
+/**
+ * A PowerPoint file was chosen for the deck at `prefix` (`slides.primary.0.translations.bn.scene`): what the last
+ * save found wrong in the old deck is not about the new one. Only the anchored list is filtered, so the other
+ * errors keep their rows.
+ */
+function dropSceneErrors(prefix: string): void {
+    anchored.value = anchored.value.filter((entry) => {
+        const [placed] = Object.keys(placeErrors([entry], props.draft, PATHS));
+
+        return placed === undefined || !(placed === prefix || placed.startsWith(`${prefix}.`));
+    });
+}
+
 /** The draft's concepts, by name, for tagging check questions. */
 const conceptChoices = computed<ConceptChoice[]>(() =>
     props.draft.learning_concept_ids.map((id) => {
@@ -115,11 +141,27 @@ const minutesHint = computed(() =>
           : t('authoring.fields.minutesHint'),
 );
 
+/**
+ * The number the author knows a slide of a PowerPoint file by when a server error points at it
+ * (`slides.primary.0.translations.bn.scene.slides.2.alt`): its place in the file, which is not its place in the
+ * scene when PowerPoint hid a slide that nothing links to.
+ */
+function sceneSlideNumber(path: string, index: number): number {
+    const match = /^slides\.([a-z_]+)\.(\d+)\.translations\.(bn|en)\.scene\./.exec(path);
+    const scene =
+        match === null
+            ? null
+            : props.draft.slides[match[1] as Variant]?.[Number(match[2])]?.[match[3] as Locale]?.scene;
+    const key = scene?.slides[index]?.key;
+
+    return (key === undefined ? null : keyNumber(key)) ?? index + 1;
+}
+
 const summary = computed(() =>
     Object.entries(fieldErrors.value).map(([path, message]) => ({
         path,
         message,
-        where: describePath(path, t, formatInteger),
+        where: describePath(path, t, formatInteger, (index) => sceneSlideNumber(path, index)),
     })),
 );
 
@@ -161,13 +203,7 @@ watch(
 </script>
 
 <template>
-    <form
-        ref="form"
-        class="authoring-editor"
-        novalidate
-        data-testid="lesson-editor"
-        @submit.prevent.self="emit('save')"
-    >
+    <form ref="form" class="authoring-editor" novalidate data-testid="lesson-editor" @submit.prevent.self="submit">
         <div v-if="summary.length" :id="summaryId" class="authoring-summary" tabindex="-1" data-testid="error-summary">
             <PanelAlert :message="t('authoring.editor.errorSummary', { count: formatInteger(summary.length) })">
                 <ul class="authoring-summary__list">
@@ -289,6 +325,7 @@ watch(
                 :kind="kind"
                 :errors="fieldErrors"
                 :preview-to="previewTo"
+                @scene-changed="dropSceneErrors"
             />
         </section>
 
@@ -307,11 +344,15 @@ watch(
             <p class="p-note" role="status">
                 {{ dirty ? t('authoring.editor.unsaved') : t('authoring.editor.allSaved') }}
             </p>
+            <p v-if="importing" :id="waitId" class="p-note" role="status" data-testid="save-waits">
+                {{ t('authoring.editor.saveWaitsForImport') }}
+            </p>
             <button
                 type="submit"
                 class="btn btn--brand"
-                :disabled="saving"
+                :disabled="saving || importing"
                 :aria-busy="saving ? 'true' : undefined"
+                :aria-describedby="importing ? waitId : undefined"
                 data-testid="save-document"
             >
                 {{ saving ? t('panel.common.saving') : t('studio.actions.save') }}

@@ -82,6 +82,29 @@ describe('WorkflowBar', () => {
         expect(run).not.toHaveBeenCalled();
     });
 
+    it('disables every transition except Discard for the reason the page gives, and says it instead of "save first"', async () => {
+        const reason =
+            'A PowerPoint file is still being prepared. Wait until it is ready, or stop it, before you continue.';
+        const { wrapper, run } = mountBar({ dirty: true, blockedReason: reason });
+        const submit = wrapper.get('[data-action="submit"]');
+
+        expect(submit.attributes('disabled')).toBeDefined();
+        expect(wrapper.get('[data-action="discard"]').attributes('disabled')).toBeUndefined();
+        expect(wrapper.get(`#${submit.attributes('aria-describedby')}`).text()).toBe(reason);
+        expect(wrapper.text()).not.toContain('Save your changes before submitting.');
+
+        await submit.trigger('click');
+        expect(wrapper.find('[role="dialog"]').exists()).toBe(false);
+        expect(run).not.toHaveBeenCalled();
+    });
+
+    it('offers every transition again once nothing is blocked and nothing is unsaved', () => {
+        const { wrapper } = mountBar({ dirty: false, blockedReason: '' });
+
+        expect(wrapper.get('[data-action="submit"]').attributes('disabled')).toBeUndefined();
+        expect(wrapper.find('.studio-workflow__note').exists()).toBe(false);
+    });
+
     it('confirms a transition in a dialog and closes it once the page has run it', async () => {
         const { wrapper, run } = mountBar();
 

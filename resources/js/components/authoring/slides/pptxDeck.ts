@@ -93,7 +93,7 @@ export type PptxErrorName =
     | 'PptxSlideFailed'
     | 'PptxCancelled';
 
-/** A refusal the importer words through `authoring.slides.pptx.errors.*`. */
+/** A refusal of the PowerPoint reading step; the scene importer words it through `authoring.scene.errors.*`. */
 export class PptxDeckError extends Error {
     constructor(
         public readonly kind: PptxErrorName,
@@ -503,6 +503,50 @@ export function removeOutsidePictures(
     return { xml: changed ? new XMLSerializer().serializeToString(document) : xml, removed };
 }
 
+/** The elements of a slide's shape tree that are shapes (and so carry `p:cNvPr`). */
+const SHAPE_ELEMENTS = new Set(['sp', 'pic', 'cxnSp', 'graphicFrame', 'grpSp']);
+
+/**
+ * Takes out of a slide every shape that is hidden in PowerPoint's Selection Pane and sits inside a group
+ * (`hidden="1"` on its `p:cNvPr`; the shapes of a group inside it go with it). The renderer ignores that flag
+ * and would draw such a shape with its group, so a hint or an answer the author hid there would reach the
+ * child's picture. A hidden shape of the slide's own tree is not touched: the scene converter leaves it out of the
+ * pictures itself, by its place among the slide's shapes (a group's hidden members have none). The group's box
+ * and its members' places do not depend on the members that are taken out. Returns the part unchanged when it
+ * has no such shape or does not parse.
+ */
+export function removeHiddenInGroups(xml: string): string {
+    // An attribute's name is never escaped, so a part without the text "hidden" holds no hidden shape.
+    if (!/hidden/.test(xml)) {
+        return xml;
+    }
+
+    const document = new DOMParser().parseFromString(xml, 'application/xml');
+
+    if (document.getElementsByTagName('parsererror').length > 0) {
+        return xml;
+    }
+
+    const hidden: Element[] = [];
+
+    for (const properties of Array.from(document.getElementsByTagNameNS('*', 'cNvPr'))) {
+        const flag = (properties.getAttribute('hidden') ?? '').trim();
+        const shape = properties.parentElement?.parentElement ?? null;
+
+        if ((flag !== '1' && flag !== 'true') || shape === null || !SHAPE_ELEMENTS.has(shape.localName)) {
+            continue;
+        }
+
+        if (ancestorNamed(shape, 'grpSp')) {
+            hidden.push(shape);
+        }
+    }
+
+    hidden.forEach((shape) => shape.remove());
+
+    return hidden.length > 0 ? new XMLSerializer().serializeToString(document) : xml;
+}
+
 /** The internal part a part names with a relationship of this type (the first one), if any. */
 function relatedPart(path: string, type: string, relationships: Map<string, PartRelationship[]>): string | null {
     const found = relationships
@@ -556,6 +600,10 @@ export function containFiles(files: RendererFiles): Map<string, number> {
             if (result.removed > 0) {
                 removedIn.set(path!, result.removed);
             }
+        }
+
+        if (key === 'slides') {
+            part = removeHiddenInGroups(part);
         }
 
         return normaliseColours(part);
@@ -1056,12 +1104,12 @@ export interface RenderedSlide {
     outsidePictures: number;
 }
 
-function abortError(): PptxDeckError {
+export function abortError(): PptxDeckError {
     return new PptxDeckError('PptxCancelled');
 }
 
 /** Runs `work` for at most 20 seconds, and no longer than the author waits (`signal`). */
-function withinTime<T>(work: () => Promise<T>, slide: number, signal?: AbortSignal): Promise<T> {
+export function withinTime<T>(work: () => Promise<T>, slide: number, signal?: AbortSignal): Promise<T> {
     return new Promise<T>((resolve, reject) => {
         if (signal?.aborted) {
             reject(abortError());
@@ -1224,5 +1272,5 @@ export async function renderSlides(
 }
 
 /** A 1 × 1 transparent PNG, drawn in place of a picture the rasteriser cannot read. */
-const TRANSPARENT_PIXEL =
+export const TRANSPARENT_PIXEL =
     'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=';

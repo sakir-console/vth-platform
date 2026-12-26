@@ -17,6 +17,7 @@ import { useI18n } from 'vue-i18n';
 import { RouterLink, useRoute } from 'vue-router';
 
 import { type Locale, type Variant, VARIANTS } from '@/api/contentTypes';
+import SceneDeckStrip from '@/components/authoring/slides/SceneDeckStrip.vue';
 import CheckPreview from '@/components/lesson/CheckPreview.vue';
 import LessonView from '@/components/lesson/LessonView.vue';
 import VariantTabs from '@/components/lesson/VariantTabs.vue';
@@ -221,6 +222,14 @@ onMounted(() => {
                                 :mode="mode"
                                 @update:mode="mode = $event"
                             />
+                            <template v-for="slide in current.deck.slides" :key="slide.key">
+                                <SceneDeckStrip
+                                    v-if="slide.kind === 'scene'"
+                                    :scene="slide.scene"
+                                    :lang="data.locale"
+                                    :url-of="(id: string) => slide.scene.media[id]?.url ?? null"
+                                />
+                            </template>
                         </div>
                     </template>
                 </section>

@@ -11,7 +11,9 @@
 
 require_once __DIR__.'/../../Helpers/ContentApi.php';
 require_once __DIR__.'/../../Helpers/Phase5.php';
+require_once __DIR__.'/../../Helpers/Scene.php';
 
+use App\Modules\Content\Enums\MediaKind;
 use App\Modules\Content\Models\ContentVersion;
 use App\Modules\Content\Support\ContentDocumentHash;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -182,4 +184,23 @@ it('drops the target on a re-pin that loses the misconception', function () {
         ->and($repinned['available_misconceptions'])->toHaveCount(1)
         ->and(lessonProblemCodes($repinned))->toContain('practice_target_missing')
         ->and(DB::table('content_practice_targets')->count())->toBe(0);
+});
+
+it('counts the slides of a scene against the length of a practice set, as the same deck of pictures would', function () {
+    $draft = p5PracticeDraft($this);
+    $picture = mediaAssetFor($this->author, MediaKind::Image);
+    $empty = ['primary' => [], 'simpler_words' => [], 'drawing' => [], 'real_life' => [], 'small_steps' => []];
+    $document = fn (array $detail, int $slides): array => [
+        ...practiceDocument($detail, $this->m1, p5PracticeQuestions($this, $this->m1), ['variants' => $empty]),
+        'slides' => slidesInput(['primary' => [sceneSlideInput(sceneOfSlides($picture->id, $slides))]]),
+    ];
+
+    // A practice set has at most 12 slides: 12 as one scene is fine, 13 are too long although the scene is one row.
+    $twelve = saveLessonVia($this, $draft['id'], $document($draft, 12))->assertOk()->json('data');
+
+    expect(lessonProblemCodes($twelve))->not->toContain('practice_too_long');
+
+    $thirteen = saveLessonVia($this, $draft['id'], $document($twelve, 13))->assertOk()->json('data');
+
+    expect(lessonProblemCodes($thirteen))->toContain('practice_too_long');
 });

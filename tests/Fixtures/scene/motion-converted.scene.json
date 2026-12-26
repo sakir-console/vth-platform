@@ -1,0 +1,1196 @@
+{
+  "v": 1,
+  "size": {
+    "w": 1280,
+    "h": 720
+  },
+  "start": "s1",
+  "slides": [
+    {
+      "key": "s1",
+      "alt": "ক13 ক9",
+      "altAuto": true,
+      "base": "01JSCENE000000000000000001",
+      "layers": [
+        {
+          "key": "l13",
+          "media": "01JSCENE000000000000000002",
+          "x": 30,
+          "y": 90,
+          "w": 180,
+          "h": 120,
+          "label": "ক13",
+          "hidden": false
+        },
+        {
+          "key": "l9",
+          "media": "01JSCENE000000000000000003",
+          "x": 230,
+          "y": 90,
+          "w": 180,
+          "h": 120,
+          "label": "ক9",
+          "hidden": false
+        }
+      ],
+      "hotspots": [
+        {
+          "key": "hnext",
+          "x": 0,
+          "y": 0,
+          "w": 1280,
+          "h": 720,
+          "label": "পরের স্লাইড",
+          "jump": {
+            "to": "s2"
+          },
+          "steps": [],
+          "layer": null
+        }
+      ],
+      "animations": [
+        {
+          "layer": "l13",
+          "effect": {
+            "kind": "rotate",
+            "keyframes": [
+              [
+                0,
+                0
+              ],
+              [
+                0.1429,
+                30
+              ],
+              [
+                0.2857,
+                -30
+              ],
+              [
+                0.4286,
+                30
+              ],
+              [
+                0.5714,
+                -30
+              ],
+              [
+                0.7143,
+                30
+              ],
+              [
+                0.8571,
+                -30
+              ],
+              [
+                1,
+                0
+              ]
+            ],
+            "dur": 1167,
+            "repeat": "indefinite",
+            "delay": 0
+          }
+        },
+        {
+          "layer": "l9",
+          "effect": {
+            "kind": "fade",
+            "keyframes": [
+              [
+                0,
+                1
+              ],
+              [
+                0.2,
+                0.5
+              ],
+              [
+                0.8,
+                0.5
+              ],
+              [
+                1,
+                1
+              ]
+            ],
+            "dur": 400,
+            "repeat": "indefinite",
+            "delay": 0
+          }
+        },
+        {
+          "layer": "l9",
+          "effect": {
+            "kind": "scale",
+            "by": [
+              1.05,
+              1.05
+            ],
+            "dur": 400,
+            "autoRev": true,
+            "repeat": "indefinite",
+            "delay": 0
+          }
+        }
+      ],
+      "onEnter": []
+    },
+    {
+      "key": "s2",
+      "alt": "ক20",
+      "altAuto": true,
+      "base": "01JSCENE000000000000000004",
+      "layers": [
+        {
+          "key": "l15",
+          "media": "01JSCENE000000000000000005",
+          "x": 30,
+          "y": 90,
+          "w": 180,
+          "h": 120,
+          "label": "ক15",
+          "hidden": true
+        }
+      ],
+      "hotspots": [
+        {
+          "key": "hnext",
+          "x": 0,
+          "y": 0,
+          "w": 1280,
+          "h": 720,
+          "label": "পরের স্লাইড",
+          "jump": {
+            "to": "s3"
+          },
+          "steps": [],
+          "layer": null
+        },
+        {
+          "key": "h20",
+          "x": 240,
+          "y": 100,
+          "w": 160,
+          "h": 100,
+          "label": "ক20",
+          "jump": null,
+          "steps": [
+            {
+              "at": 0,
+              "op": "show",
+              "layer": "l15"
+            },
+            {
+              "at": 100,
+              "op": "hide",
+              "layer": "l15"
+            },
+            {
+              "at": 200,
+              "op": "show",
+              "layer": "l15"
+            },
+            {
+              "at": 300,
+              "op": "hide",
+              "layer": "l15"
+            },
+            {
+              "at": 400,
+              "op": "show",
+              "layer": "l15"
+            },
+            {
+              "at": 500,
+              "op": "hide",
+              "layer": "l15"
+            },
+            {
+              "at": 1000,
+              "op": "show",
+              "layer": "l15"
+            },
+            {
+              "at": 1100,
+              "op": "hide",
+              "layer": "l15"
+            },
+            {
+              "at": 1200,
+              "op": "show",
+              "layer": "l15"
+            },
+            {
+              "at": 1300,
+              "op": "hide",
+              "layer": "l15"
+            },
+            {
+              "at": 1400,
+              "op": "show",
+              "layer": "l15"
+            },
+            {
+              "at": 1500,
+              "op": "hide",
+              "layer": "l15"
+            },
+            {
+              "at": 2000,
+              "op": "show",
+              "layer": "l15"
+            },
+            {
+              "at": 2100,
+              "op": "hide",
+              "layer": "l15"
+            },
+            {
+              "at": 2200,
+              "op": "show",
+              "layer": "l15"
+            },
+            {
+              "at": 2300,
+              "op": "hide",
+              "layer": "l15"
+            }
+          ],
+          "layer": null
+        }
+      ],
+      "animations": [],
+      "onEnter": []
+    },
+    {
+      "key": "s3",
+      "alt": "স্লাইড 3",
+      "altAuto": true,
+      "base": "01JSCENE000000000000000001",
+      "layers": [
+        {
+          "key": "l15",
+          "media": "01JSCENE000000000000000005",
+          "x": 30,
+          "y": 90,
+          "w": 180,
+          "h": 120,
+          "label": "ক15",
+          "hidden": true
+        }
+      ],
+      "hotspots": [
+        {
+          "key": "hnext",
+          "x": 0,
+          "y": 0,
+          "w": 1280,
+          "h": 720,
+          "label": "পরের স্লাইড",
+          "jump": {
+            "to": "s4"
+          },
+          "steps": [],
+          "layer": null
+        }
+      ],
+      "animations": [],
+      "onEnter": [
+        {
+          "at": 0,
+          "op": "show",
+          "layer": "l15"
+        },
+        {
+          "at": 100,
+          "op": "hide",
+          "layer": "l15"
+        },
+        {
+          "at": 200,
+          "op": "show",
+          "layer": "l15"
+        },
+        {
+          "at": 300,
+          "op": "hide",
+          "layer": "l15"
+        },
+        {
+          "at": 400,
+          "op": "show",
+          "layer": "l15"
+        },
+        {
+          "at": 500,
+          "op": "hide",
+          "layer": "l15"
+        },
+        {
+          "at": 1000,
+          "op": "show",
+          "layer": "l15"
+        },
+        {
+          "at": 1100,
+          "op": "hide",
+          "layer": "l15"
+        },
+        {
+          "at": 1200,
+          "op": "show",
+          "layer": "l15"
+        },
+        {
+          "at": 1300,
+          "op": "hide",
+          "layer": "l15"
+        },
+        {
+          "at": 1400,
+          "op": "show",
+          "layer": "l15"
+        },
+        {
+          "at": 1500,
+          "op": "hide",
+          "layer": "l15"
+        },
+        {
+          "at": 2000,
+          "op": "show",
+          "layer": "l15"
+        },
+        {
+          "at": 2100,
+          "op": "hide",
+          "layer": "l15"
+        },
+        {
+          "at": 2200,
+          "op": "show",
+          "layer": "l15"
+        },
+        {
+          "at": 2300,
+          "op": "hide",
+          "layer": "l15"
+        },
+        {
+          "at": 2400,
+          "op": "show",
+          "layer": "l15"
+        },
+        {
+          "at": 2500,
+          "op": "hide",
+          "layer": "l15"
+        },
+        {
+          "at": 3000,
+          "op": "show",
+          "layer": "l15"
+        },
+        {
+          "at": 3100,
+          "op": "hide",
+          "layer": "l15"
+        },
+        {
+          "at": 3200,
+          "op": "show",
+          "layer": "l15"
+        },
+        {
+          "at": 3300,
+          "op": "hide",
+          "layer": "l15"
+        },
+        {
+          "at": 3400,
+          "op": "show",
+          "layer": "l15"
+        },
+        {
+          "at": 3500,
+          "op": "hide",
+          "layer": "l15"
+        }
+      ]
+    },
+    {
+      "key": "s4",
+      "alt": "ক9",
+      "altAuto": true,
+      "base": "01JSCENE000000000000000001",
+      "layers": [
+        {
+          "key": "l9",
+          "media": "01JSCENE000000000000000003",
+          "x": 30,
+          "y": 90,
+          "w": 180,
+          "h": 120,
+          "label": "ক9",
+          "hidden": false
+        }
+      ],
+      "hotspots": [
+        {
+          "key": "hnext",
+          "x": 0,
+          "y": 0,
+          "w": 1280,
+          "h": 720,
+          "label": "পরের স্লাইড",
+          "jump": {
+            "to": "s5"
+          },
+          "steps": [],
+          "layer": null
+        }
+      ],
+      "animations": [
+        {
+          "layer": "l9",
+          "effect": {
+            "kind": "fade",
+            "keyframes": [
+              [
+                0,
+                1
+              ],
+              [
+                0.5,
+                0
+              ],
+              [
+                1,
+                1
+              ]
+            ],
+            "dur": 100,
+            "repeat": 1,
+            "delay": 0
+          }
+        },
+        {
+          "layer": "l9",
+          "effect": {
+            "kind": "fade",
+            "keyframes": [
+              [
+                0,
+                1
+              ],
+              [
+                0.5,
+                0
+              ],
+              [
+                1,
+                1
+              ]
+            ],
+            "dur": 100,
+            "repeat": 1,
+            "delay": 100
+          }
+        },
+        {
+          "layer": "l9",
+          "effect": {
+            "kind": "fade",
+            "keyframes": [
+              [
+                0,
+                1
+              ],
+              [
+                0.5,
+                0
+              ],
+              [
+                1,
+                1
+              ]
+            ],
+            "dur": 100,
+            "repeat": 1,
+            "delay": 200
+          }
+        },
+        {
+          "layer": "l9",
+          "effect": {
+            "kind": "fade",
+            "keyframes": [
+              [
+                0,
+                1
+              ],
+              [
+                0.5,
+                0
+              ],
+              [
+                1,
+                1
+              ]
+            ],
+            "dur": 100,
+            "repeat": 1,
+            "delay": 1000
+          }
+        },
+        {
+          "layer": "l9",
+          "effect": {
+            "kind": "fade",
+            "keyframes": [
+              [
+                0,
+                1
+              ],
+              [
+                0.5,
+                0
+              ],
+              [
+                1,
+                1
+              ]
+            ],
+            "dur": 100,
+            "repeat": 1,
+            "delay": 1100
+          }
+        },
+        {
+          "layer": "l9",
+          "effect": {
+            "kind": "fade",
+            "keyframes": [
+              [
+                0,
+                1
+              ],
+              [
+                0.5,
+                0
+              ],
+              [
+                1,
+                1
+              ]
+            ],
+            "dur": 100,
+            "repeat": 1,
+            "delay": 1200
+          }
+        },
+        {
+          "layer": "l9",
+          "effect": {
+            "kind": "fade",
+            "keyframes": [
+              [
+                0,
+                1
+              ],
+              [
+                0.5,
+                0
+              ],
+              [
+                1,
+                1
+              ]
+            ],
+            "dur": 100,
+            "repeat": 1,
+            "delay": 2000
+          }
+        },
+        {
+          "layer": "l9",
+          "effect": {
+            "kind": "fade",
+            "keyframes": [
+              [
+                0,
+                1
+              ],
+              [
+                0.5,
+                0
+              ],
+              [
+                1,
+                1
+              ]
+            ],
+            "dur": 100,
+            "repeat": 1,
+            "delay": 2100
+          }
+        },
+        {
+          "layer": "l9",
+          "effect": {
+            "kind": "fade",
+            "keyframes": [
+              [
+                0,
+                1
+              ],
+              [
+                0.5,
+                0
+              ],
+              [
+                1,
+                1
+              ]
+            ],
+            "dur": 100,
+            "repeat": 1,
+            "delay": 2200
+          }
+        },
+        {
+          "layer": "l9",
+          "effect": {
+            "kind": "fade",
+            "keyframes": [
+              [
+                0,
+                1
+              ],
+              [
+                0.5,
+                0
+              ],
+              [
+                1,
+                1
+              ]
+            ],
+            "dur": 100,
+            "repeat": 1,
+            "delay": 3000
+          }
+        },
+        {
+          "layer": "l9",
+          "effect": {
+            "kind": "fade",
+            "keyframes": [
+              [
+                0,
+                1
+              ],
+              [
+                0.5,
+                0
+              ],
+              [
+                1,
+                1
+              ]
+            ],
+            "dur": 100,
+            "repeat": 1,
+            "delay": 3100
+          }
+        },
+        {
+          "layer": "l9",
+          "effect": {
+            "kind": "fade",
+            "keyframes": [
+              [
+                0,
+                1
+              ],
+              [
+                0.5,
+                0
+              ],
+              [
+                1,
+                1
+              ]
+            ],
+            "dur": 100,
+            "repeat": 1,
+            "delay": 3200
+          }
+        },
+        {
+          "layer": "l9",
+          "effect": {
+            "kind": "fade",
+            "keyframes": [
+              [
+                0,
+                1
+              ],
+              [
+                0.5,
+                0
+              ],
+              [
+                1,
+                1
+              ]
+            ],
+            "dur": 100,
+            "repeat": 1,
+            "delay": 4000
+          }
+        },
+        {
+          "layer": "l9",
+          "effect": {
+            "kind": "fade",
+            "keyframes": [
+              [
+                0,
+                1
+              ],
+              [
+                0.5,
+                0
+              ],
+              [
+                1,
+                1
+              ]
+            ],
+            "dur": 100,
+            "repeat": 1,
+            "delay": 4100
+          }
+        },
+        {
+          "layer": "l9",
+          "effect": {
+            "kind": "fade",
+            "keyframes": [
+              [
+                0,
+                1
+              ],
+              [
+                0.5,
+                0
+              ],
+              [
+                1,
+                1
+              ]
+            ],
+            "dur": 100,
+            "repeat": 1,
+            "delay": 4200
+          }
+        },
+        {
+          "layer": "l9",
+          "effect": {
+            "kind": "fade",
+            "keyframes": [
+              [
+                0,
+                1
+              ],
+              [
+                0.5,
+                0
+              ],
+              [
+                1,
+                1
+              ]
+            ],
+            "dur": 100,
+            "repeat": 1,
+            "delay": 5000
+          }
+        },
+        {
+          "layer": "l9",
+          "effect": {
+            "kind": "fade",
+            "keyframes": [
+              [
+                0,
+                1
+              ],
+              [
+                0.5,
+                0
+              ],
+              [
+                1,
+                1
+              ]
+            ],
+            "dur": 100,
+            "repeat": 1,
+            "delay": 5100
+          }
+        },
+        {
+          "layer": "l9",
+          "effect": {
+            "kind": "fade",
+            "keyframes": [
+              [
+                0,
+                1
+              ],
+              [
+                0.5,
+                0
+              ],
+              [
+                1,
+                1
+              ]
+            ],
+            "dur": 100,
+            "repeat": 1,
+            "delay": 5200
+          }
+        },
+        {
+          "layer": "l9",
+          "effect": {
+            "kind": "fade",
+            "keyframes": [
+              [
+                0,
+                1
+              ],
+              [
+                0.5,
+                0
+              ],
+              [
+                1,
+                1
+              ]
+            ],
+            "dur": 100,
+            "repeat": 1,
+            "delay": 6000
+          }
+        },
+        {
+          "layer": "l9",
+          "effect": {
+            "kind": "fade",
+            "keyframes": [
+              [
+                0,
+                1
+              ],
+              [
+                0.5,
+                0
+              ],
+              [
+                1,
+                1
+              ]
+            ],
+            "dur": 100,
+            "repeat": 1,
+            "delay": 6100
+          }
+        },
+        {
+          "layer": "l9",
+          "effect": {
+            "kind": "fade",
+            "keyframes": [
+              [
+                0,
+                1
+              ],
+              [
+                0.5,
+                0
+              ],
+              [
+                1,
+                1
+              ]
+            ],
+            "dur": 100,
+            "repeat": 1,
+            "delay": 6200
+          }
+        },
+        {
+          "layer": "l9",
+          "effect": {
+            "kind": "fade",
+            "keyframes": [
+              [
+                0,
+                1
+              ],
+              [
+                0.5,
+                0
+              ],
+              [
+                1,
+                1
+              ]
+            ],
+            "dur": 100,
+            "repeat": 1,
+            "delay": 7000
+          }
+        },
+        {
+          "layer": "l9",
+          "effect": {
+            "kind": "fade",
+            "keyframes": [
+              [
+                0,
+                1
+              ],
+              [
+                0.5,
+                0
+              ],
+              [
+                1,
+                1
+              ]
+            ],
+            "dur": 100,
+            "repeat": 1,
+            "delay": 7100
+          }
+        },
+        {
+          "layer": "l9",
+          "effect": {
+            "kind": "fade",
+            "keyframes": [
+              [
+                0,
+                1
+              ],
+              [
+                0.5,
+                0
+              ],
+              [
+                1,
+                1
+              ]
+            ],
+            "dur": 100,
+            "repeat": 1,
+            "delay": 7200
+          }
+        }
+      ],
+      "onEnter": []
+    },
+    {
+      "key": "s5",
+      "alt": "ক15",
+      "altAuto": true,
+      "base": "01JSCENE000000000000000001",
+      "layers": [
+        {
+          "key": "l15",
+          "media": "01JSCENE000000000000000005",
+          "x": 30,
+          "y": 90,
+          "w": 180,
+          "h": 120,
+          "label": "ক15",
+          "hidden": false
+        }
+      ],
+      "hotspots": [
+        {
+          "key": "hnext",
+          "x": 0,
+          "y": 0,
+          "w": 1280,
+          "h": 720,
+          "label": "পরের স্লাইড",
+          "jump": {
+            "to": "s6"
+          },
+          "steps": [],
+          "layer": null
+        }
+      ],
+      "animations": [],
+      "onEnter": [
+        {
+          "at": 0,
+          "op": "show",
+          "layer": "l15"
+        },
+        {
+          "at": 50,
+          "op": "hide",
+          "layer": "l15"
+        },
+        {
+          "at": 100,
+          "op": "show",
+          "layer": "l15"
+        },
+        {
+          "at": 150,
+          "op": "hide",
+          "layer": "l15"
+        },
+        {
+          "at": 200,
+          "op": "show",
+          "layer": "l15"
+        },
+        {
+          "at": 250,
+          "op": "hide",
+          "layer": "l15"
+        },
+        {
+          "at": 1000,
+          "op": "show",
+          "layer": "l15"
+        },
+        {
+          "at": 1050,
+          "op": "hide",
+          "layer": "l15"
+        },
+        {
+          "at": 1100,
+          "op": "show",
+          "layer": "l15"
+        },
+        {
+          "at": 1150,
+          "op": "hide",
+          "layer": "l15"
+        },
+        {
+          "at": 1200,
+          "op": "show",
+          "layer": "l15"
+        },
+        {
+          "at": 1250,
+          "op": "hide",
+          "layer": "l15"
+        },
+        {
+          "at": 2000,
+          "op": "show",
+          "layer": "l15"
+        },
+        {
+          "at": 2050,
+          "op": "hide",
+          "layer": "l15"
+        },
+        {
+          "at": 2100,
+          "op": "show",
+          "layer": "l15"
+        }
+      ]
+    },
+    {
+      "key": "s6",
+      "alt": "ক9",
+      "altAuto": true,
+      "base": "01JSCENE000000000000000001",
+      "layers": [
+        {
+          "key": "l9",
+          "media": "01JSCENE000000000000000003",
+          "x": 30,
+          "y": 90,
+          "w": 180,
+          "h": 120,
+          "label": "ক9",
+          "hidden": false
+        }
+      ],
+      "hotspots": [
+        {
+          "key": "hnext",
+          "x": 0,
+          "y": 0,
+          "w": 1280,
+          "h": 720,
+          "label": "পরের স্লাইড",
+          "jump": {
+            "to": "s7"
+          },
+          "steps": [],
+          "layer": null
+        }
+      ],
+      "animations": [
+        {
+          "layer": "l9",
+          "effect": {
+            "kind": "scale",
+            "by": [
+              1.05,
+              1.05
+            ],
+            "dur": 1000,
+            "autoRev": true,
+            "repeat": "indefinite",
+            "delay": 0
+          }
+        }
+      ],
+      "onEnter": []
+    },
+    {
+      "key": "s7",
+      "alt": "ক2",
+      "altAuto": true,
+      "base": "01JSCENE000000000000000006",
+      "layers": [],
+      "hotspots": [
+        {
+          "key": "hnext",
+          "x": 0,
+          "y": 0,
+          "w": 1280,
+          "h": 720,
+          "label": "পরের স্লাইড",
+          "jump": {
+            "end": true
+          },
+          "steps": [],
+          "layer": null
+        }
+      ],
+      "animations": [],
+      "onEnter": []
+    }
+  ]
+}

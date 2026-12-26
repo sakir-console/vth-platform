@@ -54,6 +54,7 @@ const FIELDS = new Set([
     'loop',
     'still_frame',
     'visual_media_id',
+    'scene',
     // Phase 5: wrong-answer links and the practice target.
     'learning_misconception_id',
     'wrong_numbers',
@@ -64,7 +65,65 @@ const FIELDS = new Set([
 const isIndex = (part: string | undefined): part is string => part !== undefined && /^\d+$/.test(part);
 const isLocale = (part: string | undefined): part is 'bn' | 'en' => part === 'bn' || part === 'en';
 
-export function describePath(path: string, t: Translate, formatInteger: (value: number) => string): string {
+/** The numbered things inside a PowerPoint scene, each with a word under `authoring.paths.inScene`. */
+const SCENE_ITEMS: Record<string, string> = {
+    layers: 'layer',
+    hotspots: 'hotspot',
+    animations: 'animation',
+    steps: 'step',
+    onEnter: 'onEnter',
+    keyframes: 'keyframes',
+};
+/**
+ * The step lists as a whole (the motion rules point at `slides.2.onEnter` and `slides.2.hotspots.1.steps` when the steps
+ * together show and hide a picture too often), and the word each has under `authoring.paths.inScene`.
+ */
+const SCENE_LISTS: Record<string, string> = { steps: 'steps', onEnter: 'onEnterSteps' };
+/** The single fields inside a PowerPoint scene that have a word under `authoring.paths.inScene`. */
+const SCENE_FIELDS = new Set(['alt', 'base', 'label', 'media', 'jump', 'start', 'size', 'v']);
+
+/**
+ * Where a problem inside a PowerPoint scene is, in words: `slides.2.hotspots.1.label` (what follows `scene.` in
+ * the document path) becomes ["Slide 3", "Button 2", "Name"]. `slideNumber` turns the position of a slide in the
+ * scene into the number the author knows it by (the converter's key `s7` is slide 7 of the file); by default the
+ * position itself. Parts without a word are left out, never shown as a raw path.
+ */
+export function describeScenePath(
+    rest: readonly string[],
+    t: Translate,
+    formatInteger: (value: number) => string,
+    slideNumber: (index: number) => number = (index) => index + 1,
+): string[] {
+    const words: string[] = [];
+
+    for (let at = 0; at < rest.length; at++) {
+        const part = rest[at]!;
+        const next = rest[at + 1];
+
+        if (part === 'slides' && isIndex(next)) {
+            words.push(t('authoring.paths.slide', { position: formatInteger(slideNumber(Number(next))) }));
+            at++;
+        } else if (part in SCENE_ITEMS && isIndex(next)) {
+            words.push(
+                t(`authoring.paths.inScene.${SCENE_ITEMS[part]}`, { position: formatInteger(Number(next) + 1) }),
+            );
+            at++;
+        } else if (part in SCENE_LISTS) {
+            words.push(t(`authoring.paths.inScene.${SCENE_LISTS[part]}`));
+        } else if (SCENE_FIELDS.has(part)) {
+            words.push(t(`authoring.paths.inScene.${part}`));
+        }
+    }
+
+    return words;
+}
+
+export function describePath(
+    path: string,
+    t: Translate,
+    formatInteger: (value: number) => string,
+    slideNumber?: (index: number) => number,
+): string {
     const parts = path.split('.');
     const words: string[] = [];
     let rest = parts;
@@ -110,7 +169,18 @@ export function describePath(path: string, t: Translate, formatInteger: (value: 
         }
     }
 
-    for (const part of rest) {
+    for (const [at, part] of rest.entries()) {
+        if (part === 'scene') {
+            // Inside a PowerPoint scene nothing can be edited, but the slide and the part are named, so the author
+            // knows what to look at in PowerPoint before choosing the file again.
+            words.push(
+                t('authoring.paths.scene'),
+                ...describeScenePath(rest.slice(at + 1), t, formatInteger, slideNumber),
+            );
+
+            break;
+        }
+
         if (isLocale(part)) {
             words.push(t(`authoring.blocks.languages.${part}`));
         } else if (isIndex(part)) {

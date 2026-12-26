@@ -4,12 +4,16 @@
 | Phase 4 slide tables T8, T9 and the Lottie media widening M21 (spec
 | §3.2, §3.3): columns, named foreign keys, uniques and CHECKs; media_assets
 | gains duration_ms and exactly the v2 CHECKs; existing image and audio
-| rows stay valid; and the raw rows the database refuses.
+| rows stay valid; and the raw rows the database refuses. O-16: the scene
+| widening of both slide tables (the `scene` slide type and the nullable
+| JSON column `content_slide_translations.scene`) and the raw scene rows the
+| database refuses.
 */
 
 require_once __DIR__.'/../../Helpers/Learning.php';
 
 use App\Modules\Content\Enums\MediaKind;
+use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 
@@ -39,12 +43,12 @@ it('declares the slide tables exactly', function (string $table, array $columns,
         ['content_slides_version_fk' => ['content_versions', ['content_version_id'], ['id']]],
         ['content_slides_lineage_unique' => ['content_version_id', 'lineage_id'], 'content_slides_type_scope_unique' => ['id', 'type']],
         ['content_slides_order_index' => ['content_version_id', 'variant', 'position']],
-        ['hold', 'loop', 'position', 'still', 'type', 'variant'],
+        ['hold', 'loop', 'position', 'scene', 'still', 'type_v2', 'variant'],
     ],
     'T9' => ['content_slide_translations',
         ['content_slide_id' => 'char(26)', 'slide_type' => 'varchar(8)', 'locale' => 'varchar(8)', 'visual_media_id' => 'char(26)', 'visual_media_kind' => 'varchar(8)',
             'alt' => 'varchar(600) null', 'caption' => 'varchar(250) null', 'transcript' => 'varchar(3000) null', 'audio_media_id' => 'char(26) null', 'audio_media_kind' => 'varchar(8) null',
-            'created_at' => 'timestamp null', 'updated_at' => 'timestamp null'],
+            'scene' => 'json null', 'created_at' => 'timestamp null', 'updated_at' => 'timestamp null'],
         [
             'content_slide_translations_audio_fk' => ['media_assets', ['audio_media_id', 'audio_media_kind'], ['id', 'kind']],
             'content_slide_translations_slide_fk' => ['content_slides', ['content_slide_id', 'slide_type'], ['id', 'type']],
@@ -56,7 +60,7 @@ it('declares the slide tables exactly', function (string $table, array $columns,
             'content_slide_translations_slide_fk_index' => ['content_slide_id', 'slide_type'],
             'content_slide_translations_visual_fk_index' => ['visual_media_id', 'visual_media_kind'],
         ],
-        ['alt', 'audio', 'caption', 'locale', 'transcript', 'transcript_audio', 'visual'],
+        ['alt', 'audio', 'caption', 'locale', 'scene', 'scene_alt', 'scene_plain', 'transcript', 'transcript_audio', 'visual_v2'],
     ],
 ]);
 
@@ -169,4 +173,81 @@ it('accepts slides at their bounds and one lineage per version', function () {
     learningRefused(fn () => $insert(['lineage_id' => $lineage]));
 
     expect(DB::table('content_slides')->count())->toBe(4);
+});
+
+it('accepts a scene slide with its poster rows and refuses the raw scene rows that break the rules, each by its own constraint', function () {
+    $slide = fn (array $state = []): string => tap(newUlid(), fn (string $id) => DB::table('content_slides')->insert([
+        'id' => $id, 'content_version_id' => $this->version->id, 'lineage_id' => newUlid(), 'variant' => 'primary', 'position' => 1, 'type' => 'scene', ...$state,
+    ]));
+    $row = fn (string $slideId, string $type, array $overrides = []) => DB::table('content_slide_translations')->insert([
+        'content_slide_id' => $slideId, 'slide_type' => $type, 'locale' => 'bn', 'visual_media_id' => $this->image->id, 'visual_media_kind' => 'image',
+        'alt' => 'প্রথম স্লাইড', 'scene' => '{"v":1}', ...$overrides,
+    ]);
+    // The write is refused by a CHECK of that name (MySQL names the constraint it enforces), not by some key on the way.
+    $refusedBy = function (callable $write, string $constraint): void {
+        try {
+            $write();
+        } catch (QueryException $exception) {
+            expect($exception->getMessage())->toContain("Check constraint '{$constraint}' is violated");
+
+            return;
+        }
+
+        $this->fail("The write was accepted; {$constraint} should have refused it.");
+    };
+
+    // The slide: no hold time, loop or still frame.
+    $refusedBy(fn () => $slide(['hold_seconds' => 6]), 'content_slides_scene_check');
+    $refusedBy(fn () => $slide(['loop_animation' => true]), 'content_slides_loop_check');
+    $refusedBy(fn () => $slide(['still_frame' => 'first']), 'content_slides_scene_check');
+
+    $scene = $slide();
+
+    // The row: the scene is present, the poster is an image, no caption, transcript or narration, an alt text of 1 to 250 characters.
+    $refusedBy(fn () => $row($scene, 'scene', ['scene' => null]), 'content_slide_translations_scene_check');
+    $refusedBy(fn () => $row($scene, 'scene', ['visual_media_id' => $this->lottie->id, 'visual_media_kind' => 'lottie']), 'content_slide_translations_visual_v2_check');
+    $refusedBy(fn () => $row($scene, 'scene', ['visual_media_id' => $this->audio->id, 'visual_media_kind' => 'audio']), 'content_slide_translations_visual_v2_check');
+    $refusedBy(fn () => $row($scene, 'scene', ['caption' => 'শিরোনাম']), 'content_slide_translations_scene_plain_check');
+    $refusedBy(fn () => $row($scene, 'scene', ['transcript' => 'লেখা']), 'content_slide_translations_scene_plain_check');
+    $refusedBy(fn () => $row($scene, 'scene', ['audio_media_id' => $this->audio->id, 'audio_media_kind' => 'audio']), 'content_slide_translations_scene_plain_check');
+    $refusedBy(fn () => $row($scene, 'scene', ['alt' => null]), 'content_slide_translations_scene_alt_check');
+    $refusedBy(fn () => $row($scene, 'scene', ['alt' => str_repeat('ক', 251)]), 'content_slide_translations_scene_alt_check');
+    learningRefused(fn () => $row($scene, 'scene', ['alt' => '']));
+
+    // A row of another type than its slide is refused by the key that ties them, whatever its scene column holds.
+    learningRefused(fn () => $row($scene, 'image', ['scene' => null]));
+
+    // No other slide type holds a scene: the English row of a picture slide and of a Lottie slide (their Bangla rows exist).
+    $picture = slideFor($this->version, $this->image, 'drawing');
+    $animation = slideFor($this->version, $this->lottie, 'real_life');
+    $lottieRow = ['visual_media_id' => $this->lottie->id, 'visual_media_kind' => 'lottie'];
+    $refusedBy(fn () => $row($picture->id, 'image', ['locale' => 'en', 'alt' => 'A picture']), 'content_slide_translations_scene_check');
+    $refusedBy(fn () => $row($animation->id, 'lottie', ['locale' => 'en', 'alt' => 'An animation', ...$lottieRow]), 'content_slide_translations_scene_check');
+
+    // The same rows without a scene are accepted: only the scene was wrong.
+    $row($picture->id, 'image', ['locale' => 'en', 'alt' => 'A picture', 'scene' => null]);
+    $row($animation->id, 'lottie', ['locale' => 'en', 'alt' => 'An animation', 'scene' => null, ...$lottieRow]);
+
+    $row($scene, 'scene', ['alt' => str_repeat('ক', 250)]);
+    $row($scene, 'scene', ['locale' => 'en', 'alt' => 'A']);
+
+    expect(DB::table('content_slide_translations')->where('content_slide_id', $scene)->count())->toBe(2)
+        ->and(DB::table('content_slide_translations')->whereNotNull('scene')->count())->toBe(2)
+        ->and(DB::table('content_slides')->where('type', 'scene')->count())->toBe(1);
+});
+
+it('keeps image and Lottie rows valid under the widened checks and their scene column empty', function () {
+    $picture = slideFor($this->version, $this->image, 'drawing');
+    $animation = slideFor($this->version, $this->lottie, 'real_life');
+
+    expect(DB::table('content_slide_translations')->whereIn('content_slide_id', [$picture->id, $animation->id])->pluck('scene')->all())->toBe([null, null])
+        ->and(DB::table('content_slides')->whereIn('id', [$picture->id, $animation->id])->pluck('type')->sort()->values()->all())->toBe(['image', 'lottie']);
+
+    // The old rules still hold: a picture slide's visual is a picture, a Lottie slide's a Lottie.
+    learningRefused(fn () => DB::table('content_slide_translations')->insert([
+        'content_slide_id' => $picture->id, 'slide_type' => 'image', 'locale' => 'en', 'visual_media_id' => $this->lottie->id, 'visual_media_kind' => 'lottie', 'alt' => 'A',
+    ]));
+    learningRefused(fn () => DB::table('content_slide_translations')->insert([
+        'content_slide_id' => $animation->id, 'slide_type' => 'lottie', 'locale' => 'en', 'visual_media_id' => $this->image->id, 'visual_media_kind' => 'image', 'alt' => 'A',
+    ]));
 });

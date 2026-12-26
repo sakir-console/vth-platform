@@ -29,6 +29,12 @@ use Normalizer;
  * It is pure: no configuration, no clock and no database (SlideTiming is
  * built by the caller). fromSlides() presents pre-made slides in the
  * resolved language.
+ *
+ * An interactive scene (O-16) is delivered as one slide
+ * `{kind: 'scene', alt, scene}` where `scene` is the stored scene plus
+ * `media`, the DeliveredMedia of every picture it names (the same shape in
+ * the learner delivery, the preview and both library lessons, D-198). It
+ * has no timer: `hold_ms` is 0 and the player never advances by itself.
  */
 final class SlideDeck
 {
@@ -115,6 +121,23 @@ final class SlideDeck
                 continue;
             }
 
+            if ($slide['type'] === 'scene') {
+                $scene = self::scene($row['scene'] ?? null, $media, $mediaUrl);
+
+                if ($scene !== null) {
+                    $deck[] = [
+                        'kind' => 'scene',
+                        'index' => count($deck) + 1,
+                        'key' => $slide['lineage_id'],
+                        'hold_ms' => 0,
+                        'alt' => (string) ($row['alt'] ?? ''),
+                        'scene' => $scene,
+                    ];
+                }
+
+                continue;
+            }
+
             $audio = $row['audio_media_id'] === null ? null : $media->get((string) $row['audio_media_id']);
             $lottie = $slide['type'] === 'lottie';
             $hold = ((int) ($slide['hold_seconds'] ?? 0)) * 1000;
@@ -144,6 +167,37 @@ final class SlideDeck
         }
 
         return $deck;
+    }
+
+    /**
+     * A stored scene with its pictures resolved: `media` maps every picture
+     * id to its DeliveredMedia. Null (the slide is left out) when the scene
+     * is missing or names a picture that cannot be shown.
+     *
+     * @param  array<string, mixed>|null  $scene
+     * @param  Collection<string, MediaAsset>  $media
+     * @param  Closure(MediaAsset): string  $mediaUrl
+     * @return array<string, mixed>|null
+     */
+    private static function scene(?array $scene, Collection $media, Closure $mediaUrl): ?array
+    {
+        if ($scene === null) {
+            return null;
+        }
+
+        $delivered = [];
+
+        foreach (SceneMedia::ids($scene) as $id) {
+            $asset = $media->get($id);
+
+            if ($asset === null) {
+                return null;
+            }
+
+            $delivered[$id] = DeliveryPresenter::media($asset, $mediaUrl);
+        }
+
+        return [...$scene, 'media' => $delivered];
     }
 
     /**

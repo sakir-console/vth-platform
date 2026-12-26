@@ -42,7 +42,7 @@ it('pins the Lottie limits and the raised upload default', function () {
         'lottie_max_layer_instances' => 300, 'lottie_max_parent_depth' => 16,
         'lottie_min_side' => 16, 'lottie_max_side' => 2048, 'lottie_max_frame_rate' => 60, 'lottie_max_seconds' => 60,
         'lottie_max_string' => 256, 'lottie_max_number' => 1000000,
-    ])->and((string) file_get_contents(config_path('vth.php')))->toContain("'uploads_per_hour' => (int) env('VTH_CONTENT_MEDIA_UPLOADS_PER_HOUR', 300)");
+    ])->and((string) file_get_contents(config_path('vth.php')))->toContain("'uploads_per_hour' => (int) env('VTH_CONTENT_MEDIA_UPLOADS_PER_HOUR', 600)");
 });
 
 it('keeps every schema-bound content value within its bound', function () {

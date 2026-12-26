@@ -7,8 +7,8 @@ use App\Modules\Content\Checks\CheckQuestionDocument;
 use App\Modules\Content\Enums\BlockType;
 use App\Modules\Content\Enums\ContentKind;
 use App\Modules\Content\Enums\MediaKind;
-use App\Modules\Content\Enums\SlideType;
 use App\Modules\Content\Enums\Variant;
+use App\Modules\Content\Slides\SceneMedia;
 use App\Modules\Content\Slides\SlideDocument;
 use App\Support\Text\PlainText;
 use Illuminate\Validation\ValidationException;
@@ -304,13 +304,18 @@ final class ContentDocument
                 if ($texts['visual_media_id'] !== null) {
                     $references[] = [
                         'id' => $texts['visual_media_id'],
-                        'kind' => $slide['type'] === SlideType::Lottie ? MediaKind::Lottie : MediaKind::Image,
+                        'kind' => $slide['type']->visualKind(),
                         'field' => $slide['path'].".translations.{$locale}.visual_media_id",
                     ];
                 }
 
                 if ($texts['audio_media_id'] !== null) {
                     $references[] = ['id' => $texts['audio_media_id'], 'kind' => MediaKind::Audio, 'field' => $slide['path'].".translations.{$locale}.audio_media_id"];
+                }
+
+                // A scene's pictures (O-16): media assets of kind image, each named once at its first use.
+                foreach (SceneMedia::references($texts['scene'] ?? []) as $id => $scenePath) {
+                    $references[] = ['id' => (string) $id, 'kind' => MediaKind::Image, 'field' => $slide['path'].".translations.{$locale}.scene.{$scenePath}"];
                 }
             }
         }

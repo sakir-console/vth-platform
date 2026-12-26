@@ -3,13 +3,16 @@
  * Adds slides to a pre-made deck from files (D-189): several pictures at
  * once (uploaded one by one in file-name order, so "slide-2" comes before
  * "slide-10"), a Lottie animation (a `.json`, or a `.lottie` archive whose
- * single animation is extracted here and uploaded as `.json`), the pages
- * of a PDF, or the slides of a PowerPoint `.pptx` with their speaker notes
- * as captions (both converted here, never uploaded). The server checks every file and
- * decides; the local checks only save a wasted upload. Progress is announced
- * in a status region, and a refused file says why under its field. Like the
- * PDF importer, the picture and Lottie fields go back to "no file chosen"
- * once an import has ended; the status line alone says what was added.
+ * single animation is extracted here and uploaded as `.json`), or the pages
+ * of a PDF (converted here, never uploaded). The deck editor folds this
+ * menu under "অন্যান্য ফরম্যাট": a PowerPoint file has its own one-button
+ * importer since owner decision O-16 (`SceneDeckImporter`), and the old
+ * picture-per-slide PowerPoint importer is no longer offered. The server
+ * checks every file and decides; the local checks only save a wasted
+ * upload. Progress is announced in a status region, and a refused file says
+ * why under its field. Like the PDF importer, the picture and Lottie fields
+ * go back to "no file chosen" once an import has ended; the status line
+ * alone says what was added.
  */
 import { computed, nextTick, ref, useId } from 'vue';
 import { useI18n } from 'vue-i18n';
@@ -19,10 +22,9 @@ import FileInput from '@/components/panel/FileInput.vue';
 import FormField from '@/components/panel/FormField.vue';
 import { useLocaleFormat } from '@/composables/useLocaleFormat';
 
-import { emptySlide, holdFor, type SlideDraft } from '../draft';
+import { emptySlide, emptySlideBody, holdFor, type SlideDraft } from '../draft';
 import { DOT_LOTTIE_REASONS, type DotLottieReason, DotLottieError, readDotLottie } from './dotLottie';
 import PdfDeckImporter, { type ImportedPage } from './PdfDeckImporter.vue';
-import PptxDeckImporter, { type ImportedPptxSlide } from './PptxDeckImporter.vue';
 import { baseName, extensionOf, uploadRefusal, useSlideUpload } from './uploads';
 
 const MB = 1024 * 1024;
@@ -196,18 +198,6 @@ function importPages(pages: ImportedPage[]): void {
     emit('added', pages.length);
 }
 
-function importPptx(slides: ImportedPptxSlide[]): void {
-    for (const imported of slides) {
-        const slide = emptySlide('image', imported.visual_media_id, String(imported.hold));
-        slide.bn.alt = imported.alt;
-        slide.bn.caption = imported.caption;
-        append(slide);
-    }
-
-    say(t('authoring.slides.import.pptxDone', { count: formatInteger(slides.length) }));
-    emit('added', slides.length);
-}
-
 function importEnglish(pages: ImportedPage[]): void {
     pages.forEach((page, index) => {
         const slide = props.slides[index];
@@ -216,7 +206,7 @@ function importEnglish(pages: ImportedPage[]): void {
             return;
         }
 
-        slide.en ??= { visual_media_id: '', alt: '', caption: '', transcript: '', audio_media_id: '' };
+        slide.en ??= emptySlideBody();
         slide.en.visual_media_id = page.visual_media_id;
         slide.en.alt = page.alt;
         slide.same_visual = false;
@@ -286,6 +276,5 @@ function importEnglish(pages: ImportedPage[]): void {
             @pages="importPages"
             @english="importEnglish"
         />
-        <PptxDeckImporter :cap="cap" :disabled="busy" @slides="importPptx" />
     </section>
 </template>

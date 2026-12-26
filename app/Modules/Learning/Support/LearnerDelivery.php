@@ -85,7 +85,9 @@ final class LearnerDelivery
     /**
      * The minimum reading time of a question-less lesson (spec §6.4): the
      * primary deck's holds, each at least vth.content.slides.hold_min_seconds,
-     * capped at vth.learning.read_min_seconds.
+     * capped at vth.learning.read_min_seconds. A scene (O-16) is delivered as
+     * one slide that plays a whole deck and has no hold of its own, so it
+     * counts as many slides as its scene has, like the same deck as pictures.
      *
      * @param  array<string, mixed>  $delivery
      */
@@ -95,7 +97,8 @@ final class LearnerDelivery
         $total = 0;
 
         foreach (self::variant($delivery, 'primary')['deck']['slides'] ?? [] as $slide) {
-            $total += max((int) $slide['hold_ms'], $floor);
+            $steps = ($slide['kind'] ?? null) === 'scene' ? max(1, count((array) ($slide['scene']['slides'] ?? []))) : 1;
+            $total += $steps * max((int) $slide['hold_ms'], $floor);
         }
 
         return min((int) config('vth.learning.read_min_seconds') * 1000, $total);

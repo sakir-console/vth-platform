@@ -34,8 +34,11 @@ shotTest({
 });
 
 /**
- * “Explaining with a real-life example” switched to ready-made slides (not
- * saved): the import menu for pictures, an animation, a PDF or a PowerPoint.
+ * “Explaining with a real-life example” switched to “PowerPoint or ready-made
+ * slides” (not saved): the one PowerPoint button, and the folded “Other
+ * formats” opened to show the import menu for pictures, an animation or a PDF.
+ * An empty deck starts with that disclosure closed (owner decision O-16), so
+ * the stage opens it, as the author does.
  */
 shotTest({
     id: 'content-slide-import',
@@ -47,6 +50,14 @@ shotTest({
         await expect(deck).toBeVisible();
         await deck.getByTestId('slide-source').getByRole('radio').nth(1).check();
         await expect(deck).toHaveAttribute('data-source', 'slides');
+        await expect(deck.getByTestId('scene-start')).toBeVisible();
+        const other = deck.getByTestId('other-formats');
+        await expect(other).toBeVisible();
+
+        if ((await other.getAttribute('open')) === null) {
+            await other.locator('summary').click();
+        }
+
         await expect(deck.getByTestId('slide-import')).toBeVisible();
     },
     region: (page) => page.locator('[data-testid="slide-deck-editor"][data-variant="real_life"]'),

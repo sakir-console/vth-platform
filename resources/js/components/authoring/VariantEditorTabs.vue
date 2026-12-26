@@ -21,6 +21,7 @@ import { useLocaleFormat } from '@/composables/useLocaleFormat';
 
 import BlockEditor from './BlockEditor.vue';
 import {
+    deckSlideCount,
     type DeckSource,
     type DraftBlock,
     MAX_REFRESHER_SLIDES,
@@ -46,6 +47,10 @@ const props = withDefaults(
     { errors: () => ({}), previewTo: null },
 );
 const selected = defineModel<Variant>({ required: true });
+const emit = defineEmits<{
+    /** A PowerPoint file was chosen for the deck at `path`: the errors the last save found in it are out of date. */
+    sceneChanged: [path: string];
+}>();
 
 const { t } = useI18n();
 const { formatInteger } = useLocaleFormat();
@@ -100,7 +105,7 @@ function errorCount(variant: Variant): number {
                 {{ t(`authoring.variantHints.${variant}`) }}
                 <span class="authoring-variant__count">{{
                     sources[variant] === 'slides'
-                        ? t('authoring.slides.count', { count: formatInteger(slides[variant].length) })
+                        ? t('authoring.slides.count', { count: formatInteger(deckSlideCount(slides[variant])) })
                         : t('authoring.editor.blockCount', { count: formatInteger(variants[variant].length) })
                 }}</span>
             </p>
@@ -113,8 +118,10 @@ function errorCount(variant: Variant): number {
                 :slides="slides[variant]"
                 :blocks="variants[variant]"
                 :cap="slideCapFor(variant)"
+                :max-scene-slides="onlyPrimary ? MAX_REFRESHER_SLIDES : null"
                 :errors="errors"
                 :preview-to="previewTo"
+                @scene-changed="emit('sceneChanged', $event)"
             />
             <BlockEditor
                 v-if="sources[variant] === 'blocks'"
